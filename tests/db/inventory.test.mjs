@@ -16,7 +16,7 @@ test('active inventory on independent PostgreSQL sessions', async t => withTestD
       assert.equal(attempts.filter(a=>a.status==='fulfilled').length,1);
       const losers = attempts.filter(a=>a.status==='rejected');
       assert.equal(losers.length,11);
-      assert.ok(losers.every(a=>a.reason.code==='23P01'));
+      assert.deepEqual(losers.map(a=>a.reason.code),Array(11).fill('23P01'));
       assert.equal((await admin.query('select * from bookey_private.reservations')).rowCount,1);
       t.diagnostic('12 independent clients: 1 committed, 11 overlap conflicts');
     } finally { await Promise.all(clients.map(db=>db.end())); }

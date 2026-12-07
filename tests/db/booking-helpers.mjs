@@ -21,7 +21,7 @@ export async function manage(db, booking, a, action, key=randomUUID(), move={}) 
 }
 export async function installClock(admin) {
   await admin.query(`create table bookey_test_meta.clock (at timestamptz not null);
-    create or replace function bookey_private.booking_now() returns timestamptz language sql volatile
+    create or replace function bookey_private.booking_now() returns timestamptz language sql volatile security definer
     set search_path='' as $$ select at from bookey_test_meta.clock $$`);
   await admin.query('insert into bookey_test_meta.clock values($1)',[baseline]);
 }
