@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.cache/
+.pnpm-store/
+*.tsbuildinfo
+.env*
+!.env.example
+test-results/
+playwright-report/
+.lighthouseci/
+artifacts/
+next-env.d.ts
+*.log

@@ -4,9 +4,11 @@ A task beginning with `ROLE: TECH LEAD` belongs to the Tech Lead. A task beginni
 
 ## Commands
 
-The Developer owns this section. The repository starts with delivery documents only. WO-001 must install, run and record the working commands here. The agreed package-manager interface is below. It becomes verified command by command in the S-01 report.
+Read docs/OWNER_DIRECTIVE.md and docs/PROGRESS.md before any task.
 
-| Operation | Contract for S-01 |
+Run these commands from the checkout with Node 24.22.3 and pnpm 11.25.0. Build before browser and performance checks. See [environment probes and Windows instructions](docs/ENVIRONMENT.md) and the sprint report at `ops/reports/S-01.report.md` for executed results.
+
+| Operation | Command |
 | --- | --- |
 | Install in the cloud | `bash scripts/cloud-setup.sh` |
 | Install from a Windows PowerShell terminal with the pinned pnpm available | `pnpm install --frozen-lockfile` |
@@ -16,6 +18,7 @@ The Developer owns this section. The repository starts with delivery documents o
 | Unit tests | `pnpm test` |
 | Real PostgreSQL tests | `pnpm test:db` |
 | Browser and accessibility tests | `pnpm e2e` |
+| Lighthouse mobile budgets | `pnpm perf` |
 | Production build | `pnpm build` |
 
 ## Working agreement

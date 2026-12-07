@@ -1,0 +1,12 @@
+# Engineering decisions
+
+| Decision | Reason and consequence | Revisit |
+| --- | --- | --- |
+| Pin Node 24 LTS, pnpm 11 and Next 16.5.0 with a frozen lock | Cloud and CI use the same manifest and lock. Registry metadata identified 16.5.0 as the current stable 16.x. Any future upgrade reruns build, DB and browser tests. | Dependency refresh |
+| Prerender a public synthetic directory | The first screen can demonstrate both activities with no provider accounts. A guest-query parity test catches fixture drift. | S-04 live discovery |
+| Use native filters and disclosures with Motion on demand | A keyboard or a browser without JavaScript can follow the directory and read a venue. The headline, image box and CTA render immediately. Fonts and media ship locally. Owner navy, ivory and gold replace the proposed lime/teal palette. | New screens or motion |
+| Run one SQL migration set against two real PostgreSQL services | Local non-root runs start a disposable pinned PostgreSQL binary. Actions runs PostgreSQL 17 in a service container. A plain-Postgres identity shim lives only in tests. | Supabase staging |
+| Authorize staff per venue and ability | Membership alone cannot edit scheduling or expose an unassigned private venue. Composite identity keys reject mixed-tenant relationships. The admin allowlist is provisioned out of band. | S-02/S-03 permissions |
+| Test the production build as one artifact | Both browser and performance jobs unpack the PR build. Six named job results explicitly gate `Bookey CI`. Raw traces, screenshots and all three Lighthouse measurements are downloadable on Actions. | Changes to required checks |
+
+These decisions implement the [locked product stack](../ops/PROJECT_BRIEF.md). Business defaults and release approval are recorded in [Owner decisions](../ops/owner/OWNER_DECISIONS.md).
