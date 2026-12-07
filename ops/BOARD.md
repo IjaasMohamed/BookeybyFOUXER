@@ -14,6 +14,8 @@ The Tech Lead owns this board. Read the open PR before dispatching or reviewing.
 
 **Statuses.** QUEUED is an outline. DRAFT is being scoped. READY has a reviewed work order for dispatch. IN_PROGRESS starts at dispatch and includes awaiting Developer acknowledgement. IN_REVIEW requires a report and finished CI. ACCEPTED records an actual merge. BLOCKED names the dependency and who can clear it. A sprint status alone never establishes that implementation or tests ran.
 
+**Monitoring.** A 15-minute thread task was requested. The scheduler returned an error and activation is unverified. Step 10 of the [one-time setup pack](owner/OWNER_SETUP_PACK.md) has the exact in-chat setup.
+
 ## Delivery queue
 
 1. Check the existing S-01 PR for cloud commits or a report. The [launch comment](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1#issuecomment-7478907900) went out at 15:49 Sri Lanka time on 7 December. The [bot reply](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1#issuecomment-7478910930) requested a matching environment. The Owner has received the fallback prompt for the published BookeybyFOUXER environment. Reuse PR #1.
