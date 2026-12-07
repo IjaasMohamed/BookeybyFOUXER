@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { company } from "../../src/config/company";
+import { expectFooterArtwork, themes } from "./artwork";
 
 test("serves discovery and filters the sample venues", async ({ page }) => {
   expect((await page.goto("/"))?.status()).toBe(200);
@@ -20,15 +21,13 @@ test("serves discovery and filters the sample venues", async ({ page }) => {
   await expect(page.getByText("Hillline Arcade")).toBeHidden();
 });
 
-for (const theme of ["dark", "light"] as const) {
+for (const theme of themes) {
   test(theme + " theme fits the viewport and passes axe", async ({ page }, info) => {
     await page.goto("/");
-    if (theme === "light") await page.getByRole("checkbox", { name: "Light theme" }).check();
+    await expectFooterArtwork(page, theme);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole("heading", { name: /Find your.*next game/i })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
-    const themeColor = await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor);
-    expect(themeColor).toBe(theme === "light" ? "rgb(251, 246, 236)" : "rgb(11, 37, 69)");
     const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(result.violations).toEqual([]);
     const output = process.env.BOOKEY_CAPTURE_DIR;

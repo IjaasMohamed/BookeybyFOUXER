@@ -61,8 +61,11 @@ def jpeg_size(path):
 
 if __name__ == "__main__":
     check_links()
+    screens = ["dark", "light"]
+    for route in ("contact", "about", "404", "500"):
+        screens.extend([route, f"{route}-light"])
     for layout, width, min_height in [("mobile", 360, 800), ("desktop", 1440, 1000)]:
-        for screen_id in ["dark", "light", "contact", "about", "404", "500"]:
+        for screen_id in screens:
             screen = EVIDENCE / f"{layout}-{screen_id}.jpg"
             actual = jpeg_size(screen)
             if actual[0] != width or actual[1] < min_height:
