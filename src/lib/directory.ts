@@ -2,6 +2,7 @@ import venues from "@/data/venues.json";
 import { z } from "zod";
 
 const venue = z.object({
+  is_demo: z.literal(true),
   slug: z.string().min(1), name: z.string().min(1), city: z.string().min(1),
   kind: z.enum(["gaming", "futsal"]), resource: z.string().min(1),
   format: z.string().min(1), hourlyMinor: z.number().int().positive(),

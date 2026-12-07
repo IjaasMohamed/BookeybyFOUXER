@@ -4,9 +4,9 @@ import pg from 'pg';
 import { withLocalPostgres } from '../../scripts/local-postgres.mjs';
 
 const migrations = new URL('../../supabase/migrations/', import.meta.url);
-const seed = new URL('../../supabase/seed.sql', import.meta.url);
+const seed = new URL('./demo-seed.sql', import.meta.url);
 
-export async function migrateAndSeed(client) {
+export async function migrateAndSeed(client, { seedDemo = true } = {}) {
   const applied = [];
   await client.query('begin');
   try {
@@ -26,7 +26,7 @@ export async function migrateAndSeed(client) {
       await client.query('insert into bookey_test_meta.migrations values ($1,$2)', [name, checksum]);
       applied.push(name);
     }
-    await client.query(await readFile(seed, 'utf8'));
+    if (seedDemo) await client.query(await readFile(seed, 'utf8'));
     await client.query('commit');
     return applied;
   } catch (error) {
@@ -66,7 +66,7 @@ async function withDatabase(server, run) {
     admin = new pg.Client(base);
     await admin.connect();
     await admin.query(`create schema auth;
-      create table auth.users (id uuid primary key);
+      create table auth.users (id uuid primary key, raw_app_meta_data jsonb);
       create function auth.uid() returns uuid language sql stable as $$
         select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
       $$;

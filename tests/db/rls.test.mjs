@@ -5,7 +5,13 @@ import { migrateAndSeed, withTestDatabase } from './fixture.mjs';
 import { actors, id, matrix } from './policy-matrix.mjs';
 
 test('PostgreSQL foundation', async t => withTestDatabase(async ({ admin, as, login }) => {
-  const first = await migrateAndSeed(admin);
+  const first = await migrateAndSeed(admin, { seedDemo: false });
+  await t.test('migration-only setup contains no demo records or identities', async () => {
+    for (const table of ['auth.users', ...Object.keys(matrix).map(name => 'public.' + name)]) {
+      assert.equal((await admin.query('select 1 from ' + table)).rowCount, 0);
+    }
+  });
+  await migrateAndSeed(admin);
   t.diagnostic('PostgreSQL ' + (await admin.query('show server_version')).rows[0].server_version + ' | migrations ' + first.join(', '));
   await t.test('migrations and seeds safely reapply', async () => {
     assert.ok(first.length > 0);
@@ -26,6 +32,17 @@ test('PostgreSQL foundation', async t => withTestDatabase(async ({ admin, as, lo
       where relnamespace='public'::regnamespace and relkind in ('r','p') order by relname`);
     assert.deepEqual(rows.map(r => r.relname), Object.keys(matrix).sort());
     assert.deepEqual(rows.filter(r => !r.relrowsecurity), []);
+  });
+  await t.test('all seeded rows carry demo provenance and production inserts default to real data', async () => {
+    for (const table of Object.keys(matrix)) {
+      const counts = await admin.query('select count(*)::int as total, count(*) filter (where is_demo)::int as demos from public.' + table);
+      assert.ok(counts.rows[0].total > 0);
+      assert.equal(counts.rows[0].demos, counts.rows[0].total);
+    }
+    await as(actors.admin, async client => {
+      const { rows } = await client.query("insert into public.businesses (name) values ('Fixture check') returning is_demo");
+      assert.equal(rows[0].is_demo, false);
+    });
   });
   for (const [name, identity] of Object.entries(actors)) {
     await t.test(name + ' uses an unprivileged role and the expected identity', () => as(identity, async client => {
@@ -95,8 +112,8 @@ test('PostgreSQL foundation', async t => withTestDatabase(async ({ admin, as, lo
   }));
   await t.test('public directory matches seeded cities, resources and minor-unit prices', () => as('guest', async client => {
     const fixtures = JSON.parse(await readFile(new URL('../../src/data/venues.json', import.meta.url), 'utf8'));
-    const { rows } = await client.query(`select v.slug,v.name,v.city,v.kind,r.name as resource,p.hourly_minor as "hourlyMinor"
+    const { rows } = await client.query(`select v.is_demo,v.slug,v.name,v.city,v.kind,r.name as resource,p.hourly_minor as "hourlyMinor"
       from public.venues v join public.resources r on r.venue_id=v.id join public.price_rules p on p.resource_id=r.id order by v.id`);
-    assert.deepEqual(rows, fixtures.map(v => ({ slug:v.slug, name:v.name, city:v.city, kind:v.kind, resource:v.resource, hourlyMinor:v.hourlyMinor })));
+    assert.deepEqual(rows, fixtures.map(v => ({ is_demo:v.is_demo, slug:v.slug, name:v.name, city:v.city, kind:v.kind, resource:v.resource, hourlyMinor:v.hourlyMinor })));
   }));
 }));

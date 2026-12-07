@@ -2,9 +2,9 @@
 
 ### Running foundation
 
-Next.js App Router prerenders the English discovery route at `/`. The server validates a public, fictional catalogue with Zod. Native radio inputs, fragment links and details/summary disclosures work before hydration. CSS custom properties drive both themes and connect to Tailwind. The primary link adds a short Motion press effect on interaction. The bundled display and body fonts have Sinhala, Tamil and system fallbacks. The hero is a generated illustration of a fictional court, delivered in local AVIF and WebP files.
+Next.js App Router prerenders the English discovery route at `/`. The server validates a public, fictional catalogue with Zod. Native radio inputs, fragment links and details/summary disclosures work before hydration. CSS custom properties drive both themes and connect to Tailwind. The primary link adds a short Motion press effect on interaction. The bundled display and body fonts have Sinhala, Tamil and system fallbacks. The hero is a generated illustration of a fictional court. The approved SVG brand files retain their canvases. The contact, About and error pages share [company configuration](../src/config/company.ts) and a public footer.
 
-The demo reads [public venue fixtures](../src/data/venues.json). A real guest-role query in the database tests checks every displayed venue, resource and price against the [seed](../supabase/seed.sql). Adding a private database row cannot change the public HTML. Replacing the demo with an RLS-filtered server query belongs to discovery integration.
+The demo reads [public venue fixtures](../src/data/venues.json). A real guest-role query in the database tests checks every displayed venue, resource and price against the [seed](../tests/db/demo-seed.sql). All sample rows carry `is_demo=true`. The test harness explicitly loads its fixture outside the Supabase production seed path. Adding a private database row cannot change the public HTML. Replacing the demo with an RLS-filtered server query belongs to discovery integration.
 
 ### PostgreSQL boundary
 
@@ -28,4 +28,4 @@ S-02 must prove boundaries with independent database clients, including expiry v
 
 ### Planned integration
 
-Supabase Auth will own identity, Realtime will deliver scoped calendar updates and Storage will protect registration documents. A server adapter will verify PayHere notifications and an append-only ledger will reconcile fees and refunds. The browser may request a quote or display a return status. Only verified server/DB transitions may confirm a reservation or post money. PR CI uses a disposable PostgreSQL service and synthetic data. Staging and live settings have separate credentials and approval gates.
+Guest booking will use a manage link. The Owner issues the sole admin identity, and businesses receive server-provisioned accounts. FOUXER suspension must close DB access even with an unexpired JWT. AD3–AD5 lifecycle and invoicing remain planned. Supabase Auth will own account identity, Realtime will deliver scoped calendar updates and Storage will protect registration documents. A server adapter will verify PayHere notifications and an append-only ledger will reconcile fees and refunds. The browser may request a quote or display a return status. Only verified server/DB transitions may confirm a reservation or post money. PR CI uses a disposable PostgreSQL service and synthetic data. Staging and live settings have separate credentials and approval gates.
