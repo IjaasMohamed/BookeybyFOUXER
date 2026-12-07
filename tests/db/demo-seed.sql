@@ -40,7 +40,8 @@ begin
   end loop;
 end $$;
 -- Synthetic O-02 fee and O-05 change window; production venues require explicit terms.
-update public.venues set booking_fee_minor=5000,change_notice_minutes=720 where is_demo;
+insert into bookey_private.venue_fees(venue_id,fee_minor)
+select id,5000 from public.venues where is_demo on conflict(venue_id) do nothing;
 insert into public.staff_venues (business_id,venue_id,user_id,can_schedule,is_demo)
 select pg_temp.fixture_id(1,b),pg_temp.fixture_id(2,v),pg_temp.fixture_id(9,u),w,true from (values
   (1,6,3,true), (1,3,3,false), (2,9,6,true)

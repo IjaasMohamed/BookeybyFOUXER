@@ -21,9 +21,19 @@ The manifest, error boundaries, metadata and navigation were checked against the
 
 ### Windows PowerShell
 
+See the booking setup below for the hosted connection and optional integrations.
+
 1. Open the checkout with Node 24.22.3 and pnpm 11.25.0 on PATH.
 2. Run `pnpm install --frozen-lockfile` and `pnpm exec playwright install chromium`.
 3. Run `pnpm dev` to develop. Stop the server with Ctrl+C.
 4. Run the checks in [Commands](../AGENTS.md#commands). Build before E2E and Lighthouse.
 
 The demo works with no environment file. Future staging variables are documented in [.env.example](../.env.example). Keep their values in the hosting environment. Windows execution is NOT RUN in the Linux cloud.
+
+### S-02 booking setup
+
+The setup probe again launched Chromium and PostgreSQL 17.12 on Node 24.22.3 and pnpm 11.25.0. CI and local integration tests create synthetic data in a disposable database. The configured Bookey Supabase URL was present. A read-only Auth health request was denied by the cloud egress proxy (CONNECT 403). The staging database connection and publishable key were absent at verification. Hosted migrations, Auth, Realtime delivery and the pg_cron daemon are **NOT RUN**.
+
+For an approved staging verification, use the existing Bookey project. Apply the reviewed forward migrations with the migration administrator. Supply a TLS database connection for a dedicated login with `bookey_gateway` membership in `BOOKEY_BOOKING_DATABASE_URL`, and a stable random server-only `BOOKEY_BOOKING_SECRET` of at least 32 bytes. Keep the migration administrator separate from the application login. Set the Bookey URL and publishable key to verify existing customer sessions. The synthetic fixture loader is for disposable databases.
+
+With a trusted reverse proxy, set a separate `BOOKEY_INGRESS_SECRET` on both services. The proxy overwrites `X-Bookey-IP` with the verified peer address, `X-Bookey-Time` with Unix seconds, and `X-Bookey-Signature` with hex HMAC-SHA256 of `time:ip`. The server accepts a 60-second window. Without that key, requests share an IP bucket. An enabled Turnstile deployment needs both keys and the `bookey_hold` action; `TURNSTILE_HOSTNAME` can pin the accepted site. Inspect the named `bookey-expire-holds` cron job and private venue channel in staging. Customer-facing deployment requires Owner approval. [Configuration names](../.env.example)

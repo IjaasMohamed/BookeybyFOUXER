@@ -1,7 +1,7 @@
 # S-02 progress
 
-- Done · WO-006–008 inventory, lifecycle, scoped booking history, private occupancy notifications and staff/owner manual entry.
-- Verified · 338 real PostgreSQL checks. The seven-identity booking matrix ran 56/56 role/table/operation combinations. WO-007 CI passed all seven jobs.
-- Next · WO-009 rate-limited HTTP entry points, independent request races and review report.
+- Done · WO-006–009 implemented on draft PR #7. All booking paths use the shared PostgreSQL allocation boundary.
+- Verified · Local full suite passed: 409 database, 8 HTTP integration, 21 unit and 30 Playwright checks. Both twelve-way races had one winner. Booking line coverage 123/123; S-02 RLS 112/112 cells.
+- Next · Check the exact implementation and report heads in CI. Hosted Bookey verification awaits staging access; customer-facing deployment awaits the Owner.
 - Resume · `git fetch origin sprint/S-02 && git switch sprint/S-02 && git merge --ff-only origin/sprint/S-02`.
 - Verify · `pnpm test:db`; use the commands in [AGENTS.md](../AGENTS.md#commands) for the full suite.

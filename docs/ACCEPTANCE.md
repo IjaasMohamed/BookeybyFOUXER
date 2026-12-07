@@ -1,4 +1,4 @@
-# Foundation acceptance
+# Foundation and booking acceptance
 
 | Work order | Review from the user’s entry point | Inspect |
 | --- | --- | --- |
@@ -7,6 +7,10 @@
 | WO-003 | At 360px and desktop, switch theme and activity, follow Explore venues and expand a venue using a keyboard. Inspect the original brand artwork, tappable company contacts, About, 404 and 500 pages. Read its synthetic rate. | [Screen evidence](../ops/evidence/S-01/README.md) · [Browser tests](../tests/e2e/landing.spec.ts) |
 | WO-004 | Run the real database suite. Confirm approval/publication, staff assignment, denied escalation, foreign access, migration repeatability and the RLS inventory. | [Schema](../supabase/migrations/20261207000100_foundation.sql) · [Policy tests](../tests/db/rls.test.mjs) |
 | WO-005 | Check the evidence index, sprint report and every relative document link. Separate later release gates from S-01 capabilities. | [Research](RESEARCH.md) · [Product](PRODUCT_SPEC.md) · [Decisions](DECISIONS.md) · [Architecture](ARCHITECTURE.md) |
+| WO-006 | Race twelve independent connections for one resource. Confirm one winner, adjacent availability and rollback of a partially overlapping multi-slot claim. | [Inventory tests](../tests/db/inventory.test.mjs) |
+| WO-007 | Exercise the ten-minute boundary, policy cut-off, price snapshot, scheduled worker, safe retries and atomic moves. | [Lifecycle tests](../tests/db/lifecycle.test.mjs) |
+| WO-008 | Check own/foreign visibility, staff permissions, guest projection, private invalidations, direct DML denial and active-business enforcement under RLS. | [Tenant matrix](../tests/db/booking-access.test.mjs) |
+| WO-009 | Repeat the race via the built HTTP routes, exercise both types of limits and independently inspect booking and RLS coverage. | [HTTP tests](../tests/integration/booking-http.test.mjs) · [Test plan](TEST_PLAN.md) |
 
 ### Release gates
 

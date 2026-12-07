@@ -21,15 +21,16 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
   const own=holdArgs({customer:actors.customer}), other=holdArgs({resource:id(3,2),customer:actors.foreignStaff});
   const one=await hold(admin,own), two=await hold(admin,other);
   const expected={guest:null,customer:[one.id],staff:[one.id],owner:[one.id],foreignOwner:[two.id],foreignStaff:[two.id],admin:[one.id,two.id]};
-  const tables=['reservations','booking_operations'];
+  const tables=['reservations','booking_operations','request_limits','venue_fees'];
   for(const [name,actor] of Object.entries(actors)) {
     for(const table of tables) {
       await t.test(name+' SELECT '+table,()=>as(actor,async db=>{
-        const read=db.query('select '+(table==='reservations'?'id':'booking_id')+' from bookey_private.'+table);
-        if(table==='booking_operations'||expected[name]===null) await assert.rejects(read,{code:'42501'});
+        const key={reservations:'id',booking_operations:'booking_id',request_limits:'subject',venue_fees:'venue_id'}[table];
+        const read=db.query('select '+key+' from bookey_private.'+table);
+        if(table!=='reservations'||expected[name]===null) await assert.rejects(read,{code:'42501'});
         else assert.deepEqual((await read).rows.map(r=>r.id).sort(),[...expected[name]].sort());
       }));
-      const col=table==='reservations'?'state':'payload';
+      const col={reservations:'state',booking_operations:'payload',request_limits:'attempts',venue_fees:'fee_minor'}[table];
       for(const [op,sql] of Object.entries({
         INSERT:'insert into bookey_private.'+table+' default values',
         UPDATE:'update bookey_private.'+table+' set '+col+'='+col,
@@ -89,6 +90,11 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
         assert.equal(q.rowCount,['owner','staff','admin'].includes(name)?events.rowCount:0);
         await assert.rejects(db.query("insert into realtime.messages(extension,topic) values('broadcast',$1)",[topic]),{code:'42501'});
       });
+      await as(actor,async db=>{
+        await db.query("select set_config('mock.topic','another-topic',true)");
+        assert.equal((await db.query('select payload from realtime.messages where topic=$1',[topic])).rowCount,0);
+        await assert.rejects(db.query("insert into realtime.messages(extension,topic) values('broadcast',$1)",[topic]),{code:'42501'});
+      });
     }
   });
   await t.test('suspension denies existing tenant sessions and both the writer and its RLS policy',async()=>{
@@ -97,10 +103,13 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
       await db.query('set role authenticated');
       await db.query("select set_config('request.jwt.claim.sub',$1,false)",[actors.owner]);
       assert.equal((await db.query('select * from public.bookey_my_bookings()')).rowCount,1);
+      const manualKey=randomUUID();
+      assert.equal((await manual(db,own.resource,manualKey)).rows[0].result.state,'closure');
       await admin.query("update public.businesses set status='suspended' where id=$1",[id(1,1)]);
       assert.equal((await db.query('select * from public.bookey_my_bookings()')).rowCount,0);
       assert.equal((await db.query("select * from public.bookey_occupancy($1,'2030-01-07')",[own.resource])).rowCount,0);
       await assert.rejects(manual(db,own.resource),{code:'BK404'});
+      await assert.rejects(manual(db,own.resource,manualKey),{code:'BK404'});
       await assert.rejects(hold(admin,holdArgs()),{code:'BK404'});
       await as(actors.customer,async db=>assert.equal((await db.query('select state from public.bookey_my_bookings()')).rows[0].state,'confirmed'));
       await admin.query('grant bookey_writer to '+login);
@@ -112,7 +121,7 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
   });
   await t.test('all booking tables enable RLS and mutation functions run as a non-bypass owner',async()=>{
     const q=await admin.query("select relname,relrowsecurity from pg_class where relnamespace='bookey_private'::regnamespace and relkind='r'");
-    assert.ok(tables.every(name=>q.rows.some(r=>r.relname===name)));
+    assert.deepEqual(q.rows.map(r=>r.relname).sort(),[...tables].sort());
     assert.ok(q.rows.every(r=>r.relrowsecurity));
     const def=await admin.query("select p.proname,r.rolname,r.rolbypassrls from pg_proc p join pg_roles r on r.oid=p.proowner where p.proname in ('create_hold','manage_booking','bookey_manual','expire_holds')");
     assert.equal(def.rowCount,4);assert.ok(def.rows.every(row=>row.rolname==='bookey_writer'&&!row.rolbypassrls));

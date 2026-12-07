@@ -17,6 +17,7 @@ Run these commands from the checkout with Node 24.22.3 and pnpm 11.25.0. Build b
 | Typecheck | `pnpm typecheck` |
 | Unit tests | `pnpm test` |
 | Real PostgreSQL tests | `pnpm test:db` |
+| Booking HTTP integration with real PostgreSQL | `pnpm build`, then `pnpm test:booking-http` |
 | Browser and accessibility tests | `pnpm e2e` |
 | Lighthouse mobile budgets | `pnpm perf` |
 | Production build | `pnpm build` |
