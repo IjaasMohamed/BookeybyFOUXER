@@ -11,7 +11,7 @@ The demo reads [public venue fixtures](../src/data/venues.json). A real guest-ro
 | Relation | Identity and invariant |
 | --- | --- |
 | `businesses` | Approval is pending, approved or suspended. Only an explicitly registered platform admin can change it through the API. |
-| `business_members` | One owner/staff role per user and business. Supabase supplies the verified user UUID through `auth.uid()`. |
+| `business_members` | One owner/staff role per Auth identity and business, enforced by a foreign key. Supabase supplies the verified user UUID through `auth.uid()`. |
 | `venues` | A venue belongs to one business. Public visibility requires both publication and business approval. |
 | `staff_venues` | Composite foreign keys require a staff membership and venue in the same business. Each assignment has its own scheduling permission. |
 | `resources` | Courts, PCs, console stations and rooms have a stable ID and listing flag. |
@@ -24,7 +24,7 @@ Every application relation enables RLS. Guests and customers can read the approv
 
 Keep `resources.id` as the contention key. Resolve each requested local date, duration and applicable rule on the server, then snapshot both integer price components and policy. Store UTC instants in a half-open `tstzrange`. One transactional writer and a PostgreSQL exclusion constraint must cover active holds, confirmed reservations, manual walk-ins and closures. Adjacent ranges may coexist. Overlap fails, and all slots in a request commit or roll back together. Rescheduling retains the original allocation on failure. Once bookings reference inventory, preserve historical resources and snapshots through archival or restricted deletion.
 
-S-02 must prove boundaries with independent database clients, including expiry versus confirmation and N competing allocations. S-01 provides the relationships and authorization harness. It contains no booking writer or payment endpoint. See the [migration](../supabase/migrations/20261207000100_foundation.sql) and [S-02 work orders](../ops/sprints/S-02.md).
+S-02 must prove boundaries with independent database clients, including expiry versus confirmation and N competing allocations. S-01 provides the relationships and authorization harness. It contains no booking writer or payment endpoint. See the [migration](../supabase/migrations/20261207000100_foundation.sql) and [identity references](../supabase/migrations/20261207000200_auth_membership.sql) and [S-02 work orders](../ops/sprints/S-02.md).
 
 ### Planned integration
 

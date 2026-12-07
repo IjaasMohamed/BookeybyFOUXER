@@ -3,6 +3,7 @@ create or replace function pg_temp.fixture_id(group_id integer, item integer)
 returns uuid language sql immutable as $$
   select (lpad(group_id::text,8,'0') || '-0000-4000-8000-' || lpad(item::text,12,'0'))::uuid
 $$;
+insert into auth.users (id) select pg_temp.fixture_id(9,n) from generate_series(1,6) as n on conflict do nothing;
 insert into public.platform_admins (user_id) values (pg_temp.fixture_id(9,5)) on conflict do nothing;
 insert into public.businesses (id,name,approval)
 select pg_temp.fixture_id(1,n),name,approval from (values

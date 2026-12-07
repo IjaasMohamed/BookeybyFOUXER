@@ -83,6 +83,8 @@ test('PostgreSQL foundation', async t => withTestDatabase(async ({ admin, as, lo
   for (const [label, code, statement] of rejectionCases) {
     await t.test(label, () => as(actors.owner, client => assert.rejects(client.query(statement), { code })));
   }
+  await t.test('membership requires an existing Auth user', () => as(actors.admin, client =>
+    assert.rejects(client.query('insert into public.business_members values ($1,$2,$3)', [id(1,1),id(9,999),'owner']), { code:'23503' })));
   await t.test('admin suspension immediately withdraws a public tenant and its children', () => as(actors.admin, async client => {
     assert.equal((await client.query('update public.businesses set approval=$1 where id=$2', ['suspended',id(1,1)])).rowCount, 1);
     await client.query('set local role anon');
