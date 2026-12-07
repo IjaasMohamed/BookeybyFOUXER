@@ -28,7 +28,7 @@ export function VenueDirectory() {
   return <section id="venues" className="directory" aria-labelledby="directory-title" tabIndex={-1}>
     <div className="directory-heading">
       <h2 id="directory-title">Venue directory</h2>
-      <p className="demo-note">Fictional venues <span aria-hidden="true">/</span> Sample rates</p>
+      <p className="demo-note">DEMO · Fictional venues <span aria-hidden="true">/</span> Sample rates</p>
     </div>
     <fieldset className="filters">
       <legend className="sr-only">Filter demo venues by activity</legend>

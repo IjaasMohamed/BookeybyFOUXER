@@ -2,10 +2,11 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { company } from "../../src/config/company";
 
 test("serves discovery and filters the sample venues", async ({ page }) => {
   expect((await page.goto("/"))?.status()).toBe(200);
-  await expect(page).toHaveTitle("Bookey by FOUXER");
+  await expect(page).toHaveTitle(company.brandName);
   await page.getByRole("link", { name: "Explore venues" }).click();
   await expect(page).toHaveURL(/#venues$/);
   const cards = page.locator(".venue-card:visible");
@@ -27,7 +28,7 @@ for (const theme of ["dark", "light"] as const) {
     await expect(page.getByRole("heading", { name: /Find your.*next game/i })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
     const themeColor = await page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor);
-    expect(themeColor).toBe(theme === "light" ? "rgb(244, 245, 237)" : "rgb(12, 23, 29)");
+    expect(themeColor).toBe(theme === "light" ? "rgb(251, 246, 236)" : "rgb(11, 37, 69)");
     const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(result.violations).toEqual([]);
     const output = process.env.BOOKEY_CAPTURE_DIR;

@@ -1,3 +1,4 @@
+import { company } from "@/config/company";
 import { z } from "zod";
 
 const localConfig = z.object({
@@ -7,7 +8,7 @@ const localConfig = z.object({
 });
 
 export const bookey = localConfig.parse({
-  name: "Bookey by FOUXER",
+  name: company.brandName,
   timeZone: "Asia/Colombo",
   currency: "LKR",
 });

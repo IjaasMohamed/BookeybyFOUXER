@@ -62,8 +62,8 @@ def jpeg_size(path):
 if __name__ == "__main__":
     check_links()
     for layout, width, min_height in [("mobile", 360, 800), ("desktop", 1440, 1000)]:
-        for theme in ["dark", "light"]:
-            screen = EVIDENCE / f"{layout}-{theme}.jpg"
+        for screen_id in ["dark", "light", "contact", "about", "404", "500"]:
+            screen = EVIDENCE / f"{layout}-{screen_id}.jpg"
             actual = jpeg_size(screen)
             if actual[0] != width or actual[1] < min_height:
                 raise ValueError(f"{screen.name} dimensions {actual} do not cover the viewport")
