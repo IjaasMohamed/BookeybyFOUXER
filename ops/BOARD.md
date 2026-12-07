@@ -5,7 +5,7 @@ The Tech Lead owns this board. Read the open PR before dispatching or reviewing.
 | Sprint | Status | Scope and exit | Evidence |
 | --- | --- | --- | --- |
 | S-01 Foundation | ACCEPTED | Scaffold, CI, design system and PostgreSQL/RLS foundation. | Tech Lead accepted [PR #5](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/5) at `4e2ba72`, already merged as `4bb9ffc`. [Reviewed head CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/47832267298) and [main CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/47833142066) passed. Verified the production artwork test and inspected all 20 captures. |
-| S-02 Booking engine and RLS | READY | Transactional holds, expiry, confirmation and atomic moves, overlapping and adjacent-range tests, cross-tenant RLS matrix. | Foundation accepted. Main protection verified. Use `sprint/S-02`. |
+| S-02 Booking engine and RLS | IN_PROGRESS | Transactional holds, expiry, confirmation and atomic moves, overlapping and adjacent-range tests, cross-tenant RLS matrix. | [Draft PR #7](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/7) on `sprint/S-02`. [Dispatch](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/7#issuecomment-7484349718) reached the GitHub connector, which [could not match the environment](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/7#issuecomment-7484354600). Awaiting cloud-worker acknowledgement. |
 | S-03 Business and admin | QUEUED | Venue onboarding and approval, schedules and pricing, calendars, walk-ins, closures, staff, QR check-in, disputes and admin audit. | Needs booking RPCs. |
 | S-04 Customer app | QUEUED | Discovery with list/map, venue, available slots, hold, Mock checkout, ticket, history, cancellations, rebooking and favourites. | Five-minute Owner screen review at the end. |
 | S-05 Payments and accounting | QUEUED | PayHere sandbox, configurable fee/deposit/full modes, reconciled ledger, monthly invoices, disputes and refunds. | Live money requires explicit approval. |
@@ -18,7 +18,7 @@ The Tech Lead owns this board. Read the open PR before dispatching or reviewing.
 
 ## Delivery queue
 
-1. Dispatch [S-02](sprints/S-02.md) on `sprint/S-02` and record its PR and acknowledgement. The previous WO-003 handoff is closed.
+1. Resume [S-02](sprints/S-02.md) in the existing Bookey Developer cloud environment on PR #7. Confirm acknowledgement before interpreting CI as implementation. The previous WO-003 handoff is closed.
 2. GitHub requires `Bookey CI` on `main`, including administrators. Force pushes are disabled. The Tech Lead read back both settings after saving the rule.
 3. Use the existing Bookey Supabase project for hosted testing with synthetic data. CI uses disposable PostgreSQL. The S-04 review and S-07 release decision use the Owner's single-project workflow. Customer-facing publication requires explicit Owner approval.
 
