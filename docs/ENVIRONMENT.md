@@ -15,6 +15,8 @@ Run from the repository root on Node 24 LTS. The pinned pair is Node 24.22.3 and
 
 Run `bash scripts/cloud-setup.sh`. An absolute path to the script also works from another directory. The script needs Node 24 and either the pinned pnpm or Corepack. It checks out no code. It installs frozen dependencies, starts Chromium and connects to a temporary PostgreSQL instance as the current non-root user. `BOOKEY_CACHE_DIR` can point at a writable shared package cache. Use `BOOKEY_CHROMIUM_PATH` to select a compatible browser, or install its Linux libraries with `pnpm exec playwright install --with-deps chromium` on a machine you administer. Browser/probe failures exit nonzero.
 
+Two consecutive setup runs launched from outside a fresh clone installed the same lock and left `git status --porcelain` empty. Both exited 0.
+
 ### Windows PowerShell
 
 1. Open the checkout with Node 24.22.3 and pnpm 11.25.0 on PATH.

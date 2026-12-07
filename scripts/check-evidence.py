@@ -1,0 +1,74 @@
+"""Check local Markdown targets, rendered screen dimensions and the sprint evidence budget."""
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+import re
+import struct
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+EVIDENCE = ROOT / "ops/evidence/S-01"
+
+
+def heading_ids(document):
+    ids = set()
+    for heading in re.findall(r"^#{1,6}\s+(.+?)\s*$", document, re.MULTILINE):
+        slug = "".join(c for c in heading.lower() if c.isalnum() or c in " -_").replace(" ", "-")
+        anchor = slug
+        index = 0
+        while anchor in ids:
+            index += 1
+            anchor = f"{slug}-{index}"
+        ids.add(anchor)
+    return ids
+
+
+def check_links():
+    names = subprocess.check_output(["git", "ls-files", "-coz", "--exclude-standard"], cwd=ROOT).decode().split("\0")
+    count = 0
+    for name in sorted(set(names)):
+        if not name.endswith(".md"):
+            continue
+        source = ROOT / name
+        text = source.read_text(encoding="utf-8")
+        for raw in re.findall(r"\[[^\]\n]+\]\(([^)\n ]+)\)", text):
+            target = urlsplit(raw)
+            if target.scheme or target.netloc:
+                continue
+            dest = (source.parent / unquote(target.path)).resolve() if target.path else source
+            if not dest.is_relative_to(ROOT) or not dest.exists():
+                raise ValueError(f"{name} has a missing or external local target {raw}")
+            if target.fragment and dest.suffix == ".md" and unquote(target.fragment) not in heading_ids(dest.read_text(encoding="utf-8")):
+                raise ValueError(f"{name} has an unknown heading {raw}")
+            count += 1
+    print(f"{count} internal Markdown links resolved")
+
+
+def jpeg_size(path):
+    with path.open("rb") as handle:
+        if handle.read(2) != b"\xff\xd8":
+            raise ValueError(f"{path.name} is not JPEG")
+        while handle.read(1) == b"\xff":
+            marker = handle.read(1)
+            while marker == b"\xff":
+                marker = handle.read(1)
+            length = struct.unpack(">H", handle.read(2))[0]
+            if marker in (b"\xc0", b"\xc1", b"\xc2"):
+                _, height, width = struct.unpack(">BHH", handle.read(5))
+                return width, height
+            handle.seek(length - 2, 1)
+    raise ValueError(f"No image dimensions in {path.name}")
+
+
+if __name__ == "__main__":
+    check_links()
+    for layout, width, min_height in [("mobile", 360, 800), ("desktop", 1440, 1000)]:
+        for theme in ["dark", "light"]:
+            screen = EVIDENCE / f"{layout}-{theme}.jpg"
+            actual = jpeg_size(screen)
+            if actual[0] != width or actual[1] < min_height:
+                raise ValueError(f"{screen.name} dimensions {actual} do not cover the viewport")
+            print(f"{screen.name} {actual[0]}x{actual[1]}")
+    size = sum(f.stat().st_size for f in EVIDENCE.rglob("*") if f.is_file())
+    print(f"Evidence size {size:,} / 2,000,000 bytes")
+    if size > 2_000_000:
+        raise ValueError("Evidence exceeds the sprint budget")

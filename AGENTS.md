@@ -4,7 +4,7 @@ A task beginning with `ROLE: TECH LEAD` belongs to the Tech Lead. A task beginni
 
 ## Commands
 
-Run these commands from the checkout with Node 24.22.3 and pnpm 11.25.0. Build before browser and performance checks. See [environment probes and Windows instructions](docs/ENVIRONMENT.md) and the [sprint report](ops/reports/S-01.report.md) for executed results.
+Run these commands from the checkout with Node 24.22.3 and pnpm 11.25.0. Build before browser and performance checks. See [environment probes and Windows instructions](docs/ENVIRONMENT.md) and the sprint report at `ops/reports/S-01.report.md` for executed results.
 
 | Operation | Command |
 | --- | --- |

@@ -11,3 +11,4 @@ runs:
       run: |
         npm install --global "$(node -p 'require("./package.json").packageManager')"
         pnpm install --frozen-lockfile
+        git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
