@@ -1,12 +1,14 @@
 # S-01 screen evidence
 
-The only new route is `/`. These full-page Chromium captures use synthetic fixtures, default activity selection and closed venue details. Playwright waited for local fonts and the court image. Viewport dimensions are CSS pixels, with a screenshot scale of 1. The capture-producing UI revision is [185dac2](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/185dac2).
+Production Chromium captures after fonts settled. Mobile uses 360×800 and desktop 1440×1000, at 1 CSS pixel per output pixel. Landing captures include the decoded court photograph. The only contact details shown are the Mother Company details authorized in Directive 001. [Capture revision](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/0fdf238)
 
-| Screen and theme | Viewport | Full capture |
-| --- | --- | --- |
-| Discovery, dark | 360 × 800 | [360 × 1320](mobile-dark.jpg) |
-| Discovery, light | 360 × 800 | [360 × 1320](mobile-light.jpg) |
-| Discovery, dark | 1440 × 1000 | [1440 × 1189](desktop-dark.jpg) |
-| Discovery, light | 1440 × 1000 | [1440 × 1189](desktop-light.jpg) |
+| Screen | Route | Theme | Mobile full page | Desktop full page |
+| --- | --- | --- | --- | --- |
+| Discovery | `/` | Dark | [360 × 1634](mobile-dark.jpg) | [1440 × 1335](desktop-dark.jpg) |
+| Discovery | `/` | Light | [360 × 1634](mobile-light.jpg) | [1440 × 1335](desktop-light.jpg) |
+| Contact | `/contact` | Dark | [360 × 861](mobile-contact.jpg) | [1440 × 1000](desktop-contact.jpg) |
+| About | `/about` | Dark | [360 × 806](mobile-about.jpg) | [1440 × 1000](desktop-about.jpg) |
+| Page not found | `/no-such-venue` | Dark | [360 × 806](mobile-404.jpg) | [1440 × 1000](desktop-404.jpg) |
+| Server error | `/500` | Dark | [360 × 806](mobile-500.jpg) | [1440 × 1000](desktop-500.jpg) |
 
-All four images total 406,337 bytes. Run `python3 scripts/check-evidence.py` from the checkout to check the complete directory budget, dimensions and relative Markdown links. The [browser tests](../../../tests/e2e/landing.spec.ts) also exercise focus, filters, expanded cards, reduced motion and the JavaScript-disabled route. CI retains detailed browser and Lighthouse reports as artifacts on the [PR checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1/checks).
+The 12 JPEGs total 757,498 bytes. Run `python3 scripts/check-evidence.py` to verify every dimension, relative Markdown target and the complete directory budget. [Discovery tests](../../../tests/e2e/landing.spec.ts) · [Support tests](../../../tests/e2e/support.spec.ts)
