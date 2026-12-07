@@ -16,7 +16,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "perf": "node scripts/performance.mjs",
-    "test:db": "node --test tests/db/rls.test.mjs"
+    "test:db": "node --test tests/db/*.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.2.8",

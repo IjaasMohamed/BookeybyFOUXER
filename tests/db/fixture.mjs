@@ -86,7 +86,12 @@ async function withDatabase(server, run) {
         await api.query('rollback');
       }
     }
-    return await run({ admin, as, login });
+    async function connect(options = {}) {
+      const client = new pg.Client({ ...base, ...options });
+      await client.connect();
+      return client;
+    }
+    return await run({ admin, as, login, connect, apiConfig: { ...base, user: login, password } });
   } finally {
     // Owned test objects only. The caller's existing database is never reset.
     try {
