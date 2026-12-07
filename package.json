@@ -15,7 +15,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "perf": "node scripts/performance.mjs"
+    "perf": "node scripts/performance.mjs",
+    "test:db": "node --test tests/db/rls.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.2.8",

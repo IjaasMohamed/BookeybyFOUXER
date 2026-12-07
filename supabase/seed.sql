@@ -1,0 +1,52 @@
+-- Synthetic fixtures for local development and disposable CI databases only.
+create or replace function pg_temp.fixture_id(group_id integer, item integer)
+returns uuid language sql immutable as $$
+  select (lpad(group_id::text,8,'0') || '-0000-4000-8000-' || lpad(item::text,12,'0'))::uuid
+$$;
+insert into public.platform_admins (user_id) values (pg_temp.fixture_id(9,5)) on conflict do nothing;
+insert into public.businesses (id,name,approval)
+select pg_temp.fixture_id(1,n),name,approval from (values
+  (1,'Lantern Courts','approved'), (2,'Highland Pixel Club','approved'),
+  (3,'New Wave Sports','pending'), (4,'Coastal Training','suspended')
+) as b(n,name,approval) on conflict do nothing;
+insert into public.business_members (business_id,user_id,role)
+select pg_temp.fixture_id(1,b),pg_temp.fixture_id(9,u),role from (values
+  (1,1,'owner'),(2,2,'owner'),(1,3,'staff'),(2,6,'staff')
+) as m(b,u,role) on conflict do nothing;
+
+do $$
+declare r record;
+begin
+  for r in select * from (values
+    (1,1,'floodlight-five','Floodlight Five','Colombo','futsal',true,'South court','court',450000),
+    (2,2,'hillline-arcade','Hillline Arcade','Kandy','gaming',true,'Console lounge','console',90000),
+    (3,1,'fortside-futsal','Fortside Futsal','Galle','futsal',true,'Covered court','court',360000),
+    (4,2,'lagoon-lan','Lagoon LAN','Negombo','gaming',true,'PC bay','pc',70000),
+    (5,2,'palmyra-play','Palmyra Play','Jaffna','gaming',true,'Doubles room','room',120000),
+    (6,1,'lantern-practice','Lantern Practice','Colombo','futsal',false,'Training court','court',250000),
+    (7,3,'new-wave','New Wave','Kandy','gaming',true,'Console bay','console',80000),
+    (8,4,'coastal-court','Coastal Court','Galle','futsal',true,'Training court','court',200000),
+    (9,2,'pixel-lab','Pixel Lab','Jaffna','gaming',false,'Practice bay','pc',55000)
+  ) as fixture(n,b,slug,name,city,kind,pub,resource,rkind,minor) loop
+    insert into public.venues (id,business_id,slug,name,city,kind,is_published)
+      values (pg_temp.fixture_id(2,r.n),pg_temp.fixture_id(1,r.b),r.slug,r.name,r.city,r.kind,r.pub) on conflict do nothing;
+    insert into public.resources (id,business_id,venue_id,name,kind,is_listed)
+      values (pg_temp.fixture_id(3,r.n),pg_temp.fixture_id(1,r.b),pg_temp.fixture_id(2,r.n),r.resource,r.rkind,true) on conflict do nothing;
+    insert into public.opening_hours (id,business_id,venue_id,resource_id,iso_weekday,opens_at,closes_at)
+      values (pg_temp.fixture_id(4,r.n),pg_temp.fixture_id(1,r.b),pg_temp.fixture_id(2,r.n),pg_temp.fixture_id(3,r.n),1,'08:00','22:00') on conflict do nothing;
+    insert into public.price_rules (id,business_id,venue_id,resource_id,hourly_minor,valid_from,is_published)
+      values (pg_temp.fixture_id(5,r.n),pg_temp.fixture_id(1,r.b),pg_temp.fixture_id(2,r.n),pg_temp.fixture_id(3,r.n),r.minor,'2026-01-01T00:00:00Z',true) on conflict do nothing;
+  end loop;
+end $$;
+insert into public.staff_venues (business_id,venue_id,user_id,can_schedule)
+select pg_temp.fixture_id(1,b),pg_temp.fixture_id(2,v),pg_temp.fixture_id(9,u),w from (values
+  (1,6,3,true), (1,3,3,false), (2,9,6,true)
+) as a(b,v,u,w) on conflict do nothing;
+insert into public.resources (id,business_id,venue_id,name,kind,is_listed)
+values (pg_temp.fixture_id(3,10),pg_temp.fixture_id(1,1),pg_temp.fixture_id(2,1),'Maintenance court','court',false) on conflict do nothing;
+insert into public.opening_hours (id,business_id,venue_id,resource_id,iso_weekday,opens_at,closes_at)
+values (pg_temp.fixture_id(4,10),pg_temp.fixture_id(1,1),pg_temp.fixture_id(2,1),pg_temp.fixture_id(3,10),1,'08:00','18:00') on conflict do nothing;
+insert into public.price_rules (id,business_id,venue_id,resource_id,hourly_minor,valid_from,is_published)
+values (pg_temp.fixture_id(5,10),pg_temp.fixture_id(1,1),pg_temp.fixture_id(2,1),pg_temp.fixture_id(3,10),300000,'2026-01-01T00:00:00Z',true),
+  (pg_temp.fixture_id(5,11),pg_temp.fixture_id(1,1),pg_temp.fixture_id(2,1),pg_temp.fixture_id(3,1),330000,'2026-01-01T00:00:00Z',false)
+on conflict do nothing;
