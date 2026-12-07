@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "floodlight-five",
+    "name": "Floodlight Five",
+    "city": "Colombo",
+    "kind": "futsal",
+    "resource": "South court",
+    "format": "Five-a-side · Outdoor turf",
+    "hourlyMinor": 450000
+  },
+  {
+    "slug": "hillline-arcade",
+    "name": "Hillline Arcade",
+    "city": "Kandy",
+    "kind": "gaming",
+    "resource": "Console lounge",
+    "format": "Console · Two-player stations",
+    "hourlyMinor": 90000
+  },
+  {
+    "slug": "fortside-futsal",
+    "name": "Fortside Futsal",
+    "city": "Galle",
+    "kind": "futsal",
+    "resource": "Covered court",
+    "format": "Five-a-side · Covered turf",
+    "hourlyMinor": 360000
+  },
+  {
+    "slug": "lagoon-lan",
+    "name": "Lagoon LAN",
+    "city": "Negombo",
+    "kind": "gaming",
+    "resource": "PC bay",
+    "format": "PC · Team stations",
+    "hourlyMinor": 70000
+  },
+  {
+    "slug": "palmyra-play",
+    "name": "Palmyra Play",
+    "city": "Jaffna",
+    "kind": "gaming",
+    "resource": "Doubles room",
+    "format": "Console · Private room",
+    "hourlyMinor": 120000
+  }
+]
