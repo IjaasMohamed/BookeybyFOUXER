@@ -13,7 +13,9 @@
     "build": "next build",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "perf": "node scripts/performance.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.2.8",

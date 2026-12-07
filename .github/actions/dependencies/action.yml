@@ -1,0 +1,13 @@
+name: Install locked Bookey dependencies
+description: Use the project Node and pnpm versions
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7.2.0
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - shell: bash
+      run: |
+        npm install --global "$(node -p 'require("./package.json").packageManager')"
+        pnpm install --frozen-lockfile

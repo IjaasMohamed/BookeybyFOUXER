@@ -1,0 +1,125 @@
+name: Bookey
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bookey-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  quality:
+    name: Lint and typecheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/dependencies
+      - run: pnpm lint
+      - run: pnpm typecheck
+
+  unit:
+    name: Vitest
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/dependencies
+      - run: pnpm test
+
+  database:
+    name: PostgreSQL policies
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: bookey_test_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/dependencies
+      - run: pnpm test:db
+        env:
+          BOOKEY_TEST_POSTGRES_URL: postgresql://postgres:bookey_test_only@127.0.0.1:5432/postgres
+
+  build:
+    name: Production build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/dependencies
+      - run: pnpm build
+      - run: tar --exclude=.next/cache -czf /tmp/bookey-build.tgz .next
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: production-build
+          path: /tmp/bookey-build.tgz
+          retention-days: 3
+          if-no-files-found: error
+
+  browser:
+    name: Playwright and axe
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/dependencies
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: production-build
+          path: /tmp
+      - run: tar -xzf /tmp/bookey-build.tgz
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: browser-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse mobile
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/dependencies
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: production-build
+          path: /tmp
+      - run: tar -xzf /tmp/bookey-build.tgz
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm perf
+      - uses: actions/upload-artifact@v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-measurements
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+
+  required:
+    name: Bookey CI
+    needs: [quality, unit, database, build, browser, lighthouse]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require a successful result from every job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '(["quality","unit","database","build","browser","lighthouse"] | sort) == keys and all(.[]; .result == "success")' <<< "$RESULTS"
