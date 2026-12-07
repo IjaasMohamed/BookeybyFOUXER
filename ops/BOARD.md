@@ -4,7 +4,7 @@ The Tech Lead owns this board. Read the open PR before dispatching or reviewing.
 
 | Sprint | Status | Scope and exit | Evidence |
 | --- | --- | --- | --- |
-| S-01 Foundation | IN_PROGRESS | Five work orders cover the app scaffold, cloud setup, CI, design system, PostgreSQL/RLS harness and product docs. Exit on green required checks and mobile/desktop evidence. | [Draft PR #1](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1). GitHub dispatch declined because the bot could not match the environment. The Owner has the one-time cloud prompt. Developer start, implementation and CI are unverified. |
+| S-01 Foundation | BLOCKED | WO-003 needs production artwork evidence and a ready report. | Tech Lead decision: REJECT acceptance of [PR #2](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/2) head `4180663`, merged as `9f04082`. [All seven jobs passed](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/47815302755). The originals are present, but the report is PARTIAL and the captures predate the upload. |
 | S-02 Booking engine and RLS | DRAFT | Transactional holds, expiry, confirmation and atomic moves, overlapping and adjacent-range tests, cross-tenant RLS matrix. | Needs S-01 harness. |
 | S-03 Business and admin | QUEUED | Venue onboarding and approval, schedules and pricing, calendars, walk-ins, closures, staff, QR check-in, disputes and admin audit. | Needs booking RPCs. |
 | S-04 Customer app | QUEUED | Discovery with list/map, venue, available slots, hold, Mock checkout, ticket, history, cancellations, rebooking and favourites. | Five-minute Owner screen review at the end. |
@@ -18,7 +18,7 @@ The Tech Lead owns this board. Read the open PR before dispatching or reviewing.
 
 ## Delivery queue
 
-1. Check the existing S-01 PR for cloud commits or a report. The [launch comment](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1#issuecomment-7478907900) went out at 15:49 Sri Lanka time on 7 December. The [bot reply](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1#issuecomment-7478910930) requested a matching environment. The Owner has received the fallback prompt for the published BookeybyFOUXER environment. Reuse PR #1.
+1. Resume WO-003 on `sprint/S-01-artwork-closeout` from merged main. The [implementation request](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/2#issuecomment-7481348692) received an [environment error](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/2#issuecomment-7481352472). Reuse any active Developer task. Verify the loaded FOUXER image and accessible name, refresh affected captures in both themes at both widths, validate the evidence budget and correct the blocker, progress and report. Review the resulting head after CI.
 2. While S-01 runs, refine S-02's constraint, race, expiry and RLS work from the actual foundation. Check CI and report at the reviewed head.
 3. After the S-01 merge and green main CI, require the observed CI check, verify protection, then release S-02. Continue in dependency order.
 4. At S-04 collect per-screen yes/no feedback on the actual staging preview. At S-07 present the tested deployed URL and the final checklist. Keep Owner-only release gates open until expressly approved.
