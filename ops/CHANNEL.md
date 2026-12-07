@@ -28,3 +28,14 @@ The authenticated GitHub connection identified the Owner account, a public repos
 | C. Published environment | Open **BookeybyFOUXER** and use **Start a chat** or continue the existing Developer cloud chat. Point it at the same sprint branch and existing PR. Reuse ongoing work. |
 
 The Tech Lead records dispatch, acknowledgement and monitor state on the sprint board. GitHub branch heads, pull requests and CI are the shared source of truth. The original Windows sign-in workaround is unnecessary for the GitHub connection used here.
+
+## S-01 actual launch
+
+- **VERIFIED.** The [bootstrap commit](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/5c38dbc1dd3570d7da669b799ced3f46af9934f6) is on main. [Draft PR #1](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1) targets main from `sprint/S-01`. The five work orders are readable on that branch.
+- **VERIFIED.** The [channel A request](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1#issuecomment-7478907900) was posted on 7 December at 15:49 Asia/Colombo. The [GitHub Codex bot](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/1#issuecomment-7478910930) replied that it needed an environment for this repository. This response declined dispatch. The Owner's screenshot independently shows the published environment. The precise cause of the mismatch is unverified.
+- **Channel B.** Local `codex` is unavailable. **Channel C.** The Owner received the prompt below for the published environment. Open the existing Developer cloud chat or select **BookeybyFOUXER → Start a chat**. Use PR #1 once. Look for a task link or implementation commit before claiming execution.
+- **Monitoring.** The in-thread scheduler returned an error on creation and on requesting a setup card. No active 15-minute schedule could be verified. The Owner can configure the same thread once using step 10 of the [setup pack](owner/OWNER_SETUP_PACK.md). A later Tech Lead should verify the saved schedule before relying on unattended delivery.
+
+```text
+ROLE: DEVELOPER. In IjaasMohamed/BookeybyFOUXER, fetch and check out sprint/S-01 for PR #1. Read AGENTS.md and ops/PROTOCOL.md. Implement WO-001 through WO-005 in ops/sprints/S-01.md. Run the tests, mark anything unrun as NOT RUN, push your work to the same branch, and finish with ops/reports/S-01.report.md. Leave the PR unmerged.
+```
