@@ -32,4 +32,9 @@ const medians = { performance: median('performance'), lcpMs: median('lcpMs'), cl
 console.table(samples);
 console.log('Mobile medians', medians);
 await writeFile('.lighthouseci/bookey-medians.json', JSON.stringify({ samples, medians }, null, 2) + '\n');
-if (medians.performance < 0.85 || medians.lcpMs >= 2500 || medians.cls >= 0.1) process.exitCode = 1;
+const passed = medians.performance >= 0.85 && medians.lcpMs < 2500 && medians.cls < 0.1;
+if (process.env.GITHUB_ACTIONS === 'true') {
+  const metrics = `Performance ${Math.round(medians.performance * 100)}/100, LCP ${medians.lcpMs.toFixed(1)} ms, CLS ${medians.cls.toFixed(5)} (three-run medians)`;
+  console.log(`::${passed ? 'notice' : 'error'} file=lighthouserc.cjs,title=Bookey mobile performance::${metrics}`);
+}
+if (!passed) process.exitCode = 1;

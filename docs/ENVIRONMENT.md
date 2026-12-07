@@ -17,6 +17,8 @@ Run `bash scripts/cloud-setup.sh`. An absolute path to the script also works fro
 
 Two consecutive setup runs launched from outside a fresh clone installed the same lock and left `git status --porcelain` empty. Both exited 0.
 
+The manifest, error boundaries, metadata and navigation were checked against the installed Next 16.5.0 docs and types. S-01 makes no hosted Supabase, GSAP or PayHere API calls.
+
 ### Windows PowerShell
 
 1. Open the checkout with Node 24.22.3 and pnpm 11.25.0 on PATH.

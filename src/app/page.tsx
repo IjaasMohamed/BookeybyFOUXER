@@ -20,7 +20,7 @@ export default function Home() {
           <BrandLoading />
           <picture>
             <source media="(max-width: 720px)" type="image/avif" srcSet="/images/floodlight-five-mobile.avif" />
-            <img src="/images/floodlight-five.webp" width="880" height="495" fetchPriority="high"
+            <img src="/images/floodlight-five.webp" width="880" height="495" decoding="sync" fetchPriority="high"
               alt="Floodlights illuminate a five-a-side pitch beneath palms at dusk." />
           </picture>
           <figcaption><span className="feature-kicker"><i aria-hidden="true" />DEMO · Featured court</span>

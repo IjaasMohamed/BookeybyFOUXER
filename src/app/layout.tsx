@@ -7,7 +7,7 @@ import "./globals.css";
 
 const display = localFont({
   src: "../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2",
-  variable: "--display", display: "swap", weight: "700",
+  variable: "--display", display: "optional", weight: "700",
 });
 const sans = localFont({
   src: [
