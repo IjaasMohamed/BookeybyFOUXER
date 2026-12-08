@@ -1,6 +1,6 @@
 # S-03 progress
 
-- WO-010 implements issued accounts, a one-time handover, forced password change and the singleton grant. Tests use synthetic identities.
-- Next · WO-011 lifecycle, audit and reconciliation. Hosted Auth and migration access are pending.
+- Done · WO-010 issued accounts and forced change. WO-011 adds atomic lifecycle, durable Auth reconciliation, oversight and disputes.
+- Next · WO-012 venue, price and availability setup. Hosted execution awaits staging access.
 - Resume · `git fetch origin sprint/S-03 && git switch sprint/S-03 && git merge --ff-only FETCH_HEAD`.
-- Verify · `node --test tests/db/portal-accounts.test.mjs && pnpm lint && pnpm typecheck`.
+- Verify · `pnpm test:db && pnpm build && node --test tests/integration/portal-browser.test.mjs`.

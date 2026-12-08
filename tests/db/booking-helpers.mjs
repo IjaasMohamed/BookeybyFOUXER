@@ -26,6 +26,6 @@ export async function installClock(admin) {
   await admin.query('insert into bookey_test_meta.clock values($1)',[baseline]);
 }
 export async function resetBookings(admin) {
-  await admin.query('truncate bookey_private.booking_operations,bookey_private.reservations');
+  await admin.query('truncate bookey_ops.disputes,bookey_private.booking_operations,bookey_private.reservations');
   await admin.query('update bookey_test_meta.clock set at=$1',[baseline]);
 }

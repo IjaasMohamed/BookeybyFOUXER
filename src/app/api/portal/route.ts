@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { ZodError } from "zod";
+import { lifecycle } from "@/lib/portal/lifecycle";
+import { z,ZodError } from "zod";
 import { changePassword, issue } from "@/lib/portal/accounts";
 import { authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
 const cookie = "bookey_portal";
@@ -32,7 +33,13 @@ export async function POST(request:Request) {
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
+    if (input.action==="dispute" && ["admin","business"].includes(access)) {
+      const v=z.object({booking:z.uuid(),reason:z.string().trim().min(1).max(500),caseId:z.uuid().optional()}).parse(input);
+      await transaction(actor,db=>db.query("select bookey_ops.dispute($1,$2,$3)",[v.booking,v.reason,v.caseId??null]));return reply({saved:true});
+    }
     if (access==="admin") {
+      if (input.action==="lifecycle" || input.action==="sync") return reply(await lifecycle(actor,input));
+      if (input.action==="oversight") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.oversight() as data")).rows[0].data));
       if (input.action==="register" || input.action==="issue") return reply(await issue(actor,input));
       if (input.action==="businesses") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.admin_businesses() as list")).rows[0].list));
     }

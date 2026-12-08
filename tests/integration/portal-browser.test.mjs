@@ -17,15 +17,15 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
     const context=await browser.newContext();
     const page=await context.newPage();page.setDefaultTimeout(10000);
     const button=name=>page.getByRole('button',{name,exact:true});
-    async function capture(name){
+    async function capture(name,screen=page){
       for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]){
-        await page.setViewportSize({width,height});
-        const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+        await screen.setViewportSize({width,height});
+        const audit=await new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(v=>v.id),[],name+' '+layout);
-        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' fits viewport');
+        assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' fits viewport');
         if(process.env.BOOKEY_PORTAL_CAPTURE){
           const dir=process.env.BOOKEY_PORTAL_CAPTURE;await mkdir(dir,{recursive:true});
-          await page.screenshot({path:dir+'/'+layout+'-'+name+'.jpg',quality:54,mask:[page.locator('[data-sensitive],.handover dd,input[type=password],input[type=email]')]});
+          await screen.screenshot({path:dir+'/'+layout+'-'+name+'.jpg',quality:54,mask:[screen.locator('[data-sensitive],.handover dd,input[type=password],input[type=email]')]});
         }
       }
     }
@@ -55,6 +55,18 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByLabel('Temporary password',{exact:true}).fill(temporary);await page.getByLabel('New password',{exact:false}).fill(newPassword);
       await button('Save new password').click();await expect(button('Sign in')).toBeVisible();
       await page.goto(url+'/business');await login(fields.email,newPassword);await expect(page.getByRole('heading',{name:'My venues'})).toBeVisible();
+      const tenantSession=await context.storageState();
+      await button('Sign out').click();await page.goto(url+'/admin');await login(auth.email,auth.password);
+      const businessId=(await f.admin.query('select business_id from bookey_ops.accounts where email=$1',[fields.email])).rows[0].business_id;
+      await page.getByLabel('Business',{exact:true}).selectOption(businessId);
+      await page.getByLabel('Status',{exact:true}).selectOption('suspended');await page.getByLabel('Reason',{exact:true}).fill('Demo lifecycle review');
+      auth.server.failUpdateOnce=true;
+      await button('Update status').click();await expect(button('Retry Auth sync')).toBeVisible();
+      await button('Retry Auth sync').click();await expect(button('Retry Auth sync')).toHaveCount(0);
+      const prior=await browser.newContext({storageState:tenantSession});const stale=await prior.newPage();await stale.goto(url+'/business');
+      await expect(stale.getByRole('heading',{name:'Account access unavailable'})).toBeVisible();await capture('inactive',stale);await prior.close();
+      await page.getByLabel('Status',{exact:true}).selectOption('active');await button('Update status').click();
+      await expect(page.getByText(/suspended -> active/)).toBeVisible();
       t.diagnostic('MockAuth interrupted issuance recovered; one-time card, forced change and authenticated workspace passed');
     } finally {await browser.close();}
   },auth.bindings));

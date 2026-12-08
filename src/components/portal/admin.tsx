@@ -4,6 +4,7 @@ import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
 import { company,whatsappLink } from "@/config/company";
 import { Field,Form,portal,type Business } from "./forms";
+import { Oversight } from "./oversight";
 type Card={email:string;password:string};
 export function Admin({fail}:{fail:(s:string)=>void}) {
   const [rows,setRows]=useState<Business[]>([]);
@@ -22,6 +23,7 @@ export function Admin({fail}:{fail:(s:string)=>void}) {
     {rows.map(b=><article key={b.id}><strong>{b.demo?"DEMO · ":""}{b.name}</strong><p>{b.status.replace("_"," ")} · {b.phase??"No issued account"}</p>
       {b.phase && <button onClick={async()=>{try{setCard(await portal<Card>("issue",{business:b.id,operation:b.pending??crypto.randomUUID()}));await refresh();}catch(e){fail((e as Error).message);}}}>{b.pending?"Retry issuance":"Reissue credentials"}</button>}
     </article>)}</section>
+    <Oversight rows={rows} refresh={refresh} fail={fail}/>
     <section><h2>Register a business</h2><Form fail={fail} button="Issue credentials" submit={async f=>{
       try{setCard(await portal<Card>("register",{business:crypto.randomUUID(),operation:crypto.randomUUID(),fields:{...f,demo:f.demo==="on"}}));}
       finally{await refresh();}
