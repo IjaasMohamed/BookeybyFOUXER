@@ -156,3 +156,28 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 @media (prefers-reduced-motion: reduce) {
   .press-feedback { transform: none !important; }
 }
+.portal { max-width: 56rem; padding-block: 2.2rem 4rem; }
+.portal header, .portal article { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+.portal h1, .portal h2 { font-family: var(--display), sans-serif; line-height: 1.12; }
+.portal h1 { font-size: clamp(2.2rem,6vw,3.8rem); }
+.portal h2 { font-size: 1.8rem; margin-bottom: 1rem; }
+.portal section { border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1rem,3vw,2rem); margin-block: 1rem; background: var(--surface); }
+.portal fieldset { border: 0; padding: 0; display: grid; gap: .85rem; max-width: 38rem; }
+.portal label { display: grid; gap: .25rem; }
+.portal input:not([type=checkbox]), .portal select, .portal textarea { width: 100%; border: 1px solid var(--line); background: var(--canvas); color: var(--ink); border-radius: .35rem; padding: .65rem; }
+.portal button { border: 1px solid var(--line); border-radius: .4rem; padding: .65rem 1rem; cursor: pointer; background: var(--raised); color: var(--ink); }
+.portal button[type=submit] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.portal article { padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.portal a { color: var(--accent-text); text-decoration: underline; }
+.portal dd { overflow-wrap: anywhere; }
+.portal [role=status]:empty { display:none; }
+@media print { body:has(.handover) :is(.masthead,.site-footer,.skip,.portal>header,.portal button,.handover>a) { display:none; } }
+.portal details { margin-block: .65rem; }
+.portal summary { cursor:pointer; padding-block:.45rem; font-weight:600; }
+.portal h3 { font-weight:600; margin-top:1rem; }
+.desk :is(summary,code,.desk-week) { overflow-wrap:anywhere; }
+.desk-views { display:flex; gap:.3rem; flex-wrap:wrap; margin-block:.8rem; }
+.desk-views [aria-pressed=true] { background:var(--accent); color:var(--on-accent); }
+.desk-week { display:grid; gap:.45rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.desk-week>div { border-block-start:1px solid var(--line); }
+.portal a[target="_blank"] { display: inline-flex; align-items: center; min-height: 2.75rem; }

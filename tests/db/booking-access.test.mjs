@@ -108,8 +108,8 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
       await admin.query("update public.businesses set status='suspended' where id=$1",[id(1,1)]);
       assert.equal((await db.query('select * from public.bookey_my_bookings()')).rowCount,0);
       assert.equal((await db.query("select * from public.bookey_occupancy($1,'2030-01-07')",[own.resource])).rowCount,0);
-      await assert.rejects(manual(db,own.resource),{code:'BK404'});
-      await assert.rejects(manual(db,own.resource,manualKey),{code:'BK404'});
+      await assert.rejects(manual(db,own.resource),{code:'BK403'});
+      await assert.rejects(manual(db,own.resource,manualKey),{code:'BK403'});
       await assert.rejects(hold(admin,holdArgs()),{code:'BK404'});
       await as(actors.customer,async db=>assert.equal((await db.query('select state from public.bookey_my_bookings()')).rows[0].state,'confirmed'));
       await admin.query('grant bookey_writer to '+login);

@@ -75,3 +75,18 @@ if __name__ == "__main__":
     print(f"Evidence size {size:,} / 2,000,000 bytes")
     if size > 2_000_000:
         raise ValueError("Evidence exceeds the sprint budget")
+
+    portal_screens = ("admin-login", "administration", "business-registration", "handover",
+                      "business-login", "forced-change", "expired", "inactive", "venue-setup",
+                      "calendar-day", "calendar-week", "calendar-list")
+    portal_dir = EVIDENCE.parent / "S-03"
+    for layout, expected in [("mobile", (360, 800)), ("desktop", (1440, 1000))]:
+        for screen_id in portal_screens:
+            screen = portal_dir / f"{layout}-{screen_id}.jpg"
+            if jpeg_size(screen) != expected:
+                raise ValueError(f"Unexpected dimensions for {screen.name}")
+    portal_size = sum(f.stat().st_size for f in portal_dir.rglob("*") if f.is_file())
+    total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
+    print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} / 2,000,000 bytes")
+    if total > 2_000_000:
+        raise ValueError("Combined sprint evidence exceeds budget")

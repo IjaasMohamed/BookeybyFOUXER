@@ -1,7 +1,7 @@
-# S-02 progress
+# S-03 progress
 
-- Done · WO-006–009 implemented on PR #7. [Sprint report](../ops/reports/S-02.report.md).
-- Verified · Implementation `dda931d` passed all seven hosted jobs. Local results: 409 PostgreSQL checks, 8 HTTP checks, 21 unit tests and 30 browser tests. Both twelve-way races had one winner, including three additional reruns.
-- Next · Tech Lead reviews the report-carrying PR head. Hosted Bookey connectivity, Auth, cron and Realtime are NOT RUN; customer-facing deployment awaits the Owner.
-- Resume · `git fetch origin sprint/S-02 && git switch sprint/S-02 && git merge --ff-only origin/sprint/S-02`.
-- Verify · `pnpm test:db`; use the commands in [AGENTS.md](../AGENTS.md#commands) for the full suite.
+- Done · WO-010–013 implemented at `488f791`. [S-03 sprint report](../ops/reports/S-03.report.md).
+- Hosted · Existing Bookey migrations, real Auth, Storage, cron and Realtime are NOT RUN. [Access blocker](../ops/reports/S-03.blocker.md).
+- Next · Tech Lead review on PR #8 and hosted verification when bindings are available. Publication awaits Owner approval.
+- Resume · `git fetch origin sprint/S-03 && git switch sprint/S-03 && git merge --ff-only FETCH_HEAD`.
+- Verify · `node scripts/hosted-preflight.mjs` then follow [hosted verification](HOSTED_VERIFICATION.md).
