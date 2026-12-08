@@ -13,7 +13,7 @@ export default function Home() {
         <div className="hero-copy">
           <p className="eyebrow"><MapPin size={15} aria-hidden="true" />Sri Lanka</p>
           <h1 id="hero-title">Find your<br /><em>next game.</em></h1>
-          <p className="intro">Discover futsal courts and gaming lounges from Colombo to Jaffna. Explore five places to play across Sri Lanka.</p>
+          <p className="intro">Search by city and sport to find a place to play.</p>
           <PressFeedback><a href="#venues" className={buttonVariants()}>Explore venues <ArrowDownRight size={18} aria-hidden="true" /></a></PressFeedback>
         </div>
         <figure className="feature">

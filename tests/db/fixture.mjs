@@ -6,7 +6,7 @@ import { withLocalPostgres } from '../../scripts/local-postgres.mjs';
 const migrations = new URL('../../supabase/migrations/', import.meta.url);
 const seed = new URL('./demo-seed.sql', import.meta.url);
 
-export async function migrateAndSeed(client, { seedDemo = true } = {}) {
+export async function migrateAndSeed(client, { seedDemo = true, through } = {}) {
   const applied = [];
   await client.query('begin');
   try {
@@ -15,6 +15,7 @@ export async function migrateAndSeed(client, { seedDemo = true } = {}) {
       revoke all on schema bookey_test_meta from public;
       create table if not exists bookey_test_meta.migrations (name text primary key, checksum text not null)`);
     for (const name of (await readdir(migrations)).filter(file => file.endsWith('.sql')).sort()) {
+      if (through && name.slice(0, 14) > through) break;
       const sql = await readFile(new URL(name, migrations), 'utf8');
       const checksum = createHash('sha256').update(sql).digest('hex');
       const previous = await client.query('select checksum from bookey_test_meta.migrations where name=$1', [name]);

@@ -47,7 +47,7 @@ test("landing exposes approved company data, DEMO labels and original brand asse
   const footer = page.getByRole("contentinfo");
   await expect(footer.locator('a[href="' + company.tel + '"]')).toContainText(company.phone);
   await expect(footer.locator('a[href="' + company.mailto + '"]')).toContainText(company.email);
-  await expect(page.getByText(/DEMO · Fictional venues/)).toBeVisible();
+  await expect(page.getByText("DEMO · Featured court")).toBeVisible();
   await expect(page.locator('meta[name="publisher"]')).toHaveAttribute("content", company.name);
   expect(await page.locator(".image-loading").evaluate(el => getComputedStyle(el).backgroundImage)).toContain("/brand/bookey-emblem.svg");
   const manifest = await (await request.get("/manifest.webmanifest")).json();

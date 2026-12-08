@@ -9,7 +9,7 @@ const toggle=z.enum(["on","off"]).default("off").transform(s=>s==="on");
 const choices={
   venue:z.strictObject({name:text,slug:z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(120),kind:z.enum(["gaming","futsal"]),
     city:text,rules:z.string().max(2000),published:toggle,approval:toggle,slot:int(5,240),min:int(1,48),max:int(1,48),buffer:int(0,180)}),
-  resource:z.strictObject({name:text,kind:z.enum(["court","pc","console","room"]),capacity:int(1,10000),listed:toggle}),
+  resource:z.strictObject({name:text,kind:z.enum(["court","pc","console","room"]),capacity:int(1,10000),listed:toggle,sportId:z.string().max(64).optional()}),
   staff:z.strictObject({user:z.uuid(),schedule:toggle}),
   hours:z.strictObject({day:int(1,7),opens:clock,closes:until,closed:toggle}),
   price:z.strictObject({hourly:int(1,2147483647),category:z.enum(["base","peak","off_peak","weekend","holiday"]),from:clock,until,

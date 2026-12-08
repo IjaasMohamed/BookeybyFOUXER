@@ -5,20 +5,21 @@ import path from "node:path";
 import { company } from "../../src/config/company";
 import { expectFooterArtwork, themes } from "./artwork";
 
-test("serves discovery and filters the sample venues", async ({ page }) => {
+test("guest can share a destination and sport and change either filter", async ({ page }) => {
   expect((await page.goto("/"))?.status()).toBe(200);
   await expect(page).toHaveTitle(company.brandName);
-  await page.getByRole("link", { name: "Explore venues" }).click();
-  await expect(page).toHaveURL(/#venues$/);
-  const cards = page.locator(".venue-card:visible");
-  await expect(cards).toHaveCount(5);
-  await page.getByRole("radio", { name: "Gaming" }).check();
-  await expect(cards).toHaveCount(3);
-  await page.getByText("Hillline Arcade").click();
-  await expect(page.getByText("LKR 900 / hour")).toBeVisible();
-  await page.getByRole("radio", { name: "Futsal" }).check();
-  await expect(cards).toHaveCount(2);
-  await expect(page.getByText("Hillline Arcade")).toBeHidden();
+  await page.getByRole("link", { name: "Explore demo inventory" }).click();
+  await expect(page.getByText("South court · Futsal")).toBeVisible();
+  await page.getByText("Sample rate and format").click();
+  await expect(page.getByText("LKR 4,500 / hour")).toBeVisible();
+  await page.getByLabel("Destination").fill("Galle");
+  await page.getByRole("button", { name: "Search units" }).click();
+  await expect(page).toHaveURL(/destination=Galle&sport=futsal/);
+  await page.reload();
+  await expect(page.getByText("Covered court · Futsal")).toBeVisible();
+  await page.getByRole("combobox", {name:"Sport",exact:true}).selectOption("snooker");
+  await page.getByRole("button", { name: "Search units" }).click();
+  await expect(page.getByRole("status").filter({hasText:"No matching units"})).toBeVisible();
 });
 
 for (const theme of themes) {
@@ -40,7 +41,47 @@ for (const theme of themes) {
   });
 }
 
-test("keyboard focus reaches the content and venue disclosure", async ({ page }) => {
+for (const theme of themes) {
+  test(theme + " search results support reduced motion, fit the viewport and pass axe", async ({page}, info) => {
+    const errors: string[] = [];
+    page.on("pageerror", e => errors.push(e.message));
+    page.on("console", message => { if(message.type() === "error") errors.push(message.text()); });
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.goto("/search?source=demo&destination=Colombo&sport=futsal");
+    await expectFooterArtwork(page, theme);
+    await expect(page.getByRole("heading",{name:"1 matching unit"})).toBeVisible();
+    await expect(page.getByText("South court · Futsal")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+    const audit = await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]).analyze();
+    expect(audit.violations).toEqual([]);
+    expect(errors).toEqual([]);
+    const dir = process.env.BOOKEY_DISCOVERY_CAPTURE;
+    if(dir) {
+      await mkdir(dir,{recursive:true});
+      await page.screenshot({path:path.join(dir,info.project.name+"-search-"+theme+".png")});
+    }
+  });
+}
+
+test("a pending search announces loading before navigation finishes", async ({page}) => {
+  await page.goto("/search?source=demo&sport=futsal");
+  // Hold the document in place so the outgoing page's live region can be inspected.
+  await page.getByRole("search").evaluate(form => form.addEventListener("submit", e => e.preventDefault(), {once:true}));
+  await page.getByLabel("Destination").fill("Galle");
+  await page.getByRole("button", {name:"Search units"}).click();
+  await expect(page.getByRole("status").filter({hasText:"Searching inventory…"})).toBeVisible();
+  await page.getByRole("button", {name:"Search units"}).click();
+  await expect(page.getByText("Covered court · Futsal")).toBeVisible();
+});
+
+test("unavailable inventory is distinguishable from an invalid filter", async ({page}) => {
+  await page.goto("/search?destination=Kandy&sport=unknown");
+  await expect(page.getByText(/Check your search/)).toBeVisible();
+  await page.goto("/search?destination=Kandy&sport=snooker");
+  await expect(page.getByText(/Live inventory is unavailable/)).toBeVisible();
+});
+
+test("keyboard focus reaches the content and search controls", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
@@ -51,10 +92,12 @@ test("keyboard focus reaches the content and venue disclosure", async ({ page })
   await page.getByRole("link", { name: "Explore venues" }).focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("radio", { name: "All venues" })).toBeFocused();
+  await expect(page.getByLabel("Destination")).toBeFocused();
   await page.keyboard.press("Tab");
-  await page.keyboard.press("Enter");
-  await expect(page.getByText("South court")).toBeVisible();
+  await expect(page.getByRole("combobox", {name:"Sport",exact:true})).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", {name:"Search units"})).toBeFocused();
+
 });
 
 test("reduced motion keeps the primary route immediately usable", async ({ page }) => {
@@ -63,16 +106,17 @@ test("reduced motion keeps the primary route immediately usable", async ({ page 
   const explore = page.getByRole("link", { name: "Explore venues" });
   await expect(explore).toBeVisible();
   await explore.click();
-  await expect(page.getByRole("heading", { name: "Venue directory" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Find a place to play" })).toBeInViewport();
   expect(await explore.locator("..").evaluate(el => getComputedStyle(el).transform)).toBe("none");
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-  test("reads the SSR directory and opens native details", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: "Explore venues" }).click();
-    await page.getByText("Floodlight Five", { exact: true }).last().click();
-    await expect(page.getByText("South court")).toBeVisible();
+  test("renders the filtered units and submits the search with no scripts", async ({ page }) => {
+    await page.goto("/search?source=demo&destination=Colombo&sport=futsal");
+    await expect(page.getByText("South court · Futsal")).toBeVisible();
+    await page.getByLabel("Destination").fill("Galle");
+    await page.getByRole("button", {name:"Search units"}).click();
+    await expect(page.getByText("Covered court · Futsal")).toBeVisible();
   });
 });

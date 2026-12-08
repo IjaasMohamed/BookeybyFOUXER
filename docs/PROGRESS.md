@@ -1,7 +1,8 @@
-# S-03 progress
+# S-04 progress
 
-- Done · WO-010–013 implemented at `488f791`. [S-03 sprint report](../ops/reports/S-03.report.md).
-- Hosted · Existing Bookey migrations, real Auth, Storage, cron and Realtime are NOT RUN. [Access blocker](../ops/reports/S-03.blocker.md).
-- Next · Tech Lead review on PR #8 and hosted verification when bindings are available. Publication awaits Owner approval.
-- Resume · `git fetch origin sprint/S-03 && git switch sprint/S-03 && git merge --ff-only FETCH_HEAD`.
-- Verify · `node scripts/hosted-preflight.mjs` then follow [hosted verification](HOSTED_VERIFICATION.md).
+- Done · V2 Work Order 1 adds ten sports, owner assignment, public destination/sport search and a synthetic preview path.
+- Evidence · PostgreSQL clean install and populated upgrade, RLS, booking regressions, owner-to-guest browser journey and theme captures. [Sprint report](../ops/reports/S-04.report.md).
+- Review · Existing draft PR #11. After review, verify hosted history before applying migration `20261208001500`. Publication awaits Owner approval.
+- Hosted · Phase 0 records the enabled Auth hook. Real token issuance/refresh, Storage and Broadcast transport remain outstanding.
+- Resume · `git fetch origin sprint/S-04 && git switch sprint/S-04 && git merge --ff-only FETCH_HEAD`
+- Verify · `pnpm test:db && pnpm build && node --test tests/integration/portal-browser.test.mjs && pnpm e2e`

@@ -2,8 +2,9 @@
 import {useEffect,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
 import {Choice,Field,Form,portal,type Values} from "./forms";
+import sports from "@/data/sports.json";
 import {Calendar} from "./calendar";
-export type Resource={id:string;name:string;kind:string;capacity:number;listed:boolean;hours:{day:number;opens:string;closes:string}[];
+export type Resource={id:string;name:string;kind:string;sportId:string|null;capacity:number;listed:boolean;hours:{day:number;opens:string;closes:string}[];
   prices:{category:string;hourly:number;start:string;end:string|null}[]};
 export type Venue={id:string;name:string;city:string;kind:string;slug:string;rules:string;published:boolean;approval:boolean;
   slot:number;min:number;max:number;buffer:number;canSchedule:boolean;resources:Resource[]};
@@ -55,6 +56,8 @@ export function Venues({fail}:{fail:Fail}){
     <label>Resource<select aria-label="Selected resource" value={resource?.id??"new"} onChange={e=>setResource(e.target.value)}>{venue.resources.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}{owner&&<option value="new">New resource</option>}</select></label>
     {owner&&<details key={resource?.id??"new-resource"} open={!resource}><summary>Resource setup</summary><Form fail={fail} button="Save resource" submit={f=>save("resource",f)}><Field name="name" label="Resource name" defaultValue={resource?.name}/>
       <Choice name="kind" label="Resource type" options={["court","pc","console","room"]} value={resource?.kind}/><Field name="capacity" label="Player capacity" type="number" defaultValue={String(resource?.capacity??1)}/>
+      <label>Sport<select name="sportId" defaultValue={resource?.sportId??""}><option value="">Sport not specified</option>
+        {Object.entries(sports).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <Flag name="listed" label="List resource" value={resource?.listed}/></Form></details>}
     {resource&&<><h3>Published schedule</h3>{resource.hours.map(h=><p key={h.day+h.opens}>{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][h.day-1]} · {h.opens}–{h.closes}</p>)}
     {resource.prices.map((p,i)=><p key={i}>{p.category} · LKR {(p.hourly/100).toFixed(2)} / hour</p>)}

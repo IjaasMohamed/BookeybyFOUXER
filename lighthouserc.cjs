@@ -1,7 +1,7 @@
 module.exports = {
   ci: {
     collect: {
-      url: ['http://127.0.0.1:3102/'],
+      url: ['http://127.0.0.1:3102/', 'http://127.0.0.1:3102/search?source=demo&destination=Colombo&sport=futsal'],
       startServerCommand: 'pnpm start --hostname 127.0.0.1 --port 3102',
       startServerReadyPattern: 'Ready in',
       numberOfRuns: 3,

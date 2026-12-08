@@ -61,7 +61,7 @@ export async function POST(request:Request) {
     const code=(error as {code?:string}).code;
     if (code==="BK403" || code==="42501") return reply({error:"Access denied"},403);
     if (["P0002","23505","BK409","23P01"].includes(code??"")) return reply({error:"The record changed or already exists. Refresh and retry."},409);
-    if (code?.startsWith("22") || code==="23514" || code==="BK422" || code==="BK400") return reply({error:"Check the submitted values"},422);
+    if (code?.startsWith("22") || (code==="23514" || code==="23503") || code==="BK422" || code==="BK400") return reply({error:"Check the submitted values"},422);
     return reply({error:"Service unavailable. Retry or contact support."},503);
   }
 }
