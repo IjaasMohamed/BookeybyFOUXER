@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
+import { setup } from "@/lib/portal/settings";
+import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
 import { z,ZodError } from "zod";
 import { changePassword, issue } from "@/lib/portal/accounts";
@@ -8,10 +11,7 @@ const cookie = "bookey_portal";
 function reply(data:unknown,status=200) {return NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});}
 export async function POST(request:Request) {
   try {
-    const host=request.headers.get("host")??"";
-    const loopback=/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
-    const origin=process.env.BOOKEY_PORTAL_ORIGIN??((loopback?"http://":"https://")+host);
-    if (request.headers.get("origin")!==origin || !request.headers.get("content-type")?.startsWith("application/json"))
+    if (!sameOrigin(request) || !request.headers.get("content-type")?.startsWith("application/json"))
       throw new PortalError(403,"Same-origin request required");
     const input=await request.json();
     if (input.action==="logout") {
@@ -24,7 +24,7 @@ export async function POST(request:Request) {
       const access=await state(await identify(token));
       const res=reply({state:access});
       if (["business","admin","change"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
-        secure:origin.startsWith("https://"),path:"/",maxAge:data.session.expires_in});
+        secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
     const actor=await identify((await cookies()).get(cookie)?.value);
@@ -37,8 +37,14 @@ export async function POST(request:Request) {
       const v=z.object({booking:z.uuid(),reason:z.string().trim().min(1).max(500),caseId:z.uuid().optional()}).parse(input);
       await transaction(actor,db=>db.query("select bookey_ops.dispute($1,$2,$3)",[v.booking,v.reason,v.caseId??null]));return reply({saved:true});
     }
+    if (input.action==="media" && ["admin","business"].includes(access)) return reply(await mediaList(actor,input));
+    if (access==="business") {
+      if (input.action==="setup") return reply(await setup(actor,input));
+      if (input.action==="workspace") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.workspace() as data")).rows[0].data));
+    }
     if (access==="admin") {
       if (input.action==="lifecycle" || input.action==="sync") return reply(await lifecycle(actor,input));
+      if (input.action==="reviewVenues") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.review_venues() as data")).rows[0].data));
       if (input.action==="oversight") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.oversight() as data")).rows[0].data));
       if (input.action==="register" || input.action==="issue") return reply(await issue(actor,input));
       if (input.action==="businesses") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.admin_businesses() as list")).rows[0].list));

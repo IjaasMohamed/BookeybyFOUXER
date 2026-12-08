@@ -55,6 +55,17 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByLabel('Temporary password',{exact:true}).fill(temporary);await page.getByLabel('New password',{exact:false}).fill(newPassword);
       await button('Save new password').click();await expect(button('Sign in')).toBeVisible();
       await page.goto(url+'/business');await login(fields.email,newPassword);await expect(page.getByRole('heading',{name:'My venues'})).toBeVisible();
+      await page.getByLabel('Venue name',{exact:true}).fill('DEMO Studio');
+      await page.getByLabel('Public slug').fill('demo-studio');await page.getByLabel('City',{exact:true}).fill('Kandy');
+      await page.getByLabel('Publish venue').check();await button('Save venue').click();
+      await page.getByLabel('Resource name',{exact:true}).fill('DEMO Room');
+      await page.getByLabel('Player capacity').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
+      await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();await capture('venue-setup');
+      await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday (Monday = 1)').fill('2');
+      await button('Save hours').click();await expect(page.getByText(/Tue · 08:00:00/)).toBeVisible();
+      await page.getByText('Venue media and registration',{exact:true}).click();
+      await page.locator('input[type=file]').setInputFiles({name:'demo.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+      await button('Upload file').click();await expect(page.getByRole('status')).toHaveText('Unsupported file format');
       const tenantSession=await context.storageState();
       await button('Sign out').click();await page.goto(url+'/admin');await login(auth.email,auth.password);
       const businessId=(await f.admin.query('select business_id from bookey_ops.accounts where email=$1',[fields.email])).rows[0].business_id;

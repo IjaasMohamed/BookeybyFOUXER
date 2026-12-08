@@ -3,6 +3,7 @@ import { useEffect,useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
 import { company } from "@/config/company";
+import { Venues } from "./venues";
 import { Admin } from "./admin";
 import { Form,Field,portal } from "./forms";
 type Session={state:string};
@@ -27,7 +28,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     <Field name="password" label="Temporary password" type="password" autoComplete="current-password"/>
     <Field name="next" label="New password (14 or more characters)" type="password" autoComplete="new-password"/></Form></section>}
     {state==="admin" && area==="admin" && <Admin fail={setMessage}/>}
-    {state==="business" && area==="business" && <section><h2>My venues</h2></section>}
+    {state==="business" && area==="business" && <Venues fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(state==="admin"&&area==="business"))&&<p>Open your <a href={state==="admin"?"/admin":"/business"}>assigned workspace</a>.</p>}
     {["expired","inactive","denied"].includes(state)&&<section><FouxerLogo/><h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setState("login")}>Return to sign in</button></section>}
   </main>;
