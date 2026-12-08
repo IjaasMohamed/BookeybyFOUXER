@@ -1,3 +1,4 @@
+import {assertSubscriptionOutcome} from './hosted-channel-check.ts';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createClient} from '@supabase/supabase-js';
@@ -26,7 +27,7 @@ async function main(){
     for(const alias of ['A','B']){
       const email=process.env['BOOKEY_DEMO_'+alias+'_EMAIL'];
       // Verify demo provenance before submitting any password.
-      const found=await db.query(`select a.user_id,v.id as venue,r.id as resource from bookey_ops.accounts a
+      const found=await db.query(`select a.user_id,a.business_id,v.id as venue,r.id as resource from bookey_ops.accounts a
         join public.businesses b on b.id=a.business_id join public.business_members m on m.business_id=b.id and m.user_id=a.user_id
         join public.venues v on v.business_id=b.id join public.resources r on r.venue_id=v.id
         where a.email=lower($1) and a.phase='ready' and b.status='active' and b.approval='approved'
@@ -43,20 +44,23 @@ async function main(){
       sessions.push({...found.rows[0],client});
     }
     const [a,b]=sessions;
-    if(a.user_id===b.user_id||a.venue===b.venue)throw Error();
+    if(a.user_id===b.user_id||a.venue===b.venue||a.business_id===b.business_id)throw Error();
     console.log('Hosted Auth verified for two distinct synthetic owners');
     step='private Broadcast';
     const event='bookey-smoke-'+randomUUID(),received=[];
-    function listen(client,venue,label,allowDenial=false){
+    function listen(client,venue,label,expectDenial=false){
       return new Promise((resolve,reject)=>{
         const timer=setTimeout(()=>reject(Error()),12000);
         const done=(fn,value)=>{clearTimeout(timer);fn(value);};
         client.channel('bookey:venue:'+venue,{config:{private:true}})
           .on('broadcast',{event},m=>received.push([label,m.payload?.resource]))
           .subscribe((status,error)=>{
-            if(status==='SUBSCRIBED')done(resolve,true);
-            else if(status==='CHANNEL_ERROR'&&allowDenial&&/authoriz|permission|private/i.test(error?.message??''))done(resolve,false);
-            else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')done(reject,Error());
+            try {
+              assertSubscriptionOutcome(status,error?.message,expectDenial);
+              done(resolve);
+            } catch (cause) {
+              done(reject,cause);
+            }
           });
       });
     }
