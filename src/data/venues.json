@@ -5,6 +5,7 @@
     "name": "Floodlight Five",
     "city": "Colombo",
     "kind": "futsal",
+    "sport_id": "futsal",
     "resource": "South court",
     "format": "Five-a-side \u00b7 Outdoor turf",
     "hourlyMinor": 450000
@@ -15,6 +16,7 @@
     "name": "Hillline Arcade",
     "city": "Kandy",
     "kind": "gaming",
+    "sport_id": null,
     "resource": "Console lounge",
     "format": "Console \u00b7 Two-player stations",
     "hourlyMinor": 90000
@@ -25,6 +27,7 @@
     "name": "Fortside Futsal",
     "city": "Galle",
     "kind": "futsal",
+    "sport_id": "futsal",
     "resource": "Covered court",
     "format": "Five-a-side \u00b7 Covered turf",
     "hourlyMinor": 360000
@@ -35,6 +38,7 @@
     "name": "Lagoon LAN",
     "city": "Negombo",
     "kind": "gaming",
+    "sport_id": null,
     "resource": "PC bay",
     "format": "PC \u00b7 Team stations",
     "hourlyMinor": 70000
@@ -45,6 +49,7 @@
     "name": "Palmyra Play",
     "city": "Jaffna",
     "kind": "gaming",
+    "sport_id": null,
     "resource": "Doubles room",
     "format": "Console \u00b7 Private room",
     "hourlyMinor": 120000

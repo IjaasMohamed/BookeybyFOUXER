@@ -12,7 +12,7 @@ export async function inspect(db,expected){
   try{
     const {rows:[state]}=await db.query(`select
       (select count(*)::int from pg_class c join pg_namespace n on n.oid=c.relnamespace
-        where n.nspname in ('bookey_ops','bookey_private') and c.relkind in ('r','p')
+        where n.nspname in ('bookey_ops','bookey_private','bookey_catalog') and c.relkind in ('r','p')
         or n.nspname='public' and c.relkind in ('r','p') and c.relname in
         ('platform_admins','businesses','business_members','venues','resources','price_rules','opening_hours','staff_venues')) tables,
       to_regclass('supabase_migrations.schema_migrations') is not null history,

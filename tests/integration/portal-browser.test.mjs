@@ -68,8 +68,40 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByLabel('Public slug').fill('demo-studio');await page.getByLabel('City',{exact:true}).fill('Kandy');
       await page.getByLabel('Publish venue').check();await button('Save venue').click();
       await page.getByLabel('Resource name',{exact:true}).fill('DEMO Room');
+      const errors=[];
+      const consoleError=message=>{if(message.type()==='error')errors.push(message.text());};
+      const pageError=error=>errors.push(error.message);
+      page.on('console',consoleError);page.on('pageerror',pageError);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.getByRole('combobox',{name:'Sport',exact:true}).focus();
+      await page.keyboard.press('s');await page.keyboard.press('Enter');
+      await expect(page.getByRole('combobox',{name:'Sport',exact:true})).toHaveValue('snooker');
       await page.getByLabel('Player capacity').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
       await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();const profile=page.getByText('Venue profile and booking rules',{exact:true});await profile.click();await capture('venue-setup',page,profile);await profile.click();
+      const setup = page.getByText('Resource setup',{exact:true});
+      await setup.click();
+      await expect(page.getByRole('combobox',{name:'Sport',exact:true})).toHaveValue('snooker');
+      for (const theme of ['dark','light']) {
+        await page.getByRole('checkbox',{name:'Light theme'}).setChecked(theme==='light');
+        for (const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
+          await page.setViewportSize({width,height});
+          await setup.evaluate(el=>el.scrollIntoView({block:'start'}));
+          const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+          assert.deepEqual(audit.violations.map(v=>v.id),[]);
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          const dir=process.env.BOOKEY_DISCOVERY_CAPTURE;
+          if(dir){await mkdir(dir,{recursive:true});await page.screenshot({path:dir+'/'+layout+'-assignment-'+theme+'.png'});}
+        }
+      }
+      assert.deepEqual(errors,[]);page.off('console',consoleError);page.off('pageerror',pageError);
+      await setup.click();
+      const guest = await browser.newContext({ javaScriptEnabled:false, reducedMotion:"reduce" });
+      const search = await guest.newPage();
+      await search.goto(url+'/search?destination=Kandy&sport=snooker');
+      await expect(search.getByRole('heading',{name:'DEMO Studio'})).toBeVisible();
+      await expect(search.getByText('DEMO Room · Snooker')).toBeVisible();
+      await expect(search.locator('main')).not.toContainText(fields.email);
+      await guest.close();
       await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday (Monday = 1)').fill('1');
       await button('Save hours').click();await expect(page.getByText(/Mon · 08:00:00/)).toBeVisible();
       await page.getByText('Venue media and registration',{exact:true}).click();

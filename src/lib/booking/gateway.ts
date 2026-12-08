@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 
 const statements = {
+  search: "select bookey_private.search_units($1,$2) as result",
   limit: "select bookey_private.consume_limit($1,$2) as result",
   hold: "select bookey_private.create_hold($1,$2,$3,$4,$5,$6,$7,$8) as result",
   manage: "select bookey_private.manage_booking($1,$2,$3,$4,$5,$6,$7) as result",

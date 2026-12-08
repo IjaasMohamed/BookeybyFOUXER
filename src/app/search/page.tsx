@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { MapPin } from "lucide-react";
+import { SearchForm } from "@/components/search-form";
+import { demoPath } from "@/components/venue-directory";
+import { demoSearch, type Unit } from "@/lib/discovery";
+import { publicSearch } from "@/lib/discovery-server";
+import sports from "@/data/sports.json";
+
+type Params = Record<string, string | string[] | undefined>;
+
+export default async function SearchPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const params = await searchParams;
+  const destination = typeof params.destination === "string" ? params.destination.trim() : "";
+  const sport = typeof params.sport === "string" ? params.sport : "";
+  const demo = params.source === "demo";
+  const invalid = Object.values(params).some(Array.isArray) || destination.length > 160 ||
+    (sport !== "" && !Object.hasOwn(sports, sport)) || (params.source !== undefined && !demo);
+  let units: Unit[] = [];
+  let unavailable = false;
+  if (!invalid) {
+    try {
+      units = demo ? demoSearch({ destination, sport }) : await publicSearch({ destination, sport });
+    } catch {
+      unavailable = true;
+    }
+  }
+  return <main id="main" tabIndex={-1} className="frame information discovery">
+    <h1>Find a place to play</h1>
+    {demo && <p className="demo-note"><strong>DEMO</strong> · These venues and units are fictional.</p>}
+    <SearchForm destination={destination} sport={sport} demo={demo} />
+    {invalid ? <p role="status">Check your search. Enter one city and choose a sport from the list.</p>
+      : unavailable ? <p role="status">Live inventory is unavailable. Please try your search again.</p>
+      : units.length === 0 ? <p role="status">No matching units. Try another city or choose all sports.</p>
+      : <section aria-labelledby="results-title"><h2 id="results-title">{units.length} {units.length === 1 ? "matching unit" : "matching units"}</h2>
+        <ul className="unit-list">{units.map(u => <li className="card" key={u.resource_id}>
+          <div className="unit-city"><MapPin size={15} aria-hidden="true" />{u.city}{u.is_demo && " · DEMO"}</div>
+          <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label ?? "Sport not specified"}</p>
+          {demo && u.sample && <details className="sample-details"><summary>Sample rate and format</summary>
+            <p>{u.sample.format}</p><p>{u.sample.rate} / hour</p></details>}
+        </li>)}</ul></section>}
+    <Link className="discovery-link" href={demo ? "/search" : demoPath} prefetch={false}>{demo ? "Search live inventory" : "Explore demo inventory"}</Link>
+  </main>;
+}
