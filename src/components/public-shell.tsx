@@ -35,6 +35,7 @@ export function SiteFooter() {
       <FouxerLogo />
       <div><strong>A {company.name} product</strong><div className="footer-nav">
         <Link href="/about" prefetch={false}>About</Link>
+        <Link href="/business/login" prefetch={false}>Business login</Link>
         <Link href="/contact" prefetch={false}>Contact</Link>
       </div></div>
     </div>

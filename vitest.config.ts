@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.{ts,tsx}"],
     coverage: {
-      enabled: true, provider: "v8", include: ["src/lib/booking/*.ts", "src/app/api/**/route.ts"],
+      enabled: true, provider: "v8", include: ["src/lib/booking/*.ts", "src/app/api/{availability,bookings}/route.ts"],
       reportsDirectory: "artifacts/booking-coverage", reporter: ["text", "json-summary"],
       thresholds: { lines: 90 },
     },

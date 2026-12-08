@@ -1,39 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { createServer } from 'node:net';
-import { setTimeout as delay } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { migrateAndSeed, withTestDatabase } from '../db/fixture.mjs';
 import { id } from '../db/policy-matrix.mjs';
 import { installClock, resetBookings, monday } from '../db/booking-helpers.mjs';
 
-async function productionServer(config, ingress, run) {
-  const socket=createServer(); socket.listen(0,'127.0.0.1'); await once(socket,'listening');
-  const {port}=socket.address(); await new Promise(resolve=>socket.close(resolve));
-  const uri=new URL('postgresql://127.0.0.1');
-  uri.hostname=config.host; uri.port=String(config.port); uri.pathname='/'+config.database;
-  uri.username=config.user; uri.password=config.password;
-  const bin=fileURLToPath(new URL('../../node_modules/next/dist/bin/next',import.meta.url));
-  const child=spawn(process.execPath,[bin,'start','--hostname','127.0.0.1','--port',String(port)],{
-    env:{...process.env,BOOKEY_BOOKING_DATABASE_URL:uri.href,BOOKEY_INGRESS_SECRET:ingress,
-      BOOKEY_BOOKING_SECRET:randomBytes(32).toString('hex'),TURNSTILE_SECRET_KEY:'',NEXT_PUBLIC_TURNSTILE_SITE_KEY:''},
-    stdio:'ignore',
-  });
-  const ended=once(child,'exit'); const url='http://127.0.0.1:'+port;
-  try {
-    let ready=false;
-    for(let i=0;i<100;i++){
-      if(child.exitCode!==null) throw Error('Production server exited before readiness');
-      try {ready=(await fetch(url)).ok;} catch {}
-      if(ready) break; await delay(150);
-    }
-    assert.ok(ready,'Build the application with pnpm build before running HTTP tests');
-    return await run(url);
-  } finally { child.kill('SIGTERM'); await ended; }
-}
+import {productionServer} from './production-server.mjs';
 
 test('production HTTP booking interfaces backed by real PostgreSQL',async t=>withTestDatabase(async ({admin,login,apiConfig})=>{
   await migrateAndSeed(admin); await installClock(admin);

@@ -1,0 +1,50 @@
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {actors} from '../db/policy-matrix.mjs';
+
+// Loopback-only mock transport for the installed Supabase Auth client. Never write request bodies or tokens.
+export async function withMockAuth(db,run) {
+  const users=new Map(),sessions=new Map();
+  const secret=randomBytes(32).toString('hex'),publishable=randomBytes(24).toString('hex');
+  const password=randomBytes(18).toString('hex'),email='platform@example.invalid';
+  const records=[{id:actors.admin,email,password,app_metadata:{}},{id:actors.owner,email:'tenant@example.invalid',password,app_metadata:{}}];
+  for(const user of records) users.set(user.id,user);
+  const visible=({id,email,app_metadata})=>({id,email,app_metadata,aud:'authenticated',role:'authenticated'});
+  const server=createServer(async(req,res)=>{
+    const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));};
+    try {
+      const chunks=[];for await(const chunk of req)chunks.push(chunk);
+      const body=JSON.parse(Buffer.concat(chunks).toString()||'{}');
+      const path=new URL(req.url,'http://localhost').pathname;
+      if(path==='/auth/v1/token'){
+        const user=[...users.values()].find(u=>u.email===body.email&&u.password===body.password&&!u.banned);
+        if(!user)return send(400,{msg:'Invalid credentials'});
+        const payload=Buffer.from(JSON.stringify({sub:user.id,app_metadata:user.app_metadata,exp:Math.floor(Date.now()/1000)+3600,session_id:randomUUID()})).toString('base64url');
+        const token='eyJhbGciOiJIUzI1NiJ9.'+payload+'.'+randomBytes(24).toString('base64url');
+        sessions.set(token,user.id);return send(200,{access_token:token,refresh_token:randomUUID(),expires_in:3600,token_type:'bearer',user:visible(user)});
+      }
+      if(path==='/auth/v1/user'){
+        const user=users.get(sessions.get(req.headers.authorization?.slice(7)));
+        return user?send(200,visible(user)):send(401,{msg:'Invalid token'});
+      }
+      if(!path.startsWith('/auth/v1/admin/users')||req.headers.apikey!==secret)return send(403,{msg:'Denied'});
+      if(req.method==='POST'){
+        if(users.has(body.id)||!body.email_confirm)return send(422,{msg:'Invalid account'});
+        users.set(body.id,body);await db.query('insert into auth.users(id) values($1)',[body.id]);
+        if(server.failCreateOnce){server.failCreateOnce=false;return send(503,{msg:'Synthetic interrupted response'});}
+        return send(200,visible(body));
+      }
+      const user=users.get(path.split('/').pop());if(!user)return send(404,{msg:'Missing'});
+      if(server.failUpdateOnce){server.failUpdateOnce=false;return send(503,{msg:'Synthetic interruption'});}
+      if(body.password)user.password=body.password;
+      Object.assign(user.app_metadata,body.app_metadata);
+      if(body.ban_duration)user.banned=body.ban_duration!=='none';
+      return send(200,visible(user));
+    } catch {return send(500,{msg:'Mock transport error'});}
+  });
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  try {return await run({email,password,server,bindings:{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+server.address().port,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:publishable,SUPABASE_SECRET_KEY:secret}});}
+  finally {server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+}
