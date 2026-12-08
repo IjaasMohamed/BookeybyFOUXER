@@ -25,3 +25,7 @@ export function Form({children,submit,button,fail}:{children:ReactNode;submit:(v
   return <form onSubmit={send}><fieldset>{children}<button type="submit">{button}</button></fieldset></form>;
 }
 export type Business={id:string;name:string;status:string;phase:string|null;pending:string|null;demo:boolean};
+
+export function Choice({name,label,options,value}:{name:string;label:string;options:string[];value?:string}){
+  return <label>{label}<select name={name} aria-label={label} defaultValue={value}>{options.map(o=><option key={o} value={o}>{o.replaceAll("_"," ")}</option>)}</select></label>;
+}

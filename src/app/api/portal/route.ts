@@ -20,6 +20,8 @@ export async function POST(request:Request) {
     }
     if (input.action==="login") {
       const {data,error}=await authClient().auth.signInWithPassword(signInInput.parse(input));
+      if (error?.code==="user_banned" || error?.message==="Account inactive") return reply({state:"inactive"});
+      if (error?.message==="Issued credentials expired") return reply({state:"expired"});
       if (error || !data.session) throw new PortalError(401,"Sign-in unsuccessful. Contact account support if access has changed.");
       const token=data.session.access_token;
       const access=await state(await identify(token));

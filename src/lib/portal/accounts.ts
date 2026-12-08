@@ -21,6 +21,14 @@ export async function issue(actor:Actor, input:unknown) {
     const target = (await db.query("select bookey_ops.issue_target($1,$2) as account",[business,operation])).rows[0].account;
     const password = randomBytes(24).toString("base64url");
     const admin = authClient(true).auth.admin;
+    if(target.exists){
+      const existing=await admin.getUserById(target.user);
+      const user=existing.data.user;
+      if(existing.error || !user || user.email?.toLowerCase()!==target.email ||
+          user.app_metadata.role!=="business_owner" || user.app_metadata.business_id!==business){
+        throw new PortalError(409,"Auth identity needs administrator review");
+      }
+    }
     const attributes = {password,app_metadata:{role:"business_owner",business_id:business,bookey_epoch:target.epoch}};
     const result = target.exists ? await admin.updateUserById(target.user,attributes) :
       await admin.createUser({...attributes,id:target.user,email:target.email,email_confirm:true});
@@ -37,7 +45,7 @@ export async function changePassword(actor:Actor, input:unknown) {
     const proof = await authClient().auth.signInWithPassword({email,password});
     if (proof.error || proof.data.user?.id!==actor.id || proof.data.user.app_metadata.bookey_epoch!==actor.epoch)
       throw new PortalError(403,"Current credentials required");
-    const result = await authClient(true).auth.admin.updateUserById(actor.id,{password:next,app_metadata:{bookey_epoch:rows[0].epoch}});
+    const result = await authClient(true).auth.admin.updateUserById(actor.id,{password:next,app_metadata:{...proof.data.user.app_metadata,bookey_epoch:rows[0].epoch}});
     if (result.error) throw new PortalError(503,"Password update unavailable");
     await db.query("select bookey_ops.finish_change($1)",[rows[0].epoch]);
   });

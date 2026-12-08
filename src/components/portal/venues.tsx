@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
-import {Field,Form,portal,type Values} from "./forms";
+import {Choice,Field,Form,portal,type Values} from "./forms";
 import {Calendar} from "./calendar";
 export type Resource={id:string;name:string;kind:string;capacity:number;listed:boolean;hours:{day:number;opens:string;closes:string}[];
   prices:{category:string;hourly:number;start:string;end:string|null}[]};
@@ -9,9 +9,6 @@ export type Venue={id:string;name:string;city:string;kind:string;slug:string;rul
   slot:number;min:number;max:number;buffer:number;canSchedule:boolean;resources:Resource[]};
 type Tenant={id:string;name:string;status:string;demo:boolean;role:string;staff:string[];venues:Venue[]};
 type Fail=(s:string)=>void;
-export function Choice({name,label,options,value}:{name:string;label:string;options:string[];value?:string}){
-  return <label>{label}<select name={name} aria-label={label} defaultValue={value}>{options.map(o=><option key={o} value={o}>{o.replaceAll("_"," ")}</option>)}</select></label>;
-}
 function Flag({name,label,value}:{name:string;label:string;value?:boolean}){
   return <label><span><input type="checkbox" name={name} defaultChecked={value}/> {label}</span></label>;
 }

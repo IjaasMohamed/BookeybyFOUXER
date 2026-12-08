@@ -30,6 +30,6 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     {state==="admin" && area==="admin" && <Admin fail={setMessage}/>}
     {state==="business" && area==="business" && <Venues fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(state==="admin"&&area==="business"))&&<p>Open your <a href={state==="admin"?"/admin":"/business"}>assigned workspace</a>.</p>}
-    {["expired","inactive","denied"].includes(state)&&<section><FouxerLogo/><h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setState("login")}>Return to sign in</button></section>}
+    {["expired","inactive","denied"].includes(state)&&<section>{state==="inactive"&&<FouxerLogo/>}<h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setState("login")}>Return to sign in</button></section>}
   </main>;
 }

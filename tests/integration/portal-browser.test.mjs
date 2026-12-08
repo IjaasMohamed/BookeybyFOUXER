@@ -22,12 +22,13 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]){
         await screen.setViewportSize({width,height});
         if(section)await section.evaluate(el=>el.scrollIntoView({block:"start"}));
-        const audit=await new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
-        assert.deepEqual(audit.violations.map(v=>v.id),[],name+' '+layout);
+        const audit=await new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        assert.deepEqual(audit.violations.map(v=>({rule:v.id,targets:v.nodes.map(n=>n.target)})),[],name+' '+layout);
         assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' fits viewport');
         if(process.env.BOOKEY_PORTAL_CAPTURE){
           const dir=process.env.BOOKEY_PORTAL_CAPTURE;await mkdir(dir,{recursive:true});
-          await screen.screenshot({path:dir+'/'+layout+'-'+name+'.jpg',quality:54,mask:[screen.locator('[data-sensitive],.handover dd,input[type=password],input[type=email]')]});
+          await screen.locator('input[type=password],input[type=email]').evaluateAll(elements=>{for(const el of elements)el.toggleAttribute('data-filled-secret',!!el.value);});
+          await screen.screenshot({maskColor:'#40536a',path:dir+'/'+layout+'-'+name+'.jpg',quality:54,mask:[screen.locator('[data-sensitive],.handover dd,[data-filled-secret]')]});
         }
       }
     }
@@ -38,7 +39,7 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
     }
     try {
       await page.goto(url+'/admin');await expect(button('Sign in')).toBeVisible();await capture('admin-login');
-      await login(auth.email,auth.password);await expect(button('Issue credentials')).toBeVisible();await capture('administration');
+      await login(auth.email,auth.password);await expect(button('Issue credentials')).toBeVisible();await capture('administration');await capture('business-registration',page,page.getByRole('heading',{name:'Register a business'}));
       for(const [name,value] of Object.entries(fields)){
         const field=page.locator('[name="'+name+'"]');
         if(name==='demo')await field.check();else await field.fill(String(value));
@@ -46,12 +47,18 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       auth.server.failCreateOnce=true;await button('Issue credentials').click();
       await expect(button('Retry issuance')).toBeVisible();await button('Retry issuance').click();
       await expect(page.getByRole('heading',{name:'Credential handover'})).toBeVisible();
-      const temporary=await page.locator('[data-sensitive]').innerText();
+      let temporary=await page.locator('[data-sensitive]').innerText();
       assert.ok(temporary.length>=14);await capture('handover');
       await page.reload();await expect(button('Reissue credentials').first()).toBeVisible();assert.equal(await page.locator('[data-sensitive]').count(),0);
       await button('Sign out').click();await page.goto(url+'/business/login');await expect(button('Sign in')).toBeVisible();await capture('business-login');
       await login(fields.email,temporary);await expect(button('Save new password')).toBeVisible();await capture('forced-change');
       await page.goto(url+'/admin');await expect(button('Save new password')).toBeVisible();
+      await f.admin.query('update bookey_ops.accounts set expires_at=now() where email=$1',[fields.email]);
+      await page.reload();await expect(page.getByRole('heading',{name:'Temporary credentials expired'})).toBeVisible();await capture('expired');
+      await button('Return to sign in').click();await login(auth.email,auth.password);
+      await button('Reissue credentials').click();const replacement=await page.locator('[data-sensitive]').innerText();
+      assert.ok(replacement!==temporary);temporary=replacement;await button('Close card').click();await button('Sign out').click();
+      await page.goto(url+'/business');await login(fields.email,temporary);await expect(button('Save new password')).toBeVisible();
       const newPassword=randomBytes(18).toString('hex');
       await page.getByLabel('Email',{exact:true}).fill(fields.email);
       await page.getByLabel('Temporary password',{exact:true}).fill(temporary);await page.getByLabel('New password',{exact:false}).fill(newPassword);
@@ -62,12 +69,17 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByLabel('Publish venue').check();await button('Save venue').click();
       await page.getByLabel('Resource name',{exact:true}).fill('DEMO Room');
       await page.getByLabel('Player capacity').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
-      await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();await capture('venue-setup');
+      await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();const profile=page.getByText('Venue profile and booking rules',{exact:true});await profile.click();await capture('venue-setup',page,profile);await profile.click();
       await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday (Monday = 1)').fill('1');
       await button('Save hours').click();await expect(page.getByText(/Mon · 08:00:00/)).toBeVisible();
       await page.getByText('Venue media and registration',{exact:true}).click();
       await page.getByLabel('File (JPEG, PNG, WebP or registration PDF, up to 5 MiB)',{exact:true}).setInputFiles({name:'demo.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
       await button('Upload file').click();await expect(page.getByRole('status')).toHaveText('Unsupported file format');
+      await page.getByLabel('File category').selectOption('registration');
+      await page.getByLabel('File (JPEG, PNG, WebP or registration PDF, up to 5 MiB)',{exact:true}).setInputFiles({
+        name:'synthetic.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% Synthetic transport fixture\n%%EOF')});
+      await button('Upload file').click();await expect(page.getByRole('status')).toHaveText('Uploaded.');
+      await button('View registration files').click();await expect(page.getByRole('link',{name:'Open file 1'})).toBeVisible();
       const {rows:[inventory]}=await f.admin.query("select v.id as venue,r.id as resource from public.venues v join public.resources r on r.venue_id=v.id where v.slug='demo-studio'");
       await f.admin.query('insert into bookey_private.venue_fees values($1,0)',[inventory.venue]);
       await page.getByText('Pricing',{exact:true}).click();

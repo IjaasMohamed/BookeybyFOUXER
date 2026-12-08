@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
-import { company,whatsappLink } from "@/config/company";
+import { company } from "@/config/company";
 import { Field,Form,portal,type Business } from "./forms";
 import { Oversight } from "./oversight";
 type Card={email:string;password:string};
@@ -13,15 +13,17 @@ export function Admin({fail}:{fail:(s:string)=>void}) {
   useEffect(()=>{portal<Business[]>("businesses").then(setRows).catch(e=>fail(e.message));},[fail]);
   if(card){
     const login=location.origin+"/business/login";
+    const share=new URL("/",company.whatsapp);
+    share.searchParams.set("text",company.brandName+" business login: "+login+" · "+card.email);
     return <section className="handover"><BrandLogo/><FouxerLogo/><h2>Credential handover</h2>
       <p>Shown once. Deliver privately to the business owner.</p><dl><dt>Login</dt><dd>{login}</dd><dt>Email</dt><dd>{card.email}</dd><dt>Temporary password</dt><dd data-sensitive>{card.password}</dd></dl>
       <button onClick={()=>navigator.clipboard.writeText([login,card.email,card.password].join("\n")).catch(()=>fail("Clipboard unavailable"))}>Copy credentials</button>
-      <button onClick={()=>window.print()}>Print card</button> <a target="_blank" rel="noreferrer" href={whatsappLink(company.brandName+" business login: "+login+" · "+card.email)}>Share login instructions</a>
+      <button onClick={()=>window.print()}>Print card</button> <a target="_blank" rel="noreferrer" href={share.href}>Share login instructions</a>
       <CompanyLinks/><button onClick={()=>setCard(null)}>Close card</button></section>;
   }
   return <><section><h2>Businesses</h2>{rows.length===0 && <p>No registered businesses.</p>}
     {rows.map(b=><article key={b.id}><strong>{b.demo?"DEMO · ":""}{b.name}</strong><p>{b.status.replace("_"," ")} · {b.phase??"No issued account"}</p>
-      {b.phase && <button onClick={async()=>{try{setCard(await portal<Card>("issue",{business:b.id,operation:b.pending??crypto.randomUUID()}));await refresh();}catch(e){fail((e as Error).message);}}}>{b.pending?"Retry issuance":"Reissue credentials"}</button>}
+      {b.phase && <button onClick={async()=>{try{fail("");setCard(await portal<Card>("issue",{business:b.id,operation:b.pending??crypto.randomUUID()}));await refresh();}catch(e){fail((e as Error).message);}}}>{b.pending?"Retry issuance":"Reissue credentials"}</button>}
     </article>)}</section>
     <Oversight rows={rows} refresh={refresh} fail={fail}/>
     <section><h2>Register a business</h2><Form fail={fail} button="Issue credentials" submit={async f=>{

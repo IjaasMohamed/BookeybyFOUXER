@@ -22,6 +22,7 @@ test('tenant lifecycle preserves bookings and assignments through Auth failures'
     await assert.rejects(hold(f.admin,holdArgs()),{code:'BK404'});
     if(s!=='past_due'){
       assert.equal(await sync(actors.owner),'876000h');assert.equal(await sync(actors.staff),'none');
+      assert.equal(await portalAs(f,actors.staff,db=>result(db,'select bookey_ops.session_state() as value')),'business');
       await f.as(actors.owner,async db=>assert.equal(await result(db,'select bookey_private.owns($1) as value',[bid]),false));
     }
   }
