@@ -5,21 +5,23 @@ import {mkdir} from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {chromiumPath} from '../../scripts/chromium.mjs';
+import {installClock} from '../db/booking-helpers.mjs';
 import {fields} from '../db/portal-helpers.mjs';
 import {migrateAndSeed,withTestDatabase} from '../db/fixture.mjs';
 import {productionServer} from './production-server.mjs';
 import {withMockAuth} from './mock-auth.mjs';
 
 test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase(async f=>{
-  await migrateAndSeed(f.admin);await f.admin.query('grant bookey_portal to '+f.login);
+  await migrateAndSeed(f.admin);await installClock(f.admin);await f.admin.query('grant bookey_portal,bookey_gateway to '+f.login);
   await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
     const browser=await chromium.launch({executablePath:chromiumPath()});
     const context=await browser.newContext();
     const page=await context.newPage();page.setDefaultTimeout(10000);
     const button=name=>page.getByRole('button',{name,exact:true});
-    async function capture(name,screen=page){
+    async function capture(name,screen=page,section=null){
       for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]){
         await screen.setViewportSize({width,height});
+        if(section)await section.evaluate(el=>el.scrollIntoView({block:"start"}));
         const audit=await new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
         assert.deepEqual(audit.violations.map(v=>v.id),[],name+' '+layout);
         assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' fits viewport');
@@ -61,11 +63,38 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByLabel('Resource name',{exact:true}).fill('DEMO Room');
       await page.getByLabel('Player capacity').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
       await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();await capture('venue-setup');
-      await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday (Monday = 1)').fill('2');
-      await button('Save hours').click();await expect(page.getByText(/Tue · 08:00:00/)).toBeVisible();
+      await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday (Monday = 1)').fill('1');
+      await button('Save hours').click();await expect(page.getByText(/Mon · 08:00:00/)).toBeVisible();
       await page.getByText('Venue media and registration',{exact:true}).click();
-      await page.locator('input[type=file]').setInputFiles({name:'demo.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+      await page.getByLabel('File (JPEG, PNG, WebP or registration PDF, up to 5 MiB)',{exact:true}).setInputFiles({name:'demo.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
       await button('Upload file').click();await expect(page.getByRole('status')).toHaveText('Unsupported file format');
+      const {rows:[inventory]}=await f.admin.query("select v.id as venue,r.id as resource from public.venues v join public.resources r on r.venue_id=v.id where v.slug='demo-studio'");
+      await f.admin.query('insert into bookey_private.venue_fees values($1,0)',[inventory.venue]);
+      await page.getByText('Pricing',{exact:true}).click();
+      await page.getByLabel('Hourly price (LKR minor units)').fill('60000');await page.getByLabel('Effective from').fill('2030-01-01');
+      await button('Publish price').click();await expect(page.getByText('base · LKR 600.00 / hour')).toBeVisible();
+      await page.getByLabel('Calendar date').fill('2030-01-07');
+      const deskHeading=page.getByRole('heading',{name:'Booking calendar'});
+      await expect(page.getByRole('heading',{name:'2030-01-07'})).toBeVisible();
+      const watch=await context.newPage();await watch.goto(url+'/business');await watch.getByLabel('Calendar date').fill('2030-01-07');
+      await expect(watch.getByRole('heading',{name:'2030-01-07'})).toBeVisible();
+      const dayUrl=url+'/api/availability?resource='+inventory.resource+'&date=2030-01-07';
+      const occupancy=async()=>{const res=await fetch(dayUrl);assert.equal(res.status,200);return (await res.json()).slots;};
+      assert.ok((await occupancy()).every(s=>s.occupancy==='free'));
+      await page.getByText('Walk-in or blocked slots',{exact:true}).click();
+      await page.getByLabel('Start (Colombo)',{exact:true}).fill('2030-01-07T10:00');
+      const started=performance.now();await button('Reserve interval').click();
+      await expect(watch.getByText('1 new booking received')).toBeVisible({timeout:9800});
+      assert.ok((await occupancy()).some(s=>s.occupancy==='booked'));const elapsed=performance.now()-started;
+      assert.ok(elapsed<10000);t.diagnostic('Independent dashboard poll and public occupancy observed the walk-in after '+Math.round(elapsed)+' ms');
+      await watch.close();await expect(page.getByText(/10:00–10:30 · DEMO Room · walk_in/)).toBeVisible();
+      await capture('calendar-day',page,deskHeading);await button('Week').click();await capture('calendar-week',page,deskHeading);
+      await button('List').click();await capture('calendar-list',page,deskHeading);
+      await f.admin.query("update bookey_test_meta.clock set at='2030-01-07T04:30:00Z'");
+      const ref=(await f.admin.query("select id from bookey_private.reservations where venue_id=$1 and state='walk_in'",[inventory.venue])).rows[0].id;
+      await page.getByText('Scan or enter booking code',{exact:true}).click();
+      await page.getByLabel('Booking code or QR scanner input').fill('bookey:booking:'+ref);
+      await button('Check in by code').click();await expect(page.getByText(/DEMO Room · checked_in/)).toBeVisible();
       const tenantSession=await context.storageState();
       await button('Sign out').click();await page.goto(url+'/admin');await login(auth.email,auth.password);
       const businessId=(await f.admin.query('select business_id from bookey_ops.accounts where email=$1',[fields.email])).rows[0].business_id;

@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
 import {Field,Form,portal,type Values} from "./forms";
+import {Calendar} from "./calendar";
 export type Resource={id:string;name:string;kind:string;capacity:number;listed:boolean;hours:{day:number;opens:string;closes:string}[];
   prices:{category:string;hourly:number;start:string;end:string|null}[]};
 export type Venue={id:string;name:string;city:string;kind:string;slug:string;rules:string;published:boolean;approval:boolean;
@@ -68,5 +69,5 @@ export function Venues({fail}:{fail:Fail}){
     <Field name="start" label="Effective from" type="date"/><Field name="end" label="Through date (optional)" type="date" required={false}/>
     <Field name="from" label="Local start time" type="time" defaultValue="00:00"/><Field name="until" label="Local end time (24:00 for midnight)" defaultValue="24:00"/>
     <Field name="holiday" label="Holiday date for a holiday price" required={false} type="date"/></Form></details>}</>}
-    </>}</>}</section></>;
+    </>}</>}</section>{venue&&<Calendar key={venue.id} venue={venue} fail={fail}/>}</>;
 }

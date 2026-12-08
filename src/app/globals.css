@@ -172,3 +172,11 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .portal dd { overflow-wrap: anywhere; }
 .portal [role=status]:empty { display:none; }
 @media print { body:has(.handover) :is(.masthead,.site-footer,.skip,.portal>header,.portal button,.handover>a) { display:none; } }
+.portal details { margin-block: .65rem; }
+.portal summary { cursor:pointer; padding-block:.45rem; font-weight:600; }
+.portal h3 { font-weight:600; margin-top:1rem; }
+.desk :is(summary,code,.desk-week) { overflow-wrap:anywhere; }
+.desk-views { display:flex; gap:.3rem; flex-wrap:wrap; margin-block:.8rem; }
+.desk-views [aria-pressed=true] { background:var(--accent); color:var(--on-accent); }
+.desk-week { display:grid; gap:.45rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.desk-week>div { border-block-start:1px solid var(--line); }
