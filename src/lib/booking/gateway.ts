@@ -1,0 +1,35 @@
+import { Pool } from "pg";
+
+const statements = {
+  limit: "select bookey_private.consume_limit($1,$2) as result",
+  hold: "select bookey_private.create_hold($1,$2,$3,$4,$5,$6,$7,$8) as result",
+  manage: "select bookey_private.manage_booking($1,$2,$3,$4,$5,$6,$7) as result",
+  availability: "select coalesce(jsonb_agg(s order by s.slot_start),'[]'::jsonb) as result from public.bookey_occupancy($1,$2) s",
+} as const;
+
+let pool: Pool | undefined;
+
+// Each database operation commits independently. Rejected claims still consume their rate budget.
+export async function bookingQuery<T>(name: keyof typeof statements, args: unknown[]): Promise<T> {
+  const connectionString = process.env.BOOKEY_BOOKING_DATABASE_URL;
+  if (!connectionString) throw new Error("Booking database unavailable");
+  if (!pool) {
+    pool = new Pool({ connectionString, max: 8, connectionTimeoutMillis: 4000,
+      idleTimeoutMillis: 10000, statement_timeout: 8000, application_name: "bookey-booking" });
+    pool.on("error", () => console.warn("Booking database lost an idle connection"));
+  }
+  const client = await pool.connect();
+  let discard = false;
+  try {
+    await client.query("begin");
+    await client.query("set local role bookey_gateway");
+    const result = await client.query<{ result: T }>(statements[name], args);
+    await client.query("commit");
+    return result.rows[0].result;
+  } catch (error) {
+    try { await client.query("rollback"); } catch { discard = true; }
+    throw error;
+  } finally {
+    client.release(discard);
+  }
+}

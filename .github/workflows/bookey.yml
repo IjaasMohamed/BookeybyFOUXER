@@ -39,6 +39,12 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/dependencies
       - run: pnpm test
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: booking-coverage
+          path: artifacts/booking-coverage/coverage-summary.json
+          retention-days: 7
+          if-no-files-found: error
 
   database:
     name: PostgreSQL policies
@@ -94,6 +100,7 @@ jobs:
           name: production-build
           path: /tmp
       - run: tar -xzf /tmp/bookey-build.tgz
+      - run: pnpm test:booking-http
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
       - uses: actions/upload-artifact@v7.0.2

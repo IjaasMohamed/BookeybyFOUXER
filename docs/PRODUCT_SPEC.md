@@ -12,7 +12,7 @@ Bookey by FOUXER helps Sri Lankan players choose a gaming station or futsal cour
 
 ### Booking and money lifecycle
 
-In S-02 a server-created hold will reserve every selected slot for a proposed ten minutes. It can confirm, expire or cancel. Confirmation requires the complete allocation and the correct payment state. Manual approval, if configured, must preserve the disclosed hold and refund rules. Later visits progress to checked in, fulfilled or no-show. Venue cancellations and failed moves have explicit recovery paths.
+The booking API reserves all consecutive selected slots until ten minutes after creation or the slot start, whichever comes first. The guest can confirm, cancel or move with an opaque manage credential. It can confirm, expire or cancel. Confirmation requires the complete allocation and the correct payment state. Manual approval, if configured, must preserve the disclosed hold and refund rules. Later visits progress to checked in, fulfilled or no-show. Venue cancellations and failed moves have explicit recovery paths.
 
 S-05 starts with deterministic Mock and PayHere sandbox. The default proposal is a separately disclosed LKR 50 customer service fee online and the venue balance on arrival. Approved businesses may collect a deposit or the full venue price online. The server snapshots all amounts in minor units, including commission, before checkout. Proposed commission is 5% of fulfilled venue value after venue discounts/refunds, excluding the service fee. Round once per booking and cap cumulative reversals at the original charge.
 

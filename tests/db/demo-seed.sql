@@ -39,6 +39,9 @@ begin
       values (pg_temp.fixture_id(5,r.n),pg_temp.fixture_id(1,r.b),pg_temp.fixture_id(2,r.n),pg_temp.fixture_id(3,r.n),r.minor,'2026-01-01T00:00:00Z',true,true) on conflict do nothing;
   end loop;
 end $$;
+-- Synthetic O-02 fee and O-05 change window; production venues require explicit terms.
+insert into bookey_private.venue_fees(venue_id,fee_minor)
+select id,5000 from public.venues where is_demo on conflict(venue_id) do nothing;
 insert into public.staff_venues (business_id,venue_id,user_id,can_schedule,is_demo)
 select pg_temp.fixture_id(1,b),pg_temp.fixture_id(2,v),pg_temp.fixture_id(9,u),w,true from (values
   (1,6,3,true), (1,3,3,false), (2,9,6,true)
