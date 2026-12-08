@@ -94,11 +94,15 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       const occupancy=async()=>{const res=await fetch(dayUrl);assert.equal(res.status,200);return (await res.json()).slots;};
       assert.ok((await occupancy()).every(s=>s.occupancy==='free'));
       await page.getByText('Walk-in or blocked slots',{exact:true}).click();
-      await page.getByLabel('Start (Colombo)',{exact:true}).fill('2030-01-07T10:00');
+      await page.locator('form').filter({has:button('Reserve interval')}).getByLabel('Start (Colombo)',{exact:true}).fill('2030-01-07T10:00');
       const started=performance.now();await button('Reserve interval').click();
       await expect(watch.getByText('1 new booking received')).toBeVisible({timeout:9800});
       assert.ok((await occupancy()).some(s=>s.occupancy==='booked'));const elapsed=performance.now()-started;
       assert.ok(elapsed<10000);t.diagnostic('Independent dashboard poll and public occupancy observed the walk-in after '+Math.round(elapsed)+' ms');
+      await page.locator('form').filter({has:button('Reserve interval')}).getByLabel('Start (Colombo)',{exact:true}).fill('2030-01-07T11:00');
+      await button('Reserve interval').click();await expect(watch.getByText('2 new bookings received')).toBeVisible({timeout:9800});
+      const nextPoll=watch.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON()?.action==='calendar');
+      assert.equal((await (await nextPoll).json()).count,0);await expect(watch.getByText('2 new bookings received')).toBeVisible();
       await watch.close();await expect(page.getByText(/10:00–10:30 · DEMO Room · walk_in/)).toBeVisible();
       await capture('calendar-day',page,deskHeading);await button('Week').click();await capture('calendar-week',page,deskHeading);
       await button('List').click();await capture('calendar-list',page,deskHeading);

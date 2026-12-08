@@ -11,6 +11,7 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
   const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
   const [rows,setRows]=useState<Row[]>([]),[revision,setRevision]=useState(0),[notice,setNotice]=useState("");
   const [sound,setSound]=useState(false);
+  const received=useRef(0);
   const cursor=useRef<string|null>(null),audio=useRef<AudioContext|null>(null);
   const [marked,setMarked]=useState<string[]>([]);
   useEffect(()=>{
@@ -21,7 +22,8 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
         if(!mounted)return;
         cursor.current=result.cursor;setRows(result.rows);
         if(result.count>0){
-          setNotice(result.count+" new booking"+(result.count===1?"":"s")+" received");
+          received.current+=result.count;
+          setNotice(received.current+" new booking"+(received.current===1?"":"s")+" received");
           if(sound&&audio.current){
             const ctx=audio.current,osc=ctx.createOscillator(),level=ctx.createGain();level.gain.value=.05;
             osc.connect(level);level.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.12);
