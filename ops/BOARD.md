@@ -7,16 +7,20 @@ The Tech Lead owns this board. Read the open PR before dispatching or reviewing.
 | S-01 Foundation | ACCEPTED | Scaffold, CI, design system and PostgreSQL/RLS foundation. | Tech Lead accepted [PR #5](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/5) at `4e2ba72`, already merged as `4bb9ffc`. [Reviewed head CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/47832267298) and [main CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/47833142066) passed. Verified the production artwork test and inspected all 20 captures. |
 | S-02 Booking engine and RLS | ACCEPTED | Booking, lifecycle and RLS implementation verified in CI. | [PR #7](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/7), reviewed head `f374d22`, merged as `e91aa18`. [Head CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/47844543934) and [main CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48007967374) passed. Hosted Auth, private Broadcast and cron remain open in WO-014. |
 | S-03 Business and admin | PARTIAL | Account lifecycle, venue setup and calendar merged. Hosted Auth, Storage and private Broadcast require real transport evidence. | [PR #8](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/8) merged as `380a823`. [Main CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48032395237) passed. [PR #10](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/10) merged as `2dc5e14`. Owner confirmed the configured hook. Real provider-level checks remain open. Hosted migration history and unattended expiry verified on 8 Dec. |
-| S-04 Customer app | IN PROGRESS · `sprint/S-04-guest-hold` · [V2 WO-02](sprints/V2-WO-02.md) | Discovery with list/map, venue, available slots, hold, Mock checkout, ticket, history, cancellations, rebooking and favourites. | [Draft customer sprint](sprints/S-04.md). WO-01 accepted in #11. Current hosted gate and next slices are recorded in [progress](../docs/PROGRESS.md). |
-| S-05 Payments and accounting | QUEUED | PayHere sandbox, configurable fee/deposit/full modes, reconciled ledger, monthly invoices, disputes and refunds. | Live money requires explicit approval. |
+| S-04 Customer app | WO-02 ACCEPTED · WO-03 READY on `sprint/S-04-ticket-manage` | [WO-03 ticket and manage booking](sprints/V2-WO-03.md) covers pay-at-venue confirmation, owner-recorded payments, ticket and management. | [PR #12](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/12), reviewed `de5bc5b`, merged `e69a237`. All seven jobs passed on [head](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48069587597) and [main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48070225288). Pending-hold reload recovery carries to WO-03. |
+| S-05 Subscriptions and accounting | QUEUED | Subscriptions, manual invoicing, settlement and suspension. Payment gateway integration deferred. | [Current delivery order](sprints/V2-WO-03.md#delivery-sequence-after-acceptance). |
 | S-06 Engagement and PWA | QUEUED | Reminders, reviews/replies/moderation, installability, SEO and Sinhala/Tamil-ready message catalogs. | Check offline behavior, accessibility and consent. |
 | S-07 Acceptance and launch | QUEUED | Hardening, mobile performance, pre-release rehearsals, live environment checklist, deployed Owner acceptance. | Explicit go-live decision. |
 
 **Statuses.** QUEUED is an outline. DRAFT is being scoped. READY has a reviewed work order for dispatch. IN_PROGRESS starts at dispatch and includes awaiting Developer acknowledgement. IN_REVIEW requires a report and finished CI. ACCEPTED records an actual merge. BLOCKED names the dependency and who can clear it. A sprint status alone never establishes that implementation or tests ran.
 
-**Monitoring.** A 15-minute thread task was requested. The scheduler returned an error and activation is unverified. Step 10 of the [one-time setup pack](owner/OWNER_SETUP_PACK.md) has the exact in-chat setup.
+**Monitoring.** The active Bookey v2 delivery watch checks hourly. Review and dispatch in the same turn when a completed WO is accepted.
 
-## Delivery queue
+## Current delivery queue
+
+Follow the [Owner’s revised work sequence](sprints/V2-WO-03.md#delivery-sequence-after-acceptance). Use one hosted verification gate before pilot or publication. Customer publication requires Owner approval.
+
+## Earlier delivery queue
 
 1. Review S-03 implementation commits and evidence on PR #8. The read-only Bookey project check found zero application tables and zero migration records. Auth and Realtime functions exist and pg_cron is available. Hosted functional verification belongs to WO-014.
 2. GitHub requires `Bookey CI` on `main`, including administrators. Force pushes are disabled. The Tech Lead read back both settings after saving the rule.
