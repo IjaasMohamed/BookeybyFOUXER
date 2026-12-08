@@ -14,7 +14,7 @@ export async function productionServer(config, ingress, run, bindings={}) {
   uri.username=config.user; uri.password=config.password;
   const bin=fileURLToPath(new URL('../../node_modules/next/dist/bin/next',import.meta.url));
   const child=spawn(process.execPath,[bin,'start','--hostname','127.0.0.1','--port',String(port)],{
-    env:{...process.env,BOOKEY_BOOKING_DATABASE_URL:uri.href,BOOKEY_INGRESS_SECRET:ingress,
+    env:{...process.env,NEXT_PUBLIC_SUPABASE_URL:'',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'',SUPABASE_SECRET_KEY:'',BOOKEY_MOCK_MAILBOX:'',BOOKEY_BOOKING_DATABASE_URL:uri.href,BOOKEY_INGRESS_SECRET:ingress,
       BOOKEY_BOOKING_SECRET:randomBytes(32).toString('hex'),TURNSTILE_SECRET_KEY:'',NEXT_PUBLIC_TURNSTILE_SITE_KEY:'',...bindings,BOOKEY_PORTAL_DATABASE_URL:uri.href},
     stdio:'ignore',
   });

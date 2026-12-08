@@ -35,6 +35,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <ul className="unit-list">{units.map(u => <li className="card" key={u.resource_id}>
           <div className="unit-city"><MapPin size={15} aria-hidden="true" />{u.city}{u.is_demo && " · DEMO"}</div>
           <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label ?? "Sport not specified"}</p>
+          {!demo && <Link className="discovery-link" prefetch={false} href={"/reserve?resource="+u.resource_id}>Choose a slot</Link>}
           {demo && u.sample && <details className="sample-details"><summary>Sample rate and format</summary>
             <p>{u.sample.format}</p><p>{u.sample.rate} / hour</p></details>}
         </li>)}</ul></section>}

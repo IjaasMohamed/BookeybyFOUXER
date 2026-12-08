@@ -1,3 +1,5 @@
+import {readJson} from "./body";
+import { session, provider } from "../guest/verification";
 import { z } from "zod";
 import { bookingQuery } from "./gateway";
 import { BookingError, clientIp, customerId, identity, manageToken, tokenHash, verifyChallenge } from "./security";
@@ -5,7 +7,7 @@ import { BookingError, clientIp, customerId, identity, manageToken, tokenHash, v
 const slot = { resource: z.uuid(), start: z.iso.datetime({ offset: true }), slots: z.int().min(1).max(48) };
 const phone = z.string().regex(/^\+94[0-9]{9}$/);
 const command = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("hold"), ...slot, phone, challenge: z.string().min(1).max(2048).optional() }),
+  z.strictObject({ action: z.literal("hold"), ...slot, phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
   z.strictObject({ action: z.literal("confirm"), id: z.uuid() }),
   z.strictObject({ action: z.literal("cancel"), id: z.uuid() }),
   z.strictObject({ action: z.literal("move"), id: z.uuid(), ...slot }),
@@ -38,38 +40,35 @@ async function rate(bucket: "phone" | "ip", value: string) {
   return subject;
 }
 
-async function readBody(request: Request) {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
-    throw new BookingError(415, "json_required");
-  const reader = request.body?.getReader();
-  if (!reader) throw new BookingError(400, "invalid_request");
-  let bytes = 0;
-  const chunks: Uint8Array[] = [];
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > 8192) { await reader.cancel(); throw new BookingError(413, "body_too_large"); }
-      chunks.push(value);
-    }
-  } finally { reader.releaseLock(); }
-  try { return command.parse(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
-  catch { throw new BookingError(400, "invalid_request"); }
-}
-
 export async function book(request: Request) {
   try {
-    const ip = await rate("ip", clientIp(request.headers));
     const key = z.uuidv4().safeParse(request.headers.get("Idempotency-Key"));
     if (!key.success) throw new BookingError(400, "idempotency_key_required");
-    const input = await readBody(request);
+    const parsed = command.safeParse(await readJson(request));
+    if (!parsed.success) throw new BookingError(400,"invalid_request");
+    const input = parsed.data;
+    const guest = input.action === "hold" && !request.headers.has("Authorization");
+    if (guest) {
+      if (!input.proof || !session(request)) throw new BookingError(403,"verification_required");
+      provider();
+    }
+    const ip = await rate("ip", clientIp(request.headers));
     if (input.action === "hold") {
       const number = await rate("phone", input.phone);
       await verifyChallenge(input.challenge, key.data);
       const customer = await customerId(request.headers.get("Authorization"));
-      const token = manageToken(key.data, input.phone);
-      const row = await bookingQuery<Receipt>("hold", [key.data, tokenHash(token), number, ip, customer, input.resource, input.start, input.slots]);
+      let token = manageToken(key.data, input.phone);
+      let row:Receipt|null;
+      if(customer) {
+        row=await bookingQuery<Receipt>("hold",[key.data,tokenHash(token),number,ip,customer,input.resource,input.start,input.slots]);
+      } else {
+        const sid=session(request);
+        if(!input.proof || !sid) throw new BookingError(403,"verification_required");
+        token=manageToken(key.data,identity("guest-manage",sid+input.proof));
+        row=await bookingQuery<Receipt|null>("guestHold",[key.data,tokenHash(token),number,ip,input.resource,input.start,input.slots,
+          input.proof,identity("session",sid),input.code?identity(input.proof,input.code):null]);
+        if(!row) throw new BookingError(403,"invalid_or_expired_code");
+      }
       return row.state === "expired" ? json(410, { error: "expired", booking: row }) : json(201, { booking: row, manageToken: token });
     }
     const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("Authorization") ?? "")?.[1];

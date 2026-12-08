@@ -9,16 +9,20 @@ vi.mock("@/lib/booking/gateway", () => ({ bookingQuery: query }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ auth: { getUser } }) }));
 
 const resource = randomUUID();
-const sample = { action: "hold", resource, start: "2030-01-07T04:30:00Z", slots: 1, phone: "+94700000000" };
+const sample = { proof:randomUUID(), code:"123456", action: "hold", resource, start: "2030-01-07T04:30:00Z", slots: 1, phone: "+94700000000" };
 const key = randomUUID();
 const manage = "Bearer " + "a".repeat(43);
 function request(body: unknown, auth?: string) {
   const headers = new Headers({ "Content-Type": "application/json", "Idempotency-Key": key });
+  headers.set("Cookie","bookey_guest="+"a".repeat(64));
   if (auth) headers.set("Authorization", auth);
   return new Request("http://localhost/api/bookings", { method: "POST", headers, body: JSON.stringify(body) });
 }
 
 beforeEach(() => {
+  vi.stubEnv("BOOKEY_MOCK_MAILBOX","/tmp/bookey-mail-test");
+  vi.stubEnv("BOOKEY_BOOKING_DATABASE_URL","postgresql://127.0.0.1/bookey_s01_abcd");
+  vi.stubEnv("VERCEL","");
   vi.stubEnv("BOOKEY_BOOKING_SECRET", "k".repeat(32));
   for (const name of ["BOOKEY_INGRESS_SECRET","TURNSTILE_SECRET_KEY","NEXT_PUBLIC_TURNSTILE_SITE_KEY","TURNSTILE_HOSTNAME"])
     vi.stubEnv(name, "");
@@ -66,6 +70,9 @@ it("uses an authenticated ingress or a shared IP bucket and rejects weak keys", 
   expect(clientIp(headers)).toBe("[2001:db8::1]");
   headers.set("x-bookey-time","1234567890");
   expect(() => clientIp(headers)).toThrow("untrusted_ingress");
+  vi.stubEnv("BOOKEY_MOCK_MAILBOX","/tmp/bookey-mail-test");
+  vi.stubEnv("BOOKEY_BOOKING_DATABASE_URL","postgresql://127.0.0.1/bookey_s01_abcd");
+  vi.stubEnv("VERCEL","");
   vi.stubEnv("BOOKEY_BOOKING_SECRET","");
   expect(() => identity("phone","synthetic")).toThrow("unavailable");
 });
