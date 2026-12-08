@@ -176,3 +176,14 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 
 .sample-details { margin-top: .65rem; color: var(--muted); }
 .sample-details summary { cursor: pointer; padding-block: .4rem; }
+
+.guest-hold { max-width: 30rem; }
+.guest-hold form, .guest-hold label { display: grid; gap: .5rem; margin-block: 1rem; }
+.guest-hold input, .guest-hold select { padding: .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; color: var(--ink); }
+.guest-hold button { padding: .7rem; border-radius: .4rem; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+
+.hold-receipt { max-width: 32rem; }
+.hold-receipt h2 { font-size: 2.3rem; margin-block: 1rem .5rem; }
+.hold-receipt dl { border-block: 1px solid var(--line); margin-top: .7rem; }
+.hold-receipt dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .4rem; }
+.hold-receipt dl div:nth-child(4) { border-top: 1px solid var(--line); font-weight: 700; }

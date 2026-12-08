@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import { migrateAndSeed, withTestDatabase } from '../db/fixture.mjs';
 import { id } from '../db/policy-matrix.mjs';
 import { installClock, resetBookings, monday } from '../db/booking-helpers.mjs';
@@ -11,6 +14,8 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
   await migrateAndSeed(admin); await installClock(admin);
   await admin.query('grant bookey_gateway to '+login);
   const ingress=randomBytes(32).toString('hex');
+  const mailbox=await mkdtemp(join(tmpdir(),'bookey-mail-'));
+  t.after(()=>rm(mailbox,{recursive:true,force:true}));
   await productionServer(apiConfig,ingress,async url=>{
     function headers(ip='192.0.2.10') {
       const time=String(Math.floor(Date.now()/1000));
@@ -18,12 +23,48 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
     }
     const start=i=>new Date(Date.parse(monday)+i*1800000).toISOString();
     const body=(i=0)=>({action:'hold',resource:id(3,1),start:start(i),slots:1,phone:'+9470000'+String(i).padStart(4,'0')});
-    async function post(data,{key=randomUUID(),token,ip,extra={}}={}) {
-      const r=await fetch(url+'/api/bookings',{method:'POST',headers:{...headers(ip),'Content-Type':'application/json',
+    async function challenge(phone,email=randomUUID()+'@example.invalid',cookie='') {
+      const response=await fetch(url+'/api/guest-code',{method:'POST',headers:{...headers(),'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({email,phone})});
+      if(!response.ok)return {status:response.status};
+      const {proof}=await response.json();
+      return {proof,code:await readFile(join(mailbox,proof),'utf8'),cookie:response.headers.get('set-cookie').split(';')[0]};
+    }
+    const intents=new Map();
+    async function post(data,{key=randomUUID(),token,ip,extra={},verification}={}) {
+      let auth=verification;
+      if(data.action==='hold' && auth===undefined){
+        if(!intents.has(key))intents.set(key,challenge(data.phone?.match(/^\+94\d{9}$/)?data.phone:body().phone));
+        auth=await intents.get(key);
+      }
+      if(auth?.proof)data={...data,proof:auth.proof,code:auth.code};
+      const r=await fetch(url+'/api/bookings',{method:'POST',headers:{...headers(ip),Cookie:auth?.cookie??'','Content-Type':'application/json',
         'Idempotency-Key':key,...(token?{Authorization:'Bearer '+token}:{}),...extra},body:JSON.stringify(data)});
       return {status:r.status,body:await r.json(),headers:r.headers};
     }
     const scenario=(name,fn)=>t.test(name,async()=>{await resetBookings(admin);await admin.query('truncate bookey_private.request_limits');await fn();});
+    await scenario('verification binds the contact and session, limits resend and guesses, expires and is spent once',async()=>{
+      const data=body(),email='guest@example.invalid',auth=await challenge(data.phone,email);
+      assert.ok(auth.proof);
+      assert.equal((await challenge(data.phone,email,auth.cookie)).status,429);
+      assert.equal((await post(data,{verification:null})).status,403);
+      assert.equal((await post(data,{verification:{...auth,cookie:''}})).status,403);
+      assert.equal((await post({...data,phone:body(1).phone},{verification:auth})).status,403);
+      await admin.query("update bookey_test_meta.clock set at=at+interval '1 minute'");
+      const wrong=auth.code==='000000'?'111111':'000000';
+      for(let i=0;i<5;i++)assert.equal((await post(data,{ip:'192.0.2.21',verification:{...auth,code:wrong}})).status,403);
+      await admin.query("update bookey_test_meta.clock set at=at+interval '1 minute'");
+      assert.equal((await post(data,{verification:auth})).status,403);
+      const expired=await challenge(data.phone);
+      await admin.query("update bookey_test_meta.clock set at=at+interval '5 minutes'");
+      assert.equal((await post(data,{verification:expired})).status,403);
+      assert.equal((await admin.query('select from bookey_private.reservations')).rowCount,0);
+      const fresh=await challenge(data.phone),key=randomUUID();
+      const held=await post(data,{key,verification:fresh}); assert.equal(held.status,201);
+      assert.equal(Date.parse(held.body.booking.expiresAt)-Date.parse(held.body.booking.serverTime),600000);
+      assert.deepEqual(held.body.booking.quote,{currency:'LKR',demo:true,base:225000,tax:0,serviceFee:5000,total:230000,dueNow:5000,dueAtVenue:225000});
+      assert.equal((await post(data,{verification:fresh})).status,403);
+      assert.equal((await post(data,{key,verification:{...fresh,code:undefined}})).body.booking.expiresAt,held.body.booking.expiresAt);
+    });
     await scenario('12 competing HTTP holds yield exactly one winner and 11 stable conflicts',async()=>{
       const results=await Promise.all(Array.from({length:12},(_,i)=>post({...body(i),start:monday})));
       assert.equal(results.filter(r=>r.status===201).length,1);
@@ -92,5 +133,5 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
       assert.equal((await fetch(url+'/api/availability?date=invalid',{headers:headers()})).status,400);
       assert.equal((await admin.query('select id from bookey_private.reservations')).rowCount,0);
     });
-  });
+  },{BOOKEY_MOCK_MAILBOX:mailbox});
 }));

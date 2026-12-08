@@ -103,12 +103,16 @@ jobs:
       - run: pnpm test:booking-http
       - run: pnpm exec playwright install --with-deps chromium
       - run: node --test tests/integration/portal-browser.test.mjs
+      - run: node --test tests/integration/guest-hold-browser.test.mjs
+        env:
+          BOOKEY_HOLD_CAPTURE: artifacts/guest-hold
       - run: pnpm e2e
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: browser-report
           path: |
+            artifacts/guest-hold/
             playwright-report/
             test-results/
           retention-days: 7

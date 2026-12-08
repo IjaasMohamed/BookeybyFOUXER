@@ -46,6 +46,16 @@ The server connects to the existing Bookey database with a dedicated login grant
 
 Private Broadcast sends only a resource UUID to an authorized venue channel. The slot picker can poll the public projection every ten seconds. Supabase Auth verifies an optional customer JWT using the installed SDK’s `getUser`. Guest mutation credentials and rate subjects are hashed server-side. Turnstile stays off until configured; verification requires the booking action and supports an idempotent provider retry. [Access and limits](../supabase/migrations/20261207000700_booking_limits.sql) · [Server verification](../src/lib/booking/security.ts)
 
+### Guest verification and quote
+
+The database-backed search links each eligible unit to its Colombo slot picker. The guest sends an email address and phone to `POST /api/guest-code`; the response sets an HttpOnly SameSite session cookie and returns a challenge ID. The [provider](../src/lib/guest/verification.ts) delivers a cryptographically random six-digit code to a private test mailbox. It accepts synthetic addresses on disposable loopback databases. Missing delivery configuration fails closed.
+
+A guest hold requires the challenge ID, code, cookie and matching phone. The database locks the challenge, commits failed guesses, limits it to five attempts in five minutes and throttles resend per email for one minute. The server also rate-limits the requesting IP. Successful verification and slot allocation commit together. Replay can retrieve only the original request’s hold and deadline. The tab keeps its retry parameters in session storage. The code stays out of URLs, browser storage, responses and evidence. No customer account is created. [Migration](../supabase/migrations/20261208001600_guest_verification.sql)
+
+The synthetic quote uses the booking’s existing LKR minor-unit price and fee snapshots. Fixture tax is zero, the fee is due now and the base is due at the venue. Production tax and collection terms await approval. Existing management credentials and staff walk-ins use their original paths.
+
+For an isolated review, run `pnpm build` and `node scripts/guest-hold-preview.mjs`. Open its loopback URL, choose a future Monday, request a code with an `.invalid` email and read the latest file in the printed private mailbox directory. Stop the process to dispose of the database and mailbox.
+
 ### Planned integration
 
 The customer-facing manage-link screen remains a later work order. The Owner issues the sole admin identity, and businesses receive server-provisioned accounts. FOUXER suspension must close DB access even with an unexpired JWT. S-03 implements the business lifecycle. Invoicing remains planned. Supabase Auth will own account identity, Realtime will deliver scoped calendar updates and Storage will protect registration documents. A server adapter will verify PayHere notifications and an append-only ledger will reconcile fees and refunds. The browser may request a quote or display a return status. Only verified server/DB transitions may confirm a reservation or post money. PR CI uses a disposable PostgreSQL service and synthetic data. Staging and live settings have separate credentials and approval gates.

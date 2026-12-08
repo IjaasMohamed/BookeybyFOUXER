@@ -1,9 +1,11 @@
 import { Pool } from "pg";
 
 const statements = {
+  issueCode: "select bookey_private.issue_code($1,$2,$3,$4,$5) as result",
+  guestHold: "select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as result",
   search: "select bookey_private.search_units($1,$2) as result",
   limit: "select bookey_private.consume_limit($1,$2) as result",
-  hold: "select bookey_private.create_hold($1,$2,$3,$4,$5,$6,$7,$8) as result",
+  hold: "select bookey_private.customer_hold($1,$2,$3,$4,$5,$6,$7,$8) as result",
   manage: "select bookey_private.manage_booking($1,$2,$3,$4,$5,$6,$7) as result",
   availability: "select coalesce(jsonb_agg(s order by s.slot_start),'[]'::jsonb) as result from public.bookey_occupancy($1,$2) s",
 } as const;
