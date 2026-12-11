@@ -24,7 +24,8 @@ test('new venue fee, migration continuity, scoped authority and durable replay',
  const readOld=async()=>(await f.admin.query('select to_jsonb(r) as reservation,to_jsonb(p) as payment from bookey_private.reservations r join bookey_private.payment_entries p on p.booking_id=r.id where r.id=$1',[old.id])).rows;
  const initialFees=await readFees(),initialBooking=await readOld();
  assert.equal(initialBooking.length,1);
- assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261211002400_venue_service_fee.sql']);
+ assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false,through:'20261211002400'}),['20261211002400_venue_service_fee.sql']);
+ await migrateAndSeed(f.admin,{seedDemo:false});
  assert.deepEqual(await readFees(),initialFees);assert.deepEqual(await readOld(),initialBooking);
 
  const venue=await setup(f,'venue',null,null,{name:'DEMO fee fixture',slug:'demo-fee-fixture',city:'Kandy',kind:'gaming',

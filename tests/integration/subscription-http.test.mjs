@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {randomUUID} from 'node:crypto';
+import {migrateAndSeed,withTestDatabase} from '../db/fixture.mjs';
+import {withMockAuth} from './mock-auth.mjs';
+import {productionServer} from './production-server.mjs';
+import {invoicePortal} from './subscription-portal.mjs';
+
+test('monthly subscription HTTP contract with registered businesses and the actual portal role', async t => withTestDatabase(async f => {
+  await migrateAndSeed(f.admin); await f.admin.query('grant bookey_portal to ' + f.login);
+  await withMockAuth(f.admin, auth => productionServer(f.apiConfig,'',async url => {
+    const {call,signIn,register}=invoicePortal(url);
+    const admin=(await signIn(auth.email,auth.password)).cookie;
+    const first=await register(admin,'Invoice HTTP'), second=await register(admin,'Other invoice HTTP');
+    const staff=(await signIn('staff@example.invalid',auth.password)).cookie;
+    const plan=randomUUID(), amount={action:'saveBillingPlan', plan, operation:randomUUID(), expectedRevision:0,
+      effectiveMonth:'2028-01', name:'DEMO Monthly', monthlyAmount:'3500.00', dueDays:7, graceDays:3};
+    const write=(body,cookie=admin)=>call(body,cookie);
+    let id, number;
+    await t.test('ordinary LKR and strict server-controlled money, dates, and scope',async()=>{
+      assert.deepEqual((await write({action:'billingPlans'})).data,[]);
+      for(const delta of [{monthlyAmount:'3500.001'},{monthlyAmount:'-1'},{monthlyAmount:'21474836.48'},
+        {monthlyAmount:350000},{currency:'EUR'},{dueDays:-1},{graceDays:366},{effectiveMonth:'2028-13'}]) {
+        assert.equal((await write({...amount,...delta})).status,400);
+      }
+      assert.equal((await call(amount)).status,401); assert.equal((await call(amount,admin,'https://denied.example.invalid')).status,403);
+      for(const cookie of [first.cookie,second.cookie,staff]) assert.equal((await write(amount,cookie)).status,403);
+      const created=await write(amount); assert.equal(created.status,200); assert.equal(created.data.monthlyMinor,350000);
+      assert.deepEqual((await write(amount)).data,created.data);
+      assert.equal((await write({...amount,monthlyAmount:'2.00'})).status,409);
+      assert.equal((await write({action:'billingDraft',business:first.business,period:'2030-12'})).data.state,'unconfigured');
+    });
+    await t.test('assignment disclosure, concurrent issuance, statements and immutable totals',async()=>{
+      const fields={business:first.business,plan,effectiveOn:'2030-12-15',partialMonth:'full_month'};
+      const preview=await write({action:'reviewBillingAssignment',...fields}); assert.equal(preview.status,200);
+      assert.equal(preview.data.startingMonthMinor,350000); assert.equal(preview.data.firstMonth,'2030-12-01');
+      const later=await write({action:'reviewBillingAssignment',...fields,partialMonth:'next_month'}); assert.equal(later.status,200);
+      assert.equal(later.data.firstMonth,'2031-01-01'); assert.equal(later.data.startingMonthMinor,0);
+      const assignment={action:'assignBillingPlan',...fields,review:preview.data.review,operation:randomUUID()};
+      assert.equal((await write({...assignment,review:later.data.review})).status,409);
+      assert.equal((await write(assignment)).status,200); assert.equal((await write(assignment)).status,200);
+      const draft=await write({action:'billingDraft',business:first.business,period:'2030-12'});
+      assert.equal(draft.status,200); assert.equal(draft.data.totalMinor,350000); assert.equal(draft.data.recordedMinor,0);
+      const issue={action:'issueBillingInvoice',business:first.business,period:'2030-12',operation:randomUUID(),review:draft.data.review};
+      for(const extra of [{totalMinor:1},{issuer:{name:'Other'}},{taxMinor:100},{issuedOn:'2028-01-01'}]) assert.equal((await write({...issue,...extra})).status,400);
+      const outcomes=await Promise.all([write(issue),write({...issue,operation:randomUUID()})]);
+      assert.deepEqual(outcomes.map(x=>x.status),[200,200]); assert.deepEqual(outcomes[0].data,outcomes[1].data);
+      const invoice=outcomes[0].data; id=invoice.id; number=invoice.number;
+      assert.equal(invoice.currency,'LKR'); assert.equal(invoice.status,'unpaid');
+      assert.equal(invoice.totalMinor,350000); assert.equal(invoice.recordedMinor,0); assert.equal(invoice.balanceMinor,350000);
+      assert.equal((await write({...issue,period:'2031-01'})).status,409); assert.deepEqual((await write(issue)).data,invoice);
+      assert.equal((await write({...amount,operation:randomUUID(),expectedRevision:1,monthlyAmount:'4000.00'})).status,200);
+      const own=await write({action:'billingInvoice',invoice:id},first.cookie);
+      assert.equal(own.status,200); assert.match(own.headers.get('cache-control'),/private.*no-store/); assert.deepEqual(own.data,invoice);
+      const statement=await write({action:'billingStatement',business:first.business},first.cookie);
+      assert.equal(statement.status,200); assert.equal(statement.data.balanceMinor,'350000'); assert.equal(statement.data.invoices[0].number,number);
+      assert.equal((await write({action:'billingDraft',business:first.business,period:'2031-01'})).data.totalMinor,400000);
+      assert.equal((await f.admin.query('select from bookey_ops.subscription_invoices where business_id=$1',[first.business])).rowCount,1);
+      assert.equal((await f.admin.query('select from bookey_private.payment_entries')).rowCount,0);
+      assert.equal((await f.admin.query('select from bookey_private.pay_at_venue_settings')).rowCount,0);
+    });
+    await t.test('cross-tenant and staff statement/detail denial',async()=>{
+      for(const cookie of [second.cookie,staff]) {
+        assert.equal((await write({action:'billingInvoice',invoice:id},cookie)).status,403);
+        assert.equal((await write({action:'billingStatement',business:first.business},cookie)).status,403);
+      }
+      const empty=await write({action:'billingStatement',business:second.business},second.cookie);
+      assert.equal(empty.status,200); assert.deepEqual(empty.data.invoices,[]); assert.equal(empty.data.balanceMinor,'0');
+      assert.equal((await call({action:'billingInvoice',invoice:id})).status,401);
+    });
+  },auth.bindings));
+}));

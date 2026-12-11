@@ -5,7 +5,9 @@ import {actors} from './policy-matrix.mjs';
 
 test('portal private tables require the scoped application functions',async t=>withTestDatabase(async f=>{
   await migrateAndSeed(f.admin);
-  const columns={accounts:'city',audit:'reason',auth_sync:'phase',disputes:'reason',desk_requests:'payload',arrivals:'recorded_at',venue_fee_changes:'fee_minor'};
+  const columns={accounts:'city',audit:'reason',auth_sync:'phase',disputes:'reason',desk_requests:'payload',arrivals:'recorded_at',venue_fee_changes:'fee_minor',
+    subscription_plans:'created_by',subscription_plan_versions:'monthly_minor',subscription_assignments:'first_month',
+    subscription_invoices:'total_minor',subscription_requests:'command'};
   const catalog=await f.admin.query("select relname,relrowsecurity from pg_class where relnamespace='bookey_ops'::regnamespace and relkind='r'");
   assert.deepEqual(catalog.rows.map(row=>row.relname).sort(),Object.keys(columns).sort());
   assert.ok(catalog.rows.every(row=>row.relrowsecurity));
