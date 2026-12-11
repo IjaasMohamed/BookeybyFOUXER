@@ -39,3 +39,15 @@ The Tech Lead records dispatch, acknowledgement and monitor state on the sprint 
 ```text
 ROLE: DEVELOPER. In IjaasMohamed/BookeybyFOUXER, fetch and check out sprint/S-01 for PR #1. Read AGENTS.md and ops/PROTOCOL.md. Implement WO-001 through WO-005 in ops/sprints/S-01.md. Run the tests, mark anything unrun as NOT RUN, push your work to the same branch, and finish with ops/reports/S-01.report.md. Leave the PR unmerged.
 ```
+
+## Direct recovery on 11 December 2026
+
+The Owner explicitly requested direct Developer coordination and autonomous completion. The selected local checkout remains bootstrap-only. Local GitHub DNS failed; gh and codex are unavailable. Native task/environment listing returned a Codex app error, so that route cannot establish an active cloud worker. No open PR existed at recovery. The connected GitHub API can read and write the repository and inspect CI.
+
+A same-session Developer agent acknowledged [PR #16](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/16), on `sprint/S-04-ticket-manage`, and is implementing WO-03 through GitHub commits. GitHub comments, commits, reports and exact-head CI remain the durable record. Do not dispatch an additional cloud worker while that assignment is active. The [assignment comment](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/16#issuecomment-7615251802) records this route. [PR #17](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/17) contains remaining work-order definitions only.
+
+Local frozen/offline package installation did not succeed; no local feature tests are claimed. Use the existing CI with disposable PostgreSQL and synthetic providers. The baseline at main `67745dda` has all seven required jobs passing in run [48092564623](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48092564623). Planning-only head `b2cffff` passed all seven jobs in [48750483058](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48750483058): database logs show 614 passed, zero failed/skipped; existing public Playwright suite 38 passed. These checks do not prove WO-03, which was not in that head.
+
+GitHub reports main as protected and requires `Bookey CI`; the detailed protection endpoint returned integration-permission 403 in this session, so administrators/force-push rule settings were not independently reread. No protection settings were changed.
+
+Artifact retrieval is available through GitHub. Local artifact materialization was not established because the Python command resolves to an unavailable Windows alias. Redacted evidence may be transferred via the GitHub log/file tools for review; never give CI a repository-write credential solely to capture screenshots. Background monitoring activation remains unverified; the active turn is coordinating delivery.
