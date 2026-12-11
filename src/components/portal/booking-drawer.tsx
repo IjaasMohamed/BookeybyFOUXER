@@ -1,0 +1,71 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import type {Venue} from "./venues";
+import {Field,Form,portal} from "./forms";
+import {PaymentRecord} from "./payment-record";
+import {cash,timestamp,type Detail} from "./calendar-types";
+
+export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:{
+ booking:string;venue:Venue;revision:number;close:()=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const [message,setMessage]=useState("");
+ const [detail,setDetail]=useState<Detail|null>(null),[error,setError]=useState("");
+ useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>{d?.close();};},[]);
+ useEffect(()=>{
+  let active=true,timer:ReturnType<typeof setTimeout>;
+  async function read(){
+   try{const value=await portal<Detail>("bookingDetail",{venue:venue.id,booking});if(active){setDetail(value);setError("");}}
+   catch(e){if(active){setDetail(null);setError((e as Error).message);}}
+   if(active)timer=setTimeout(read,4000);
+  }
+  void read();return ()=>{active=false;clearTimeout(timer);};
+ },[booking,venue.id,revision]);
+ const notify=(value:string)=>{setMessage(value);fail(value);};
+ const act=async(kind:string,fields:Record<string,unknown>={})=>{await write(kind,{...fields,booking});notify("Calendar updated.");};
+ return <dialog className="booking-drawer portal" ref={dialog} aria-labelledby="booking-drawer-title" onCancel={e=>{e.preventDefault();close();}}>
+  <header><h2 id="booking-drawer-title">Booking details</h2><button onClick={close} aria-label="Close booking details">Close</button></header>
+  <p role="status" aria-live="polite">{message}</p>
+  {error?<p role="alert">{error}</p>:!detail?<p role="status">Loading booking details…</p>:<>
+   <p className="calendar-state" data-state={detail.display}>{detail.display}</p>
+   <p><strong>{detail.name}</strong> · {timestamp(detail.start)}–{timestamp(detail.end)} (Colombo)</p>
+   <p className="booking-reference">Booking code <code>{detail.id}</code></p>
+   <dl className="drawer-facts">
+    <div><dt>Reserved inventory</dt><dd>{detail.state.replaceAll("_"," ")}</dd></div>
+    <div><dt>Attendance</dt><dd>{detail.desk?.replaceAll("_"," ")??"Not recorded"}</dd></div>
+    <div><dt>Booked at</dt><dd>{detail.createdAt?timestamp(detail.createdAt):"Unavailable for this earlier booking"}</dd></div>
+    <div><dt>Channel</dt><dd>{detail.channel}</dd></div>
+    <div><dt>Customer</dt><dd>{detail.customer?.kind??"Restricted to scheduling staff and owners"}</dd></div>
+    <div><dt>Name and contact</dt><dd>{detail.customer?"Not recorded; unavailable":"Restricted"}</dd></div>
+    <div><dt>League tier</dt><dd>Not recorded; unavailable</dd></div>
+    <div><dt>Add-ons</dt><dd>Not recorded; unavailable</dd></div>
+    {detail.completedAt&&<div><dt>Completed at</dt><dd>{timestamp(detail.completedAt)}{detail.completedBy&&<span className="audit-actor"> · Actor {detail.completedBy}</span>}</dd></div>}
+   </dl>
+   {detail.note&&<p>Note · {detail.note}</p>}{detail.reason&&<p>Reason · {detail.reason}</p>}
+   <div className="drawer-actions">
+    {Object.entries({approve:"Approve booking",check_in:"Check in booking",complete:"Complete visit",no_show:"Mark no-show"}).map(([kind,label])=>detail.actions[kind]&&<button key={kind} onClick={()=>act(kind).catch(e=>notify(e.message))}>{label}</button>)}
+   </div>
+   {detail.actions.move&&<details><summary>Move booking</summary><Form button="Move booking" fail={notify} submit={f=>act("move",f)}>
+    <label>Booking resource<select name="resource" defaultValue={detail.resource}>{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+    <Field name="start" label="Start (Colombo)" type="datetime-local"/>
+    <Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue={String(Math.round((Date.parse(detail.end)-Date.parse(detail.start))/(venue.slot*60000)))}/>
+   </Form></details>}
+   {detail.actions.note&&<Form button="Save note" fail={notify} submit={f=>act("note",f)}>
+    <Field key={detail.note} name="note" label="Staff note" defaultValue={detail.note??""} required={false}/></Form>}
+   {(detail.actions.cancel||detail.actions.unblock)&&<details><summary>{detail.actions.unblock?"Unblock interval":"Cancel or decline booking"}</summary>
+    <Form button={detail.actions.unblock?"Unblock interval":detail.desk==="pending"?"Decline booking":"Cancel booking"} fail={notify}
+     submit={f=>act(detail.actions.unblock?"unblock":detail.desk==="pending"?"decline":"cancel",f)}><Field name="reason" label="Reason for change"/></Form></details>}
+   {detail.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(detail.state)?
+    <PaymentRecord venue={venue.id} booking={detail.id} payment={detail.payment} demo={detail.demo}
+     canCollect={detail.canRecordCollection} canRefund={detail.canRecordRefund} refresh={refresh} fail={notify}/>:
+    <section><h3>Payment balance</h3><p>{cash(String(detail.payment.balanceMinor))} outstanding · {detail.payment.status.replaceAll("_"," ")}</p></section>}
+   <details><summary>Recorded payment history</summary>{detail.payments===null?<p>Transaction references are restricted to the owner.</p>:
+    detail.payments.length===0?<p>No payment records.</p>:<ol>{detail.payments.map(p=><li key={p.id}>{timestamp(p.recordedAt)} · {p.kind} · {cash(p.amountMinor)} · {p.method.replaceAll("_"," ")}<br/>Reference: {p.reference}</li>)}</ol>}</details>
+   <details open><summary>Booking history</summary><p>Recorded changes only. Earlier events may be unavailable.</p>
+    {detail.history.length===0?<p>No recorded history.</p>:<ol>{detail.history.map((h,i)=><li key={i}>{timestamp(h.at)} · {h.event.replaceAll("_"," ")}
+     <small>{h.changes.inventory} · {h.changes.attendance?.replaceAll("_"," ")??"attendance not recorded"}</small></li>)}</ol>}</details>
+   <section><h3>Customer messages and receipt delivery</h3><p>Not configured. No customer message or receipt has been sent by this screen.</p></section>
+   <details><summary>Open a dispute</summary><Form button="Submit dispute" fail={notify} submit={async f=>{await portal("dispute",{booking,...f});notify("Dispute opened.");}}>
+    <Field name="reason" label="Dispute reason"/></Form></details>
+  </>}
+ </dialog>;
+}

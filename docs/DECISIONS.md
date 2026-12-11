@@ -10,3 +10,9 @@
 | Test the production build as one artifact | Both browser and performance jobs unpack the PR build. Six named job results explicitly gate `Bookey CI`. Raw traces, screenshots and all three Lighthouse measurements are downloadable on Actions. | Changes to required checks |
 
 These decisions implement the [locked product stack](../ops/PROJECT_BRIEF.md). Business defaults and release approval are recorded in [Owner decisions](../ops/owner/OWNER_DECISIONS.md).
+
+## WO04
+
+- Use server-generated, current-configuration calendar figures and exact minor-unit aggregate strings. See [capacity and date attribution](CALENDAR.md); never silently clamp inconsistent occupancy.
+- Use a native dialog for the authorized booking drawer, retaining browser focus containment and returning focus to the triggering interval. Polling uses the same current authorization as every mutation.
+- Record completion explicitly, with actor/time, and protect its final attendance state at both RPC and database boundaries. Inventory, money and League remain independent.

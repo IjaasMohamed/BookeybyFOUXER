@@ -1,10 +1,8 @@
-# S-04 WO-03 progress
+# Bookey development progress
 
-[Continuation PR #21](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/21) completes guest pay-at-venue confirmation, private tickets/management, OTP recovery, immutable offline payment records and trusted business opt-in. Source publication is Owner-approved; no hosted activation or customer launch occurred. Initial PR #18 was externally merged before WO-03 acceptance.
+WO03 was accepted and squash-merged as `3af2f2d5ba7041095c95870e3846c469b1204d5e`; [main run48763892735](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48763892735) passed all seven jobs. Its [inspected ticket/payment evidence](../ops/evidence/S-04/WO03.md) and [report](../ops/reports/V2-WO-03.report.md) remain preserved.
 
-All seven jobs passed at `44ee2ffddc85fc86885acd462b0efe473db1cf29` in [run 48760328327](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48760328327): lint/typecheck, 37 Vitest tests, 721 PostgreSQL tests, production build, HTTP: 10, ticket/refund plus QR desk: 3, portal: 1, guest hold: 2, public Playwright: 38 and Lighthouse. Review is submitted with inspected evidence. Final-head CI was pending at submission; acceptance waits for the frozen head's required check.
-
-[Eight inspected captures and exact hashes](../ops/evidence/S-04/WO03.md) show full ticket, management, collection and refund-pending states at 360px and 1440px viewports. Fixtures are synthetic and deliberately non-demo to test the enabled application path. See the [WO-03 report](../ops/reports/V2-WO-03.report.md) and [pay-at-venue contract](PAY_AT_VENUE.md).
+WO04 is **READY_FOR_REVIEW** on [PR22](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/22). Month/day summaries, the resource timetable, the private booking drawer and explicit completion are implemented. Application revision `f108bca6da9e59f2d75e0d81e454ffe35d6b5a1d` passed all seven jobs in [run48770637985](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48770637985): PostgreSQL757, Vitest41, HTTP13, calendar browser2, ticket/QR3, portal1, guest2 and public38. Eight redacted 360px/desktop captures are [inspectable](../ops/evidence/S-04-calendar/README.md). The subsequent evidence/checker/documentation head requires its own final CI gate; that result is pending at submission. See the [review report](../ops/reports/V2-WO-04.report.md) and [calendar contract](CALENDAR.md).
 
 ## Pending integrations
 
@@ -14,6 +12,8 @@ All seven jobs passed at `44ee2ffddc85fc86885acd462b0efe473db1cf29` in [run 4876
 | Payment provider (`src/lib/payments/provider.ts`) | Deterministic stub returns `not_processed`, collected zero. Manual records describe offline activity; no money moves. | Approved live cancellation terms, reconciliation and scoped mode activation. A later gateway needs separate provider/callback verification. |
 | Pay-at-venue enablement | Operator-only setting, default false, append-only mode audit. Disablement blocks new holds/confirmations/collections; existing obligations remain manageable. | Exact business/project/reviewed SHA, approved terms and rollback/testing scope at the hosted gate. No migration enables a business. |
 | Hosted Auth, Storage, private Broadcast | Local synthetic auth/DB fixtures only. | Real issuance/refresh, storage policies and private channel authorization. |
+| Calendar Realtime client | Authenticated four-second polling delivered in WO04. | WO10-C subscription/reconnect behavior and cross-tenant delivery proof; polling does not complete Realtime. |
+| Booking customer details | Authorized drawer labels absent contact/add-on/League fields unavailable. | Reusable private detail contract in WO05; verified guest detail/provenance persistence in WO10-A. |
 | Trusted ingress (`clientIp`, booking security) | Unverified headers share one rate bucket. | Trusted proxy/header integration plus spoofing/rate-limit tests on the selected deployment. |
 
 Financial terms remain synthetic: cancellation exposes all recorded money for offline refund review, including the fee. Configuration capability does not establish production readiness.

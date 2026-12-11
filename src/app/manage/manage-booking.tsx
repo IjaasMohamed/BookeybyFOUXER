@@ -39,7 +39,7 @@ export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
   const result=await bookingAction(credential,action,key,fields);setBooking(result);setMessage(action==="cancel"?"Booking cancelled.":"Booking moved.");
   // Retain the operation key after success, so another submission recovers the same response.
  }
- const canChange=booking&&["held","confirmed"].includes(booking.state)&&!["checked_in","no_show"].includes(booking.desk??"");
+ const canChange=booking&&["held","confirmed"].includes(booking.state)&&!["checked_in","no_show","completed"].includes(booking.desk??"");
  return <><p role="status">{message}</p>{booking&&credential&&<>
   <BookingTicket booking={booking} credential={credential}/>
   {!ticketOnly&&<section className="booking-management"><h2>Booking policy</h2><p>Changes and cancellation are available until {booking.noticeMinutes} minutes before the booked start. A move keeps this policy and service fee, and uses the destination venue price.</p>
