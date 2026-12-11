@@ -1,0 +1,63 @@
+# Complete product delivery map
+
+Source of truth: [Owner v2 directive](V2_MASTER_DIRECTIVE.md), [8 December gap audit](V2_PHASE_0.md), [current Owner delivery order](../sprints/V2-WO-03.md#delivery-sequence-after-acceptance). This map schedules the complete requested scope; it does not declare implementation done. Base audited on 11 December: main `67745dda`. Existing tests cover only delivered slices.
+
+## Working rules
+
+- One active implementation PR at a time. A work order may be split into labelled, independently reviewable slices; do not reduce its acceptance scope silently.
+- Carry every row below to code, an executed test, and a report before declaring the application complete. Use DONE/PARTIAL/MISSING with exact evidence in the Developer's trace.
+- Use existing architecture. Preserve guest booking, tenant isolation, inventory constraints, append-only financial history, brand originals, and Colombo time.
+- Provider-dependent capability may have a documented interface and named mock under the Owner's gateway-deferral direction. A mock is not external delivery or hosted verification. Missing production verification remains a release gate.
+- The v2 subscription model supersedes default commission-only billing. Prices, plan amounts, taxes, legal text and real venue content cannot be invented; use labelled synthetic data and configurable fields until provided.
+- Tests run without hosted secrets. Hosted verification uses one exact reviewed scope and explicit Owner approval near the end. Customer publication, spend and real money remain separately gated.
+
+## Requirement trace and assignment
+
+| Source | Required outcome | Assignment | State at recovery |
+| --- | --- | --- | --- |
+| 5.1 | City/area, near-me/map, date/start/duration, sport/player/team/unit picker, recent searches, destinations/deals | WO-10A discovery completion | PARTIAL: basic sport/city/time search exists |
+| 5.2 | List/grid/map, carousel, area/distance, truthful ratings/counts/labels, facilities, price, cancellation/scarcity/instant tags, favourites, closed state; all filters and five sorts | WO-07 favourites + WO-10A | PARTIAL |
+| 5.3 | Dedicated SSR venue page, gallery/sticky sections, unit/slot table, quote/policies/map, five review categories, Q&A, similar venues | WO-05 configuration + WO-07 reviews + WO-10A | PARTIAL |
+| 5.4 | Grounded venue/sport insight with sample/date basis, sparse-data fallback, server adapter, cache and spending cap | WO-08A | MISSING |
+| 5.5 | Hold/details/players/requests/add-ons, email or phone OTP, fee/tax breakdown, pay-at-venue, owner records, ticket/PIN/QR/calendar/directions/share/manage | WO-03 + WO-05 + WO-10A | PARTIAL; confirm/ticket/manage missing |
+| 5.5 | LKR gateway and refund adapter; bank-transfer receipt review; retries and append-only ledger | WO-03 contracts + WO-06 finance + WO-10B receipt flow | Gateway deliberately deferred; external payments NOT RUN |
+| 5.6 | Policy-authorized modify/cancel/rebook/receipt; correct recorded-payment treatment | WO-03 + WO-07A | PARTIAL server operations |
+| 5.7 | Profile, history tabs, favourites/reviews/notifications, language, security/sessions, verified export/delete | WO-07A + WO-09B | MISSING |
+| 5.7 League | Configurable Bronze/Silver/Gold/Platinum/Diamond, completed-only accrual, reversals/abuse prevention, progress/badge/perks/level-up | WO-07B | MISSING |
+| 5.8 | Verified completed-booking category reviews, owner replies, admin moderation | WO-07B | MISSING |
+| 5.9 | Accessible lazy sport-specific motion for all named activities | WO-08C | PARTIAL foundation only |
+| 5.10 | Waitlist, recurrence, multi-unit group/invite/split recording, promo codes/vouchers, WhatsApp, structured data, WCAG 2.2 AA | WO-10B; share WO-03; SEO WO-09A; hardening WO-10C | MISSING beyond foundation |
+| 6.1 | Owner/Manager/Staff access, forced change, optional 2FA, suspension lock and hidden search | WO-06B; hosted gate | PARTIAL; hosted transports unverified |
+| 6.2 | Photos/address/pin/facilities/rules/policy; all ten sports/units, durations/buffers/capacity/add-ons/deposits; hourly/player/peak/weekend/holiday/promotion pricing; maintenance | WO-05B + WO-10B promotions | PARTIAL |
+| 6.3 | Month totals/occupancy, day resource timetables, seven states, updates, complete scoped drawer | WO-04 | PARTIAL day/week/list |
+| 6.3 creation | Click/drag open slot, owner-created flag, shared conflict rules, customer/channel/payment/add-on/history, desk actions/receipt/message | WO-05A + WO-03 payments + WO-08B messaging | PARTIAL manual engine |
+| 6.4 | Confirm full/from-time closure, affected reservations/outcomes, public Closed by owner, targeted reopen | WO-05A | PARTIAL closures |
+| 6.5 | Revenue, heatmap, sport/new-returning/cancel/no-show/channel/top customer charts, period comparison, CSV/PDF, grounded recommendations | WO-08A | MISSING |
+| 6.6 | Earnings, subscription invoices/due/reminders, payout and commission statements | WO-06A + WO-08B | PARTIAL billing terms only |
+| 6.7 | CRM-lite, review reply, notification centre, complete staff/settings flows | WO-06B + WO-07B + WO-08B | PARTIAL |
+| 6.8 | Three key tasks within 2–3 actions, 360px–4K, accessible colours/touch, truthful saved/sync state, both themes and calm motion | WO-04/05 + WO-08C + WO-10C | PARTIAL |
+| 7 lifecycle | Register/approve/private docs/one-time credentials/invite, plan and pricing/fee configuration, suspension/revocation/reinstate audit | WO-06A/B | PARTIAL |
+| 7 billing | Monthly subscription invoices, due/grace/reminders, manual records/gateway adapter, scheduled status, auto-suspend policy/override | WO-06A | MISSING finance; lifecycle exists |
+| 7 monitoring | Global/per-business KPIs/GMV/MRR/churn/collection, map, truthful health/errors/failed payments/support queue | WO-08A/B + WO-10C | PARTIAL oversight |
+| 7 governance | Listing/review moderation, homepage/destination CMS, League/promotions, flags/announcements, Finance/Support roles, audited read-only view-as, audit/export | WO-06B + WO-07B + WO-08B + WO-10A/B | PARTIAL audit only |
+| 7 contacts | Central verified FOUXER contacts across all specified public/admin/business/ticket/legal/finance/support screens | Every WO + WO-10C | PARTIAL existing screens |
+| 8 model | All listed entities, generated types, forward migrations, synthetic seed, status transitions and soft deletion | Every WO + WO-10C | PARTIAL |
+| 8 inventory | Transactional exclusion across every writer, multi-item atomicity, scheduled expiry, UTC/Colombo, one-winner races | WO-03/05/10B + hosted gate | Existing single-resource scope verified historically; reprove deltas |
+| 8 isolation | RLS all tables, real role/operation matrix, cross-tenant/customer denials, server secrets, restricted claims | Every WO + hosted gate | Existing scope verified in CI; hosted Auth/Storage/Broadcast open |
+| 8 delivery | Validation/limits, idempotency, consent, redacted logs, audit and honest error/loading/empty states | Every WO + WO-09B/10C | PARTIAL |
+| 8 operations | Error tracking/structured logs/uptime adapters, backup/restore rehearsal and launch runbook | WO-10C | MISSING operational evidence |
+| 8 compliance | Versioned privacy/terms/cookies, minimisation/retention, verified export/delete, preserved/deidentified accounting, no card data | WO-09B + Owner exact-text approval | MISSING |
+| 11 global done | Acceptance, passed tests, no console errors, RLS, 360px/desktop, keyboard, reduced motion, state design, copy and docs | Every WO; release checklist | NOT SATISFIED |
+
+## Ordered continuation
+
+1. WO-03 confirmation/ticket/manage and collections, existing recovery PR.
+2. WO-04 month/day/drawer; explicitly model Available, Held, Booked, In progress, Completed, Blocked, Closed.
+3. WO-05A owner-created booking/closure; WO-05B missing configuration.
+4. WO-06A subscription/manual accounting; WO-06B roles/governance and staff controls.
+5. WO-07A account/history; WO-07B verified reviews/League.
+6. WO-08A analytics/grounded insights; WO-08B notifications/support/CMS controls; WO-08C measured motion.
+7. WO-09A localization/PWA/SEO; WO-09B privacy/legal workflows.
+8. WO-10A discovery/venue completion; WO-10B transactional extras; WO-10C full hardening, operational rehearsal and scoped hosted verification.
+
+These sub-slices preserve the Owner's sequence while limiting each PR to a reviewable outcome. None is accepted until its report and current-head checks establish it.
