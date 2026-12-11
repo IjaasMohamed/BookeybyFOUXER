@@ -4,8 +4,8 @@ The [Owner v2 directive](../ops/owner/V2_MASTER_DIRECTIVE.md), [delivery map](..
 
 | Remaining contract | Required outcome |
 | --- | --- |
-| WO05B final review | Complete actual configuration UI/Storage fixture execution, independent visual review, text-only evidence index and exact-head green checks. See [configuration contract](CONFIGURATION.md). |
-| WO06A / WO06B | Configurable subscriptions/invoices and explicit business/platform permission governance, with real DB authorization and audit proof. |
+| WO06A-1 first booking | A FOUXER administrator configures the fee for a newly registered venue. The fixture journey covers issuance, forced owner password change, published inventory, discovery, held quote, reloaded ticket and same-booking check-in. Track execution in the [WO06A-1 report](../ops/reports/V2-WO-06A-1.report.md). |
+| WO06A-2 / WO06A-3 / WO06B | Configurable plans and subscription invoices, offline subscription settlements, overdue enforcement and explicit business/platform permission governance, with database authorization and audit proof. |
 | WO07 / WO08 / WO09 | Customer account/engagement, business operations and platform services assigned by their dispatched scopes. Do not count future placeholders as delivered. |
 | WO10-A guest details/discovery | Persist approved guest name/contact and durable verification provenance in the existing private booking-details contract; complete richer discovery and booking details. Phone hashes and ephemeral challenges alone are not proof of a verified customer label. |
 | WO10-B remaining booking features | Promotions, recurring/groups/waitlists and other explicitly assigned booking capabilities, without client-authored money or weakened exclusion. |

@@ -1,6 +1,18 @@
 # WO-06A · Subscription invoices and recorded settlement
 
-DRAFT. Dispatch after WO05A/B acceptance and healthy main. This is slice A of [WO06](V2-WO-06.md); role/governance slice B remains required.
+Slice 06A-1 is READY following WO05A and WO05B acceptance. The remaining finance slices are queued. This is slice A of [WO06](V2-WO-06.md); role/governance slice B remains required.
+
+## Delivery order
+
+Deliver these in independently reviewed pull requests so a new business can reach its first booking before the monthly billing work is complete. Keep all three slices on the board until their individual head and main checks have passed.
+
+| Slice | Working branch | User-facing result |
+| --- | --- | --- |
+| [06A-1](V2-WO-06A-1.md) | `sprint/S-05-venue-activation` | FOUXER sets an audited service fee for a newly registered synthetic venue. Its owner configures the venue and a guest books it. |
+| [06A-2](V2-WO-06A-2.md) | `sprint/S-05-invoices` | FOUXER versions plans and assignments, drafts and issues monthly invoices. A business can read and print its own invoice. |
+| [06A-3](V2-WO-06A-3.md) | `sprint/S-05-settlement` | FOUXER records offline payments/reversals, reconciles balances and evaluates due/grace, reminders and suspension with an audited override. |
+
+06A-1 keeps the existing pay-at-venue activation boundary. Recheck the detailed 06A-2 order against the accepted schema and interfaces from 06A-1 before dispatch. Recheck 06A-3 against accepted 06A-2. The original finance, authorization, concurrency and evidence requirements below apply across the three slices.
 
 ## Objective and entry points
 

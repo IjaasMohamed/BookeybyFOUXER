@@ -32,3 +32,15 @@ export async function configure(actor:Actor,input:unknown){
  if(v.kind==="deposit"){const d=configurationFields.deposit.parse(v.fields);data={kind:d.kind,value:d.kind==="none"?0:d.amount};}
  return transaction(actor,async db=>(await db.query("select bookey_ops.configure($1,$2,$3,$4) id",[v.kind,v.venue,v.resource??null,data])).rows[0]);
 }
+
+const serviceFeeInput=z.strictObject({
+ action:z.literal("setVenueFee"),business:z.uuid(),venue:z.uuid(),operation:z.uuid(),
+ amount:money(true),expectedFeeMinor:z.number().int().min(0).max(2147483647).nullable()
+});
+export async function setVenueFee(actor:Actor,input:unknown){
+ const fee=serviceFeeInput.parse(input);
+ return transaction(actor,async db=>(await db.query(
+  "select bookey_ops.set_venue_fee($1,$2,$3,$4,$5) as result",
+  [fee.business,fee.venue,fee.amount,fee.expectedFeeMinor,fee.operation]
+ )).rows[0].result);
+}

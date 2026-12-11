@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
 import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} from "@/lib/portal/calendar";
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
-import {configure,configuration} from "@/lib/portal/configuration";
+import {configure,configuration,setVenueFee} from "@/lib/portal/configuration";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
@@ -32,7 +32,9 @@ export async function POST(request:Request) {
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
-    const actor=await identify((await cookies()).get(cookie)?.value);
+    const token=(await cookies()).get(cookie)?.value;
+    if(input.action==="session"&&!token)return reply({state:"login"});
+    const actor=await identify(token);
     const access=await state(actor);
     if (input.action==="session") return reply({state:access,actor:actor.id});
     if (input.action==="change" && access==="change") {
@@ -58,6 +60,7 @@ export async function POST(request:Request) {
     }
     if (access==="admin") {
       if (input.action==="lifecycle" || input.action==="sync") return reply(await lifecycle(actor,input));
+      if (input.action==="setVenueFee") return reply(await setVenueFee(actor,input));
       if (input.action==="reviewVenues") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.review_venues() as data")).rows[0].data));
       if (input.action==="oversight") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.oversight() as data")).rows[0].data));
       if (input.action==="register" || input.action==="issue") return reply(await issue(actor,input));
@@ -69,7 +72,7 @@ export async function POST(request:Request) {
     if (error instanceof ZodError || error instanceof SyntaxError) return reply({error:"Check the form fields"},400);
     const code=(error as {code?:string}).code;
     const message=(error as {message?:string}).message;
-    const ownerMessages:Record<string,string>={ambiguous_price_window:"This overlaps an existing rate with the same category and effective date. Select that rate under Rate to edit, or use a different effective date.",overlapping_hours:"Opening ranges overlap. Separate the ranges, including any hours continuing from the previous day.",operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
+    const ownerMessages:Record<string,string>={venue_fee_changed:"The current service fee changed. Review the new amount and save again.",ambiguous_price_window:"This overlaps an existing rate with the same category and effective date. Select that rate under Rate to edit, or use a different effective date.",overlapping_hours:"Opening ranges overlap. Separate the ranges, including any hours continuing from the previous day.",operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
       quote_changed:"The booking quote changed. Review the updated quote before creating the booking.",
       preview_changed:"The affected bookings or configuration changed. Preview the closure again.",
       capacity_exceeded:"Player count exceeds the saved resource capacity.",slot_conflict:"That interval is no longer available.",

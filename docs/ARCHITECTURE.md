@@ -81,6 +81,14 @@ Preview fingerprints cover affected reservations, configuration, closure groups 
 
 Migrations021–023 and the portal's existing Venue settings provide profile, coordinate fallback, multi-range overnight hours, all ten sport/unit assignments, exact ordinary-LKR hourly pricing, fixed add-ons and data-only deposit preferences. Profile/gallery visibility follows the active approved published hierarchy. Gallery upload verifies bytes after private Storage upload and registers a disabled opaque asset; owner alt/order/cover/enable controls determine public eligibility. A fixed server resolver keeps registration documents and signed links out of public pages. The [configuration contract](CONFIGURATION.md) maps implementation, RLS and actual fixture/visual evidence without claiming hosted Storage acceptance.
 
+### Customer service fee for a new venue
+
+The FOUXER administration workspace lists each venue under its owning business. A missing customer service fee keeps new claims unavailable. An administrator may configure LKR 0.00 or a positive amount. The portal route converts ordinary LKR exactly and passes integer minor units to a database operation which verifies the authenticated administrator and the business/venue relationship.
+
+Migration 024 stores an immutable receipt containing the operation, actor, venue, former amount, new amount and timestamp. The operation takes the exclusive configuration gate before the venue gate, while booking claims use the shared configuration gate. A claim therefore snapshots one committed fee. Exact retries read the stored receipt. A request based on a different current fee must refresh. The existing quote and ticket present the fee separately from the venue charge. Booking snapshots and recorded cash retain their original amounts.
+
+The fee editor has no authority to change publication, pay-at-venue activation, commission or future subscription terms. Positive fixture bookings use the new synthetic business's inherited DEMO provenance. A non-DEMO business still requires the separate trusted payment-mode decision described in [Pay at venue](PAY_AT_VENUE.md).
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.
