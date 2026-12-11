@@ -2,7 +2,7 @@
 
 [Continuation PR #21](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/21) completes guest pay-at-venue confirmation, private tickets/management, OTP recovery, immutable offline payment records and trusted business opt-in. Source publication is Owner-approved; no hosted activation or customer launch occurred. Initial PR #18 was externally merged before WO-03 acceptance.
 
-All seven jobs passed at `44ee2ffddc85fc86885acd462b0efe473db1cf29` in [run48760328327](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48760328327): lint/typecheck, 37 Vitest tests, 721 PostgreSQL tests, production build, HTTP10, ticket/refund plus QR desk3, portal1, guest hold2, public Playwright38 and Lighthouse. The evidence/checker/documentation commit still requires final-head CI.
+All seven jobs passed at `44ee2ffddc85fc86885acd462b0efe473db1cf29` in [run 48760328327](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48760328327): lint/typecheck, 37 Vitest tests, 721 PostgreSQL tests, production build, HTTP: 10, ticket/refund plus QR desk: 3, portal: 1, guest hold: 2, public Playwright: 38 and Lighthouse. Review is submitted with inspected evidence. Final-head CI was pending at submission; acceptance waits for the frozen head's required check.
 
 [Eight inspected captures and exact hashes](../ops/evidence/S-04/WO03.md) show full ticket, management, collection and refund-pending states at 360px and 1440px viewports. Fixtures are synthetic and deliberately non-demo to test the enabled application path. See the [WO-03 report](../ops/reports/V2-WO-03.report.md) and [pay-at-venue contract](PAY_AT_VENUE.md).
 
