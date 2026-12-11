@@ -28,7 +28,7 @@ function failure(error: unknown) {
   if (code === "BK429") return json(429, { error: "hold_limit" }, 600);
   const known = ["invalid_interval", "invalid_state", "invalid_identity", "invalid_action", "key_reused", "invalid_transition",
     "unavailable", "unknown_booking", "inactive", "policy_window", "not_bookable", "outside_hours", "missing_price",
-    "payment_required", "different_venue"];
+    "payment_required", "pay_at_venue_disabled", "different_venue"];
   if (code && /^BK(400|403|404|409|422)$/.test(code) && error instanceof Error && known.includes(error.message))
     return json(Number(code.slice(2)), { error: error.message });
   return json(503, { error: "temporarily_unavailable" }, 1);
@@ -95,3 +95,4 @@ export async function availability(request: Request) {
     return json(200, { slots });
   } catch (error) { return failure(error); }
 }
+

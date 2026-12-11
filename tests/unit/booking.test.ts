@@ -110,7 +110,7 @@ it("maps terminal states, domain errors, limits and outages without disclosing b
     }
   }
   for (const [code,message,status] of [["23P01","private detail",409],["BK429","hold_limit",429],
-    ["BK403","policy_window",403],["08000","private detail",503]]) {
+    ["BK403","policy_window",403],["BK422","pay_at_venue_disabled",422],["08000","private detail",503]]) {
     query.mockImplementation(async name => { if(name==="limit") return 0; throw Object.assign(new Error(String(message)),{code}); });
     const r=await POST(request(sample)); expect(r.status).toBe(status);expect(await r.text()).not.toContain("private detail");
   }
@@ -137,3 +137,4 @@ it("validates content, idempotency, authorization, query and size before allocat
   query.mockRejectedValue(new Error("synthetic outage"));
   expect((await get("resource="+resource+"&date=2030-01-07")).status).toBe(503);
 });
+

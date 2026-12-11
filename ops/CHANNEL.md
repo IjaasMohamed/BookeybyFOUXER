@@ -39,3 +39,12 @@ The Tech Lead records dispatch, acknowledgement and monitor state on the sprint 
 ```text
 ROLE: DEVELOPER. In IjaasMohamed/BookeybyFOUXER, fetch and check out sprint/S-01 for PR #1. Read AGENTS.md and ops/PROTOCOL.md. Implement WO-001 through WO-005 in ops/sprints/S-01.md. Run the tests, mark anything unrun as NOT RUN, push your work to the same branch, and finish with ops/reports/S-01.report.md. Leave the PR unmerged.
 ```
+
+## Direct delivery continuation · 11 December 2026
+
+The Owner requested direct Tech Lead/Developer completion and explicitly approved publishing Bookey development code/tests to this public repository after automatic approval review rejected the initial source upload. The Developer agent is active; do not dispatch a duplicate cloud worker.
+
+The working source is `C:/workspace/Bookey-development`. The original desktop checkout contained bootstrap documents only and remains preserved. GitHub publication and Actions are working. Local dependency installation and loopback database connections are restricted; use observed CI results, not local passing-test claims. Native PostgreSQL initialized but no application SQL ran locally; its disposable server was stopped.
+
+PRs #16/#17 merged delivery documents. PR #18 merged by the Owner account at `a16a51e`, with green main run 48757998100. Continue WO-03 on `sprint/S-04-pay-at-venue-evidence`; a separate review branch/PR #20 adds a same-booking guest-QR-to-desk test and must be preserved when integrating changes. The active implementation includes that reviewed scenario, trusted default-off non-demo enablement and complete visual evidence. Hosted access, provider activation and customer launch remain unapproved. Monitor and review in this active thread; no background schedule has been verified.
+
