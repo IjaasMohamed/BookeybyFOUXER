@@ -8,7 +8,7 @@ export async function withMockAuth(db,run) {
   const users=new Map(),sessions=new Map(),objects=new Set();
   const secret=randomBytes(32).toString('hex'),publishable=randomBytes(24).toString('hex');
   const password=randomBytes(18).toString('hex'),email='platform@example.invalid';
-  const records=[{id:actors.admin,email,password,app_metadata:{}},{id:actors.owner,email:'tenant@example.invalid',password,app_metadata:{}}];
+  const records=[{id:actors.staff,email:'staff@example.invalid',password,app_metadata:{}},{id:actors.foreignOwner,email:'foreign@example.invalid',password,app_metadata:{}},{id:actors.admin,email,password,app_metadata:{}},{id:actors.owner,email:'tenant@example.invalid',password,app_metadata:{}}];
   for(const user of records) users.set(user.id,user);
   const visible=({id,email,app_metadata})=>({id,email,app_metadata,aud:'authenticated',role:'authenticated'});
   const server=createServer(async(req,res)=>{
