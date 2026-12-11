@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mkdtemp,mkdir,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -9,11 +9,14 @@ import AxeBuilder from '@axe-core/playwright';
 import {chromiumPath} from '../../scripts/chromium.mjs';
 import {withTestDatabase,migrateAndSeed} from '../db/fixture.mjs';
 import {installClock} from '../db/booking-helpers.mjs';
+import {id} from '../db/policy-matrix.mjs';
 import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 
-for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])test(layout+' ticket, private management and owner collection',async t=>withTestDatabase(async f=>{
+for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['desktop',1440,1000,false],['desktop',1440,1000,true]])test(verifyDesk?'guest ticket QR checks in the same booking at the venue desk':layout+' synthetic non-demo ticket, private management and owner collection',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin,{through:'20261208001400'});await migrateAndSeed(f.admin,{seedDemo:false});await installClock(f.admin);
+ await f.admin.query('update public.businesses set is_demo=false where id=$1',[id(1,1)]);
+ await f.admin.query('insert into bookey_private.pay_at_venue_settings values($1,true,$2)',[id(1,1),'WO03 synthetic browser opt-in']);
  await f.admin.query('grant bookey_gateway,bookey_portal to '+f.login);
  const mailbox=await mkdtemp(join(tmpdir(),'bookey-mail-'));t.after(()=>rm(mailbox,{recursive:true,force:true}));
  await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
@@ -24,9 +27,11 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    async function audit(name,target=page){
     const result=await new AxeBuilder({page:target}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
     assert.deepEqual(result.violations.map(v=>v.id),[]);assert.ok(await target.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    if(process.env.BOOKEY_TICKET_CAPTURE){
+    if(process.env.BOOKEY_TICKET_CAPTURE&&!verifyDesk){
      const dir=process.env.BOOKEY_TICKET_CAPTURE;await mkdir(dir,{recursive:true});
-     await target.screenshot({path:join(dir,layout+'-'+name+'.jpg'),quality:60,mask:[target.locator('input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]});
+     const subject=name==='owner-payment'?target.getByRole('heading',{name:'Payment records',exact:true}).locator('..'):target.locator('main');
+     await subject.screenshot({path:join(dir,layout+'-'+name+'.jpg'),quality:55,mask:[target.locator('input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]});
+     await writeFile(join(dir,layout+'-'+name+'.json'),JSON.stringify({viewport:target.viewportSize(),region:name==='owner-payment'?'payment records section':'main content',fixture:'synthetic non-demo business; trusted pay-at-venue opt-in'}));
     }
    }
    await page.goto(url+'/search?destination=Colombo&sport=futsal');
@@ -41,7 +46,8 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await page.reload();await expect(page.getByLabel('Email code')).toBeVisible();
    assert.equal((await f.admin.query('select attempts from bookey_private.guest_challenges where id=$1',[proof])).rows[0].attempts,1);
    await page.getByLabel('Email code').fill(code);await page.getByRole('button',{name:'Verify and hold slot'}).click();
-   await expect(page.getByRole('heading',{name:'DEMO quote'})).toBeVisible();
+   await expect(page.getByRole('heading',{name:'Booking quote',exact:true})).toBeVisible();
+   await expect(page.getByText('Synthetic amounts in LKR.',{exact:false})).toHaveCount(0);
    await page.getByRole('button',{name:'Confirm pay-at-venue booking'}).focus();await page.keyboard.press('Enter');
    await expect(page.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
    const bid=(await f.admin.query('select id from bookey_private.reservations')).rows[0].id;
@@ -58,15 +64,41 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    const vid=(await f.admin.query('select venue_id from bookey_private.reservations where id=$1',[bid])).rows[0].venue_id;
    await owner.getByRole('combobox',{name:'Selected venue'}).selectOption(vid);
    await owner.getByLabel('Calendar date').fill('2030-01-07');
+   if(verifyDesk){
+    const reservation=await f.admin.query('select state from bookey_private.reservations where id=$1',[bid]);
+    assert.deepEqual(reservation.rows,[{state:'confirmed'}]);
+    const clock=await f.admin.query('update bookey_test_meta.clock set at=$1',['2030-01-07T02:30:00Z']);
+    assert.equal(clock.rowCount,1);
+    await owner.getByText('Scan or enter booking code',{exact:true}).click();
+    await owner.getByLabel('Booking code or QR scanner input').fill(decoded);
+    await owner.getByRole('button',{name:'Check in by code',exact:true}).click();
+    await expect(owner.getByText(/South court · checked_in/)).toBeVisible();
+    await owner.reload();
+    await owner.getByRole('combobox',{name:'Selected venue'}).selectOption(vid);
+    await owner.getByLabel('Calendar date').fill('2030-01-07');
+    await expect(owner.getByText(/South court · checked_in/)).toBeVisible();
+    const readback=await f.admin.query('select id,state,desk_status from bookey_private.reservations');
+    assert.deepEqual(readback.rows,[{id:bid,state:'confirmed',desk_status:'checked_in'}]);
+    const payments=await f.admin.query('select count(*)::int n from bookey_private.payment_entries');
+    assert.equal(payments.rows[0].n,0);assert.deepEqual(errors,[]);return;
+   }
    await owner.getByText(/South court · confirmed/).click();
    await owner.getByLabel('Recorded amount (LKR)').fill('100.00');await owner.getByLabel('Payment record reference').fill('DEMO receipt');
    await owner.getByRole('button',{name:'Record payment received'}).click();await expect(owner.getByRole('status').filter({hasText:'Offline payment record saved'})).toBeVisible();
    await audit('owner-payment',owner);
+   await f.admin.query('update bookey_private.pay_at_venue_settings set enabled=false where business_id=$1',[id(1,1)]);
+   await expect(owner.getByText('Pay-at-venue collection recording is currently disabled.')).toBeVisible({timeout:10000});
+   await expect(owner.getByRole('button',{name:'Record payment received'})).toHaveCount(0);
    await page.reload();await expect(page.getByText('LKR 100.00',{exact:true})).toBeVisible();
    await page.getByLabel('New date').fill('2030-01-07');await page.getByRole('button',{name:'Find new times'}).click();
    await page.getByRole('button',{name:'Move to selected time'}).click();await expect(page.getByRole('status').filter({hasText:'Booking moved.'})).toBeVisible();
    await page.getByRole('button',{name:'Cancel booking',exact:true}).click();await expect(page.getByText(/requires an offline refund review/)).toBeVisible();
    await audit('cancelled');assert.equal((await f.admin.query('select count(*)::int n from bookey_private.payment_entries')).rows[0].n,1);
+   await expect(owner.getByRole('button',{name:'Record refund already returned'})).toBeVisible({timeout:10000});
+   await owner.getByLabel('Payment record reference').fill('DEMO returned outside Bookey');
+   await owner.getByRole('button',{name:'Record refund already returned'}).click();
+   await expect(owner.getByText(/Collected LKR 0.00.*refunded/)).toBeVisible();
+   await page.reload();await expect(page.getByText('Offline refund recorded: LKR 100.00.')).toBeVisible();
    assert.deepEqual(errors,[]);
   }finally{await browser.close();}
  },{...auth.bindings,BOOKEY_MOCK_MAILBOX:mailbox}));

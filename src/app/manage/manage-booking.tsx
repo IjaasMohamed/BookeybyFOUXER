@@ -26,7 +26,7 @@ export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
  async function run(work:()=>Promise<void>){
   setBusy(true);setMessage("");
   try{await work();}catch(e){
-   const errors:Record<string,string>={slot_conflict:"That time is unavailable. Your original booking is unchanged.",policy_window:"The booking is inside its change deadline. Contact the venue.",unknown_booking:"This private link is invalid.",invalid_transition:"This booking cannot be changed in its current state."};
+   const errors:Record<string,string>={slot_conflict:"That time is unavailable. Your original booking is unchanged.",policy_window:"The booking is inside its change deadline. Contact the venue.",unknown_booking:"This private link is invalid.",invalid_transition:"This booking cannot be changed in its current state.",pay_at_venue_disabled:"This venue is not accepting new pay-at-venue confirmations. Contact the venue for help."};
    setMessage(errors[e instanceof Error?e.message:""]??"The request was not completed. Retry the same action.");
   }finally{setBusy(false);}
  }

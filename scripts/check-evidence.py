@@ -104,6 +104,14 @@ if __name__ == "__main__":
                     raise ValueError(f"Unexpected dimensions for {path.name}")
     print("8 S-04 owner and guest screenshots verified")
     total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
-    print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} / 2,000,000 bytes")
-    if total > 2_000_000:
-        raise ValueError("Combined sprint evidence exceeds budget")
+    print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} bytes")
+    # PROTOCOL.md step 5 places evidence in each sprint's directory and caps that directory.
+    # New work must not require deleting previously accepted evidence from other sprints.
+    for sprint in sorted(EVIDENCE.parent.glob("S-*")):
+        if not sprint.is_dir():
+            continue
+        sprint_size = sum(f.stat().st_size for f in sprint.rglob("*") if f.is_file())
+        print(f"{sprint.name} evidence {sprint_size:,} / 2,000,000 bytes")
+        if sprint_size > 2_000_000:
+            raise ValueError(f"{sprint.name} evidence exceeds sprint budget")
+
