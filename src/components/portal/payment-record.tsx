@@ -1,5 +1,6 @@
 "use client";
 import {Form,Field,Choice,portal,type Values} from "./forms";
+import {lkrInput} from "@/lib/pricing";
 import {money,type Payment} from "@/lib/booking/client";
 export function PaymentRecord({venue,booking,payment,demo,canCollect,canRefund,refresh,fail}:{venue:string;booking:string;payment:Payment;demo:boolean;canCollect:boolean;canRefund:boolean;refresh:()=>void;fail:(s:string)=>void}){
  async function save(kind:string,values:Values){
@@ -16,7 +17,7 @@ export function PaymentRecord({venue,booking,payment,demo,canCollect,canRefund,r
   {!canCollect&&!canRefund&&payment.balanceMinor>0&&<p>Pay-at-venue collection recording is currently disabled.</p>}
    {(canCollect||canRefund)&&<Form key={payment.balanceMinor+":"+payment.refundDueMinor+":"+canRefund} button={canRefund?"Record refund already returned":"Record payment received"} fail={fail}
     submit={f=>save(canRefund?"refund":"collection",f)}>
-    <Field name="amount" label="Recorded amount (LKR)" type="number" min="0.01" step="0.01" defaultValue={((payment.refundDueMinor||payment.balanceMinor)/100).toFixed(2)}/>
+    <Field name="amount" label="Recorded amount (LKR)" type="number" min="0.01" step="0.01" defaultValue={lkrInput(payment.refundDueMinor||payment.balanceMinor)}/>
     <Choice name="method" label="Payment method" options={["cash","bank_transfer","other"]}/>
     <Field name="reference" label="Payment record reference" autoComplete="off"/>
    </Form>}

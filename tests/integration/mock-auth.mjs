@@ -29,10 +29,10 @@ export async function withMockAuth(db,run) {
           if(expiresIn!==60)return send(400,{message:'Invalid lifetime'});
           return send(200,paths.filter(p=>objects.has(parts[1]+'/'+p)).map(p=>({path:p,signedURL:'/object/mock/'+p,error:null})));
         }
-        if(parts[0]==='authenticated'&&req.method==='GET'){
+        if(parts.length===3&&['bookey-venue-media','bookey-registration'].includes(parts[0])&&req.method==='GET'){
           server.storageReads=(server.storageReads??0)+1;
           if(server.failDownloadOnce){server.failDownloadOnce=false;return send(503,{message:'Synthetic read failure'});}
-          const item=objects.get(parts.slice(1).join('/'));
+          const item=objects.get(parts.join('/'));
           if(!item)return send(404,{message:'Missing synthetic object'});
           res.writeHead(200,{'content-type':item.mime,'content-length':item.bytes.length});res.end(item.bytes);return;
         }

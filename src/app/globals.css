@@ -286,7 +286,7 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 
 /* Configuration forms and public gallery retain readable widths at 360px. */
 .configuration-gallery,.public-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}
-.configuration-gallery article{min-width:0;border:1px solid var(--border);padding:1rem;border-radius:1rem}
+.configuration-gallery article{min-width:0;border:1px solid var(--line);padding:1rem;border-radius:1rem}
 .configuration-gallery img,.public-gallery img{display:block;max-width:100%;height:auto;border-radius:.6rem;object-fit:cover}
 .hours-range{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;align-items:end;margin-block:.75rem}
 .booking-options{margin-block:1rem;min-width:0}

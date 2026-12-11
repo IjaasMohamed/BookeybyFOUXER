@@ -12,7 +12,7 @@ export type Configuration={
  gallery:{id:string;alt:string;position:number;cover:boolean;enabled:boolean}[];
 };
 function Toggle({name,label,value=false}:{name:string;label:string;value?:boolean}){
- return <label><span><input type="checkbox" name={name} defaultChecked={value}/> {label}</span></label>;
+ return <label><span><input key={value?"checked":"unchecked"} type="checkbox" name={name} defaultChecked={value}/> {label}</span></label>;
 }
 function SettingsForm({children,button,save}:{children:ReactNode;button:string;save:(values:Values)=>Promise<void>}){
  const [message,setMessage]=useState("");
@@ -34,7 +34,7 @@ export function VenueConfiguration({venue,owner,refresh}:{venue:Venue;owner:bool
     <Field name="longitude" label="Longitude" type="number" min="-180" max="180" step="0.000001" required={false} defaultValue={c.longitude===null?"":String(c.longitude)}/>
     <label>Facilities (one per line)<textarea name="facilities" maxLength={2400} defaultValue={c.facilities.join("\n")}/></label>
     <label>Cancellation information<textarea name="cancellationDisclosure" maxLength={3000} defaultValue={c.cancellationDisclosure}/></label>
-    <p>This text explains the venue's terms. Existing bookings keep their recorded change deadline and service fee.</p>
+    <p>This text explains the venue&apos;s terms. Existing bookings keep their recorded change deadline and service fee.</p>
    </SettingsForm>
   </details>}
   <details><summary>Venue gallery</summary><p>Photos remain private after upload. Add useful alternative text, choose an order and enable each photo to make it eligible for the published profile.</p>
@@ -55,7 +55,7 @@ export function VenueConfiguration({venue,owner,refresh}:{venue:Venue;owner:bool
     </SettingsForm>:<p>Photo order: {photo.position}</p>}
    </article>)}</div>}
   </details>
-  {owner&&<details><summary>Optional add-ons</summary><p>Add-on prices are fixed amounts in LKR. Per-player items multiply by the reservation's player count. Existing bookings keep their selected name, quantity and price after an item changes or is retired.</p>
+  {owner&&<details><summary>Optional add-ons</summary><p>Add-on prices are fixed amounts in LKR. Per-player items multiply by the reservation&apos;s player count. Existing bookings keep their selected name, quantity and price after an item changes or is retired.</p>
    {c.addons.map(item=><details key={item.id}><summary>{item.name} · {formatLkrMinor(item.unitMinor)} · {item.basis==="player"?"per player":"per booking"}{item.enabled?"":" · Retired"}</summary>
     <AddonEditor item={item} save={fields=>save("addon",{...fields,id:item.id})}/></details>)}
    <details><summary>Add an optional item</summary><AddonEditor save={fields=>save("addon",fields)}/></details>

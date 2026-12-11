@@ -106,6 +106,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zbar-tools
+      - run: node --test tests/integration/configuration-browser.test.mjs
+        env:
+          BOOKEY_CONFIGURATION_CAPTURE: artifacts/configuration
+      - name: Record redacted configuration evidence for review
+        if: ${{ !cancelled() }}
+        run: node scripts/configuration-evidence.mjs
       - run: node --test tests/integration/owner-operations-browser.test.mjs
         env:
           BOOKEY_OWNER_CAPTURE: artifacts/owner-operations
@@ -138,6 +144,7 @@ jobs:
             artifacts/tickets/
             artifacts/calendar/
             artifacts/owner-operations/
+            artifacts/configuration/
             playwright-report/
             test-results/
           retention-days: 7

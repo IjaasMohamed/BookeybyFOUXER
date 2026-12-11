@@ -46,7 +46,7 @@ test('WO05B actual configuration and intercepted private Storage HTTP boundaries
    const changed=await pricing({...price,hourly:'400.00'});assert.equal(changed.status,200);assert.equal(changed.data.id,first.data.id);
    const changedQuote=await call({action:'ownerQuote',venue,resource,start:'2030-01-07T04:30:00Z',slots:3,players:4,addons:[]},owner);
    assert.equal(changedQuote.status,200);assert.equal(changedQuote.data.baseMinor,'240000');
-   assert.equal((await pricing({...price,from:'09:00',until:'11:00'})).status,409);
+   const ambiguous=await pricing({...price,from:'09:00',until:'11:00'});assert.equal(ambiguous.status,409);assert.match(ambiguous.data.error,/Rate to edit/);
    assert.equal((await pricing(price)).data.id,first.data.id);
    const added=await configure('addon',{name:'DEMO equipment rental',description:'Optional synthetic equipment',price:'125.50',basis:'player',maxQuantity:'2',enabled:true});
    assert.equal(added.status,200);
@@ -64,6 +64,8 @@ test('WO05B actual configuration and intercepted private Storage HTTP boundaries
    assert.equal((await configure('hours',{day:2,ranges:[{opens:'09:00',closes:'17:00'}]},owner,venue,resource)).status,200);
    const rows=(await f.admin.query('select source_day,opens_at,closes_at from public.opening_hours where resource_id=$1 and iso_weekday=2 order by opens_at',[resource])).rows;
    assert.deepEqual(rows,[{source_day:1,opens_at:'00:00:00',closes_at:'01:00:00'},{source_day:2,opens_at:'09:00:00',closes_at:'17:00:00'}]);
+   const overlap=await configure('hours',{day:2,ranges:[{opens:'00:30',closes:'09:00'}]},owner,venue,resource);
+   assert.equal(overlap.status,422);assert.match(overlap.data.error,/Separate the ranges/);
    assert.equal((await configure('hours',{day:2,ranges:[]},staff,id(2,6),id(3,6))).status,200);
    assert.equal((await configure('hours',{day:2,ranges:[]},staff,venue,resource)).status,403);
   });

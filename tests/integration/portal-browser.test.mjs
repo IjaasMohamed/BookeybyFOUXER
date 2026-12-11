@@ -76,7 +76,7 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByRole('combobox',{name:'Sport',exact:true}).focus();
       await page.keyboard.press('s');await page.keyboard.press('Enter');
       await expect(page.getByRole('combobox',{name:'Sport',exact:true})).toHaveValue('snooker');
-      await page.getByLabel('Player capacity').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
+      await page.getByLabel('Maximum players (exclusive reservation)').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
       if(!await page.getByRole('heading',{name:'Published schedule'}).isVisible())await page.getByText('Venue settings',{exact:true}).click();
       await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();const profile=page.getByText('Venue profile and booking rules',{exact:true});await profile.click();await capture('venue-setup',page,profile);await profile.click();
       const setup = page.getByText('Resource setup',{exact:true});
@@ -103,21 +103,22 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await expect(search.getByText('DEMO Room · Snooker')).toBeVisible();
       await expect(search.locator('main')).not.toContainText(fields.email);
       await guest.close();
-      await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday (Monday = 1)').fill('1');
-      await button('Save hours').click();await expect(page.getByText(/Mon · 08:00:00/)).toBeVisible();
-      await page.getByText('Venue media and registration',{exact:true}).click();
-      await page.getByLabel('File (JPEG, PNG, WebP or registration PDF, up to 5 MiB)',{exact:true}).setInputFiles({name:'demo.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
-      await button('Upload file').click();await expect(page.getByRole('status')).toHaveText('Unsupported file format');
-      await page.getByLabel('File category').selectOption('registration');
-      await page.getByLabel('File (JPEG, PNG, WebP or registration PDF, up to 5 MiB)',{exact:true}).setInputFiles({
+      await page.getByText('Weekly hours',{exact:true}).click();await page.getByLabel('Weekday',{exact:true}).selectOption('1');
+      await button('Add opening range').click();await button('Save weekly hours').click();
+      await expect(page.getByText(/Mon · 08:00:00/)).toBeVisible();
+      await page.getByText('Venue gallery',{exact:true}).click();
+      await page.getByLabel('Venue photo (JPEG, PNG or WebP, up to 5 MiB)',{exact:true}).setInputFiles({name:'demo.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+      await button('Upload venue photo').click();await expect(page.getByText('Unsupported file format',{exact:true})).toBeVisible();
+      await page.getByText('Private registration documents',{exact:true}).click();
+      await page.getByLabel('Registration PDF (up to 5 MiB)',{exact:true}).setInputFiles({
         name:'synthetic.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% Synthetic transport fixture\n%%EOF')});
-      await button('Upload file').click();await expect(page.getByRole('status')).toHaveText('Uploaded.');
-      await button('View registration files').click();await expect(page.getByRole('link',{name:'Open file 1'})).toBeVisible();
+      await button('Upload registration document').click();await expect(page.getByText('Private document uploaded.',{exact:true})).toBeVisible();
+      await button('View registration documents').click();await expect(page.getByRole('link',{name:'Open private document 1'})).toBeVisible();
       const {rows:[inventory]}=await f.admin.query("select v.id as venue,r.id as resource from public.venues v join public.resources r on r.venue_id=v.id where v.slug='demo-studio'");
       await f.admin.query('insert into bookey_private.venue_fees values($1,0)',[inventory.venue]);
       await page.getByText('Pricing',{exact:true}).click();
-      await page.getByLabel('Hourly price (LKR minor units)').fill('60000');await page.getByLabel('Effective from').fill('2030-01-01');
-      await button('Publish price').click();await expect(page.getByText('base · LKR 600.00 / hour')).toBeVisible();
+      await page.getByLabel('Price per hour (LKR)').fill('600.00');await page.getByLabel('Effective from').fill('2030-01-01');
+      await button('Publish price').click();await expect(page.getByText('base · LKR 600.00 per unit per hour')).toBeVisible();
       await page.getByLabel('Calendar date').fill('2030-01-07');
       const deskHeading=page.getByRole('heading',{name:'Booking calendar'});
       await expect(page.getByRole('heading',{name:'2030-01-07 · Resource timetable'})).toBeVisible();
