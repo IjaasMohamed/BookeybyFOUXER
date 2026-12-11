@@ -2,6 +2,8 @@
 
 The authenticated business workspace places the selected venue's calendar before its configuration. Today opens the Colombo civil day; Month, Day, Week and List remain explicit controls. Month date cards open the same venue/date in a resource-aligned timetable. All seven display labels have text as well as colour. Time tracks scroll internally on small screens, support keyboard selection, and retain an accessible reservation/history list.
 
+The delivered refresh mechanism is an authenticated four-second poll, including the open drawer. Supabase Realtime subscription/reconnect behavior and cross-tenant delivery verification remain tracked under WO10-C.
+
 ## Server projections and authorization
 
 | Interface | Authorization and output |
