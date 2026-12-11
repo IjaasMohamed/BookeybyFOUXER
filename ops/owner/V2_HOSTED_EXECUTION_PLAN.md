@@ -2,7 +2,36 @@
 
 DRAFT · 12 December 2026, Sri Lanka. The hosted booking rehearsal is NOT RUN. Recheck the accepted source and complete migration suffix immediately before execution.
 
-## Verified target and baseline
+## Current read-only preflight · 12 December 2026, Sri Lanka
+
+The selected rehearsal source is merged main `5c3fae28bef1dd4e52a5fb22355e16a26ac7441b`. The merge has the same files as the reviewed PR #29 head `3f51b30c0c5d3eb55458a363386aff2a0c5c7166`. The head and merged-main workflows passed all seven jobs. The protected PR build reports the reviewed head. The Preview branch that holds the two Supabase public bindings still serves `d460e1c`. The production alias still resolves to `380a823`. [Merge comparison](https://github.com/IjaasMohamed/BookeybyFOUXER/compare/3f51b30c0c5d3eb55458a363386aff2a0c5c7166...5c3fae28bef1dd4e52a5fb22355e16a26ac7441b) · [Merged CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48880375004) · [PR build](https://vercel.com/ijaas-projects/bookey/7nDkszSGUmnGfcNfsejGAoePD7aJ)
+
+A read-only comparison of version **and name** found an exact 12-entry prefix in the existing hosted project, ending at `20261208001400_auth_hook`. The pinned Git tree contains 22 migration files. All 18 application tables at the hosted prefix have RLS enabled. There are two validated exclusion constraints, one active expiry job and zero non-DEMO businesses or venues. The ten pending files, in order, are below. Re-read project, source and prefix before any future execution. A later invoice migration belongs to its own baseline.
+
+| Version pinned to SQL | Name |
+| --- | --- |
+| [`20261208001500`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261208001500_sport_discovery.sql) | `sport_discovery` |
+| [`20261208001600`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261208001600_guest_verification.sql) | `guest_verification` |
+| [`20261211001700`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211001700_ticket_payments.sql) | `ticket_payments` |
+| [`20261211001800`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211001800_pay_at_venue_mode.sql) | `pay_at_venue_mode` |
+| [`20261211001900`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211001900_calendar_views.sql) | `calendar_views` |
+| [`20261211002000`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211002000_owner_operations.sql) | `owner_operations` |
+| [`20261211002100`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211002100_configuration.sql) | `configuration` |
+| [`20261211002200`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211002200_configured_bookings.sql) | `configured_bookings` |
+| [`20261211002300`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211002300_configuration_workspace.sql) | `configuration_workspace` |
+| [`20261211002400`](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b/supabase/migrations/20261211002400_venue_service_fee.sql) | `venue_service_fee` |
+
+| Gate | Observation and next proof |
+| --- | --- |
+| Backup and restore | **NOT RUN for hosted PostgreSQL 17.** A trusted private runner with the intended verified-TLS database connection and a separate disposable restore target is required. Capture a consistent backup including the application's dependencies and migration ledger, store it privately, and demonstrate that it restores. Compare the source and restored versions, application row counts/digests, RLS/grants and constraints. Record the redacted result and recovery time before proposing a forward upgrade. The [PR #29 disposable fixture restore](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/29#issuecomment-7635639629) used synthetic source data. |
+| Preview runtime | Protection is enabled for all deployments except custom domains. The only project bindings observed are the two browser-safe settings scoped to `staging/bookey-verified-20261211`. After the database gate and separate execution authorization, the private runner and Preview need the appropriate bindings in the inventory below, verified least-privilege connections and a protected deployment of this exact source. |
+| Administrator | One email-confirmed Auth user and zero platform administrators were observed. A private comparison found zero confirmed matches for the previously designated administrator address. Reconcile that identity privately, then follow the [supported singleton bootstrap](../../docs/PLATFORM_ADMIN.md) at an authorized execution step. Keep identifiers, credentials and sessions out of the evidence. |
+| Fictional onboarding | **NOT RUN hosted.** In a protected rehearsal, use `/admin` to issue two independent DEMO businesses. Each owner changes the temporary password and signs in at `/business/login`. Configure the test venue, resource, hours, ordinary LKR rate and explicit synthetic service fee. Capture own-venue access and foreign-venue denial for the owner and assigned/restricted staff, including private records, Storage and Realtime. |
+| Controlled guest and QR | **NOT RUN hosted.** After onboarding and isolation, obtain the separate authorized inbox, verified sender, restricted key and receipt access. Observe actual receipt privately. Book a deliberately selected time, reconcile the itemized pay-at-venue total, reload and decode the issued ticket, and match its booking at the venue desk. Verify that check-in adds zero collection. Record redacted outcomes and provider-side key revocation. [Guest procedure](../../docs/GUEST_EMAIL_PREVIEW.md) |
+
+This checkpoint inspected metadata, counts and source. The earlier baselines below document previous rehearsals.
+
+## Historical target and baseline
 
 - Existing Supabase BookeyByFOUXER, project ref `kkmazdvxdeebwyltjafw`, ap-south-1, PostgreSQL 17.12.0.002, ACTIVE_HEALTHY.
 - Existing Vercel `bookey` in Ijaas' projects, project `prj_4tHifrrZyvR7Mfz8IG7by6ZrUAkD`. Authentication protection is enabled except custom domains; do not attach a customer domain.
