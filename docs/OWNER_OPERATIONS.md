@@ -1,10 +1,10 @@
 # Owner operations · WO05A
 
-This slice adds timetable-sourced manual bookings, private supplied customer details and venue-wide owner closures through the business calendar. Slice B retains full profile/gallery/configuration, per-player pricing and add-on catalog work. The report distinguishes the executed application checks, reviewed capture metadata and final closeout gate.
+This slice adds timetable-sourced manual bookings, private supplied customer details and venue-wide owner closures through the business calendar. The [configuration contract](CONFIGURATION.md) extends slice B with profile/gallery/configuration, explicit hourly/player pricing and saved add-on lines. The report distinguishes the executed application checks, reviewed capture metadata and final closeout gate.
 
 ## Inventory and closure authority
 
-Manual phone and walk-in channels use the existing manual reservation state `walk_in`; this means desk-sourced reserved inventory, not recorded attendance. Check-in and completion remain separate explicit transitions. Existing hourly rules and customer fee produce the server quote. Players are bounded by saved capacity; there are no fabricated add-on options or per-player charges.
+Manual phone and walk-in channels use the existing manual reservation state `walk_in`; this means desk-sourced reserved inventory, not recorded attendance. Check-in and completion remain separate explicit transitions. Configured unit/player hourly rules, selected enabled add-ons and the customer fee produce the server quote. Players are bounded by saved capacity; catalogue labels, quantities, basis and prices are resolved by the database and snapshotted.
 
 Private booking details retain the supplied name, canonical +94 phone, players, requests, manual channel and actual authenticated creator. Supplied contact is explicitly unverified. Restricted staff and public projections receive no such personal fields.
 

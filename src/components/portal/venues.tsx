@@ -63,7 +63,7 @@ export function Venues({fail,actor}:{fail:Fail;actor:string}){
     <label>Resource<select aria-label="Selected resource" value={resource?.id??"new"} onChange={e=>setResource(e.target.value)}>{venue.resources.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}{owner&&<option value="new">New resource</option>}</select></label>
     {owner&&<details key={resource?.id??"new-resource"} open={!resource}><summary>Resource setup</summary><Form fail={fail} button="Save resource" submit={f=>save("resource",f)}><Field name="name" label="Resource name" defaultValue={resource?.name}/>
       <Choice name="kind" label="Resource type" options={["court","table","pool","lane","console","pc","room","area"]} value={resource?.kind}/><Field name="capacity" label="Maximum players (exclusive reservation)" type="number" defaultValue={String(resource?.capacity??1)}/>
-      <label>Sport<select name="sportId" defaultValue={resource?.sportId??""}><option value="">Sport not specified</option>
+      <label>Sport<select name="sportId" aria-label="Sport" defaultValue={resource?.sportId??""}><option value="">Sport not specified</option>
         {Object.entries(sports).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <Flag name="listed" label="List resource" value={resource?.listed}/></Form></details>}
     {resource&&<><h3>Published schedule</h3>{resource.hours.map(h=><p key={h.day+h.opens}>{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][h.day-1]} · {h.opens}–{h.closes}</p>)}

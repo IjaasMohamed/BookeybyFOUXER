@@ -91,7 +91,7 @@ export function WeeklyHours({venue,resource,refresh}:{venue:Venue;resource:Resou
   event.preventDefault();if(busy)return;setBusy(true);setMessage("");
   try{await portal("configure",{kind:"hours",venue:venue.id,resource:resource.id,fields:{day:Number(day),ranges}});await refresh();setMessage("Weekly hours saved. Existing reservations are preserved.");}
   catch(error){setMessage((error as Error).message);}finally{setBusy(false);}
- }}><fieldset disabled={busy}><label>Weekday<select value={day} onChange={event=>choose(event.target.value)}>{["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map((label,i)=><option key={label} value={i+1}>{label}</option>)}</select></label>
+ }}><fieldset disabled={busy}><label>Weekday<select aria-label="Weekday" value={day} onChange={event=>choose(event.target.value)}>{["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].map((label,i)=><option key={label} value={i+1}>{label}</option>)}</select></label>
   <p>Use multiple ranges for breaks. An end earlier than its start continues into the next day. Enter 24:00 for midnight. No ranges means closed.</p>
   {ranges.map((range,i)=><div className="hours-range" key={i}>
    <label>Opens, range {i+1}<input type="time" required value={range.opens} onChange={event=>setRanges(values=>values.map((x,n)=>n===i?{...x,opens:event.target.value}:x))}/></label>
@@ -105,14 +105,14 @@ export function WeeklyHours({venue,resource,refresh}:{venue:Venue;resource:Resou
 export function PriceEditor({resource,save,fail}:{resource:Resource;save:(fields:Values)=>Promise<void>;fail:(message:string)=>void}){
  const [selected,setSelected]=useState("new"),price=resource.prices[Number(selected)];
  return <details><summary>Pricing</summary>
-  <label>Rate to edit<select value={selected} onChange={event=>setSelected(event.target.value)}>
+  <label>Rate to edit<select aria-label="Rate to edit" value={selected} onChange={event=>setSelected(event.target.value)}>
    <option value="new">New rate window</option>{resource.prices.map((p,i)=><option key={i} value={i}>{p.category} · {p.startDate} · {p.from}–{p.until}</option>)}
   </select></label>
   <p>Editing the same category, effective dates and time window replaces that rate for future quotes. Existing bookings keep their recorded price. Overlapping windows with the same effective date and category must match the original window or use a different effective date.</p>
   <Form key={selected} button="Publish price" fail={fail} submit={save}>
    <Choice name="category" label="Price category" options={["base","off_peak","peak","weekend","holiday"]} value={price?.category}/>
    <Field name="hourly" label="Price per hour (LKR)" inputMode="decimal" defaultValue={price?lkrInput(price.hourly):""}/>
-   <label>Hourly billing basis<select name="basis" defaultValue={price?.basis??"unit_hour"}><option value="unit_hour">Per unit per hour</option><option value="player_hour">Per player per hour</option></select></label>
+   <label>Hourly billing basis<select name="basis" aria-label="Hourly billing basis" defaultValue={price?.basis??"unit_hour"}><option value="unit_hour">Per unit per hour</option><option value="player_hour">Per player per hour</option></select></label>
    <p>The duration multiplies this rate. Per-player pricing also multiplies it by the recorded party size. The reservation still exclusively occupies the resource.</p>
    <Field name="start" label="Effective from" type="date" defaultValue={price?.startDate}/>
    <Field name="end" label="Through date (optional)" type="date" required={false} defaultValue={price?.throughDate??""}/>
