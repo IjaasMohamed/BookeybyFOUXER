@@ -66,7 +66,7 @@ export function GuestHold({resource}:{resource:string}) {
       <button disabled={busy}>Find available times</button></form>
     {slots.length>0 && <label>Start time (Colombo)<select value={start} disabled={busy} onChange={e=>{setStart(e.target.value);msg("");}}><option value="" disabled>Choose a start time</option>{slots.map(s=><option key={s.slot_start} value={s.slot_start}>{time(s.slot_start)}</option>)}</select></label>}
     {slots.length>0 && start && <form onSubmit={e=>{e.preventDefault();void run(async()=>{const r=await fetch("/api/guest-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,phone})});
-      const data=await r.json();if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check the synthetic mailbox for your six-digit code.");});}}>
+      const data=await r.json();if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check your email for your six-digit code.");});}}>
       <label>Email<input type="email" required value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);setProof("");}}/></label>
       <label>Phone (+94)<input type="tel" required pattern="[+]94[0-9]{9}" value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setProof("");}}/></label>
       <button disabled={busy}>{proof?"Resend code":"Send verification code"}</button></form>

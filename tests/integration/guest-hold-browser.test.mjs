@@ -51,6 +51,7 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
         await page.getByRole('button',{name:'Send verification code'}).click();
         const response=await sent;assert.equal(response.status(),200);
         const data=await response.json();assert.deepEqual(Object.keys(data),['proof']);
+        await expect(page.getByRole('status')).toHaveText('Check your email for your six-digit code.');
         await expect(page.getByLabel('Email code')).toBeVisible();await audit('verify');
         const code=await readFile(join(mailbox,data.proof),'utf8');
         await page.getByLabel('Email code').fill(code);
