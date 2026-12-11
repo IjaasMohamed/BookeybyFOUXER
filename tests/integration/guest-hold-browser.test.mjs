@@ -40,6 +40,10 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
         await select.focus();await page.keyboard.press('Enter');
         await page.getByLabel('Date',{exact:true}).fill('2030-01-07');
         await page.getByRole('button',{name:'Find available times'}).click();
+        const chosenTime=page.getByLabel('Start time (Colombo)');
+        await expect(chosenTime).toHaveValue('');
+        await expect(page.getByRole('button',{name:'Send verification code'})).toHaveCount(0);
+        const [chosenStart]=await chosenTime.selectOption({index:2});
         await expect(page.getByRole('combobox')).toBeVisible();
         await page.getByLabel('Email',{exact:true}).fill('fixture@example.invalid');
         await page.getByLabel('Phone (+94)',{exact:true}).fill('+94700000001');
@@ -54,9 +58,10 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
         await expect(page.getByRole('heading',{name:'DEMO quote'})).toBeVisible();
         await expect(page.getByText('Due at venue',{exact:true})).toBeVisible();
         await audit('quote');
-        const rows=()=>f.admin.query('select id,expires_at from bookey_private.reservations');
+        const rows=()=>f.admin.query('select id,expires_at,lower(span) as starts_at from bookey_private.reservations');
         const before=(await rows()).rows;
         assert.equal(before.length,1);
+        assert.equal(new Date(before[0].starts_at).toISOString(),new Date(chosenStart).toISOString());
         await f.admin.query("update bookey_test_meta.clock set at=at+interval '4 minutes'");
         await page.reload();await expect(page.getByText('6 minutes remaining',{exact:true})).toBeVisible();
         assert.deepEqual((await rows()).rows,before);

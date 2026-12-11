@@ -37,6 +37,10 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
    await page.goto(url+'/search?destination=Colombo&sport=futsal');
    await page.getByRole('link',{name:'Choose a slot'}).focus();await page.keyboard.press('Enter');
    await page.getByLabel('Date',{exact:true}).fill('2030-01-07');await page.getByRole('button',{name:'Find available times'}).click();
+   const chosenTime=page.getByLabel('Start time (Colombo)');
+   await expect(chosenTime).toHaveValue('');
+   await expect(page.getByRole('button',{name:'Send verification code'})).toHaveCount(0);
+   await chosenTime.selectOption({label:'08:00'});
    await page.getByLabel('Email',{exact:true}).fill('browser-ticket@example.invalid');await page.getByLabel('Phone (+94)',{exact:true}).fill('+94700000005');
    const sent=page.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
    await page.getByRole('button',{name:'Send verification code'}).click();
