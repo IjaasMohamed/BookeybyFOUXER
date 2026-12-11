@@ -54,3 +54,14 @@ insert into public.price_rules (id,business_id,venue_id,resource_id,hourly_minor
 values (pg_temp.fixture_id(5,10),pg_temp.fixture_id(1,1),pg_temp.fixture_id(2,1),pg_temp.fixture_id(3,10),300000,'2026-01-01T00:00:00Z',true,true),
   (pg_temp.fixture_id(5,11),pg_temp.fixture_id(1,1),pg_temp.fixture_id(2,1),pg_temp.fixture_id(3,1),330000,'2026-01-01T00:00:00Z',false,true)
 on conflict do nothing;
+
+-- Synthetic add-on catalogue exercises public, private and cross-tenant reads.
+do $addons$
+begin
+ if to_regclass('public.venue_addons') is not null then
+insert into public.venue_addons(id,business_id,venue_id,name,unit_minor,basis,is_demo)
+ select pg_temp.fixture_id(14,n),v.business_id,v.id,'DEMO equipment',100,'booking',true
+ from generate_series(1,9) n join public.venues v on v.id=pg_temp.fixture_id(2,n)
+ on conflict do nothing;
+ end if;
+end $addons$;

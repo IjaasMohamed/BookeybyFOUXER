@@ -21,6 +21,11 @@ const key = (group, n) => "id='" + id(group, n) + "'";
 // Reads list exact fixture keys. Each write targets business 1's private training court.
 // Every operation runs in its own rolled-back transaction against the real API login.
 export const matrix = {
+  venue_addons: {
+    read: venueReads, write: [], noDml: true,
+    insert: `insert into public.venue_addons(business_id,venue_id,name,unit_minor,basis) values (${bid},${vid},'DEMO extra',100,'booking')`,
+    update: "name='Changed'", target: key(14,6),
+  },
   businesses: {
     read: { guest:[1,2], customer:[1,2], staff:[1,2], owner:[1,2], foreignOwner:[1,2], foreignStaff:[1,2], admin:[1,2,3,4] },
     write: ['admin'], insert: "insert into public.businesses (name) values ('Test business')",
