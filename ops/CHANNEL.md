@@ -57,3 +57,23 @@ The Tech Lead accepted PR22 at `eb89dda2c240d3349e521b5c44fc83e7a16eaab7` after 
 Read-only hosting inspection confirmed the existing Bookey Supabase database is active and still migrated through014, with RLS on all18 observed application tables. Vercel's existing project automatically builds Git previews; f108bca was READY and its home returned HTTP200, but the results page reported live inventory unavailable. No hosted database/configuration mutation or manual activation was performed. See the dated [WO10 checkpoint](sprints/V2-WO-10.md#read-only-hosting-checkpoint--11-december-2026); an automatic preview is not functional hosted acceptance.
 
 Continue the same Developer on `sprint/S-04-owner-operations` for [WO05 slice A](sprints/V2-WO-05.md), then review configuration as slice B. The full owner directive remains in force. Existing publishing authorization persists; do not ask again for ordinary approved development. Screenshot publication briefly paused at automatic review, then the identical upload succeeded after evidence established its low-risk synthetic CI origin; no workaround or new user permission was used.
+
+## Current coordination and environment checkpoint · 11 December 2026
+
+The selected Windows environment is unavailable. GitHub and CI remain usable; no current local execution or development-PC synchronization is claimed. Continue the existing Developer directly.
+
+WO05A d2867ad7 passed run48788724817: PostgreSQL894, unit47, HTTP18, owner4, calendar2, ticket/QR3, portal1, guest2 and public38. Root read actual logs, verified Lighthouse99/100 and inspected all32 captures. Their public repository upload was rejected twice by automatic review; the second rejection explicitly requires screenshot-specific Owner approval. Uploads stopped without an alternate route. The prior paragraph's resolved screenshot checkpoint concerns WO04, not this new blocker.
+
+Read-only recheck found external PR23/24 merges at13:09–13:10Z, leaving main a7943efe with failed calendar focus run48789357506. The Developer is integrating main into PR26, preserving both parents, retaining the tested focus fix and adding Preview-email route-boundary tests. WO05B remains preparation-only until healthy combined source/main and completion of the current review. [Durable review checkpoint](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/26#issuecomment-7621832149).
+
+The earlier protected Preview configuration is recorded in [the hosted plan](owner/V2_HOSTED_EXECUTION_PLAN.md). Two browser-safe branch settings were added; hosted database/Auth/Storage operations and actual booking verification were not performed.
+
+## PR25 resume and continued delivery · 11 December 2026
+
+The existing Developer resumed the Owner-prioritized PR25; no duplicate worker was launched. Head3215 failed the unclosed GuestHold fragment. Root checked main d955 before edits; Developer published82a and1233, preserving PR26 behavior. Root independently inspected exact1233 source, every CI job and separate Vercel logs/status, then squash-merged as64ad53d. [Acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/25#issuecomment-7623855127).
+
+Windows PowerShell commands are available again, but the original checkout is stale and remains untouched. An isolated GitHub clone failed DNS. The Node helper failed to initialize because a usable CODEX_CLI_PATH was unavailable; an artifact download through PowerShell also failed. No local dependency/build/test pass is claimed. Exact-source CI remains the verified execution route. The protected hosted runner and private bindings remain unconfigured.
+
+Continue the same Developer on the next explicit work order only after main checks pass. The ff3 checkpoint remains preserved and is selectively carried forward; no whole-tree overwrite of the accepted PR25 source and no screenshot-publication retry.
+
+Main run48804321251 at64ad53d subsequently passed all seven checks. Root is creating the checked `sprint/S-04-owner-review` draft PR and continuing the existing Developer against `ops/sprints/V2-WO-05A-CLOSEOUT.md`; no new cloud-agent launch is posted. The PR discussion records the dispatch and exact integration candidate.

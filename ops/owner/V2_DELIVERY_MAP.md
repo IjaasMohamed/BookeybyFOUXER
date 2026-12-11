@@ -1,6 +1,6 @@
 # Complete product delivery map
 
-Source of truth: [Owner v2 directive](V2_MASTER_DIRECTIVE.md), [8 December gap audit](V2_PHASE_0.md), [current Owner delivery order](../sprints/V2-WO-03.md#delivery-sequence-after-acceptance). This map schedules the complete requested scope; it does not declare implementation done. Base audited on 11 December: main `67745dda`. Existing tests cover only delivered slices.
+Source of truth: [Owner v2 directive](V2_MASTER_DIRECTIVE.md), [8 December gap audit](V2_PHASE_0.md), [current Owner delivery order](../sprints/V2-WO-03.md#delivery-sequence-after-acceptance). This map schedules the complete requested scope; it does not declare implementation done. The recovery-state table below was audited against main `67745dda` on11December; it is a historical gap baseline. The accepted checkpoints below supersede those rows where evidence exists. Existing tests cover only delivered slices.
 
 ## Working rules
 
@@ -67,3 +67,11 @@ These sub-slices preserve the Owner's sequence while limiting each PR to a revie
 - WO03: PR21 reviewed at5282bcc6, merged3af2f2d5, with current-head and main CI plus8 inspected captures. Pay-at-venue ticket/manage, immutable offline payment records, actual QR-to-desk and default-off non-demo mode are delivered. Real guest delivery and activation remain unverified.
 - WO04: PR22 reviewed at eb89dda2c240d3349e521b5c44fc83e7a16eaab7, merged d460e1cb643ffe2d79140cf3d16a226223cf5549; head run48772426172 and main run48773269003 passed. Month/day/drawer, explicit completion and private history are accepted with757 DB/41 unit tests and all browser suites. Four-second polling is delivered; Supabase Realtime remains WO10C. Missing supplied contact/add-ons/League fields remain their assigned later work, not completed by an unavailable label.
 - Current implementation: WO05A owner-created bookings, default keep-bookings closure and targeted reopen. Full configuration remains WO05B. All other recovery-state rows above remain open until their mapped code, tests and report are reviewed.
+
+## Integration checkpoint · 11 December 2026
+
+WO05A source d2867ad7 has green CI and32 independently inspected synthetic captures; public screenshot publication remains blocked pending the specific Owner decision. It is not yet marked ACCEPTED. External PR23/24/26 merges are preserved; main d9558bb5 passed all checks. The separate ff3 boundary-test/docs checkpoint did not run CI and is being selectively carried onto accepted PR25 source. PR25 repaired explicit guest choice/recovery and passed exact-head run48801005914 before squash merge64ad53d. Preview-email route boundaries require the closeout's fresh tests; merged adapter code is not real email delivery.
+
+Detailed queued orders now exist for [analytics](../sprints/V2-WO-08A.md), [notifications/support/content](../sprints/V2-WO-08B.md), [measured motion](../sprints/V2-WO-08C.md), [localization/PWA/SEO](../sprints/V2-WO-09A.md) and [privacy/legal workflows](../sprints/V2-WO-09B.md). They preserve the full parent scope and remain DRAFT.
+
+Detailed closing orders also exist for [customer discovery and venue pages](../sprints/V2-WO-10A.md), [transactional extras](../sprints/V2-WO-10B.md) and [hardening/protected hosted acceptance](../sprints/V2-WO-10C.md). Before ready-to-sell status, actually prove owner onboarding, receipt of a real guest code, booking and same-booking QR check-in after reload, and venue isolation. A fixture or successful preview build does not satisfy that gate.

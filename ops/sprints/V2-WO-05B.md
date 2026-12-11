@@ -1,6 +1,6 @@
 # WO-05B · Complete venue and resource configuration
 
-**DRAFT.** Dispatch after WO05A acceptance and healthy main on a separate configuration branch. This completes the remaining configuration slice of [WO05](V2-WO-05.md), preserving its owner creation/closure flows and the [full product map](../owner/V2_DELIVERY_MAP.md).
+**DRAFT.** Dispatch after WO05A acceptance and healthy main on `sprint/S-04-configuration`. This completes the remaining configuration slice of [WO05](V2-WO-05.md), preserving its owner creation/closure flows and the [full product map](../owner/V2_DELIVERY_MAP.md).
 
 ## Objective and existing entry points
 
@@ -13,6 +13,12 @@ Extend the existing business portal Venue settings, setup RPCs, media adapter, p
 3. **Exact, understandable pricing.** Replace owner inputs labelled LKR minor units with bounded ordinary LKR decimal amounts converted exactly on the server. Retain existing base/off-peak/peak/weekend/holiday precedence and validity windows. Expose the billing basis explicitly, including per-hour and per-player pricing with an unambiguous time basis. Use two explicit bases: per unit per hour (existing default) and per player per hour. Sum each priced slot's integer minor-unit rate × minutes × the applicable player multiplier, divide by 60 and round half up once for the booking base. Add fixed, snapshotted add-on lines and the configured service fee separately; do not round each slot independently. Reject more than two input decimal places instead of silently truncating. A configured price must tell an owner that duration multiplies it. Never accept client-authored totals, tax or fees. Service charge remains separately configured by FOUXER.
 4. **Configured add-ons and deposit preferences.** Owner-managed enabled items, names/descriptions, exact unit prices, bounded quantities and explicit per-booking/per-player basis where supported. Integrate selections into the WO05A create form and private booking details/quote snapshots. Persist component labels/quantities/prices so calendar, ticket and later moves cannot discard them. Deposit preferences are stored/displayed configuration under gateway deferral; no online charge or fictional paid status. Explain unavailable collection modes.
 5. **Permissions and continuity.** Owner-only profile/catalog/price/add-on/payment-preference changes; assigned scheduling staff only permitted hours/maintenance operations; restricted/foreign users denied. Staff membership/Manager/Finance/Support governance remains WO06B. Use WO05A's canonical venue/resource lock order when configuration races booking or venue closure. A venue-wide active closure covers newly added resources. Changing prices, hours, capacity or add-ons cannot rewrite held/confirmed snapshots or ledger entries.
+
+## Shared guest and historical-booking contracts
+
+Per-player pricing requires a bounded party size in the common server quote, hold and booking snapshot. Add the minimal guest picker needed to provide that value; never silently assume one player for a new per-player booking. Expose a bounded guest duration/slot choice wherever configured minimum/maximum rules require it, so a resource with more than one required slot is bookable through the guest entry point. Preserve PR25's blank initial time, deliberate available choice and stable pending intent. Full customer names/contact and discovery completion remain WO10A. Existing unit-priced legacy reservations retain their semantics. Moves preserve saved players and immutable add-on lines while explicitly quoting any changed destination base.
+
+Snapshot duration and slot-policy information for new bookings. Existing actual start/end span remains authoritative for legacy rows with no historical slot-size snapshot. A later slot-length edit must not reinterpret an older booking's slot count, receipt duration or move selection. Test old/new bookings through configuration edit → ticket/manage → move, including exact money and refund obligations.
 
 ## Fixed quote examples (synthetic, not published prices)
 
