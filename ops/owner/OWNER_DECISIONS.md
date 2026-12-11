@@ -1,5 +1,17 @@
 # Owner decisions
 
+## Current controlling directions · 11 December 2026
+
+The [Owner v2 directive](V2_MASTER_DIRECTIVE.md), its [delivery instructions](../sprints/V2-WO-03.md#delivery-sequence-after-acceptance), and the Owner's current repair/rehearsal request supersede conflicting bootstrap proposals below. The table is historical; an old proposed default is not an approval.
+
+- Implement pay-at-venue; payment gateway integration is deferred. The revenue model is configurable monthly business subscriptions plus a transparent configurable customer service fee. No live fee, subscription price, commission, deposit collection or tax is approved by synthetic fixture values.
+- Keep the ten-minute server hold and guest booking. Require a deliberate available time, preserve booking recovery and use neutral email instructions. CI uses fixtures and sends no real mail.
+- Use the current original navy/ivory/gold Bookey identity and light/dark themes. English remains usable with Sinhala/Tamil-ready catalogs and fonts; translation completion and review remain part of the product scope.
+- The Tech Lead continues development, code/test publication and verified merges under the delivery protocol. Actual protected hosted owner onboarding, received guest email code, booking/QR check-in and venue isolation are required before ready-to-sell status. This does not approve live-data changes, spend or public customer launch based on fixture results.
+- Final legal wording, real commercial values, paid provider activation, real partner publication and public launch still require the specific decision at their named gate. Repository screenshot publication remains a separate pending question; code/test publication approval does not resolve it.
+
+## Historical bootstrap proposals
+
 Reply **GO** to accept the recommended column as a package, or edit a row and say which row changed. GO approves the commercial design for implementation and the recommended approval process. The final legal texts, live merchant activation, any new spend and the release of the deployed product each require the explicit approvals stated below.
 
 The 24-hour window starts when this document is first delivered to the Owner and uses Asia/Colombo time. Only rows marked **24 h** take effect on silence. **Explicit** rows stay pending. Engineering may exercise all proposed values in synthetic tests and PayHere sandbox while they are pending. All rows are proposed at bootstrap.
