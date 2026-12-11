@@ -116,20 +116,22 @@ test('booking lifecycle under a database-controlled clock', async t => withTestD
     assert.equal(q.rows[0].expired,1);
     assert.deepEqual((await admin.query('select bucket from bookey_private.request_limits')).rows,[{bucket:'phone'}]);
   });
-  await scenario('a real paid booking requires the future verified payment adapter',async()=>{
+  await scenario('non-demo holds require trusted opt-in even with zero fee, then moves retain that fee',async()=>{
     await admin.query('update public.businesses set is_demo=false where id=$1',[id(1,1)]);
     try {
-      const a=holdArgs(); const row=await hold(admin,a);
-      await assert.rejects(manage(admin,row,a,'confirm'),{code:'BK422'});
+      await assert.rejects(hold(admin,holdArgs()),{code:'BK422'});
       await admin.query('update bookey_private.venue_fees set fee_minor=0 where venue_id=$1',[id(2,1)]);
+      await assert.rejects(hold(admin,holdArgs()),{code:'BK422'});
+      await admin.query('insert into bookey_private.pay_at_venue_settings values($1,true,$2)',[id(1,1),'Synthetic lifecycle opt-in']);
       const b=holdArgs({start:'2030-01-07T07:00Z'}); const free=await hold(admin,b);
       await manage(admin,free,b,'confirm');
       await admin.query('update bookey_private.venue_fees set fee_minor=5000 where venue_id=$1',[id(2,1)]);
-      await assert.rejects(manage(admin,free,b,'move',randomUUID(),{resource:b.resource,start:'2030-01-07T08:00Z',slots:1}),{code:'BK422'});
-      assert.deepEqual((await hold(admin,b)).start,free.start);
+      const moved=await manage(admin,free,b,'move',randomUUID(),{resource:b.resource,start:'2030-01-07T08:00Z',slots:1});
+      assert.equal(moved.feeMinor,0);assert.equal(moved.noticeMinutes,free.noticeMinutes);
     } finally {
       await admin.query('update public.businesses set is_demo=true where id=$1',[id(1,1)]);
       await admin.query('update bookey_private.venue_fees set fee_minor=5000 where venue_id=$1',[id(2,1)]);
+      await admin.query('delete from bookey_private.pay_at_venue_settings where business_id=$1',[id(1,1)]);
     }
   });
   await scenario('private pricing is ignored and missing prices fail closed',async()=>{
@@ -138,3 +140,4 @@ test('booking lifecycle under a database-controlled clock', async t => withTestD
     assert.equal((await hold(admin,holdArgs({slots:1}))).venueMinor,225000);
   });
 }));
+

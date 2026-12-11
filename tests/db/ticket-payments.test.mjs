@@ -6,8 +6,12 @@ import {actors,id} from './policy-matrix.mjs';
 import {hold,holdArgs,manage,installClock,resetBookings,monday,digest} from './booking-helpers.mjs';
 import {portalAs,result} from './portal-helpers.mjs';
 
-test('WO-03 ticket, collection and refund invariants on real PostgreSQL',async t=>withTestDatabase(async f=>{
+for(const demo of [true,false])test('WO-03 ticket, collection and refund invariants: '+(demo?'demo':'enabled synthetic non-demo'),async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin);await installClock(f.admin);
+ if(!demo){
+  await f.admin.query('update public.businesses set is_demo=false where id=$1',[id(1,1)]);
+  await f.admin.query('insert into bookey_private.pay_at_venue_settings values($1,true,$2)',[id(1,1),'WO03 synthetic opt-in']);
+ }
  const venue=id(2,1);
  const pay=(booking,amount,{uid=actors.owner,key=randomUUID(),kind='collection',reference='Synthetic record',method='cash'}={})=>
   portalAs(f,uid,db=>result(db,'select bookey_ops.record_payment($1,$2,$3,$4,$5,$6,$7) as value',[venue,booking.id,key,kind,amount,method,reference]));

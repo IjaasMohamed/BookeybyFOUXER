@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "source_sha": "44ee2ffddc85fc86885acd462b0efe473db1cf29",
+  "workflow_run": 48760328327,
+  "workflow_job": 149898547448,
+  "captures": [
+    {
+      "file": "desktop-cancelled.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "main content",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "855ab9ce7d0ccfd4ef89e806cdaf956b082916dab270763210eaea367820424f",
+      "bytes": 67993,
+      "width": 1184,
+      "height": 1195
+    },
+    {
+      "file": "desktop-manage.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "main content",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "ed8ddc8692cab69fe8a539ca7bff8c6d656bcc70e01c99d1cb6bfaeccc09ca5d",
+      "bytes": 89086,
+      "width": 1184,
+      "height": 1696
+    },
+    {
+      "file": "desktop-owner-payment.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "payment records section",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "ddc9a7850f2ab64a351519d7acbf257ec06c4e5b53aeb99dac5d3cac57775892",
+      "bytes": 23337,
+      "width": 830,
+      "height": 450
+    },
+    {
+      "file": "desktop-ticket.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "main content",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "9b108d1149dc26807d952c9089d996f8ea936578a5720efb76691e3ba4617b5a",
+      "bytes": 60315,
+      "width": 1184,
+      "height": 1189
+    },
+    {
+      "file": "mobile-cancelled.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "main content",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "351e7597caa521584632579e53ffad88bbd732966f854f74da16a2a437dddf69",
+      "bytes": 62481,
+      "width": 320,
+      "height": 1348
+    },
+    {
+      "file": "mobile-manage.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "main content",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "591352bd4aae1b43b2412ec21d539ce4dc7a72f0e01565176486018250b0806c",
+      "bytes": 75899,
+      "width": 320,
+      "height": 1803
+    },
+    {
+      "file": "mobile-owner-payment.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "payment records section",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "c495fe31d81933bf1dc40fc27d2d6b99920b721b44afac37a4716c7d77abc972",
+      "bytes": 19399,
+      "width": 286,
+      "height": 512
+    },
+    {
+      "file": "mobile-ticket.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "main content",
+      "fixture": "synthetic non-demo business; trusted pay-at-venue opt-in",
+      "sha256": "da825cdd0b6025b7496048cffeae3aa5cf3675557eb5f9c1bc56e51f2e31d524",
+      "bytes": 48082,
+      "width": 320,
+      "height": 1111
+    }
+  ]
+}

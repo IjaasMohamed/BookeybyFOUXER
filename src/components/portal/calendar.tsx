@@ -7,7 +7,7 @@ import type {Payment} from "@/lib/booking/client";
 
 const dayFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"});
 const clock=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"});
-type Row={id:string;resource:string;name:string;start:string;end:string;state:string;desk:string|null;note:string|null;reason:string|null;payment:Payment;canRecordPayment:boolean;demo:boolean};
+type Row={id:string;resource:string;name:string;start:string;end:string;state:string;desk:string|null;note:string|null;reason:string|null;payment:Payment;canRecordPayment:boolean;canRecordCollection:boolean;canRecordRefund:boolean;demo:boolean};
 type Schedule={rows:Row[];cursor:string;count:number};
 export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
   const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
@@ -51,7 +51,7 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
     <Form button="Save note" fail={fail} submit={f=>write("note",{...f,booking:r.id})}><Field name="note" label="Staff note" defaultValue={r.note??""} required={false}/></Form>
     {["held","confirmed","walk_in","closure"].includes(r.state)&&<Form button={r.state==="closure"?"Unblock interval":r.desk==="pending"?"Decline booking":"Cancel booking"} fail={fail}
       submit={f=>write(r.state==="closure"?"unblock":r.desk==="pending"?"decline":"cancel",{...f,booking:r.id})}><Field name="reason" label="Reason for change"/></Form>}</>}
-    {r.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(r.state)&&<PaymentRecord venue={venue.id} booking={r.id} payment={r.payment} demo={r.demo} refresh={refresh} fail={fail}/>}
+    {r.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(r.state)&&<PaymentRecord venue={venue.id} booking={r.id} payment={r.payment} demo={r.demo} canCollect={r.canRecordCollection} canRefund={r.canRecordRefund} refresh={refresh} fail={fail}/>}
     <Form button="Submit dispute" fail={fail} submit={async f=>{await portal("dispute",{booking:r.id,...f});fail("Dispute opened.");}}><Field name="reason" label="Dispute reason"/></Form>
     </details>;}
   const dates=Array.from({length:view==="Day"?1:7},(_,i)=>{
@@ -95,3 +95,4 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
       <Field name="booking" label="Booking code or QR scanner input" autoComplete="off"/></Form></details></>}
   </section>;
 }
+

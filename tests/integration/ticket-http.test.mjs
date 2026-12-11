@@ -10,8 +10,9 @@ import {id} from '../db/policy-matrix.mjs';
 import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 
-test('WO-03 HTTP recovery, private ticket and owner payment records',async t=>withTestDatabase(async f=>{
+test('WO-03 HTTP synthetic non-demo opt-in, recovery, ticket and owner payment records',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin);await installClock(f.admin);
+ await f.admin.query('update public.businesses set is_demo=false where id=$1',[id(1,1)]);
  await f.admin.query('grant bookey_gateway,bookey_portal to '+f.login);
  const mailbox=await mkdtemp(join(tmpdir(),'bookey-mail-'));t.after(()=>rm(mailbox,{recursive:true,force:true}));
  await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
@@ -24,7 +25,10 @@ test('WO-03 HTTP recovery, private ticket and owner payment records',async t=>wi
   assert.equal((await claim(code==='000000'?'111111':'000000')).status,403);
   for(let i=0;i<2;i++)assert.equal((await claim()).status,403);
   assert.equal((await f.admin.query('select attempts from bookey_private.guest_challenges where id=$1',[proof])).rows[0].attempts,1);
-  const held=await claim(code);assert.equal(held.status,201);
+  const disabled=await claim(code);assert.equal(disabled.status,422);assert.equal(disabled.data.error,'pay_at_venue_disabled');
+  assert.equal((await f.admin.query('select from bookey_private.reservations')).rowCount,0);
+  await f.admin.query('insert into bookey_private.pay_at_venue_settings values($1,true,$2)',[id(1,1),'WO03 synthetic HTTP opt-in']);
+  const held=await claim(code);assert.equal(held.status,201);assert.equal(held.data.booking.demo,false);assert.equal(held.data.booking.quote.demo,false);
   const recovered=await claim();assert.equal(recovered.data.manageToken,held.data.manageToken);assert.equal(recovered.data.booking.expiresAt,held.data.booking.expiresAt);
   const bid=held.data.booking.id,token=held.data.manageToken;
   const book=(action,fields={},operation=randomUUID(),credential=token)=>call('/api/bookings',{action,id:bid,...fields},{'Idempotency-Key':operation,...(credential?{authorization:'Bearer '+credential}:{})});
@@ -45,9 +49,14 @@ test('WO-03 HTTP recovery, private ticket and owner payment records',async t=>wi
   assert.ok(recorded.every(r=>r.status===200&&r.data.collectedMinor===10000));
   assert.equal((await f.admin.query('select from bookey_private.payment_entries')).rowCount,1);
   assert.equal((await book('ticket')).data.booking.payment.collectedMinor,10000);
+  await f.admin.query('update bookey_private.pay_at_venue_settings set enabled=false where business_id=$1',[id(1,1)]);
+  assert.equal((await call('/api/portal',{...payment,operation:randomUUID()},{cookie:owner})).status,403);
+  assert.equal((await call('/api/portal',payment,{cookie:owner})).status,200);
   const moved=await book('move',{resource:id(3,1),start:'2030-01-07T08:30:00Z',slots:2});
   assert.equal(moved.status,200);assert.equal(moved.data.booking.slotCount,2);assert.equal(moved.data.booking.payment.collectedMinor,10000);
   const cancelled=await book('cancel');assert.equal(cancelled.data.booking.payment.refundDueMinor,10000);
+  const calendar=await call('/api/portal',{action:'calendar',venue:id(2,1),day:'2030-01-07',days:1,after:null},{cookie:owner});
+  const row=calendar.data.rows.find(r=>r.id===bid);assert.equal(row.canRecordCollection,false);assert.equal(row.canRecordRefund,true);
   const refunded=await call('/api/portal',{...payment,operation:randomUUID(),kind:'refund',reference:'WO-03 returned outside Bookey'},{cookie:owner});
   assert.equal(refunded.status,200);assert.equal(refunded.data.status,'refunded');
   assert.equal((await book('ticket')).data.booking.qrPayload,null);
