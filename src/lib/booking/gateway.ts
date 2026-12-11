@@ -1,6 +1,8 @@
 import { Pool } from "pg";
 
 const statements = {
+  galleryFile:"select bookey_private.gallery_file($1,$2) as result",
+  venueProfile:"select public.bookey_resource_profile($1) as result",
   configuredAvailability:"select bookey_private.configured_availability($1,$2,$3,$4,$5::jsonb) as result",
   configuredHold:"select bookey_private.customer_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11) as result",
   configuredGuestHold:"select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13) as result",

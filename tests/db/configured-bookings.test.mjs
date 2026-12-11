@@ -28,6 +28,23 @@ test('WO05B configured booking continuity and full-span availability',async t=>w
   await f.admin.query("update public.venue_addons set name='DEMO equipment',unit_minor=12550,basis='player',max_quantity=2,enabled=true where id=$1",[extra]);
   await fn();
  });
+ await scenario('gateway rejects an ambiguous legacy first claim but recovers an already committed legacy key',async()=>{
+  const a=holdArgs({slots:3}),cid=randomUUID(),session=digest('legacy-session'),email=digest('legacy-email'),code=digest('legacy-code');
+  await f.admin.query('select bookey_private.issue_code($1,$2,$3,$4,$5)',[cid,session,email,a.phone,code]);
+  const db=await f.connect();
+  const publicClaim=()=>result(db,'select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13) value',
+   [a.key,a.token,a.phone,a.ip,resource,monday,3,cid,session,code,null,'[]',null]);
+  try{
+   await db.query('set role bookey_gateway');
+   await assert.rejects(publicClaim(),{code:'BK422',message:'duration_required'});
+   assert.equal((await f.admin.query('select id from bookey_private.reservations')).rowCount,0);
+   const legacy=await result(f.admin,'select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) value',[a.key,a.token,a.phone,a.ip,resource,monday,3,cid,session,code]);
+   await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);
+   const recovered=await publicClaim();assert.equal(recovered.id,legacy.id);assert.equal(recovered.durationMinutes,90);
+   assert.equal(recovered.venueMinor,legacy.venueMinor);
+   await assert.rejects(db.query('select bookey_private.customer_hold($1,$2,$3,$4,$5,$6,$7,$8)',[randomUUID(),a.token,a.phone,a.ip,actors.customer,resource,monday,3]),{code:'42501'});
+  }finally{await db.end();}
+ });
  await scenario('lost-before-write intent rejects changed slot policy instead of shortening the duration',async()=>{
   const a=holdArgs({slots:3}),originalMinutes=90; // payload prepared before the first database request
   await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);

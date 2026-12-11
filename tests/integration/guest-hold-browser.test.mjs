@@ -64,7 +64,7 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
         await page.getByRole('button',{name:'Find available times'}).click();
         await expect(chosenTime).toHaveValue('');
         [chosenStart]=await chosenTime.selectOption({index:2});
-        await expect(page.getByRole('combobox')).toBeVisible();
+        await expect(page.getByLabel('Start time (Colombo)')).toBeVisible();
         await page.getByLabel('Email',{exact:true}).fill('fixture@example.invalid');
         await page.getByLabel('Phone (+94)',{exact:true}).fill('+94700000001');
         await page.getByLabel('Email',{exact:true}).fill('fixture@example.test');

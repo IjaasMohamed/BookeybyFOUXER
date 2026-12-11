@@ -112,6 +112,23 @@ test('WO05B exact configuration and private media authority',async t=>withTestDa
   for(const actor of [actors.staff,actors.foreignOwner,actors.customer])
    await assert.rejects(configure(f,'addon',addon,actor),{code:'BK403'});
  });
+ await t.test('same-window price corrections select the latest amount and preserve held snapshots',async()=>{
+  const data={hourly:120000,basis:'unit_hour',category:'base',start:'2029-01-01',end:'',from:'00:00',until:'24:00',holiday:''};
+  const rule=await configure(f,'price',data);
+  const before=await quote(f);assert.equal(before.baseMinor,'180000');
+  const booking=await hold(f.admin,holdArgs({start:'2030-01-07T08:00:00Z'}));
+  const snapshot=(await f.admin.query('select venue_minor,fee_minor,price_components from bookey_private.reservations where id=$1',[booking.id])).rows[0];
+  for(const hourly of [130000,140000,150000]){
+   assert.equal(await configure(f,'price',{...data,hourly}),rule);
+   assert.equal((await quote(f)).baseMinor,String(hourly*1.5));
+  }
+  assert.equal((await f.admin.query("select count(*)::int n from public.price_rules where resource_id=$1 and valid_from='2029-01-01 00:00 Asia/Colombo' and is_published",[resource])).rows[0].n,1);
+  assert.deepEqual((await f.admin.query('select venue_minor,fee_minor,price_components from bookey_private.reservations where id=$1',[booking.id])).rows[0],snapshot);
+  await assert.rejects(configure(f,'price',{...data,from:'09:00',until:'11:00'}),{code:'BK409',message:'ambiguous_price_window'});
+  assert.equal((await quote(f)).baseMinor,'225000');
+  await assert.rejects(configure(f,'price',data,actors.staff),{code:'BK403'});
+  await assert.rejects(configure(f,'price',data,actors.foreignOwner),{code:'BK403'});
+ });
  await t.test('six ten-minute slots round the base once, not each segment',async()=>{
   await f.admin.query('update public.venues set slot_minutes=10 where id=$1',[venue]);
   await f.admin.query("update public.price_rules set hourly_minor=10001,basis='unit_hour' where resource_id=$1",[resource]);
@@ -127,5 +144,19 @@ test('WO05B exact configuration and private media authority',async t=>withTestDa
   const after=(await f.admin.query('select * from bookey_private.reservations where id=$1',[booking.id])).rows[0];
   assert.deepEqual(after,before);
   await assert.rejects(f.admin.query('update bookey_private.reservations set party_size=2 where id=$1',[booking.id]),{code:'BK409'});
+ });
+ await t.test('venue-leading indexes support correctly scoped catalog and ordered gallery reads',async()=>{
+  for(let n=0;n<60;n++){
+   await f.admin.query('insert into bookey_private.gallery_assets(id,business_id,venue_id,mime,position,created_by) values($1,$2,$3,$4,$5,$6)',
+    [randomUUID(),id(1,n%2?2:1),id(2,n%2?2:1),'image/png',59-n,n%2?actors.foreignOwner:actors.owner]);
+  }
+  const own=await readConfig(f),foreign=await readConfig(f,actors.foreignOwner,id(2,2));
+  assert.equal(own.gallery.length,31);assert.equal(foreign.gallery.length,30);
+  assert.ok(own.gallery.every((x,i)=>i===0||own.gallery[i-1].position<=x.position));
+  assert.ok(!own.gallery.some(x=>foreign.gallery.some(y=>x.id===y.id)));
+  const indexes=(await f.admin.query("select indexname,indexdef from pg_indexes where indexname in ('venue_addons_by_venue','gallery_assets_by_venue')")).rows;
+  assert.equal(indexes.length,2);assert.ok(indexes.find(x=>x.indexname==='gallery_assets_by_venue').indexdef.includes('(venue_id, "position", id)')||
+   indexes.find(x=>x.indexname==='gallery_assets_by_venue').indexdef.includes('(venue_id, position, id)'));
+  assert.ok(indexes.find(x=>x.indexname==='venue_addons_by_venue').indexdef.includes('(venue_id, id)'));
  });
 }));

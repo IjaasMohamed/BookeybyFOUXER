@@ -11,7 +11,7 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   <p>Reference <code className="booking-reference">{b.id}</code></p>
   <h3>{b.venueName}</h3><p>{b.resourceName}</p><p>{dateTime(b.start)} – {dateTime(b.end)} (Colombo)</p>
   {b.qrPayload&&<TicketQr payload={b.qrPayload}/>}
-  <p>{b.durationMinutes} minutes{b.players?", "+b.players+" players":""} · {b.slotMinutes?b.slotMinutes+"-minute saved slot policy":"Historical slot size not recorded"}</p>
+  <p>{b.durationMinutes} minutes{b.players?", "+b.players+" players":""}</p>
   {b.addons?.length>0&&<ul aria-label="Saved add-ons">{b.addons.map(a=><li key={a.id}>{a.name} × {a.quantity}{a.basis==="player"?" × "+a.players+" players":""} · {money(Number(a.totalMinor))}</li>)}</ul>}
   <dl><div><dt>Base price</dt><dd>{money(b.baseMinor??b.venueMinor)}</dd></div><div><dt>Add-ons</dt><dd>{money(b.addonsMinor??0)}</dd></div><div><dt>Venue price</dt><dd>{money(b.venueMinor)}</dd></div><div><dt>Service fee</dt><dd>{money(b.feeMinor)}</dd></div>
    <div><dt>Recorded collection</dt><dd>{money(b.payment.collectedMinor)}</dd></div>

@@ -20,7 +20,7 @@ test('WO-03 HTTP synthetic non-demo opt-in, recovery, ticket and owner payment r
   const issued=await call('/api/guest-code',{email:'ticket@example.invalid',phone:'+94700000003'});
   assert.equal(issued.status,200);
   const cookie=issued.headers.get('set-cookie').split(';')[0],proof=issued.data.proof,code=await readFile(join(mailbox,proof),'utf8'),key=randomUUID();
-  const intent={action:'hold',resource:id(3,1),start:monday,slots:2,phone:'+94700000003',proof};
+  const intent={action:'hold',resource:id(3,1),start:monday,slots:2,durationMinutes:60,phone:'+94700000003',proof};
   const claim=verification=>call('/api/bookings',{...intent,...(verification===undefined?{}:{code:verification})},{cookie,'Idempotency-Key':key});
   assert.equal((await claim(code==='000000'?'111111':'000000')).status,403);
   for(let i=0;i<2;i++)assert.equal((await claim()).status,403);

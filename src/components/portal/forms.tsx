@@ -7,7 +7,7 @@ export async function portal<T>(action:string, values:object={}):Promise<T> {
   if (!response.ok) throw new Error(result.error);
   return result;
 }
-export function Field({name,label,type="text",...props}:{name:string;label:string;type?:string;required?:boolean;min?:string;max?:string;step?:string;defaultValue?:string;autoComplete?:string}) {
+export function Field({name,label,type="text",...props}:{name:string;label:string;type?:string;required?:boolean;min?:string;max?:string;step?:string;defaultValue?:string;autoComplete?:string;inputMode?:"decimal"|"numeric"|"text"|"email"|"tel"|"url"|"search"|"none"}) {
   return <label>{label}<input name={name} type={type} required {...props}/></label>;
 }
 export function Form({children,submit,button,fail}:{children:ReactNode;submit:(values:Values)=>Promise<void>;button:string;fail:(msg:string)=>void}) {

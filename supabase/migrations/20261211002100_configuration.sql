@@ -254,11 +254,42 @@ begin
    if not found then raise exception using errcode='BK403',message='Access denied'; end if;
   end if;
  elsif kind='price' then
-  insert into public.price_rules(business_id,venue_id,resource_id,hourly_minor,basis,valid_from,valid_until,is_published,is_demo,category,local_from,local_until,holiday_date)
-   select bid,vid,rid,(d->>'hourly')::integer,d->>'basis',(d->>'start')::date::timestamp at time zone 'Asia/Colombo',
-    (nullif(d->>'end','')::date+1)::timestamp at time zone 'Asia/Colombo',true,b.is_demo,d->>'category',
-    (d->>'from')::time,(d->>'until')::time,nullif(d->>'holiday','')::date
-   from public.businesses b where b.id=bid returning id into saved;
+  -- A repeated publication of the same scoped window edits that rule. It must
+  -- not leave two equally ranked rates for a quote to choose by random UUID.
+  select r.id into saved from public.price_rules r where r.resource_id=rid
+   and r.category=d->>'category'
+   and r.valid_from=(d->>'start')::date::timestamp at time zone 'Asia/Colombo'
+   and r.valid_until is not distinct from ((nullif(d->>'end','')::date+1)::timestamp at time zone 'Asia/Colombo')
+   and r.local_from=(d->>'from')::time and r.local_until=(d->>'until')::time
+   and r.holiday_date is not distinct from nullif(d->>'holiday','')::date
+   order by r.id limit 1;
+  if exists(select from public.price_rules r where r.resource_id=rid and r.is_published
+   and r.category=d->>'category'
+   and r.valid_from=(d->>'start')::date::timestamp at time zone 'Asia/Colombo'
+   and r.local_from<(d->>'until')::time and r.local_until>(d->>'from')::time
+   and (r.category<>'holiday' or r.holiday_date is not distinct from nullif(d->>'holiday','')::date)
+   and not (r.valid_until is not distinct from ((nullif(d->>'end','')::date+1)::timestamp at time zone 'Asia/Colombo')
+    and r.local_from=(d->>'from')::time and r.local_until=(d->>'until')::time
+    and r.holiday_date is not distinct from nullif(d->>'holiday','')::date)) then
+   raise exception using errcode='BK409',message='ambiguous_price_window';
+  end if;
+  if saved is null then
+   insert into public.price_rules(business_id,venue_id,resource_id,hourly_minor,basis,valid_from,valid_until,is_published,is_demo,category,local_from,local_until,holiday_date)
+    select bid,vid,rid,(d->>'hourly')::integer,d->>'basis',(d->>'start')::date::timestamp at time zone 'Asia/Colombo',
+     (nullif(d->>'end','')::date+1)::timestamp at time zone 'Asia/Colombo',true,b.is_demo,d->>'category',
+     (d->>'from')::time,(d->>'until')::time,nullif(d->>'holiday','')::date
+    from public.businesses b where b.id=bid returning id into saved;
+  else
+   update public.price_rules set hourly_minor=(d->>'hourly')::integer,basis=d->>'basis',is_published=true
+    where id=saved and resource_id=rid and venue_id=vid and business_id=bid;
+   -- Repair exact legacy duplicates without touching historical booking values.
+   update public.price_rules r set is_published=false where r.resource_id=rid and r.id<>saved
+    and r.category=d->>'category'
+    and r.valid_from=(d->>'start')::date::timestamp at time zone 'Asia/Colombo'
+    and r.valid_until is not distinct from ((nullif(d->>'end','')::date+1)::timestamp at time zone 'Asia/Colombo')
+    and r.local_from=(d->>'from')::time and r.local_until=(d->>'until')::time
+    and r.holiday_date is not distinct from nullif(d->>'holiday','')::date;
+  end if;
  elsif kind='hours' then
   day:=(d->>'day')::integer;next_day:=case when day=7 then 1 else day+1 end;
   if day is null or day not between 1 and 7 or d->'ranges' is null or jsonb_typeof(d->'ranges')<>'array' or jsonb_array_length(d->'ranges')>8 then

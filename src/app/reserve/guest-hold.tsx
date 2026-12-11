@@ -117,7 +117,7 @@ export function GuestHold({resource}:{resource:string}) {
         }catch{}
       }
       const messages:Record<string,string>={invalid_transition:"This hold changed. Check its current status before continuing.",invalid_or_expired_code:"Code invalid or expired. Check your email and retry. If this attempt was rejected, you can request a new code.",
-        configuration_changed:"The venue changed its slot policy. This request was not reinterpreted. Check the pending request or choose new details after a known rejection.",duration_required:"Choose a duration before creating a new reservation.",slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
+        configuration_changed:"The venue changed its booking times. Check your pending reservation before choosing another time.",duration_required:"Choose a duration before creating a new reservation.",slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
         rate_limit:"Too many attempts. Please try again later.",synthetic_email_required:"Email verification is unavailable for this address. Check the address or try again later.",
         venue_closed:"The venue closed this interval. Choose another available time.",
         pay_at_venue_disabled:"This venue is not accepting pay-at-venue bookings yet. Choose another venue."};
@@ -204,7 +204,7 @@ export function GuestHold({resource}:{resource:string}) {
       <label>Phone (+94)<input type="tel" required pattern="[+]94[0-9]{9}" value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setProof("");}}/></label>
       <button disabled={busy}>{proof?"Resend code":"Send verification code"}</button>
     </form>}
-    {pending&&<p>Pending reservation: {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo), {pending.durationMinutes?pending.durationMinutes+" saved minutes":pending.slots+" saved "+(pending.slots===1?"slot":"slots")}{pending.players?", "+pending.players+" players":""}.
+    {pending&&<p>Pending reservation: {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo), {pending.durationMinutes?pending.durationMinutes+" minutes":"your original time request"}{pending.players?", "+pending.players+" players":""}.
       {pending.rejected?" That reservation attempt was rejected. Retry or choose a new time below.":" Its result is not yet known. Retry this original request; availability changes do not replace it."}</p>}
     {!recovering&&(pending||(proof&&selected))&&<form onSubmit={e=>{e.preventDefault();void run(verify);}}>
       <label>Email code<input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value)}/></label>

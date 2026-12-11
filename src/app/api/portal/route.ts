@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
 import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} from "@/lib/portal/calendar";
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
+import {configure,configuration} from "@/lib/portal/configuration";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
@@ -43,6 +44,8 @@ export async function POST(request:Request) {
     }
     if (input.action==="media" && ["admin","business"].includes(access)) return reply(await mediaList(actor,input));
     if (access==="business") {
+      if(input.action==="configuration")return reply(await configuration(actor,input));
+      if(input.action==="configure")return reply(await configure(actor,input));
       if(ownerActions.includes(input.action))return reply(await ownerOperation(actor,input));
       if(input.action==="recordPayment")return reply(await recordPayment(actor,input));
       if(input.action==="calendarMonth")return reply(await calendarMonth(actor,input));

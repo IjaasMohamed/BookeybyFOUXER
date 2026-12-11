@@ -131,6 +131,10 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
       'public.bookey_manual(uuid,uuid,timestamptz,integer,text)',
       'public.bookey_manual(uuid,uuid,timestamptz,integer,text,integer,jsonb)',
       'bookey_private.expire_holds()',
+      'bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer)',
+      'bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer)',
+      'bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text)',
+      'bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb,integer)',
     ];
     const def=await admin.query("select p.oid::regprocedure::text signature,r.rolname,r.rolbypassrls,r.rolsuper,r.rolcanlogin from pg_proc p join pg_roles r on r.oid=p.proowner where p.oid=any($1::regprocedure[])",[signatures]);
     assert.equal(def.rowCount,signatures.length);

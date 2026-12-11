@@ -65,10 +65,38 @@ create function bookey_private.customer_hold(k uuid,token text,phone text,ip tex
  slots integer,players integer,selections jsonb,requested_duration integer) returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  if customer is null then raise exception using errcode='BK403',message='verification_required'; end if;
+ perform bookey_private.lock_booking_resource(unit);
+ perform pg_advisory_xact_lock(hashtextextended('create:'||k,0));
+ if requested_duration is null and not exists(select from bookey_private.reservations where create_key=k and manage_hash=token) then
+  raise exception using errcode='BK422',message='duration_required'; end if;
  return bookey_private.create_hold(k,token,phone,ip,customer,unit,starts,slots,players,selections,requested_duration);
 end $$;
 create or replace function bookey_private.guest_hold(k uuid,token text,phone text,ip text,unit uuid,starts timestamptz,
  slots integer,cid uuid,sess text,code text,players integer,selections jsonb,requested_duration integer) returns jsonb language plpgsql security definer set search_path='' as $$
+declare challenge bookey_private.guest_challenges; receipt jsonb; t timestamptz := bookey_private.booking_now();
+begin
+ perform bookey_private.lock_booking_resource(unit);
+ select * into challenge from bookey_private.guest_challenges where id=cid and session_hash=sess and phone_hash=phone for update;
+ if not found then return null; end if;
+ if challenge.hold_key is null then
+  if code is null then return null; end if;
+  if challenge.attempts>=5 or t>=challenge.issued_at+interval '5 minutes' then return null; end if;
+  if code is distinct from challenge.code_hash then
+   update bookey_private.guest_challenges set attempts=attempts+1 where id=cid;
+   return null;
+  end if;
+  if starts<t+interval '10 minutes' then raise exception using errcode='BK422',message='not_bookable'; end if;
+  update bookey_private.guest_challenges set hold_key=k where id=cid;
+ elsif challenge.hold_key<>k then return null;
+ end if;
+ if requested_duration is null and not exists(select from bookey_private.reservations where create_key=k and manage_hash=token) then
+  raise exception using errcode='BK422',message='duration_required'; end if;
+ receipt:=bookey_private.create_hold(k,token,phone,ip,null,unit,starts,slots,players,selections,requested_duration);
+ return receipt||jsonb_build_object('serverTime',t);
+end $$;
+
+create or replace function bookey_private.guest_hold(k uuid,token text,phone text,ip text,unit uuid,starts timestamptz,
+ slots integer,cid uuid,sess text,code text) returns jsonb language plpgsql security definer set search_path='' as $$
 declare challenge bookey_private.guest_challenges; receipt jsonb; t timestamptz := bookey_private.booking_now();
 begin
  select * into challenge from bookey_private.guest_challenges where id=cid and session_hash=sess and phone_hash=phone for update;
@@ -84,14 +112,9 @@ begin
   update bookey_private.guest_challenges set hold_key=k where id=cid;
  elsif challenge.hold_key<>k then return null;
  end if;
- receipt:=bookey_private.create_hold(k,token,phone,ip,null,unit,starts,slots,players,selections,requested_duration);
+ receipt:=bookey_private.create_hold(k,token,phone,ip,null,unit,starts,slots);
  return receipt||jsonb_build_object('serverTime',t);
 end $$;
-
-create or replace function bookey_private.guest_hold(k uuid,token text,phone text,ip text,unit uuid,starts timestamptz,
- slots integer,cid uuid,sess text,code text) returns jsonb language sql volatile security definer set search_path='' as $$
- select bookey_private.guest_hold(k,token,phone,ip,unit,starts,slots,cid,sess,code,null,'[]',null)
-$$;
 create or replace function bookey_private.receipt(r bookey_private.reservations) returns jsonb
 language sql stable set search_path='' as $$
  select jsonb_build_object('id',r.id,'state',r.state,'desk',r.desk_status,'resource',r.resource_id,
@@ -565,3 +588,11 @@ alter function bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestam
 alter function bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer,text) owner to bookey_writer;
 alter function public.bookey_manual(uuid,uuid,timestamptz,integer,text,integer,jsonb) owner to bookey_writer;
 revoke create on schema bookey_private,public from bookey_writer;
+
+-- Legacy signatures are internal adapters. Public first claims must carry an explicit duration.
+revoke execute on function bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer),
+ bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text) from bookey_gateway;
+grant create on schema bookey_private to bookey_writer;
+alter function bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer) owner to bookey_writer;
+alter function bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb,integer) owner to bookey_writer;
+revoke create on schema bookey_private from bookey_writer;

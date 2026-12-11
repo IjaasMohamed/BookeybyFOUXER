@@ -5,7 +5,7 @@ import {actors} from '../db/policy-matrix.mjs';
 
 // Loopback-only mock transport for the installed Supabase Auth client. Never write request bodies or tokens.
 export async function withMockAuth(db,run) {
-  const users=new Map(),sessions=new Map(),objects=new Set();
+  const users=new Map(),sessions=new Map(),objects=new Map();
   const secret=randomBytes(32).toString('hex'),publishable=randomBytes(24).toString('hex');
   const password=randomBytes(18).toString('hex'),email='platform@example.invalid';
   const records=[{id:actors.staff,email:'staff@example.invalid',password,app_metadata:{}},{id:actors.foreignOwner,email:'foreign@example.invalid',password,app_metadata:{}},{id:actors.admin,email,password,app_metadata:{}},{id:actors.owner,email:'tenant@example.invalid',password,app_metadata:{}}];
@@ -22,14 +22,32 @@ export async function withMockAuth(db,run) {
         if(parts[0]==='list'){
           const {prefix}=JSON.parse(Buffer.concat(chunks).toString());
           const base=parts[1]+'/'+prefix+'/';
-          return send(200,[...objects].filter(k=>k.startsWith(base)).map(k=>({id:randomUUID(),name:k.slice(base.length)})));
+          return send(200,[...objects.keys()].filter(k=>k.startsWith(base)).map(k=>({id:randomUUID(),name:k.slice(base.length)})));
         }
         if(parts[0]==='sign'){
           const {paths,expiresIn}=JSON.parse(Buffer.concat(chunks).toString());
           if(expiresIn!==60)return send(400,{message:'Invalid lifetime'});
           return send(200,paths.filter(p=>objects.has(parts[1]+'/'+p)).map(p=>({path:p,signedURL:'/object/mock/'+p,error:null})));
         }
-        if(parts.length===3&&req.method==='POST'){objects.add(parts.join('/'));return send(200,{Key:parts.join('/'),Id:randomUUID()});}
+        if(parts[0]==='authenticated'&&req.method==='GET'){
+          server.storageReads=(server.storageReads??0)+1;
+          if(server.failDownloadOnce){server.failDownloadOnce=false;return send(503,{message:'Synthetic read failure'});}
+          const item=objects.get(parts.slice(1).join('/'));
+          if(!item)return send(404,{message:'Missing synthetic object'});
+          res.writeHead(200,{'content-type':item.mime,'content-length':item.bytes.length});res.end(item.bytes);return;
+        }
+        if(parts.length===1&&req.method==='DELETE'){
+          const {prefixes}=JSON.parse(Buffer.concat(chunks).toString());
+          for(const key of prefixes)objects.delete(parts[0]+'/'+key);
+          return send(200,[]);
+        }
+        if(parts.length===3&&req.method==='POST'){
+          server.storageWrites=(server.storageWrites??0)+1;
+          if(server.failUploadOnce){server.failUploadOnce=false;return send(503,{message:'Synthetic upload failure'});}
+          if(!server.missingUploadOnce)objects.set(parts.join('/'),{bytes:Buffer.concat(chunks),mime:req.headers['content-type']??'application/octet-stream'});
+          server.missingUploadOnce=false;
+          return send(200,{Key:parts.join('/'),Id:randomUUID()});
+        }
         return send(404,{message:'Unknown Storage operation'});
       }
       const body=JSON.parse(Buffer.concat(chunks).toString()||'{}');

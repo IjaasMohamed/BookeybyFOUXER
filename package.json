@@ -17,7 +17,7 @@
     "e2e": "playwright test",
     "perf": "node scripts/performance.mjs",
     "test:db": "node --test --test-concurrency=1 tests/db/*.test.mjs",
-    "test:booking-http": "node --test tests/integration/booking-http.test.mjs tests/integration/ticket-http.test.mjs tests/integration/calendar-http.test.mjs tests/integration/owner-operations-http.test.mjs tests/integration/guest-preview-http.test.mjs"
+    "test:booking-http": "node --test tests/integration/booking-http.test.mjs tests/integration/ticket-http.test.mjs tests/integration/calendar-http.test.mjs tests/integration/owner-operations-http.test.mjs tests/integration/guest-preview-http.test.mjs tests/integration/configuration-http.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "5.2.8",
