@@ -53,9 +53,27 @@ export function GuestHold({resource}:{resource:string}) {
     }
     timer=setTimeout(refresh,8000);return ()=>{active=false;clearTimeout(timer);};
   },[searchedDate,resource,hold]);
+  const heldId=hold?.id,heldState=hold?.state;
+  useEffect(()=>{
+    if(!heldId||heldState!=="held"||!token)return;
+    let active=true,timer:ReturnType<typeof setTimeout>;const key=crypto.randomUUID();
+    async function refresh(){
+      try{
+        const current=await bookingAction({id:heldId!,token},"ticket",key);
+        if(active)setHold(previous=>previous?.id===current.id&&previous.state!==current.state?{...previous,...current,quote:previous.quote}:previous);
+      }catch{if(active)msg("Booking status could not refresh. Check again before confirming.");}
+      if(active)timer=setTimeout(refresh,8000);
+    }
+    timer=setTimeout(refresh,8000);return ()=>{active=false;clearTimeout(timer);};
+  },[heldId,heldState,token]);
   async function run(work:()=>Promise<void>){
     lock(true);msg("");try{await work();}catch(e){const error=e instanceof Error?e.message:"";
-      const messages:Record<string,string>={invalid_or_expired_code:"Code invalid or expired. Check your mailbox or request a new code.",
+      if(hold?.state==="held"&&token&&["venue_closed","invalid_transition","expired"].includes(error)){
+        try{const current=await bookingAction({id:hold.id,token},"ticket",crypto.randomUUID());
+          setHold(previous=>previous?.id===current.id&&previous.state!==current.state?{...previous,...current,quote:previous.quote}:previous);
+        }catch{}
+      }
+      const messages:Record<string,string>={invalid_transition:"This hold changed. Check its current status before continuing.",invalid_or_expired_code:"Code invalid or expired. Check your mailbox or request a new code.",
         slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
         rate_limit:"Too many attempts. Please try again later.",synthetic_email_required:"Use a synthetic .invalid email address.",
         venue_closed:"The venue closed this interval. Choose another available time.",

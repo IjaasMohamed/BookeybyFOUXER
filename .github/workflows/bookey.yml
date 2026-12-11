@@ -106,6 +106,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zbar-tools
+      - run: node --test tests/integration/owner-operations-browser.test.mjs
+        env:
+          BOOKEY_OWNER_CAPTURE: artifacts/owner-operations
+      - name: Record redacted owner operation evidence for review
+        if: ${{ !cancelled() }}
+        run: node scripts/owner-evidence.mjs
       - run: node --test tests/integration/calendar-browser.test.mjs
         env:
           BOOKEY_CALENDAR_CAPTURE: artifacts/calendar
@@ -131,6 +137,7 @@ jobs:
             artifacts/guest-hold/
             artifacts/tickets/
             artifacts/calendar/
+            artifacts/owner-operations/
             playwright-report/
             test-results/
           retention-days: 7

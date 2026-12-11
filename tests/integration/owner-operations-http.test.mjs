@@ -10,7 +10,7 @@ import {productionServer} from './production-server.mjs';
 
 test('WO05A HTTP owner booking, private details, closures and recovery',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin);await installClock(f.admin);await ownerFixture(f);
- await f.admin.query('grant bookey_portal to '+f.login);
+ await f.admin.query('grant bookey_portal,bookey_gateway to '+f.login);
  await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
   const call=async(body,cookie)=>{
    const response=await fetch(url+'/api/portal',{method:'POST',headers:{'content-type':'application/json',origin:url,...(cookie?{cookie}:{})},body:JSON.stringify(body)});

@@ -11,22 +11,21 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
  const dialog=useRef<HTMLDialogElement>(null);
  const [preview,setPreview]=useState<Preview|null>(null),[groups,setGroups]=useState<Group[]>([]);
  const [mode,setMode]=useState("full"),[today,setToday]=useState(""),[time,setTime]=useState(""),[reason,setReason]=useState("");
- const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ const [busy,setBusy]=useState(true),[message,setMessage]=useState(""),[retry,setRetry]=useState(0);
+ const selectedStart=mode==="from_time"&&today&&/^\d{2}:\d{2}$/.test(time)?today+"T"+time+":00+05:30":null;
  useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>d?.close();},[]);
  useEffect(()=>{
   let active=true;
-  portal<Preview>("closurePreview",{venue,start:null}).then(value=>{if(active){setPreview(value);setGroups(value.closures);setToday(value.day);setTime(clock.format(new Date(value.serverTime)));}})
-   .catch(e=>{if(active)setMessage(e.message);});
-  return ()=>{active=false;};
- },[venue]);
+  const timer=setTimeout(()=>{
+   if(mode==="from_time"&&!selectedStart){setPreview(null);setMessage("Choose a valid Colombo time.");setBusy(false);return;}
+   void portal<Preview>("closurePreview",{venue,start:selectedStart,fromNow:mode==="from_now"}).then(value=>{
+    if(active){setPreview(value);setGroups(value.closures);setToday(value.day);setTime(current=>current||clock.format(new Date(value.serverTime)));setMessage("");setBusy(false);}
+   }).catch(e=>{if(active){setPreview(null);setMessage(e.message);setBusy(false);}});
+  },mode==="from_time"?300:0);
+  return ()=>{active=false;clearTimeout(timer);};
+ },[venue,mode,selectedStart,retry]);
  function finish(){dialog.current?.close();close();}
- async function loadPreview(){
-  setBusy(true);setMessage("");
-  try{
-   const value=await portal<Preview>("closurePreview",{venue,start:mode==="from_time"?today+"T"+time+":00+05:30":null,fromNow:mode==="from_now"});
-   setPreview(value);setGroups(value.closures);setToday(value.day);
-  }catch(e){setPreview(null);setMessage((e as Error).message);}finally{setBusy(false);}
- }
+ function retryPreview(){setBusy(true);setMessage("");setRetry(n=>n+1);}
  async function apply(){
   if(!preview)return;setBusy(true);setMessage("");
   try{const result=await write("closeToday",{start:preview.start,revision:preview.revision,reason});dialog.current?.close();saved(result);}
@@ -48,11 +47,12 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
    <p>Reopening removes only the selected owner closure. Other closures, maintenance and opening hours remain in effect. Cancelled holds stay cancelled.</p>
   </section>}
   <fieldset disabled={busy||!today}><legend>Close the venue today</legend>
-   <label>Closing interval<select value={mode} onChange={e=>{setMode(e.target.value);setPreview(null);}}>
+   <label>Closing interval<select value={mode} onChange={e=>{setMode(e.target.value);setPreview(null);setBusy(true);setMessage("");}}>
     <option value="full">Full day</option><option value="from_now">From now</option><option value="from_time">From chosen time</option></select></label>
-   {mode==="from_time"&&<label>Close from (Colombo)<input type="time" value={time} required onChange={e=>{setTime(e.target.value);setPreview(null);}}/></label>}
+   {mode==="from_time"&&<label>Close from (Colombo)<input type="time" value={time} required onChange={e=>{setTime(e.target.value);setPreview(null);setBusy(true);setMessage("");}}/></label>}
    <label>Closure reason (optional)<textarea data-sensitive maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label>
-   {!preview&&<button onClick={()=>void loadPreview()} disabled={mode==="from_time"&&!time}>Preview closure</button>}
+   {busy&&<p role="status">Updating closure preview…</p>}
+   {!busy&&!preview&&<button onClick={retryPreview} disabled={mode==="from_time"&&!time}>Retry closure preview</button>}
    {preview&&<section aria-labelledby="closure-preview"><h3 id="closure-preview">Closure preview</h3>
     <p>{timestamp(preview.start)}–{timestamp(preview.end)} (Colombo). All current and future resources in this venue are covered; {preview.resourceCount} currently configured.</p>
     <p>{preview.affected.filter(r=>r.state!=="held").length} confirmed/manual bookings kept · {preview.affected.filter(r=>r.state==="held").length} unconfirmed holds cancelled.</p>

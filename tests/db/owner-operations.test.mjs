@@ -62,6 +62,10 @@ test('WO05A supplied booking details, closure authority and retries',async t=>wi
   const calendar=await ownerCall(f,"select bookey_ops.calendar($1,'2030-01-07',1,null) value",[ownerVenue]);
   assert.ok(calendar.rows.some(r=>r.id===created&&r.display==='Booked'));
   assert.ok(calendar.resources.every(r=>r.available.length===0));
+  const beforeMove=(await f.admin.query('select span::text span from bookey_private.reservations where id=$1',[created])).rows[0].span;
+  await assert.rejects(ownerCall(f,"select bookey_ops.desk($1,$2,'move',$3) value",[ownerVenue,randomUUID(),{booking:created,resource:secondResource,start:'2030-01-07T14:00',slots:2,reason:'DEMO explicit move'}]),{code:'BK409'});
+  assert.equal((await f.admin.query('select span::text span from bookey_private.reservations where id=$1',[created])).rows[0].span,beforeMove);
+  assert.equal((await f.admin.query('select count(*)::int n from bookey_private.payment_entries where booking_id=$1',[created])).rows[0].n,1);
   await reopen(f,closed.closure);await assert.rejects(manage(f.admin,pending,pendingArgs,'confirm'),{code:'BK409'});
   assert.equal((await f.admin.query('select state from bookey_private.reservations where id=$1',[pending.id])).rows[0].state,'cancelled');
  });
@@ -202,5 +206,39 @@ test('WO05A waiting owner mutations reauthorize after suspension',async t=>withT
    assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_events')).rows[0].n,before);
    assert.equal((await f.admin.query('select count(*)::int n from bookey_private.booking_details')).rows[0].n,0);
   }finally{await blocker.end();await waiting.end();}
+ });
+}));
+
+test('WO05A engine starts and configuration-first gates',async t=>withTestDatabase(async f=>{
+ await migrateAndSeed(f.admin);await installClock(f.admin);await ownerFixture(f);
+ await t.test('free-span boundary respects opening origin, minimum duration and buffer',async()=>{
+  await f.admin.query("update public.venues set min_booking_slots=2,buffer_minutes=15 where id=$1",[ownerVenue]);
+  await f.admin.query("update public.opening_hours set opens_at='08:15',closes_at='12:00' where resource_id=$1",[ownerResource]);
+  await createOwner(f,{start:'2030-01-07T02:45Z',slots:2});
+  const options=await ownerCall(f,"select bookey_ops.owner_options($1,$2,'2030-01-07','2030-01-07T04:00Z','2030-01-07T06:30Z') value",[ownerVenue,ownerResource]);
+  assert.equal(options.minSlots,2);assert.equal(Date.parse(options.starts[0].start),Date.parse('2030-01-07T04:15Z'));
+  assert.ok(options.starts.every(x=>new Date(x.start).getUTCMinutes()%30===15&&Date.parse(x.end)+900000<=Date.parse('2030-01-07T06:30Z')));
+  await assert.rejects(createOwner(f,{start:'2030-01-07T04:00Z',slots:2}),{code:'BK422'});
+  await assert.rejects(createOwner(f,{start:'2030-01-07T04:15Z',slots:1}),{code:'BK422'});
+ });
+ for(const target of ['claim','close'])await t.test('exclusive configuration first serializes a waiting '+target,async()=>{
+  await resetBookings(f.admin);await f.admin.query("update bookey_test_meta.clock set at='2030-01-07T02:00Z'");
+  await f.admin.query("update public.venues set min_booking_slots=1,buffer_minutes=0 where id=$1",[ownerVenue]);
+  await f.admin.query("update public.opening_hours set opens_at='08:00',closes_at='22:00' where venue_id=$1",[ownerVenue]);
+  const preview=await previewClose(f),config=await f.connect(),waiting=target==='close'?await actorTransaction(f):await f.connect();
+  try{
+   await waiting.query("set lock_timeout='1500ms'");
+   const pid=(await waiting.query('select pg_backend_pid() pid')).rows[0].pid;
+   await config.query('begin');await config.query("set local lock_timeout='1500ms'");
+   await config.query("update public.opening_hours set closes_at='20:00' where venue_id=$1",[ownerVenue]);
+   const attempt=(target==='claim'?hold(waiting,holdArgs({resource:ownerResource,start:'2030-01-07T15:00Z',slots:1})):
+    waiting.query("select bookey_ops.close_today($1,$2,$3,$4,'DEMO configuration race')",[ownerVenue,randomUUID(),preview.start,preview.revision]))
+     .then(value=>({value}),error=>({error}));
+   await waitForBlocked(f,pid);await config.query('commit');
+   const result=await attempt;assert.equal(result.error?.code,target==='claim'?'BK422':'BK409');
+   if(target==='close'){assert.equal(result.error.message,'preview_changed');await waiting.query('rollback');}
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups')).rows[0].n,0);
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.reservations')).rows[0].n,0);
+  }finally{await config.end();await waiting.end();}
  });
 }));
