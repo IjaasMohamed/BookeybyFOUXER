@@ -1,39 +1,56 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-type Intent={resource:string;start:string;slots:number;phone:string;proof:string;key:string};
+type Intent={resource:string;start:string;slots:number;phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
 import {bookingAction,remember,type Booking} from "@/lib/booking/client";
 import {ClosureNotice,type PublicClosure} from "@/components/public-closures";
 import {BookingTicket} from "@/components/booking-ticket";
 type Hold=Booking & {quote:NonNullable<Booking["quote"]>};
 type Claimed={booking:Hold;manageToken:string};
 type Slot={slot_start:string;occupancy:string};
+const calendarDate=(d:string)=>{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(d));return ["year","month","day"].map(kind=>parts.find(p=>p.type===kind)!.value).join("-");};
 const time=(d:string)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"}).format(new Date(d));
 const money=(n:number)=>new Intl.NumberFormat("en-LK",{style:"currency",currency:"LKR"}).format(n/100);
+class ClaimError extends Error {constructor(message:string,readonly status:number){super(message);}}
 async function claim(intent:Intent,code?:string):Promise<Claimed>{
-  const {key,...body}=intent;
+  const {key,resource,start,slots,phone,proof}=intent;
+  const body={resource,start,slots,phone,proof};
   const response=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},
     body:JSON.stringify({...body,action:"hold",code})});
   const data=await response.json();
-  if(!response.ok && response.status!==410)throw Error(data.error);
+  if(!response.ok && !(response.status===410&&data.booking))throw new ClaimError(data.error,response.status);
   return data;
 }
 export function GuestHold({resource}:{resource:string}) {
-  const resultTitle=useRef<HTMLHeadingElement>(null);
+  const resultTitle=useRef<HTMLHeadingElement>(null),intentRef=useRef<Intent|null>(null);
   const storage="bookey-hold-"+resource;
   const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
   const [searchedDate,setSearchedDate]=useState(""),[closures,setClosures]=useState<PublicClosure[]>([]);
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
+  const [recovering,setRecovering]=useState(true);
   const [hold,setHold]=useState<Hold|null>(null),[left,setLeft]=useState(0),[message,msg]=useState(""),[busy,lock]=useState(false);
   const show=(data:Claimed)=>{const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
   useEffect(()=>{
     let active=true;
-    const saved=sessionStorage.getItem(storage);
-    if(saved)try{const intent:Intent=JSON.parse(saved);
-      claim(intent).then(h=>{if(active)show(h);}).catch(()=>{if(active){setPending(intent);setPhone(intent.phone);setProof(intent.proof);setStart(intent.start);msg("Enter your code to continue the pending verification. Reloading does not use an attempt.");}});
-    }catch{sessionStorage.removeItem(storage);}
+    async function restore(){
+      const saved=sessionStorage.getItem(storage);
+      if(!saved)return null;
+      let intent:Intent;
+      try{intent=JSON.parse(saved);if(intent.resource!==resource)throw Error();}
+      catch{sessionStorage.removeItem(storage);return null;}
+      intentRef.current=intent;
+      try{return {intent,result:await claim(intent)};}catch{return {intent,result:null};}
+    }
+    void restore().then(saved=>{
+      if(!active)return;
+      if(saved?.result)show(saved.result);
+      else if(saved){setPending(saved.intent);setPhone(saved.intent.phone);setProof(saved.intent.proof);
+        const day=calendarDate(saved.intent.start);setDate(day);setSearchedDate(day);
+        msg("Enter your code to continue the pending verification. Reloading does not use an attempt.");}
+      setRecovering(false);
+    }).catch(()=>{if(active){msg("The pending request could not be restored. Please reload to check it.");setRecovering(false);}});
     return ()=>{active=false;};
-  },[storage]);
+  },[storage,resource]);
   useEffect(()=>{
     if(!hold||hold.state!=="held")return;
     const end=performance.now()+Date.parse(hold.expiresAt)-Date.parse(hold.serverTime);
@@ -73,7 +90,7 @@ export function GuestHold({resource}:{resource:string}) {
           setHold(previous=>previous?.id===current.id&&previous.state!==current.state?{...previous,...current,quote:previous.quote}:previous);
         }catch{}
       }
-      const messages:Record<string,string>={invalid_transition:"This hold changed. Check its current status before continuing.",invalid_or_expired_code:"Code invalid or expired. Check your mailbox or request a new code.",
+      const messages:Record<string,string>={invalid_transition:"This hold changed. Check its current status before continuing.",invalid_or_expired_code:"Code invalid or expired. Check your email and retry. If this attempt was rejected, you can request a new code.",
         slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
         rate_limit:"Too many attempts. Please try again later.",synthetic_email_required:"Use a synthetic .invalid email address.",
         venue_closed:"The venue closed this interval. Choose another available time.",
@@ -81,7 +98,7 @@ export function GuestHold({resource}:{resource:string}) {
       msg(messages[error]??"Service unavailable. Please try again.");
     }finally{lock(false);}
   }
-  function reset(){sessionStorage.removeItem(storage);setHold(null);setPending(null);setToken("");setProof("");setCode("");setSlots([]);setStart("");setSearchedDate("");setClosures([]);msg("");}
+  function reset(){intentRef.current=null;sessionStorage.removeItem(storage);setHold(null);setPending(null);setToken("");setProof("");setCode("");setSlots([]);setStart("");setSearchedDate("");setClosures([]);msg("");}
   const ended=!!hold && (hold.state==="expired" || hold.state==="cancelled" || (hold.state==="held"&&left===0));
   useEffect(()=>{if(hold)resultTitle.current?.focus();},[hold,ended]);
   if(hold){
@@ -93,26 +110,72 @@ export function GuestHold({resource}:{resource:string}) {
       <p role="timer">{Math.floor(left/60)}m {left%60}s remaining</p><p className="sr-only" role="status">{Math.ceil(left/60)} minutes remaining</p>
       <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p><button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
   }
+  const selected=!!start&&slots.some(s=>s.slot_start===start);
+  const frozen=busy||recovering||!!pending;
+  async function verify(){
+    const previous=intentRef.current;
+    if(!previous&&(!selected||!proof||recovering)){msg("Choose an available time before verifying.");return;}
+    const hadUnknown=!!previous&&previous.rejected!==true;
+    const intent:Intent=previous??{key:crypto.randomUUID(),resource,start,phone,proof,slots:1};
+    const submitted={...intent,rejected:false,rejection:undefined,attempt:crypto.randomUUID()};
+    intentRef.current=submitted;setPending(submitted);
+    sessionStorage.setItem(storage,JSON.stringify(submitted));
+    const current=()=>intentRef.current?.attempt===submitted.attempt&&JSON.parse(sessionStorage.getItem(storage)??"null")?.attempt===submitted.attempt;
+    try{const result=await claim(submitted,code);if(current()){show(result);setCode("");}}
+    catch(error){
+      // A negative recovery lookup is never proof that an earlier in-flight write stopped.
+      // Only this completed, explicitly rejected attempt can permit reissue, and only when no older outcome was unknown.
+      const terminal=error instanceof ClaimError&&(
+        (error.status===403&&error.message==="invalid_or_expired_code")||
+        (error.status===409&&["slot_conflict","venue_closed"].includes(error.message))||
+        (error.status===422&&["not_bookable","outside_hours","minimum_duration","missing_price","pay_at_venue_disabled"].includes(error.message)));
+      if(current()&&!hadUnknown&&terminal&&error instanceof ClaimError){
+        const rejected={...submitted,rejected:true,rejection:error.message};intentRef.current=rejected;setPending(rejected);
+        sessionStorage.setItem(storage,JSON.stringify(rejected));
+      }
+      throw error;
+    }
+  }
   return <section className="guest-hold"><p>Choose a date in Sri Lanka time.</p>
-    <form onSubmit={e=>{e.preventDefault();void run(async()=>{const r=await fetch("/api/availability?"+new URLSearchParams({resource,date}));if(!r.ok)throw Error();
-      const data=await r.json(),free=data.slots.filter((s:Slot)=>s.occupancy==="free");setSlots(free);setClosures(data.closures??[]);setSearchedDate(date);setStart(free[0]?.slot_start??"");if(!free.length)msg("No available times for this date.");});}}>
-      <label>Date<input type="date" required value={date} disabled={busy} onChange={e=>{setDate(e.target.value);setSlots([]);setStart("");setSearchedDate("");setClosures([]);}}/></label>
-      <button disabled={busy}>Find available times</button></form>
+    {recovering&&<p role="status">Checking for a pending reservation…</p>}
+    <form onSubmit={e=>{e.preventDefault();if(intentRef.current||recovering)return;void run(async()=>{
+      const r=await fetch("/api/availability?"+new URLSearchParams({resource,date}));if(!r.ok)throw Error();
+      const data=await r.json(),free=data.slots.filter((s:Slot)=>s.occupancy==="free");
+      setSlots(free);setClosures(data.closures??[]);setSearchedDate(date);setStart("");
+      if(!free.length)msg("No available times for this date.");
+    });}}>
+      <label>Date<input type="date" required value={date} disabled={frozen} onChange={e=>{
+        setDate(e.target.value);setSlots([]);setStart("");setSearchedDate("");setClosures([]);setCode("");
+      }}/></label>
+      <button disabled={frozen}>Find available times</button>
+    </form>
     <ClosureNotice closures={closures}/>
-    {slots.length>0 && <><label>Start time (Colombo)<select aria-label="Start time (Colombo)" value={start} onChange={e=>setStart(e.target.value)}>{!start&&<option value="">Choose an available time</option>}{slots.map(s=><option key={s.slot_start} value={s.slot_start}>{time(s.slot_start)}</option>)}</select></label>
-    <form onSubmit={e=>{e.preventDefault();void run(async()=>{const r=await fetch("/api/guest-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,phone})});
-      const data=await r.json();if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check the synthetic mailbox for your six-digit code.");});}}>
+    {slots.length>0&&!pending&&<label>Start time (Colombo)
+      <select aria-label="Start time (Colombo)" value={start} disabled={frozen} onChange={e=>{setStart(e.target.value);setCode("");}}>
+        <option value="">Choose an available time</option>
+        {slots.map(s=><option key={s.slot_start} value={s.slot_start}>{time(s.slot_start)}</option>)}
+      </select>
+    </label>}
+    {selected&&!pending&&!recovering&&<form onSubmit={e=>{
+      e.preventDefault();if(intentRef.current||!selected||recovering)return;
+      void run(async()=>{const r=await fetch("/api/guest-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,phone})});
+        const data=await r.json();if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check your email for your six-digit code.");
+      });
+    }}>
       <label>Email<input type="email" required value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);setProof("");}}/></label>
       <label>Phone (+94)<input type="tel" required pattern="[+]94[0-9]{9}" value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setProof("");}}/></label>
-      <button disabled={busy}>{proof?"Resend code":"Send verification code"}</button></form>
-    }
-    {proof&&start&&(pending||slots.length>0)&&<form onSubmit={e=>{e.preventDefault();void run(async()=>{const prior=sessionStorage.getItem(storage);
-      const prev:Intent|null=prior?JSON.parse(prior):null;
-      const intent={key:prev?.proof===proof && prev.start===start?prev.key:crypto.randomUUID(),resource,start,phone,proof,slots:1};
-      setPending(intent);
-      sessionStorage.setItem(storage,JSON.stringify(intent));show(await claim(intent,code));setCode("");});}}>
-      <label>Email code<input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} value={code} onChange={e=>setCode(e.target.value)}/></label>
-      <button disabled={busy||!start}>Verify and hold slot</button></form>}
-    <p role="status">{message}</p></section>;
+      <button disabled={busy}>{proof?"Resend code":"Send verification code"}</button>
+    </form>}
+    {pending&&<p>Pending reservation: {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo).
+      {pending.rejected?" That reservation attempt was rejected. Retry or choose a new time below.":" Its result is not yet known. Retry this original request; availability changes do not replace it."}</p>}
+    {!recovering&&(pending||(proof&&selected))&&<form onSubmit={e=>{e.preventDefault();void run(verify);}}>
+      <label>Email code<input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value)}/></label>
+      <button disabled={busy||(!pending&&!selected)}>Verify and hold slot</button>
+    </form>}
+    {pending?.rejected&&<button disabled={busy||recovering} onClick={()=>{
+      const rejected=intentRef.current;if(!rejected?.rejected)return;
+      reset();if(rejected.rejection!=="invalid_or_expired_code"){setProof(rejected.proof);setPhone(rejected.phone);}
+    }}>{pending.rejection==="invalid_or_expired_code"?"Choose a time and request a new code":"Choose another time"}</button>}
+    <p role="status">{message}</p>
+  </section>;
 }
-
