@@ -6,12 +6,12 @@ import { company } from "@/config/company";
 import { Venues } from "./venues";
 import { Admin } from "./admin";
 import { Form,Field,portal } from "./forms";
-type Session={state:string};
+type Session={state:string;actor?:string};
 export function Workspace({area}:{area:"admin"|"business"}) {
-  const [state,setState]=useState("loading");
+  const [state,setState]=useState("loading"),[actor,setActor]=useState("");
   const [message,setMessage]=useState("");
   const [email,setEmail]=useState("");
-  useEffect(()=>{portal<Session>("session").then(r=>setState(r.state)).catch(()=>setState("login"));},[]);
+  useEffect(()=>{portal<Session>("session").then(r=>{setState(r.state);setActor(r.actor??"");}).catch(()=>setState("login"));},[]);
   const heading=area==="admin"?company.name+" administration":"Business workspace";
   const logout=async()=>{await portal("logout");setState("login");setMessage("");};
   return <main id="main" className="frame portal" tabIndex={-1}><header><h1>{heading}</h1>
@@ -19,7 +19,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     <p role="status" aria-live="polite">{message}</p>
     {state==="loading" && <p>Checking session…</p>}
     {state==="login" && <section><BrandLogo/><h2>Sign in</h2><Form button="Sign in" fail={setMessage} submit={async f=>{
-      const result=await portal<Session>("login",f);setEmail(f.email);setState(result.state);
+      const result=await portal<Session>("login",f);setEmail(f.email);setActor(result.actor??"");setState(result.state);
     }}><Field name="email" label="Email" type="email" autoComplete="username"/><Field name="password" label="Password" type="password" autoComplete="current-password"/></Form>
     <p>Accounts are issued by {company.name}. Contact us to join.</p><CompanyLinks/></section>}
     {state==="change" && <section><h2>Change your temporary password</h2><Form button="Save new password" fail={setMessage} submit={async f=>{
@@ -28,7 +28,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     <Field name="password" label="Temporary password" type="password" autoComplete="current-password"/>
     <Field name="next" label="New password (14 or more characters)" type="password" autoComplete="new-password"/></Form></section>}
     {state==="admin" && area==="admin" && <Admin fail={setMessage}/>}
-    {state==="business" && area==="business" && <Venues fail={setMessage}/>}
+    {state==="business" && area==="business" && <Venues actor={actor} fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(state==="admin"&&area==="business"))&&<p>Open your <a href={state==="admin"?"/admin":"/business"}>assigned workspace</a>.</p>}
     {["expired","inactive","denied"].includes(state)&&<section>{state==="inactive"&&<FouxerLogo/>}<h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setState("login")}>Return to sign in</button></section>}
   </main>;

@@ -1,8 +1,11 @@
 "use client";
-import {useEffect,useRef,useState,type CSSProperties} from "react";
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
 import type {Venue} from "./venues";
 import {Choice,Field,Form,portal,type Values} from "./forms";
 import {BookingDrawer} from "./booking-drawer";
+import {OwnerBooking,type BookingSeed} from "./owner-booking";
+import {OwnerClosure} from "./owner-closure";
+import {useOwnerRequests,type OwnerResult} from "./owner-requests";
 import {cash,closureLabel,civilDay,civilMonth,dayFormat,intervalLabel,type CalendarRow,type Interval,type Metrics,type Month,type Schedule} from "./calendar-types";
 
 function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
@@ -17,12 +20,14 @@ function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
  <p className="calendar-caption">Closed: {metrics.closedMinutes} resource-minutes · Blocked: {metrics.blockedMinutes} resource-minutes{!month&&<> · Active holds: {metrics.holdCount} · Cancelled/expired: {metrics.historyCount}</>}</p></>;
 }
 const states=["Available","Held","Booked","In progress","Completed","Blocked","Closed"];
-export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
+export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;actor:string}){
  const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
  const [schedule,setSchedule]=useState<Schedule|null>(null),[month,setMonth]=useState<Month|null>(null);
  const [revision,setRevision]=useState(0),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true);
  const [sound,setSound]=useState(false),[marked,setMarked]=useState<string[]>([]);
  const [selected,setSelected]=useState<string|null>(null),[available,setAvailable]=useState("");
+ const [ownerSeed,setOwnerSeed]=useState<BookingSeed|null>(null),[closing,setClosing]=useState(false);
+ const focusPlan=useRef<{booking:string|null;fallback:boolean}|null>(null),lastFocused=useRef<HTMLElement|null>(null);
  const received=useRef(0),cursor=useRef<string|null>(null),audio=useRef<AudioContext|null>(null);
  const fallbackFocus=useRef<HTMLButtonElement|null>(null),returnFocus=useRef<HTMLButtonElement|null>(null),timeline=useRef<HTMLDivElement|null>(null),scrolled=useRef("");
  const pending=useRef<{payload:string;key:string}|null>(null);
@@ -66,10 +71,38 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
   setDay(next);setView(nextView);setLoading(true);setAvailable("");setRevision(n=>n+1);
  }
  function open(row:CalendarRow,target:HTMLButtonElement){returnFocus.current=target;setSelected(row.id);}
- function close(){setSelected(null);queueMicrotask(()=>(returnFocus.current?.isConnected?returnFocus.current:fallbackFocus.current)?.focus());}
+ function close(restore=true){focusPlan.current={booking:restore?selected:null,fallback:!restore};setSelected(null);}
+ function closeOwner(){focusPlan.current={booking:null,fallback:false};setOwnerSeed(null);setClosing(false);}
+ function addBooking(target:HTMLButtonElement,resource=venue.resources.find(r=>r.listed)?.id,span?:Interval){
+  if(!resource){fail("Configure a listed resource before creating a booking.");return;}
+  returnFocus.current=target;setOwnerSeed({resource,day,from:span?.start??null,until:span?.end??null});
+ }
+ const ownerSaved=useCallback((result:OwnerResult)=>{
+  setOwnerSeed(null);setClosing(false);setRevision(n=>n+1);setDay(result.day);setView("Day");
+  if(result.booking){setSelected(result.booking);fail("Booking recorded. Contact supplied by the venue remains unverified.");}
+  else{focusPlan.current={booking:null,fallback:false};fail(result.reopened?"Selected closure reopened. Cancelled holds remain cancelled.":
+   "Closure recorded. "+result.keptBookings+" bookings kept; "+result.invalidatedHolds+" holds ended. No messages or money were sent.");}
+ },[fail]);
+ const owner=useOwnerRequests(venue.id,actor,ownerSaved);
+ useLayoutEffect(()=>{
+  if(selected||ownerSeed||closing)return;
+  const goal=focusPlan.current;
+  if(goal){
+   let target:HTMLElement|null=null;
+   if(!goal.fallback){
+    if(goal.booking){
+     const candidates=Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-booking="'+goal.booking+'"]'));
+     target=candidates.find(el=>el===returnFocus.current&&el.getClientRects().length>0)??candidates.find(el=>el.getClientRects().length>0)??null;
+    }else if(returnFocus.current?.isConnected&&returnFocus.current.getClientRects().length>0)target=returnFocus.current;
+   }
+   target??=fallbackFocus.current;target?.focus();lastFocused.current=target;focusPlan.current=null;
+  }else if(lastFocused.current&&!lastFocused.current.isConnected&&document.activeElement===document.body){
+   fallbackFocus.current?.focus();lastFocused.current=fallbackFocus.current;
+  }
+ },[selected,ownerSeed,closing,schedule]);
  function interval(){return <><label>Booking resource<select name="resource" aria-label="Booking resource">{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
   <Field name="start" label="Start (Colombo)" type="datetime-local"/><Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue="1"/></>;}
- function row(r:CalendarRow,date=day){return <button className="booking-list-row" key={r.id} onClick={event=>open(r,event.currentTarget)}>
+ function row(r:CalendarRow,date=day){return <button className="booking-list-row" data-booking={r.id} key={r.id} onClick={event=>open(r,event.currentTarget)}>
   <span>{intervalLabel(r,date)} · {r.name}</span><strong className="calendar-state" data-state={r.display}>{r.display}</strong>
   {r.desk==="pending"&&<small>Approval pending</small>}</button>;}
  function position(span:Interval,until=span.end):CSSProperties{
@@ -91,7 +124,13 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
  }
  return <section className="desk calendar" aria-labelledby="calendar-title">
   <header><div><p className="eyebrow">Venue operations · Asia/Colombo</p><h2 id="calendar-title">Booking calendar</h2></div>
-   <button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button></header>
+   <div className="calendar-primary-actions"><button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button>
+   {venue.canSchedule&&<><button disabled={owner.pending||owner.resolving} onClick={event=>addBooking(event.currentTarget)}>Add booking</button>
+    <button disabled={owner.pending||owner.resolving} onClick={event=>{returnFocus.current=event.currentTarget;setClosing(true);}}>Closed Today</button></>}</div></header>
+  {owner.message&&!owner.pending&&<p role="status">{owner.message}</p>}
+  {owner.pending&&!ownerSeed&&!closing&&!selected&&<section className="owner-recovery" aria-labelledby="owner-recovery-title"><h3 id="owner-recovery-title">Pending owner request</h3>
+   <p role="status">{owner.message}</p><p>Recover its completed result, or stop the pending request before reviewing fresh details. Stopping a completed request shows its result.</p>
+   <button disabled={owner.resolving} onClick={()=>void owner.recover()}>Check previous request</button><button disabled={owner.resolving} onClick={()=>void owner.abandon().then(()=>fallbackFocus.current?.focus())}>Stop pending request</button></section>}
   <div className="calendar-toolbar"><label>Calendar date<input aria-label="Calendar date" type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
    <div className="desk-views" role="group" aria-label="Calendar view">{["Month","Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>navigate(day,v)}>{v}</button>)}</div></div>
   <details className="calendar-guide"><summary>How these figures are calculated</summary>
@@ -123,10 +162,10 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
     <div className="timetable">
      <div className="time-axis" aria-hidden="true">{Array.from({length:25},(_,h)=><span key={h} style={{left:h/24*100+"%"}}>{String(h).padStart(2,"0")}:00</span>)}</div>
      {schedule.resources.map(resource=><div className="resource-track" key={resource.id}><h4>{resource.name}</h4><div className="time-track">
-      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available"
-       onClick={()=>setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+(venue.canSchedule?". Select Walk-in or blocked slots below to use the existing desk flow.":". This account has read-only calendar access."))}><span className="calendar-description">{resource.name} · </span><span>Available</span><span className="calendar-description"> · </span><small>{intervalLabel(span,day)}</small></button>)}
+      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available" disabled={venue.canSchedule&&(owner.pending||owner.resolving)}
+       onClick={event=>venue.canSchedule?addBooking(event.currentTarget,resource.id,span):setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+". This account has read-only calendar access.")}><span className="calendar-description">{resource.name} · </span><span>Available</span><span className="calendar-description"> · </span><small>{intervalLabel(span,day)}</small></button>)}
       {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span>Closed</span><small>{intervalLabel(span,day)}</small></div>)}
-      {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
+      {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} data-booking={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
        onClick={event=>open(r,event.currentTarget)}>
        <span className="calendar-description">{r.name} · </span><span>{r.display}</span><span className="calendar-description"> · </span><small>{intervalLabel(r,day)}</small>{r.busyEnd!==r.end&&<small>Includes booking buffer</small>}</button>)}
      </div></div>)}
@@ -144,6 +183,9 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
     <Field name="start" label="Closure begins (Colombo)" type="datetime-local" defaultValue={day+"T00:00"}/><Field name="end" label="Closure ends (Colombo)" type="datetime-local"/><Field name="reason" label="Closure reason"/></Form></details>
    <details><summary>Scan or enter booking code</summary><label>Scan QR image<input type="file" accept="image/*" capture="environment" onChange={event=>void scanImage(event.target.files?.[0])}/></label>
     <Form button="Check in by code" fail={fail} submit={scan}><Field name="booking" label="Booking code or QR scanner input" autoComplete="off"/></Form></details></div>}
+  {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}/>}
+  {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}
+   reviewBooking={booking=>{setClosing(false);setSelected(booking);}}/>}
   {selected&&<BookingDrawer key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
  </section>;
 }

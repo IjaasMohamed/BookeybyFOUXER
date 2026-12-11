@@ -1,0 +1,71 @@
+"use client";
+import {useEffect,useRef,useState,type FormEvent} from "react";
+import type {Venue} from "./venues";
+import {portal} from "./forms";
+import {cash,clock} from "./calendar-types";
+import type {OwnerResult} from "./owner-requests";
+export type BookingSeed={resource:string;day:string;from:string|null;until:string|null};
+type Options={starts:{start:string;end:string}[];minSlots:number;maxSlots:number;slotMinutes:number;capacity:number};
+type Quote={revision:string;resource:string;start:string;end:string;venueMinor:string;feeMinor:string;totalMinor:string;players:number};
+export function OwnerBooking({venue,seed,close,write,saved,pending,recover,abandon,resolving,recoveryMessage}:{venue:Venue;seed:BookingSeed;close:()=>void;
+ write:(action:string,fields:Record<string,unknown>)=>Promise<OwnerResult>;saved:(result:OwnerResult)=>void;pending:boolean;resolving:boolean;recoveryMessage:string;recover:()=>Promise<void>;abandon:()=>Promise<void>}){
+ const dialog=useRef<HTMLDialogElement>(null);
+ const [resource,setResource]=useState(seed.resource),[day,setDay]=useState(seed.day),[start,setStart]=useState("");
+ const [slots,setSlots]=useState(venue.min),[players,setPlayers]=useState(1),[options,setOptions]=useState<Options|null>(null),[quote,setQuote]=useState<Quote|null>(null);
+ const [name,setName]=useState(""),[phone,setPhone]=useState(""),[channel,setChannel]=useState("phone"),[requests,setRequests]=useState("");
+ const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>d?.close();},[]);
+ useEffect(()=>{
+  let active=true;const bounded=resource===seed.resource&&day===seed.day;
+  portal<Options>("ownerOptions",{venue:venue.id,resource,day,from:bounded?seed.from:null,until:bounded?seed.until:null})
+   .then(value=>{if(active){setOptions(value);setStart(value.starts[0]?.start??"");setSlots(value.minSlots);
+    setMessage(value.starts.length?"":"No valid starts fit this interval. Choose another resource or date.");}})
+   .catch(e=>{if(active){setOptions(null);setStart("");setMessage(e.message);}});
+  return ()=>{active=false;};
+ },[venue.id,resource,day,seed.resource,seed.day,seed.from,seed.until]);
+ function finish(){dialog.current?.close();close();}
+ const clearQuote=()=>setQuote(null);
+ async function submit(event:FormEvent){
+  event.preventDefault();if(busy||resolving||!start)return;setBusy(true);setMessage("");
+  try{
+   const fields={resource,start,slots,players};
+   if(!quote)setQuote(await portal<Quote>("ownerQuote",{venue:venue.id,...fields}));
+   else{
+    const result=await write("ownerBooking",{...fields,name,phone,channel,requests,quoteRevision:quote.revision});
+    dialog.current?.close();saved(result);
+   }
+  }catch(e){const text=(e as Error).message;setMessage(text);if(text.includes("quote changed"))setQuote(null);}finally{setBusy(false);}
+ }
+ return <dialog ref={dialog} className="booking-drawer portal owner-booking" aria-labelledby="owner-booking-title"
+  onCancel={e=>{e.preventDefault();if(!busy&&!resolving)finish();}}>
+  <header><h2 tabIndex={-1} id="owner-booking-title">Add booking</h2><button disabled={busy||resolving} onClick={finish} aria-label="Close add booking">Close</button></header>
+  <p>Choose a valid start in Colombo time. No money is collected by this form.</p>
+  <p role="status">{message||recoveryMessage}</p>{pending&&<div className="owner-recovery"><p>If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead.</p>
+   <button disabled={busy||resolving} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>
+   <button disabled={busy||resolving} onClick={()=>{setMessage("");void abandon().then(()=>dialog.current?.querySelector<HTMLHeadingElement>("h2")?.focus());}}>Stop pending request</button></div>}
+  <form onSubmit={submit}><fieldset disabled={busy||resolving}>
+   <label>Booking resource<select aria-label="Booking resource" value={resource} onChange={e=>{setResource(e.target.value);setStart("");setOptions(null);clearQuote();}}>
+    {venue.resources.filter(r=>r.listed).map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+   <label>Booking date<input type="date" required value={day} onChange={e=>{setDay(e.target.value);setStart("");setOptions(null);clearQuote();}}/></label>
+   <label>Booking start (Colombo)<select required value={start} onChange={e=>{setStart(e.target.value);clearQuote();}}>
+    {!options?.starts.length&&<option value="">No available start</option>}
+    {options?.starts.map(s=><option key={s.start} value={s.start}>{clock.format(new Date(s.start))}</option>)}</select></label>
+   <label>Number of slots<input type="number" min={options?.minSlots??venue.min} max={options?.maxSlots??venue.max} required value={slots}
+    onChange={e=>{setSlots(Number(e.target.value));clearQuote();}}/></label>
+   <p>{options?.slotMinutes??venue.slot} minutes per slot. Saved resource capacity: {options?.capacity??"loading"} players.</p>
+   <label>Players<input type="number" min="1" max={options?.capacity??10000} required value={players} onChange={e=>{setPlayers(Number(e.target.value));clearQuote();}}/></label>
+   <label>Customer name<input data-sensitive required maxLength={120} autoComplete="off" value={name} onChange={e=>setName(e.target.value)}/></label>
+   <label>Customer phone (+94)<input data-sensitive type="tel" required maxLength={32} autoComplete="off" value={phone} onChange={e=>setPhone(e.target.value)}/></label>
+   <p>Contact is supplied by the venue and has not been verified.</p>
+   <label>Booking channel<select value={channel} onChange={e=>setChannel(e.target.value)}><option value="phone">Phone reservation</option><option value="walk_in">Walk-in</option></select></label>
+   <label>Customer requests / notes<textarea data-sensitive maxLength={1000} value={requests} onChange={e=>setRequests(e.target.value)}/></label>
+   <p>Configured hourly pricing applies. Add-ons and per-player pricing are not configured.</p>
+   {quote&&<section className="owner-quote" aria-label="Owner booking quote"><h3>Booking quote</h3>
+    <p>{clock.format(new Date(quote.start))}–{clock.format(new Date(quote.end))} · {players} players</p>
+    <dl className="drawer-facts"><div><dt>Venue amount</dt><dd>{cash(quote.venueMinor)}</dd></div>
+     <div><dt>Service fee</dt><dd>{cash(quote.feeMinor)}</dd></div><div><dt>Due at venue</dt><dd>{cash(quote.totalMinor)}</dd></div></dl>
+    <p>No online payment or customer message will be sent.</p></section>}
+   <button type="submit" disabled={!start}>{busy?"Saving…":quote?"Create booking":"Review booking quote"}</button>
+  </fieldset></form>
+ </dialog>;
+}
