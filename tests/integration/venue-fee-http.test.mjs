@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {migrateAndSeed,withTestDatabase} from '../db/fixture.mjs';
 import {id} from '../db/policy-matrix.mjs';
-import {installClock} from '../db/booking-helpers.mjs';
+import {hold,holdArgs,installClock} from '../db/booking-helpers.mjs';
+import {fields} from '../db/portal-helpers.mjs';
 import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 
@@ -29,6 +30,9 @@ test('admin customer service fee over the production HTTP route',async t=>withTe
   const audit=async()=>(await f.admin.query("select actor,business_id from bookey_ops.audit where event='venue_service_fee_changed'")).rows;
   await t.test('role, origin, target and exact ordinary LKR validation',async()=>{
    const original=await fees();
+   const anonymous=await call({action:'session'});assert.equal(anonymous.status,200);assert.deepEqual(anonymous.data,{state:'login'});
+   assert.match(anonymous.headers.get('cache-control'),/no-store/);
+   assert.equal((await call({action:'session'},'bookey_portal=invalid-fixture-token')).status,401);
    assert.equal((await call(input)).status,401);assert.equal((await call(input,admin,'https://unrelated.invalid')).status,403);
    for(const session of [owner,staff,foreign]){
     assert.equal((await call(input,session)).status,403);
@@ -65,6 +69,32 @@ test('admin customer service fee over the production HTTP route',async t=>withTe
    assert.equal(maximum.status,200);assert.equal(maximum.data.serviceFeeMinor,2147483647);
    assert.equal((await f.admin.query('select from bookey_private.pay_at_venue_settings')).rowCount,0);
    assert.equal((await f.admin.query('select from bookey_private.payment_entries')).rowCount,0);
+  });
+  await t.test('a newly registered synthetic non-DEMO account still requires separate payment-mode authorization',async()=>{
+   const bid=randomUUID(),email='new-fee-owner@example.invalid';
+   const issued=await call({action:'register',business:bid,operation:randomUUID(),fields:{...fields,name:'New synthetic non-DEMO club',email,demo:false}},admin);
+   assert.equal(issued.status,200);assert.equal(issued.data.email,email);
+   const first=await call({action:'login',email,password:issued.data.password});
+   assert.equal(first.status,200);assert.equal(first.data.state,'change');
+   const next=randomUUID()+randomUUID();
+   const changed=await call({action:'change',email,password:issued.data.password,next},first.headers.get('set-cookie').split(';')[0]);assert.equal(changed.status,200);
+   const active=await call({action:'login',email,password:next});assert.equal(active.status,200);assert.equal(active.data.state,'business');
+   const cookie=active.headers.get('set-cookie').split(';')[0];
+   const setup=(kind,venue,resource,fields)=>call({action:'setup',kind,business:bid,venue,resource,fields},cookie);
+   const venue=await setup('venue',null,null,{name:'Fixture non-DEMO venue',slug:'fixture-non-demo-fee',city:'Kandy',kind:'gaming',rules:'Synthetic',slot:'30',min:'1',max:'4',buffer:'0',published:'on'});
+   assert.equal(venue.status,200);const vid=venue.data.id;
+   const unit=await setup('resource',vid,null,{name:'Fixture table',kind:'table',sportId:'snooker',capacity:'4',listed:'on'});assert.equal(unit.status,200);
+   const rid=unit.data.id;
+   assert.equal((await setup('hours',vid,rid,{day:'1',opens:'08:00',closes:'18:00'})).status,200);
+   assert.equal((await setup('price',vid,rid,{hourly:'600',basis:'unit_hour',category:'base',from:'00:00',until:'24:00',start:'2029-01-01',end:'',holiday:''})).status,200);
+   const current=(await call({action:'reviewVenues'},admin)).data.find(v=>v.id===vid);assert.equal(current.serviceFeeMinor,null);
+   const fee=await call({action:'setVenueFee',business:bid,venue:vid,operation:randomUUID(),amount:'37.50',expectedFeeMinor:null},admin);
+   assert.equal(fee.status,200);assert.equal(fee.data.serviceFeeMinor,3750);
+   const provenance=await f.admin.query('select b.is_demo business,v.is_demo venue,r.is_demo resource from public.businesses b join public.venues v on v.business_id=b.id join public.resources r on r.venue_id=v.id where b.id=$1 and v.id=$2 and r.id=$3',[bid,vid,rid]);
+   assert.deepEqual(provenance.rows,[{business:false,venue:false,resource:false}]);
+   await assert.rejects(hold(f.admin,holdArgs({resource:rid,slots:1})),{code:'BK422',message:'pay_at_venue_disabled'});
+   assert.equal((await f.admin.query('select from bookey_private.reservations where resource_id=$1',[rid])).rowCount,0);
+   assert.equal((await f.admin.query('select from bookey_private.pay_at_venue_settings where business_id=$1',[bid])).rowCount,0);
   });
  },auth.bindings));
 }));

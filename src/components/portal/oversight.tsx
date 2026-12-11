@@ -10,9 +10,18 @@ export function Oversight({actor,rows,fail,refresh}:{actor:string;rows:Business[
   useEffect(()=>{portal<Overview>("oversight").then(setData).catch(e=>fail(e.message));},[rows,fail]);
   const [venues,setVenues]=useState<ReviewVenue[]|null>(null);
   const [docs,setDocs]=useState<string[]>([]);
-  useEffect(()=>{portal<ReviewVenue[]>("reviewVenues").then(setVenues).catch(e=>fail(e.message));},[rows,fail]);
-  const refreshVenues=async()=>{const updated=await portal<ReviewVenue[]>("reviewVenues");setVenues(updated);return updated;};
-  return <section><h2>Operations</h2><VenueServiceFee actor={actor} businesses={rows} venues={venues} refresh={refreshVenues}/><Form button="Update status" fail={fail} submit={async f=>{
+  const [venueListError,setVenueListError]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    portal<ReviewVenue[]>("reviewVenues").then(list=>{if(active){setVenues(list);setVenueListError(false);}})
+      .catch(()=>{if(active)setVenueListError(true);});
+    return ()=>{active=false;};
+  },[rows]);
+  const refreshVenues=async()=>{
+    try{const updated=await portal<ReviewVenue[]>("reviewVenues");setVenues(updated);setVenueListError(false);return updated;}
+    catch(error){setVenueListError(true);throw error;}
+  };
+  return <section><h2>Operations</h2><VenueServiceFee actor={actor} businesses={rows} venues={venues} listError={venueListError} refresh={refreshVenues}/><Form button="Update status" fail={fail} submit={async f=>{
     const r=await portal<{failed:number}>("lifecycle",f);await refresh();fail(r.failed?"Status saved. Auth synchronization needs retry.":"Status saved.");
   }}><label>Business<select aria-label="Business" name="business" required>{rows.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
   <label>Status<select aria-label="Status" name="target">{["active","past_due","suspended","revoked"].map(s=><option key={s} value={s}>{s.replace("_"," ")}</option>)}</select></label><Field name="reason" label="Reason"/></Form>

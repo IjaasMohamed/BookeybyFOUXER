@@ -32,7 +32,9 @@ export async function POST(request:Request) {
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
-    const actor=await identify((await cookies()).get(cookie)?.value);
+    const token=(await cookies()).get(cookie)?.value;
+    if(input.action==="session"&&!token)return reply({state:"login"});
+    const actor=await identify(token);
     const access=await state(actor);
     if (input.action==="session") return reply({state:access,actor:actor.id});
     if (input.action==="change" && access==="change") {

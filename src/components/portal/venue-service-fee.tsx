@@ -6,9 +6,10 @@ import {Field,Form,portal,type Business} from "./forms";
 export type ReviewVenue={id:string;name:string;business:string;businessId:string;serviceFeeMinor:number|null};
 type Receipt={operation:string;venue:string;serviceFeeMinor:number;changed:boolean};
 
-export function VenueServiceFee({actor,businesses,venues,refresh}:{actor:string;businesses:Business[];
- venues:ReviewVenue[]|null;refresh:()=>Promise<ReviewVenue[]>}){
+export function VenueServiceFee({actor,businesses,venues,listError,refresh}:{actor:string;businesses:Business[];
+ venues:ReviewVenue[]|null;listError:boolean;refresh:()=>Promise<ReviewVenue[]>}){
  const [business,setBusiness]=useState(""),[venueId,setVenueId]=useState("");
+ const [refreshing,setRefreshing]=useState(false);
  const [feedback,setFeedback]=useState<{venue:string;text:string}|null>(null);
  const options=venues?.filter(v=>v.businessId===business)??[];
  const venue=options.find(v=>v.id===venueId);
@@ -16,7 +17,11 @@ export function VenueServiceFee({actor,businesses,venues,refresh}:{actor:string;
   <label>Business<select aria-label="Fee business" value={business} onChange={event=>{
    setBusiness(event.target.value);setVenueId("");setFeedback(null);
   }}><option value="">Choose a business</option>{businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-  {business&&(!venues?<p>Loading venues…</p>:options.length===0?<p>No venues have been added for this business.</p>:
+  {business&&<button type="button" disabled={refreshing} onClick={async()=>{
+   setRefreshing(true);try{await refresh();}catch{/* The scoped error below keeps the retry available. */}finally{setRefreshing(false);}
+  }}>Refresh venue list</button>}
+  {business&&listError&&<p role="status">The venue list could not be refreshed. Try again.</p>}
+  {business&&(!venues?(listError?null:<p>Loading venues…</p>):options.length===0?<p>After the owner adds a venue, refresh this list to configure its fee.</p>:
    <label>Venue<select aria-label="Fee venue" value={venueId} onChange={event=>{setVenueId(event.target.value);setFeedback(null);}}>
     <option value="">Choose a venue</option>{options.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
    </select></label>)}
@@ -34,8 +39,8 @@ export function VenueServiceFee({actor,businesses,venues,refresh}:{actor:string;
      const encoded=JSON.stringify({operation,fingerprint});sessionStorage.setItem(storage,encoded);
      try{
       const result=await portal<Receipt>("setVenueFee",{operation,business,venue:venue.id,amount:values.amount,expectedFeeMinor:venue.serviceFeeMinor});
-      if(sessionStorage.getItem(storage)===encoded)sessionStorage.removeItem(storage);
       const updated=(await refresh()).find(v=>v.id===venue.id);
+      if(sessionStorage.getItem(storage)===encoded)sessionStorage.removeItem(storage);
       const recorded=formatLkrMinor(result.serviceFeeMinor);
       setFeedback({venue:venue.id,text:updated?.serviceFeeMinor!==result.serviceFeeMinor?
        "Recorded "+recorded+". Review the current amount above.":"Saved customer service fee of "+recorded+"."});

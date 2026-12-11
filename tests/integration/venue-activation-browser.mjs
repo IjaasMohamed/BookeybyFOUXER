@@ -15,6 +15,7 @@ async function capture(screen,subject,name,region,ensureVisible){
   await screen.getByRole('checkbox',{name:'Light theme'}).setChecked(theme==='light');
   await expect(screen.locator('html')).toHaveCSS('color-scheme',theme);
   for(const [layout,width,height] of layouts){
+   console.log('Venue activation capture '+name+' '+layout+' '+theme);
    await screen.setViewportSize({width,height});
    await subject.scrollIntoViewIfNeeded();
    if(ensureVisible)await ensureVisible();
@@ -36,33 +37,57 @@ async function capture(screen,subject,name,region,ensureVisible){
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const amount=(section,label)=>section.getByText(label,{exact:true}).locator('..').locator('dd');
 
-export async function exerciseVenueActivation({browser,owner,auth,url,inventory,db,mailbox,t}){
- const errors=[];
- const listen=screen=>{
-  screen.on('pageerror',error=>errors.push(error.name));
-  screen.on('console',msg=>{if(msg.type()==='error')errors.push('console error');});
-  screen.setDefaultTimeout(12000);screen.setDefaultNavigationTimeout(15000);
- };
- const adminContext=await browser.newContext({reducedMotion:'reduce',viewport:{width:360,height:800}});
+function observe(screen,errors){
+ screen.on('pageerror',error=>errors.push(error.name));
+ screen.on('console',message=>{
+  if(message.type()!=='error')return;
+  let endpoint='page or asset';
+  try{const path=new URL(message.location().url).pathname;if(/^\/api\/(?:[a-z-]+\/?){1,2}$/.test(path))endpoint=path;}catch{/* Browser console events can omit a location. */}
+  const status=message.text().match(/status of (\d{3})/i)?.[1]??'unspecified';
+  errors.push('Console error at '+endpoint+' (status '+status+')');
+ });
+ screen.setDefaultTimeout(12000);screen.setDefaultNavigationTimeout(15000);
+}
+
+export async function openActivationAdmin(browser,auth,url){
+ const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:360,height:800}}),page=await context.newPage(),errors=[];
+ try{
+  observe(page,errors);await page.goto(url+'/admin');
+  await page.getByLabel('Email',{exact:true}).fill(auth.email);await page.getByLabel('Password',{exact:true}).fill(auth.password);
+  await button(page,'Sign in').click();
+  const editor=page.getByRole('region',{name:'Customer service fee'});
+  await editor.getByLabel('Fee business').selectOption({label:'Test club'});
+  await expect(editor.getByText('After the owner adds a venue, refresh this list to configure its fee.')).toBeVisible();
+  await capture(page,editor,'owner-setup-needed','newly registered business before its owner adds a venue');
+  return {context,page,errors};
+ }catch(error){await context.close();throw error;}
+}
+
+export async function exerciseVenueActivation({browser,owner,feeAdmin,url,inventory,db,mailbox,t}){
+ const {page:admin,context:adminContext,errors}=feeAdmin;
  const first=await browser.newContext({reducedMotion:'reduce',viewport:{width:360,height:800}});
  const later=await browser.newContext({reducedMotion:'reduce',viewport:{width:1440,height:1000}});
- const admin=await adminContext.newPage(),guest=await first.newPage(),next=await later.newPage();
- [admin,guest,next].forEach(listen);await owner.emulateMedia({reducedMotion:'reduce'});
+ const guest=await first.newPage(),next=await later.newPage();
+ [guest,next].forEach(screen=>observe(screen,errors));await owner.emulateMedia({reducedMotion:'reduce'});
  const readMode=async()=>(await db.query(
   'select b.is_demo,v.is_published,r.is_listed,exists(select from bookey_private.pay_at_venue_settings s where s.business_id=b.id) has_mode from public.businesses b join public.venues v on v.business_id=b.id join public.resources r on r.venue_id=v.id where b.id=$1 and v.id=$2 and r.id=$3',
   [inventory.business,inventory.venue,inventory.resource])).rows;
  const initialMode=await readMode();
  assert.deepEqual(initialMode,[{is_demo:true,is_published:true,is_listed:true,has_mode:false}]);
  try{
-  await admin.goto(url+'/admin');
-  await admin.getByLabel('Email',{exact:true}).fill(auth.email);await admin.getByLabel('Password',{exact:true}).fill(auth.password);
-  await button(admin,'Sign in').click();
   const editor=admin.getByRole('region',{name:'Customer service fee'});
   const business=editor.getByLabel('Fee business'),venue=editor.getByLabel('Fee venue');
-  await business.selectOption({label:'Test club'});await expect(business).toHaveValue(inventory.business);
+  await expect(business).toHaveValue(inventory.business);
+  await button(editor,'Refresh venue list').click();
   await venue.selectOption({label:'DEMO Studio'});await expect(venue).toHaveValue(inventory.venue);
   await expect(editor).toContainText('Fee not configured. Set the customer service fee before accepting the first booking.');
   await capture(admin,editor,'missing-fee','administrator selecting the new business and its unconfigured venue');
+  async function availability(){
+   const params=new URLSearchParams({resource:inventory.resource,date:'2030-01-07',configured:'1'});
+   const response=await fetch(url+'/api/availability?'+params,{signal:AbortSignal.timeout(8000)});assert.equal(response.status,200);
+   const {slots}=await response.json();return {intervals:slots.length,bookable:slots.filter(slot=>slot.occupancy==='free').length};
+  }
+  const unconfigured=await availability();assert.ok(unconfigured.intervals>1);assert.equal(unconfigured.bookable,0);
   const field=editor.getByLabel('Customer service fee (LKR)');
   await field.fill('1.001');await field.press('Enter');
   await expect(editor.getByRole('status')).toContainText('at most two decimal places');
@@ -74,7 +99,8 @@ export async function exerciseVenueActivation({browser,owner,auth,url,inventory,
    await expect(editor.getByRole('status')).toHaveText('Saved customer service fee of LKR '+text+'.');
    await expect(editor).toContainText('Current customer service fee: LKR '+text);
   }
-  await save('0.00');await capture(admin,editor,'zero-fee','explicitly configured zero service fee');
+  await save('0.00');assert.deepEqual(await availability(),{intervals:unconfigured.intervals,bookable:unconfigured.intervals});
+  await capture(admin,editor,'zero-fee','explicitly configured zero service fee');
   await save('37.50');await capture(admin,editor,'positive-fee','positive customer fee and unchanged prior-hold terms');
   assert.deepEqual(await readMode(),initialMode);
 

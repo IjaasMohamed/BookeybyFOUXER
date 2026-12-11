@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto';
 import {mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {exerciseVenueActivation} from './venue-activation-browser.mjs';
+import {exerciseVenueActivation,openActivationAdmin} from './venue-activation-browser.mjs';
 import {chromium,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {chromiumPath} from '../../scripts/chromium.mjs';
@@ -68,6 +68,7 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByLabel('Temporary password',{exact:true}).fill(temporary);await page.getByLabel('New password',{exact:false}).fill(newPassword);
       await button('Save new password').click();await expect(button('Sign in')).toBeVisible();
       await page.goto(url+'/business');await login(fields.email,newPassword);await expect(page.getByRole('heading',{name:'My venues'})).toBeVisible();
+      const feeAdmin=await openActivationAdmin(browser,auth,url);
       await page.getByLabel('Venue name',{exact:true}).fill('DEMO Studio');
       await page.getByLabel('Public slug').fill('demo-studio');await page.getByLabel('City',{exact:true}).fill('Kandy');
       await page.getByLabel('Publish venue').check();await button('Save venue').click();
@@ -123,7 +124,7 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByText('Pricing',{exact:true}).click();
       await page.getByLabel('Price per hour (LKR)').fill('600.00');await page.getByLabel('Effective from').fill('2030-01-01');
       await button('Publish price').click();await expect(page.getByText('base · LKR 600.00 per unit per hour')).toBeVisible();
-      await exerciseVenueActivation({browser,owner:page,auth,url,inventory,db:f.admin,mailbox,t});
+      await exerciseVenueActivation({browser,owner:page,feeAdmin,url,inventory,db:f.admin,mailbox,t});
       await page.getByLabel('Calendar date').fill('2030-01-14');
       const deskHeading=page.getByRole('heading',{name:'Booking calendar'});
       await expect(page.getByRole('heading',{name:'2030-01-14 · Resource timetable'})).toBeVisible();

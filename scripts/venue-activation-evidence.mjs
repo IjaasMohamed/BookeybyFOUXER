@@ -4,8 +4,8 @@ import {execFileSync} from 'node:child_process';
 const directory='artifacts/venue-activation';
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 let names=[];try{names=await readdir(directory);}catch(error){if(error.code!=='ENOENT')throw error;}
-const images=names.filter(name=>/^(mobile|desktop)-(dark|light)-(missing-fee|zero-fee|positive-fee|search-result|held-quote|issued-ticket|desk-check-in)\.jpg$/.test(name)).sort();
-if(process.env.BOOKEY_ACTIVATION_OUTCOME==='success'&&images.length!==28)throw Error('Expected every activation screen at both widths in both themes');
+const images=names.filter(name=>/^(mobile|desktop)-(dark|light)-(owner-setup-needed|missing-fee|zero-fee|positive-fee|search-result|held-quote|issued-ticket|desk-check-in)\.jpg$/.test(name)).sort();
+if(process.env.BOOKEY_ACTIVATION_OUTCOME==='success'&&images.length!==32)throw Error('Expected every activation screen at both widths in both themes');
 let total=0;
 for(const name of images){
  const bytes=await readFile(directory+'/'+name);total+=bytes.length;
