@@ -20,3 +20,14 @@ export async function desk(actor:Actor,input:unknown){
   const data=actions[v.kind].parse(v.fields);
   return transaction(actor,async db=>(await db.query("select bookey_ops.desk($1,$2,$3,$4) as data",[v.venue,v.operation,v.kind,data])).rows[0].data);
 }
+
+const recordedAmount=z.string().regex(/^\d{1,9}(?:\.\d{1,2})?$/).transform(value=>{
+ const [whole,fraction=""]=value.split(".");return Number(whole)*100+Number(fraction.padEnd(2,"0"));
+}).refine(value=>Number.isSafeInteger(value)&&value>0&&value<=100000000000);
+export async function recordPayment(actor:Actor,input:unknown){
+ const v=z.strictObject({action:z.literal("recordPayment"),venue:z.uuid(),booking:z.uuid(),operation:z.uuid(),
+  kind:z.enum(["collection","refund"]),amount:recordedAmount,method:z.enum(["cash","bank_transfer","other"]),
+  reference:z.string().trim().min(1).max(120)}).parse(input);
+ return transaction(actor,async db=>(await db.query("select bookey_ops.record_payment($1,$2,$3,$4,$5,$6,$7) as data",
+  [v.venue,v.booking,v.operation,v.kind,v.amount,v.method,v.reference])).rows[0].data);
+}

@@ -8,6 +8,7 @@ const slot = { resource: z.uuid(), start: z.iso.datetime({ offset: true }), slot
 const phone = z.string().regex(/^\+94[0-9]{9}$/);
 const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("hold"), ...slot, phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
+  z.strictObject({ action: z.literal("ticket"), id: z.uuid() }),
   z.strictObject({ action: z.literal("confirm"), id: z.uuid() }),
   z.strictObject({ action: z.literal("cancel"), id: z.uuid() }),
   z.strictObject({ action: z.literal("move"), id: z.uuid(), ...slot }),
@@ -73,6 +74,10 @@ export async function book(request: Request) {
     }
     const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("Authorization") ?? "")?.[1];
     if (!token) throw new BookingError(401, "manage_credential_required");
+    if(input.action === "ticket") {
+      const row=await bookingQuery<Receipt>("ticket",[input.id,tokenHash(token)]);
+      return row.state === "expired" ? json(410,{error:"expired",booking:row}) : json(200,{booking:row});
+    }
     const target = input.action === "move" ? [input.resource, input.start, input.slots] : [null, null, null];
     const row = await bookingQuery<Receipt>("manage", [input.id, tokenHash(token), key.data, input.action, ...target]);
     return row.state === "expired" ? json(410, { error: "expired", booking: row }) : json(200, { booking: row });

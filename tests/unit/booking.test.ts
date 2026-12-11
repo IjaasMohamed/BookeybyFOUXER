@@ -100,7 +100,7 @@ it("enforces Turnstile only with matching server verification, action and host",
 });
 
 it("maps terminal states, domain errors, limits and outages without disclosing backend details", async () => {
-  for(const action of ["hold","confirm","cancel","move"]) {
+  for(const action of ["hold","confirm","cancel","move","ticket"]) {
     query.mockImplementation(async name => name==="limit"?0:{state:"expired"});
     const data=action==="hold"?sample:action==="move"?{action,id:resource,resource,start:sample.start,slots:1}:{action,id:resource};
     expect((await POST(request(data,action==="hold"?undefined:manage))).status).toBe(410);

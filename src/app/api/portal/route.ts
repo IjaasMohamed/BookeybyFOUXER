@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
-import {calendar,desk} from "@/lib/portal/calendar";
+import {calendar,desk,recordPayment} from "@/lib/portal/calendar";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
@@ -42,6 +42,7 @@ export async function POST(request:Request) {
     }
     if (input.action==="media" && ["admin","business"].includes(access)) return reply(await mediaList(actor,input));
     if (access==="business") {
+      if(input.action==="recordPayment")return reply(await recordPayment(actor,input));
       if(input.action==="calendar")return reply(await calendar(actor,input));
       if(input.action==="desk")return reply(await desk(actor,input));
       if (input.action==="setup") return reply(await setup(actor,input));

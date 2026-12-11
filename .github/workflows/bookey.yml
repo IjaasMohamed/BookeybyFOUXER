@@ -102,6 +102,16 @@ jobs:
       - run: tar -xzf /tmp/bookey-build.tgz
       - run: pnpm test:booking-http
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Install independent ticket QR decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zbar-tools
+      - run: node --test tests/integration/ticket-browser.test.mjs
+        env:
+          BOOKEY_TICKET_CAPTURE: artifacts/tickets
+      - name: Record redacted ticket evidence for review
+        if: ${{ !cancelled() }}
+        run: node scripts/ticket-evidence.mjs
       - run: node --test tests/integration/portal-browser.test.mjs
       - run: node --test tests/integration/guest-hold-browser.test.mjs
         env:
@@ -113,6 +123,7 @@ jobs:
           name: browser-report
           path: |
             artifacts/guest-hold/
+            artifacts/tickets/
             playwright-report/
             test-results/
           retention-days: 7

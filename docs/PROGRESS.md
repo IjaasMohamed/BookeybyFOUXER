@@ -1,8 +1,11 @@
-# S-04 progress
-
-- **Accepted.** WO-01 discovery at `86039bc` is in main `99fcf26`. All seven jobs passed on [head](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48063155331) and [main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48065399153). [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/11) · [Evidence](../ops/reports/S-04.report.md).
-- **Preview.** The synthetic Colombo/futsal route returned Floodlight Five / South court. The hosted database-backed path remains unverified.
-- **WO-02 review.** Email OTP, ten-minute guest hold and LKR quote on [PR #12](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/12). Synthetic mailbox and disposable PostgreSQL only.
-- **Resume.** `git fetch origin sprint/S-04-guest-hold && git switch sprint/S-04-guest-hold && git merge --ff-only FETCH_HEAD`.
-- **Verify.** `pnpm build && pnpm test:booking-http && node --test tests/integration/guest-hold-browser.test.mjs`.
-- **S-03 PARTIAL.** Hook enablement recorded. New discovery migration, hosted Auth issuance/refresh, Storage, Broadcast and data-backed preview NOT RUN. No hosted database contact, including read-only preflight, before a new explicit Owner go. Publication requires separate approval. [Owner inputs and proposed job](../ops/owner/V2_HOSTED_INPUTS.md).
+# S-04 WO-03 progress
+- **Published baseline:** main `239975c9`; PRs #16/#17 were externally merged with ops files only. WO-03 is not published.
+- **Local implementation:** confirmation, private QR ticket/manage, pending OTP recovery, immutable owner collection/refund records, and preserved move terms. See [WO-03 report](../ops/reports/V2-WO-03.report.md).
+- **Tests written:** 8 real PostgreSQL scenarios, HTTP recovery/payment flow, mobile/desktop browser + independent QR decode, adapter/client unit cases. Full suites NOT RUN.
+- **Verified locally:** Node26 syntax checks; separate 10-assertion MockPaymentProvider smoke. These are not the pinned Node24 CI checks.
+- **Blocked publication:** automatic approval review rejected code upload to the verified project repository twice. No implementation commit was created.
+- **Pending integrations:** MockMailbox supports only disposable loopback databases and .invalid mailboxes; real guest delivery on Vercel remains unavailable.
+- **Pending integrations:** MockPaymentProvider always returns not_processed/collected0. No gateway, live collection or refund execution.
+- **Pending integrations:** hosted Auth/Storage/private Broadcast and trusted ingress/IP rate buckets require scoped hosted evidence. No hosted contact was made.
+- **Resume:** obtain explicit approval for the prepared source bundle to the project repository; rebase onto current main and open a new draft sprint PR, then run/review all CI jobs.
+- **Verify:** `pnpm build`; `pnpm test:db`; `pnpm test:booking-http`; `node --test tests/integration/ticket-browser.test.mjs` with ZBar installed.
