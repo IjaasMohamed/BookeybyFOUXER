@@ -4,6 +4,8 @@ from urllib.parse import unquote, urlsplit
 import re
 import struct
 import subprocess
+import hashlib
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "ops/evidence/S-01"
@@ -103,6 +105,28 @@ if __name__ == "__main__":
                 if webp_size(path) != expected:
                     raise ValueError(f"Unexpected dimensions for {path.name}")
     print("8 S-04 owner and guest screenshots verified")
+    manifest = json.loads((discovery_dir / "wo03-manifest.json").read_text(encoding="utf-8"))
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest["source_sha"]):
+        raise ValueError("WO03 evidence needs its exact source revision")
+    expected_captures = {f"{layout}-{screen}.jpg" for layout in ("mobile", "desktop")
+                         for screen in ("ticket", "manage", "owner-payment", "cancelled")}
+    if {item["file"] for item in manifest["captures"]} != expected_captures or len(manifest["captures"]) != 8:
+        raise ValueError("WO03 requires eight ticket, management, owner-payment and cancellation captures")
+    for item in manifest["captures"]:
+        path = discovery_dir / item["file"]
+        contents = path.read_bytes()
+        dimensions = jpeg_size(path)
+        viewport = (360, 800) if item["file"].startswith("mobile-") else (1440, 1000)
+        if item["viewport"] != {"width": viewport[0], "height": viewport[1]}:
+            raise ValueError(f"Unexpected capture viewport for {path.name}")
+        if dimensions != (item["width"], item["height"]) or not (240 <= dimensions[0] <= viewport[0] and dimensions[1] >= 200):
+            raise ValueError(f"Unexpected rendered region dimensions for {path.name}")
+        region = "payment records section" if "owner-payment" in path.name else "main content"
+        if item["region"] != region or not item["fixture"].startswith("synthetic non-demo business"):
+            raise ValueError(f"Missing region/fixture provenance for {path.name}")
+        if len(contents) != item["bytes"] or hashlib.sha256(contents).hexdigest() != item["sha256"]:
+            raise ValueError(f"WO03 evidence hash mismatch for {path.name}")
+    print("8 WO03 rendered regions, viewports, synthetic provenance and SHA256 hashes verified")
     total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
     print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} bytes")
     # PROTOCOL.md step 5 places evidence in each sprint's directory and caps that directory.
