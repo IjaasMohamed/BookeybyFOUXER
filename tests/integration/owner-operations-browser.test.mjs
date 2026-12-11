@@ -17,7 +17,7 @@ for(const theme of ['dark','light'])for(const [layout,width,height] of [['mobile
 test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin);await installClock(f.admin);await ownerFixture(f);
  await f.admin.query('grant bookey_portal,bookey_gateway to '+f.login);
- const mailbox=await mkdtemp(join(tmpdir(),'bookey-owner-'));t.after(()=>rm(mailbox,{recursive:true,force:true}));
+ const mailbox=await mkdtemp(join(tmpdir(),'bookey-mail-'));t.after(()=>rm(mailbox,{recursive:true,force:true}));
  await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
   const browser=await chromium.launch({executablePath:chromiumPath()});
   try{
@@ -46,6 +46,7 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await page.getByRole('combobox',{name:'Selected venue'}).selectOption(ownerVenue);
    await page.getByLabel('Light theme').setChecked(theme==='light');
    await button('Today').click();await expect(page.getByLabel('Calendar date')).toHaveValue('2030-01-07');
+   await expect(page.locator('.calendar-figures')).toBeVisible();
    assert.ok(await page.locator('.calendar-primary-actions').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.calendar-figures'))&Node.DOCUMENT_POSITION_FOLLOWING)));
    await button('Add booking').focus();await page.keyboard.press('Enter');
    let form=page.getByRole('dialog',{name:'Add booking',exact:true});await expect(form).toBeVisible();
@@ -66,12 +67,19 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await expect(form.getByRole('status')).toContainText('quote changed');
    const staleKey=(await stored())[0].key;
    await form.getByRole('button',{name:'Review booking quote',exact:true}).click();
-   await form.evaluate(el=>el.scrollTop=el.scrollHeight);await audit('booking-quote',form,page,'booking creation dialog, revised server quote and create action');
+   await expect(form.getByRole('button',{name:'Create booking',exact:true})).toBeEnabled();
+   await expect(form.locator('.owner-quote dd').last()).toContainText('LKR');
+   await form.getByRole('button',{name:'Create booking',exact:true}).scrollIntoViewIfNeeded();
+   await form.evaluate(el=>el.scrollTop=el.scrollHeight);
+   await expect(form.locator('.owner-quote dd').last()).toBeInViewport({ratio:1});
+   await expect(form.getByRole('button',{name:'Create booking',exact:true})).toBeInViewport({ratio:1});
+   await audit('booking-quote',form,page,'booking creation dialog, revised server quote and create action');
    // Network accepted the first request but delayed its delivery to the server.
    // Early recovery must not mint a second operation identity.
-   let delayed=null,delayOnce=true,dropClosure=true;
+   let delayed=null,delayOnce=true,dropClosure=true,failPreview=true;
    await page.route('**/api/portal',async route=>{
     const body=route.request().postDataJSON();
+    if(failPreview&&body.action==='closurePreview'){failPreview=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic preview unavailable'})});return;}
     if(delayOnce&&body.action==='ownerBooking'){delayOnce=false;delayed=body;await route.abort('failed');return;}
     if(dropClosure&&body.action==='closeToday'){
      dropClosure=false;const reply=await route.fetch();assert.equal(reply.status(),200);
@@ -81,10 +89,19 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    });
    await form.getByRole('button',{name:'Create booking',exact:true}).click();
    await expect(form.getByRole('button',{name:'Check previous request',exact:true})).toBeEnabled();
+   const earlyLookup=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action==='ownerOperation');
    await form.getByRole('button',{name:'Check previous request',exact:true}).click();
+   assert.equal((await (await earlyLookup).json()).recorded,false);
+   await expect(form.getByRole('status')).toContainText('previous result is still unknown');
    await expect.poll(async()=>(await stored())[0]?.key).toBe(staleKey);
    assert.equal((await f.admin.query('select count(*)::int n from bookey_private.booking_details')).rows[0].n,0);
    assert.equal(delayed.operation,staleKey);
+   assert.equal((await stored())[0].storage,'bookey-owner-operation-'+actors.owner+'-'+ownerVenue);
+   await form.getByLabel('Customer name',{exact:true}).fill('DEMO changed request');
+   await form.getByRole('button',{name:'Create booking',exact:true}).click();
+   await expect(form.getByRole('status')).toContainText('Restore its unchanged details');
+   assert.equal((await stored())[0].key,staleKey);
+   await form.getByLabel('Customer name',{exact:true}).fill('DEMO phone guest');
    await form.getByRole('button',{name:'Create booking',exact:true}).click();
    let drawer=page.getByRole('dialog',{name:'Booking details',exact:true});await expect(drawer).toBeVisible();
    const late=await context.request.post(url+'/api/portal',{headers:{origin:url},data:delayed});
@@ -122,8 +139,22 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await ownerCall(f,"select bookey_ops.setup('blackout',$1,$2,$3,$4) value",[id(1,1),ownerVenue,secondResource,{start:'2030-01-07T20:00',end:'2030-01-07T21:00'}]);
    await button('Closed Today').focus();await page.keyboard.press('Enter');
    let closure=page.getByRole('dialog',{name:'Closed Today',exact:true});
+   await expect(closure.getByRole('status')).toHaveText('Synthetic preview unavailable');
+   await expect(closure.getByRole('button',{name:'Retry closure preview',exact:true})).toBeEnabled();
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups')).rows[0].n,0);
+   await closure.getByRole('button',{name:'Retry closure preview',exact:true}).click();
    await expect(closure.getByText('Closure preview',{exact:true})).toBeVisible();
-   await closure.getByLabel('Closing interval').selectOption('from_now');
+   await closure.getByLabel('Closing interval').selectOption('from_time');
+   const chosen=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action==='closurePreview'&&r.request().postDataJSON().start?.includes('T17:00:'));
+   await closure.getByLabel('Close from (Colombo)').fill('17:00');await expect(closure.getByLabel('Close from (Colombo)')).toBeEnabled();await chosen;
+   const edited=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action==='closurePreview'&&r.request().postDataJSON().start?.includes('T17:30:'));
+   await closure.getByLabel('Close from (Colombo)').fill('17:30');await expect(closure.getByLabel('Close from (Colombo)')).toBeEnabled();await edited;
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups')).rows[0].n,0);
+   await page.keyboard.press('Escape');await expect(button('Closed Today')).toBeFocused();
+   await button('Closed Today').click();
+   await expect(closure.getByText('Closure preview',{exact:true})).toBeVisible();
+   const automaticPreview=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action==='closurePreview'&&r.request().postDataJSON().fromNow===true);
+   await closure.getByLabel('Closing interval').selectOption('from_now');await automaticPreview;
    await expect(closure.getByText('Closure preview',{exact:true})).toBeVisible();
    await expect(closure).toContainText('1 confirmed/manual bookings kept · 1 unconfirmed holds cancelled');
    await closure.evaluate(el=>el.scrollTop=0);await audit('closure-preview',closure,page,'closure dialog top, affected reservation counts and keep-bookings policy');

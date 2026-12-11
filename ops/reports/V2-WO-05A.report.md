@@ -29,3 +29,7 @@ Configuration takes an exclusive transaction gate before rows; booking writers s
 ## OWNER ACTIONS
 
 None. Developer continues through observed CI failures, new browser coverage, evidence and final review submission. Only slice A is in scope; whole WO05 remains incomplete until B is accepted.
+
+### Run100 integration checkpoint
+
+At e9989404bc6de40a102e75a89645644d41c451e4, [run48784365320](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48784365320) passed PostgreSQL889/889 (zero skips), HTTP17/17, lint/typecheck, unit, build and Lighthouse. New browsers failed from the fixture mailbox prefix and a calendar readiness assertion; no complete browser acceptance is claimed. Partial images exposed premature quote capture before the asynchronous quote rendered. This checkpoint fixes the fixture/readiness and asserts that total/Create are fully within the viewport before capture, plus initial-preview recovery and editable debounce. Final browser results remain pending.
