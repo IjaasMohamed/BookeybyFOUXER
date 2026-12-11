@@ -9,7 +9,7 @@ const layouts=[['mobile',360,800],['desktop',1440,1000]];
 const tags=['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'];
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-async function capture(screen,subject,name,region,ensureVisible){
+async function capture(screen,subject,name,region,prepare,finish){
  const originalSize=screen.viewportSize(),light=screen.getByRole('checkbox',{name:'Light theme'}),originalLight=await light.isChecked();
  for(const theme of ['dark','light']){
   await screen.getByRole('checkbox',{name:'Light theme'}).setChecked(theme==='light');
@@ -17,8 +17,8 @@ async function capture(screen,subject,name,region,ensureVisible){
   for(const [layout,width,height] of layouts){
    console.log('Venue activation capture '+name+' '+layout+' '+theme);
    await screen.setViewportSize({width,height});
+   if(prepare)await prepare();
    await subject.scrollIntoViewIfNeeded();
-   if(ensureVisible)await ensureVisible();
    const audit=await new AxeBuilder({page:screen}).withTags(tags).analyze();
    assert.deepEqual(audit.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[],name+' '+layout+' '+theme);
    assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' fits '+layout);
@@ -30,6 +30,7 @@ async function capture(screen,subject,name,region,ensureVisible){
      mask:[screen.locator('[data-sensitive],input[type=password],input[type=email],input[type=tel],input[autocomplete=one-time-code],input[name=booking],a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]});
     await writeFile(prefix+'.json',JSON.stringify({viewport:{width,height},theme,region,fixture:'New synthetic DEMO venue, fixture mailbox, 2030 dates and test amounts'}));
    }
+   if(finish)await finish();
   }
  }
  await screen.setViewportSize(originalSize);await light.setChecked(originalLight);
@@ -110,7 +111,11 @@ export async function exerciseVenueActivation({browser,owner,feeAdmin,url,invent
    await expect(card).toHaveCount(1);await expect(card).toContainText('Kandy');await expect(card).toContainText('DEMO Room · Snooker');
    const choose=card.getByRole('link',{name:'Choose a slot',exact:true});
    await expect(choose).toHaveAttribute('href','/reserve?resource='+inventory.resource);
-   if(recordSearch)await capture(screen,card,'search-result','registered venue in the live-inventory search result');
+   if(recordSearch)await capture(screen,card,'search-result','registered venue with separate details and booking actions in live inventory',async()=>{
+    const details=await card.getByRole('link',{name:'View venue details'}).boundingBox(),action=await choose.boundingBox();
+    assert.ok(details&&action&&details.height>=44&&action.height>=44,'both search actions have a full touch target');
+    assert.ok(action.x>=details.x+details.width+8||action.y>=details.y+details.height+7,'booking action is visibly separated from venue details');
+   });
    await choose.focus();await screen.keyboard.press('Enter');
    await expect(screen.getByLabel('Date',{exact:true})).toBeVisible();
    assert.equal(new URL(screen.url()).pathname,'/reserve');assert.equal(new URL(screen.url()).searchParams.get('resource'),inventory.resource);
@@ -164,8 +169,14 @@ export async function exerciseVenueActivation({browser,owner,feeAdmin,url,invent
   assert.deepEqual(saved.rows,[{id:booking,state:'confirmed',desk_status:'checked_in',fee_minor:3750}]);
   assert.equal((await db.query('select from bookey_private.payment_entries where booking_id=$1',[booking])).rowCount,0);
   await expect(arrived).toHaveAttribute('data-booking',booking);
-  await capture(owner,owner.getByRole('region',{name:'Resource timetable, scroll horizontally'}),'desk-check-in',
-   'resource timetable centered on the checked-in first booking',()=>arrived.evaluate(el=>el.scrollIntoView({block:'nearest',inline:'center'})));
+  const drawer=owner.getByRole('dialog',{name:'Booking details'});
+  await capture(owner,drawer,'desk-check-in','booking details with matching ticket reference, confirmed inventory and checked-in attendance',async()=>{
+   await arrived.click();await expect(drawer.locator('.booking-reference code')).toHaveText(booking);
+   await expect(amount(drawer,'Reserved inventory')).toHaveText('confirmed');await expect(amount(drawer,'Attendance')).toHaveText('checked in');
+   await drawer.evaluate(el=>{el.scrollTop=0;});
+  },async()=>{
+   await drawer.getByRole('button',{name:'Close booking details'}).click();await expect(drawer).toHaveCount(0);
+  });
   await disclosure.click();
   assert.deepEqual(errors,[]);
   t.diagnostic('New business first ticket: reloaded reference and decoded QR matched the checked-in booking. Original fee LKR 37.50, subsequent hold LKR 50.00, recorded collections zero.');

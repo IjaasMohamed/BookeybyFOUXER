@@ -164,6 +164,8 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .sport-search .button { margin: 0; }
 .discovery-link { display: inline-block; padding-block: .55rem; color: var(--accent-text); text-decoration: underline; text-underline-offset: .2em; }
 .discovery h2 { font-size: 1.75rem; margin: 2rem 0 .8rem; }
+.discovery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.discovery-actions .discovery-link { display: inline-flex; align-items: center; min-block-size: 44px; }
 .unit-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; }
 .unit-list li { padding: 1.1rem 1.25rem; }
 .unit-list h3 { font-weight: 700; font-size: 1.25rem; }
