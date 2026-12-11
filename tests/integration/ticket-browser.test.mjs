@@ -84,7 +84,7 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
    }
    await owner.getByRole('button',{name:/South court · Booked/}).click();
    await owner.getByLabel('Recorded amount (LKR)').fill('100.00');await owner.getByLabel('Payment record reference').fill('DEMO receipt');
-   await owner.getByRole('button',{name:'Record payment received'}).click();await expect(owner.getByRole('status').filter({hasText:'Offline payment record saved'})).toBeVisible();
+   await owner.getByRole('button',{name:'Record payment received'}).click();await expect(owner.getByRole('dialog',{name:'Booking details'}).getByRole('status').filter({hasText:'Offline payment record saved'})).toBeVisible();
    await audit('owner-payment',owner);
    await f.admin.query('update bookey_private.pay_at_venue_settings set enabled=false where business_id=$1',[id(1,1)]);
    await expect(owner.getByText('Pay-at-venue collection recording is currently disabled.')).toBeVisible({timeout:10000});

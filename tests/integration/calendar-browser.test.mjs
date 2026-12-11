@@ -57,6 +57,14 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await available.focus();await page.keyboard.press('Enter');await expect(page.getByRole('status').filter({hasText:'DEMO Court B · Available 13:00–22:00'})).toBeVisible();
    await page.getByRole('region',{name:'Resource timetable, scroll horizontally'}).evaluate(el=>el.scrollLeft=8*90);
    await audit('day');
+   await page.getByRole('button',{name:'DEMO Court A · Booked · 23:00–24:00',exact:true}).focus();await page.keyboard.press('Enter');
+   await expect(page.getByRole('dialog').locator('.booking-reference')).toContainText(s.bookings.midnight);
+   await page.keyboard.press('Escape');
+   await page.getByLabel('Calendar date').fill('2030-01-08');
+   await page.getByRole('button',{name:'DEMO Court A · Booked · 00:00–01:00',exact:true}).focus();await page.keyboard.press('Enter');
+   await expect(page.getByRole('dialog').locator('.booking-reference')).toContainText(s.bookings.midnight);
+   await page.keyboard.press('Escape');
+   await page.getByLabel('Calendar date').fill('2030-01-07');
    const visit=page.getByRole('button',{name:'DEMO Court A · In progress · 10:00–11:00',exact:true});
    await visit.focus();await page.keyboard.press('Enter');
    const drawer=page.getByRole('dialog',{name:'Booking details'});
@@ -72,7 +80,7 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await drawer.getByLabel('Staff note').fill('DEMO calendar note');await drawer.getByRole('button',{name:'Save note',exact:true}).click();
    await expect(drawer.getByRole('status')).toHaveText('Synthetic temporary failure');
    await drawer.getByRole('button',{name:'Save note',exact:true}).click();await expect(drawer.getByText('Note · DEMO calendar note',{exact:true})).toBeVisible();
-   await audit('drawer',drawer);
+   await drawer.evaluate(el=>el.scrollTop=0);await audit('drawer',drawer);
    await drawer.getByRole('button',{name:'Complete visit',exact:true}).focus();await page.keyboard.press('Enter');
    await expect(drawer.locator('.calendar-state')).toHaveText('Completed');
    await expect(drawer.getByRole('button',{name:'Complete visit',exact:true})).toHaveCount(0);

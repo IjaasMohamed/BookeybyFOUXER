@@ -14,3 +14,5 @@ The [v2 delivery map](../ops/owner/V2_DELIVERY_MAP.md) supersedes older sprint t
 - WO05 owner creation should establish a reusable private booking-details contract for recorded name/contact/channel/add-ons; the authorized drawer can read it without exposing fields in public projections.
 - WO10-A must persist approved verified guest name/contact and durable verification provenance into that same contract. Current phone hashes and ephemeral challenges are not proof of a verified customer label.
 - Messaging, receipt delivery and League identity/credit require their scheduled implementations and actual adapter proof. The drawer truthfully exposes their current absence.
+
+- WO10-C must add the Supabase Realtime client subscription, reconnect/resubscribe behavior and cross-tenant event-delivery verification. WO04 delivers a four-second authenticated calendar poll; it does not complete the v2 Realtime requirement.
