@@ -8,7 +8,7 @@ export type Metrics={day?:string;bookingCount:number;holdCount?:number;historyCo
 export type Schedule={rows:CalendarRow[];resources:{id:string;name:string;available:Interval[];closed:Interval[]}[];
  metrics:Metrics;cursor:string;count:number;serverTime:string};
 export type Month={month:string;days:Metrics[];totals:Metrics};
-export type Detail=CalendarRow&{customer:{kind:string;name:string|null;contact:string|null;league:string|null}|null;channel:string;addons:null;
+export type Detail=CalendarRow&{createdBy?:string|null;players?:number|null;requests?:string|null;customer:{kind:string;name:string|null;contact:string|null;league:string|null}|null;channel:string;addons:null;
  completedBy:string|null;delivery:{message:string;receipt:string};actions:Record<string,boolean>;
  payments:{id:string;kind:string;amountMinor:string;method:string;reference:string;recordedAt:string}[]|null;
  history:{event:string;at:string;actor:string|null;changes:{inventory:string;attendance:string|null;start:string;end:string;resource:string}}[]};

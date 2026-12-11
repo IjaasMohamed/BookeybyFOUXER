@@ -28,7 +28,7 @@ function failure(error: unknown) {
   if (code === "BK429") return json(429, { error: "hold_limit" }, 600);
   const known = ["invalid_interval", "invalid_state", "invalid_identity", "invalid_action", "key_reused", "invalid_transition",
     "unavailable", "unknown_booking", "inactive", "policy_window", "not_bookable", "outside_hours", "missing_price",
-    "payment_required", "pay_at_venue_disabled", "different_venue"];
+    "payment_required", "pay_at_venue_disabled", "different_venue", "venue_closed", "minimum_duration"];
   if (code && /^BK(400|403|404|409|422)$/.test(code) && error instanceof Error && known.includes(error.message))
     return json(Number(code.slice(2)), { error: error.message });
   return json(503, { error: "temporarily_unavailable" }, 1);
@@ -92,7 +92,20 @@ export async function availability(request: Request) {
     const values = z.strictObject({ resource: z.uuid(), date: z.iso.date() }).safeParse(Object.fromEntries(params));
     if (!values.success) throw new BookingError(400, "invalid_query");
     const slots = await bookingQuery<unknown[]>("availability", [values.data.resource, values.data.date]);
-    return json(200, { slots });
+    const closures=await bookingQuery<unknown[]>("closures",[[values.data.resource],values.data.date]);
+    return json(200, { slots,closures });
   } catch (error) { return failure(error); }
 }
 
+
+export async function publicClosures(request:Request){
+ try{
+  await rate("ip",clientIp(request.headers));
+  const params=new URL(request.url).searchParams;
+  if(params.size!==new Set(params.keys()).size)throw new BookingError(400,"invalid_query");
+  const query=Object.fromEntries(params);
+  const input=z.strictObject({resources:z.string().max(1850).transform(s=>s.split(",")).pipe(z.array(z.uuid()).min(1).max(50)),date:z.iso.date().optional()}).safeParse(query);
+  if(!input.success)throw new BookingError(400,"invalid_query");
+  return json(200,{closures:await bookingQuery("closures",[input.data.resources,input.data.date??null])});
+ }catch(error){return failure(error);}
+}

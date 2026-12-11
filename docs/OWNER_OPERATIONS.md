@@ -57,3 +57,9 @@ Migration020's replacements were compared with their latest definitions through0
 | `bookey_private.record_reservation_history` | `20261211001900_calendar_views.sql` |
 
 The other intentional changes are the documented lock gates, expiry batching, authoritative closure projection, supplied details and cancellation-reason history. Completion, fee policy, payment enablement and exact-midnight coverage are retained.
+
+## Quoted price and current authorization
+
+The owner quote returns a server-derived revision of the full displayed quote. Creation recomputes that quote under the configuration/venue/resource gates and rejects a changed revision; the revision is a comparison value, never an authoritative price. A previously committed operation returns its original response before quoting again, so later price changes do not break lost-response recovery. Browser storage keeps only the operation UUID; private details are not persisted there.
+
+Every owner creation/close/reopen entry acquires the venue gate, then locks the business row for share and checks current ownership or scheduling assignment. A request waiting behind another writer must therefore observe a committed suspension before changing anything. Configuration still precedes venue and rows; no app path upgrades shared configuration access to exclusive. Dialogs close natively before React removes them and restore focus after the commit, with Today as the fallback for a removed reservation trigger.

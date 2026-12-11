@@ -1,5 +1,5 @@
 export type Payment={currency:"LKR";totalMinor:number;collectedMinor:number;refundedMinor:number;balanceMinor:number;refundDueMinor:number;status:string};
-export type Booking={id:string;resource:string;venueName:string;resourceName:string;state:string;desk:string|null;demo:boolean;start:string;end:string;expiresAt:string;serverTime:string;noticeMinutes:number;slotCount:number;venueMinor:number;feeMinor:number;currency:"LKR";qrPayload:string|null;payment:Payment;
+export type Booking={endReason?:string|null;id:string;resource:string;venueName:string;resourceName:string;state:string;desk:string|null;demo:boolean;start:string;end:string;expiresAt:string;serverTime:string;noticeMinutes:number;slotCount:number;venueMinor:number;feeMinor:number;currency:"LKR";qrPayload:string|null;payment:Payment;
  quote?:{base:number;tax:number;serviceFee:number;total:number;dueNow:number;dueAtVenue:number}};
 export type Credential={id:string;token:string};
 export const money=(n:number)=>new Intl.NumberFormat("en-LK",{style:"currency",currency:"LKR"}).format(n/100);

@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 
 const statements = {
+  closures: "select public.bookey_closures($1,$2) as result",
   ticket: "select bookey_private.read_ticket($1,$2) as result",
   issueCode: "select bookey_private.issue_code($1,$2,$3,$4,$5) as result",
   guestHold: "select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as result",

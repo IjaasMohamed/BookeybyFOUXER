@@ -108,6 +108,18 @@ test('WO05A supplied booking details, closure authority and retries',async t=>wi
    await assert.rejects(reopen(f,second.closure,randomUUID(),who),{code:'BK403'});
   }
  });
+ await t.test('changed quotes require fresh confirmation but committed retries retain original response',async()=>{
+  const fields={start:'2030-01-07T06:30Z',slots:1,operation:randomUUID()};
+  const quote=()=>ownerCall(f,'select bookey_ops.owner_quote($1,$2,$3,1,2) value',[ownerVenue,ownerResource,fields.start]);
+  const before=await quote();
+  await f.admin.query('update public.price_rules set hourly_minor=hourly_minor+1000 where resource_id=$1',[ownerResource]);
+  await assert.rejects(createOwner(f,{...fields,quoteRevision:before.revision}),{code:'BK409',message:'quote_changed'});
+  const current=await quote(),created=await createOwner(f,{...fields,quoteRevision:current.revision});
+  await f.admin.query('update public.price_rules set hourly_minor=hourly_minor+1000 where resource_id=$1',[ownerResource]);
+  assert.deepEqual(await createOwner(f,{...fields,quoteRevision:current.revision}),created);
+  assert.equal((await f.admin.query('select count(*)::int n from bookey_private.reservations where create_key=$1',[fields.operation])).rows[0].n,1);
+ });
+
 }));
 
 test('WO05A resource and closure races use canonical gates',async t=>withTestDatabase(async f=>{
@@ -159,5 +171,36 @@ test('WO05A resource and closure races use canonical gates',async t=>withTestDat
    await waitForBlocked(f,pid);await writer.query('commit');assert.equal((await pending).rowCount,1);
    assert.equal((await f.admin.query('select capacity from public.resources where id=$1',[ownerResource])).rows[0].capacity,5);
   }finally{await writer.end();await config.end();}
+ });
+}));
+
+test('WO05A waiting owner mutations reauthorize after suspension',async t=>withTestDatabase(async f=>{
+ await migrateAndSeed(f.admin);await installClock(f.admin);await ownerFixture(f);
+ for(const action of ['create','close','reopen'])await t.test(action+' cannot use a pre-wait authorization decision',async()=>{
+  await resetBookings(f.admin);await f.admin.query("update bookey_test_meta.clock set at='2030-01-07T02:00Z'");
+  await f.admin.query("update public.businesses set status='active' where id=$1",[id(1,1)]);
+  await f.admin.query("update public.business_members set lifecycle_blocked=false where business_id=$1",[id(1,1)]);
+  let sql,args;
+  if(action==='create'){
+   const quote=await ownerCall(f,"select bookey_ops.owner_quote($1,$2,'2030-01-07T04:30Z',1,2) value",[ownerVenue,ownerResource]);
+   sql="select bookey_ops.owner_booking($1,$2,$3,'2030-01-07T04:30Z',1,'DEMO guest','+94700000007',2,'DEMO request','phone',$4)";
+   args=[ownerVenue,randomUUID(),ownerResource,quote.revision];
+  }else if(action==='close'){
+   const preview=await previewClose(f);sql="select bookey_ops.close_today($1,$2,$3,$4,'DEMO wait')";args=[ownerVenue,randomUUID(),preview.start,preview.revision];
+  }else{
+   const closed=await applyClose(f,await previewClose(f));sql='select bookey_ops.reopen_closure($1,$2,$3)';args=[ownerVenue,randomUUID(),closed.closure];
+  }
+  const before=(await f.admin.query('select count(*)::int n from bookey_private.closure_events')).rows[0].n;
+  const blocker=await f.connect(),waiting=await actorTransaction(f);
+  try{
+   await blocker.query('begin');await blocker.query('select bookey_private.lock_venue($1)',[ownerVenue]);
+   const pid=(await waiting.query('select pg_backend_pid() pid')).rows[0].pid;
+   const result=waiting.query(sql,args).then(value=>({value}),error=>({error}));
+   await waitForBlocked(f,pid);
+   await ownerCall(f,"select bookey_ops.lifecycle($1,'suspended','DEMO suspension') value",[id(1,1)],actors.admin);
+   await blocker.query('commit');assert.equal((await result).error?.code,'BK403');await waiting.query('rollback');
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_events')).rows[0].n,before);
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.booking_details')).rows[0].n,0);
+  }finally{await blocker.end();await waiting.end();}
  });
 }));

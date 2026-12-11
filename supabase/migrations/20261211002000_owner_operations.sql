@@ -465,17 +465,19 @@ end $$;
 
 -- Owner/scheduling-staff entry points, with no direct grants on supplied contacts.
 create function bookey_private.schedule_access(vid uuid) returns uuid
-language plpgsql stable security definer set search_path='' as $$
+language plpgsql security definer set search_path='' as $$
 declare bid uuid;
 begin
+ perform bookey_private.lock_venue(vid);
  select business_id into bid from public.venues where id=vid;
+ perform 1 from public.businesses where id=bid for share;
  if bid is null or not(bookey_private.owns(bid) or bookey_private.assigned(bid,vid,true)) then
   raise exception using errcode='BK403',message='Access denied'; end if;
  return bid;
 end $$;
 create function bookey_private.owner_quote(vid uuid,rid uuid,starts timestamptz,slots integer,players integer)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare q record; capacity integer; buffer integer;
+declare quoted jsonb; q record; capacity integer; buffer integer;
 begin
  perform bookey_private.schedule_access(vid);
  perform bookey_private.lock_venue(vid);
@@ -490,9 +492,10 @@ begin
   and (r.state in ('confirmed','walk_in','closure') or (r.state='held' and r.expires_at>bookey_private.booking_now()))
   and r.busy_span && tstzrange(lower(q.occupied),upper(q.occupied)+make_interval(mins=>buffer),'[)')) then
   raise exception using errcode='BK409',message='slot_conflict'; end if;
- return jsonb_build_object('resource',rid,'start',lower(q.occupied),'end',upper(q.occupied),'slots',slots,'players',players,
+ quoted:=jsonb_build_object('resource',rid,'start',lower(q.occupied),'end',upper(q.occupied),'slots',slots,'players',players,
   'capacity',capacity,'venueMinor',q.amount::text,'feeMinor',q.fee::text,'totalMinor',(q.amount::numeric+q.fee)::text,
   'currency','LKR','pricing','per_hour','addonsSupported',false,'dueNowMinor','0');
+ return quoted||jsonb_build_object('revision',md5(quoted::text));
 end $$;
 create function bookey_ops.owner_quote(vid uuid,rid uuid,starts timestamptz,slots integer,players integer)
 returns jsonb language sql volatile security definer set search_path='' as $$
@@ -526,12 +529,36 @@ begin
 end $$;
 
 create function bookey_ops.owner_booking(vid uuid,op uuid,rid uuid,starts timestamptz,slots integer,
- customer_name text,phone text,players integer,requests text,channel text) returns jsonb
+ customer_name text,phone text,players integer,requests text,channel text,quote_revision text) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare prior bookey_private.owner_requests; payload text; quote jsonb; receipt jsonb; bid uuid;
 begin
  perform bookey_private.schedule_access(vid);
  perform bookey_private.lock_venue(vid);
+ if quote_revision is null or quote_revision !~ '^[0-9a-f]{32}$' or customer_name is null or length(trim(customer_name)) not between 1 and 120
+  or phone is null or phone !~ '^\+94[0-9]{9}$' or requests is null or length(requests)>1000
+  or channel is null or channel not in ('walk_in','phone') then
+  raise exception using errcode='BK400',message='invalid_customer_details'; end if;
+ payload:=md5(jsonb_build_array('owner_booking',vid,rid,extract(epoch from starts),slots,trim(customer_name),phone,players,requests,channel,quote_revision)::text);
+ perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
+ select * into prior from bookey_private.owner_requests where actor=auth.uid() and operation=op;
+ if found then
+  if prior.venue_id<>vid or prior.payload_hash<>payload then raise exception using errcode='BK409',message='key_reused'; end if;
+  return prior.response;
+ end if;
+ quote:=bookey_private.owner_quote(vid,rid,starts,slots,players);
+ if quote->>'revision'<>quote_revision then raise exception using errcode='BK409',message='quote_changed'; end if;
+ -- Both channels are manual reserved inventory, not a record of arrival.
+ receipt:=public.bookey_manual(op,rid,starts,slots,'walk_in');
+ bid:=(receipt->>'id')::uuid;
+ insert into bookey_private.booking_details(booking_id,supplied_name,supplied_phone,players,requests,channel,created_by)
+ values(bid,trim(customer_name),phone,players,requests,channel,auth.uid());
+ insert into bookey_ops.audit(business_id,actor,event,reason)
+ select business_id,auth.uid(),'owner booking created',channel from public.venues where id=vid;
+ receipt:=jsonb_build_object('booking',bid,'resource',rid,'day',(starts at time zone 'Asia/Colombo')::date,'quote',quote);
+ insert into bookey_private.owner_requests values(auth.uid(),op,vid,payload,receipt);
+ return receipt;
+end $$; then raise exception using errcode='BK400',message='invalid_quote'; end if;
  if op is null or customer_name is null or length(trim(customer_name)) not between 1 and 120
   or phone is null or phone !~ '^\+94[0-9]{9}$' or requests is null or length(requests)>1000
   or channel is null or channel not in ('walk_in','phone') then
@@ -605,14 +632,16 @@ language sql stable security definer set search_path='' as $$
  select jsonb_build_object('revision',md5(payload::text),'start',lower(period),'end',upper(period),
   'day',(lower(period) at time zone 'Asia/Colombo')::date,'serverTime',bookey_private.booking_now(),
   'affected',payload->'affected','resourceCount',(select count(*) from public.resources where venue_id=vid),
+  'closures',coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'start',lower(g.span),'end',upper(g.span),'reason',g.reason,'reopenedAt',g.reopened_at) order by g.created_at,g.id)
+   from bookey_private.closure_groups g where g.venue_id=vid and g.span && bookey_private.closure_period(null)),'[]'),
   'keepsBookings',true,'delivery','not_configured') from data
 $$;
-create function bookey_ops.closure_preview(vid uuid,starts timestamptz) returns jsonb
+create function bookey_ops.closure_preview(vid uuid,starts timestamptz,from_now boolean default false) returns jsonb
 language plpgsql security definer set search_path='' as $$
 begin
  perform bookey_private.schedule_access(vid);
  perform bookey_private.lock_venue_resources(vid);
- return bookey_private.closure_snapshot(vid,bookey_private.closure_period(starts));
+ return bookey_private.closure_snapshot(vid,bookey_private.closure_period(case when from_now then bookey_private.booking_now() else starts end));
 end $$;
 create function bookey_ops.close_today(vid uuid,op uuid,starts timestamptz,revision text,reason text) returns jsonb
 language plpgsql security definer set search_path='' as $$
@@ -848,14 +877,14 @@ revoke all on function bookey_private.schedule_access(uuid),
  bookey_private.owner_quote(uuid,uuid,timestamptz,integer,integer),bookey_private.lock_venue_resources(uuid),
  bookey_private.closure_period(timestamptz),bookey_private.closure_snapshot(uuid,tstzrange),
  bookey_ops.owner_quote(uuid,uuid,timestamptz,integer,integer),bookey_ops.owner_options(uuid,uuid,date,timestamptz,timestamptz),
- bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text),
- bookey_ops.owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz),
+ bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text,text),
+ bookey_ops.owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz,boolean),
  bookey_ops.close_today(uuid,uuid,timestamptz,text,text),bookey_ops.reopen_closure(uuid,uuid,uuid),
  public.bookey_closures(uuid[],date) from public,anon,authenticated,bookey_gateway,bookey_portal,bookey_writer;
 grant execute on function bookey_ops.owner_quote(uuid,uuid,timestamptz,integer,integer),
  bookey_ops.owner_options(uuid,uuid,date,timestamptz,timestamptz),
- bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text),
- bookey_ops.owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz),
+ bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text,text),
+ bookey_ops.owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz,boolean),
  bookey_ops.close_today(uuid,uuid,timestamptz,text,text),bookey_ops.reopen_closure(uuid,uuid,uuid) to bookey_portal;
 grant execute on function public.bookey_closures(uuid[],date) to anon,authenticated,bookey_gateway;
 

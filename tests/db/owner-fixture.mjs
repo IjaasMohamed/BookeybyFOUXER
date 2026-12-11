@@ -15,10 +15,16 @@ export async function ownerFixture(f){
 export async function ownerCall(f,sql,args=[],actor=actors.owner){
  return portalAs(f,actor,async db=>{await db.query("set local lock_timeout='1500ms'");return result(db,sql,args);});
 }
-export const createOwner=(f,overrides={},actor=actors.owner)=>{
+const quoteCache=new WeakMap();
+export const createOwner=async(f,overrides={},actor=actors.owner)=>{
  const d={venue:ownerVenue,operation:randomUUID(),resource:ownerResource,start:'2030-01-07T04:30Z',slots:2,
   name:'DEMO guest',phone:'+94700000007',players:2,requests:'DEMO request',channel:'phone',...overrides};
- return ownerCall(f,'select bookey_ops.owner_booking($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) value',Object.values(d),actor);
+ let cached=quoteCache.get(f);if(!cached){cached=new Map();quoteCache.set(f,cached);}
+ const identity=actor+":"+d.operation;
+ const revision=d.quoteRevision??cached.get(identity)??(await ownerCall(f,'select bookey_ops.owner_quote($1,$2,$3,$4,$5) value',[d.venue,d.resource,d.start,d.slots,d.players],actor)).revision;
+ cached.set(identity,revision);
+ return ownerCall(f,'select bookey_ops.owner_booking($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) value',
+  [d.venue,d.operation,d.resource,d.start,d.slots,d.name,d.phone,d.players,d.requests,d.channel,revision],actor);
 };
 export const previewClose=(f,start=null,actor=actors.owner)=>ownerCall(f,'select bookey_ops.closure_preview($1,$2) value',[ownerVenue,start],actor);
 export const applyClose=(f,preview,operation=randomUUID(),actor=actors.owner)=>ownerCall(f,'select bookey_ops.close_today($1,$2,$3,$4,$5) value',[ownerVenue,operation,preview.start,preview.revision,'DEMO closure'],actor);
