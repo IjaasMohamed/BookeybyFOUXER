@@ -8,7 +8,7 @@ const actions={
   walk_in:interval,block:interval,move:interval.extend({booking:z.uuid()}),
   bulk_close:z.object({resources:z.array(z.uuid()).min(1).max(100),start:time,end:time,reason}),
   cancel:reference.extend({reason}),decline:reference.extend({reason}),unblock:reference.extend({reason}),
-  check_in:reference,no_show:reference,approve:reference,note:reference.extend({note:z.string().max(1000)}),
+  complete:reference,check_in:reference,no_show:reference,approve:reference,note:reference.extend({note:z.string().max(1000)}),
 };
 export async function calendar(actor:Actor,input:unknown) {
   const v=z.object({venue:z.uuid(),day:z.iso.date(),days:z.union([z.literal(1),z.literal(7)]),
@@ -16,7 +16,7 @@ export async function calendar(actor:Actor,input:unknown) {
   return transaction(actor,async db=>(await db.query("select bookey_ops.calendar($1,$2,$3,$4) as data",[v.venue,v.day,v.days,v.after])).rows[0].data);
 }
 export async function desk(actor:Actor,input:unknown){
-  const v=z.object({venue:z.uuid(),operation:z.uuid(),kind:z.enum(["walk_in","block","move","bulk_close","cancel","decline","unblock","check_in","no_show","approve","note"]),fields:z.record(z.string(),z.unknown())}).parse(input);
+  const v=z.object({venue:z.uuid(),operation:z.uuid(),kind:z.enum(["walk_in","block","move","bulk_close","cancel","decline","unblock","complete","check_in","no_show","approve","note"]),fields:z.record(z.string(),z.unknown())}).parse(input);
   const data=actions[v.kind].parse(v.fields);
   return transaction(actor,async db=>(await db.query("select bookey_ops.desk($1,$2,$3,$4) as data",[v.venue,v.operation,v.kind,data])).rows[0].data);
 }
@@ -30,4 +30,13 @@ export async function recordPayment(actor:Actor,input:unknown){
   reference:z.string().trim().min(1).max(120)}).parse(input);
  return transaction(actor,async db=>(await db.query("select bookey_ops.record_payment($1,$2,$3,$4,$5,$6,$7) as data",
   [v.venue,v.booking,v.operation,v.kind,v.amount,v.method,v.reference])).rows[0].data);
+}
+
+export async function calendarMonth(actor:Actor,input:unknown){
+ const v=z.object({venue:z.uuid(),month:z.iso.date()}).parse(input);
+ return transaction(actor,async db=>(await db.query("select bookey_ops.calendar_month($1,$2) as data",[v.venue,v.month])).rows[0].data);
+}
+export async function bookingDetail(actor:Actor,input:unknown){
+ const v=z.object({venue:z.uuid(),booking:z.uuid()}).parse(input);
+ return transaction(actor,async db=>(await db.query("select bookey_ops.booking_detail($1,$2) as data",[v.venue,v.booking])).rows[0].data);
 }

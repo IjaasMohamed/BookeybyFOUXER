@@ -127,6 +127,30 @@ if __name__ == "__main__":
         if len(contents) != item["bytes"] or hashlib.sha256(contents).hexdigest() != item["sha256"]:
             raise ValueError(f"WO03 evidence hash mismatch for {path.name}")
     print("8 WO03 rendered regions, viewports, synthetic provenance and SHA256 hashes verified")
+
+    calendar_dir = EVIDENCE.parent / "S-04-calendar"
+    calendar_manifest = json.loads((calendar_dir / "manifest.json").read_text(encoding="utf-8"))
+    if not re.fullmatch(r"[0-9a-f]{40}", calendar_manifest["source_sha"]):
+        raise ValueError("WO04 evidence needs its exact source revision")
+    expected_calendar = {f"{layout}-{screen}.jpg" for layout in ("mobile", "desktop")
+                         for screen in ("month", "day", "drawer", "drawer-history")}
+    if {item["file"] for item in calendar_manifest["captures"]} != expected_calendar or len(calendar_manifest["captures"]) != 8:
+        raise ValueError("WO04 requires eight month, day and drawer captures")
+    for item in calendar_manifest["captures"]:
+        path = calendar_dir / item["file"]
+        contents = path.read_bytes()
+        dimensions = jpeg_size(path)
+        viewport = (360, 800) if item["file"].startswith("mobile-") else (1440, 1000)
+        if item["viewport"] != {"width": viewport[0], "height": viewport[1]}:
+            raise ValueError(f"Unexpected WO04 viewport for {path.name}")
+        if dimensions != (item["width"], item["height"]) or not (220 <= dimensions[0] <= viewport[0] and dimensions[1] >= 200):
+            raise ValueError(f"Unexpected WO04 rendered region for {path.name}")
+        if not item["region"] or not item["fixture"].startswith("DEMO two-tenant calendar"):
+            raise ValueError(f"Missing WO04 region/fixture provenance for {path.name}")
+        if len(contents) != item["bytes"] or hashlib.sha256(contents).hexdigest() != item["sha256"]:
+            raise ValueError(f"WO04 evidence hash mismatch for {path.name}")
+    print("8 WO04 calendar regions, viewports, synthetic provenance and SHA256 hashes verified")
+
     total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
     print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} bytes")
     # PROTOCOL.md step 5 places evidence in each sprint's directory and caps that directory.

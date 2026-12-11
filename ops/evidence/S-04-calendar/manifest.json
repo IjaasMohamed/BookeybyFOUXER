@@ -1,0 +1,113 @@
+{
+  "source_sha": "f108bca6da9e59f2d75e0d81e454ffe35d6b5a1d",
+  "workflow_run": 48770637985,
+  "browser_job": 149933883547,
+  "workflow_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48770637985",
+  "browser_log_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48770637985/job/149933883547",
+  "captures": [
+    {
+      "file": "desktop-day.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "full day calendar content",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 90417,
+      "width": 1118,
+      "height": 1415,
+      "sha256": "7235792a9f20950d781278ab2ac116a48483e868a9c0c4d449b4e936e0b55d7e"
+    },
+    {
+      "file": "desktop-drawer-history.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "visible booking dialog history after recorded completion",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 40719,
+      "width": 672,
+      "height": 984,
+      "sha256": "3d3a1e29e70986f4f29b57c89c559774c20a59c288dd650d846e0fafa4ca67ad"
+    },
+    {
+      "file": "desktop-drawer.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "visible booking dialog top",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 49370,
+      "width": 672,
+      "height": 984,
+      "sha256": "6a74d9bc234a32af2c071730d95cea6d5774488703ab4b257da80394c58cced4"
+    },
+    {
+      "file": "desktop-month.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "region": "full month calendar content",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 153664,
+      "width": 1118,
+      "height": 1771,
+      "sha256": "da489320e2d6fa1f986fe2fe910ab31f9d384fdf9deabb04e6ec1575b590c2c6"
+    },
+    {
+      "file": "mobile-day.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "full day calendar content",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 68791,
+      "width": 286,
+      "height": 2137,
+      "sha256": "07ebbb5260099561039d642941b0ffdfb2130f4f9bd95a69e9c85b5d16df6e4e"
+    },
+    {
+      "file": "mobile-drawer-history.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "visible booking dialog history after recorded completion",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 32472,
+      "width": 344,
+      "height": 784,
+      "sha256": "c7465f7825ffa8345b010dd61cef5908e850ee12225a75aca3d8936580254e64"
+    },
+    {
+      "file": "mobile-drawer.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "visible booking dialog top",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 29905,
+      "width": 344,
+      "height": 784,
+      "sha256": "5e1f64ab3af47bca9891396aad668905ea6945a4397cb3211b9d4a5ebd5ef76b"
+    },
+    {
+      "file": "mobile-month.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "region": "full month calendar content",
+      "fixture": "DEMO two-tenant calendar; owner and restricted staff; synthetic recorded payments",
+      "bytes": 165000,
+      "width": 286,
+      "height": 4771,
+      "sha256": "8021445fda1679130493537f3cb3c5113e92f57545339fcbbec97aebe31e6c7b"
+    }
+  ]
+}
