@@ -1,6 +1,6 @@
 # Owner operations · WO05A
 
-This slice adds timetable-sourced manual bookings and venue-wide owner closures. The initial backend checkpoint is awaiting CI and the user-facing integration is in progress. Slice B retains full profile/gallery/configuration, per-player pricing and add-on catalog work.
+This slice adds timetable-sourced manual bookings, private supplied customer details and venue-wide owner closures through the business calendar. Slice B retains full profile/gallery/configuration, per-player pricing and add-on catalog work. The report records the reviewed source revision and executed checks.
 
 ## Inventory and closure authority
 
@@ -25,15 +25,15 @@ This intentionally serializes configuration writes across venues. Ordinary write
 
 Closing first rejects subsequent claims and confirmations. Confirmation first leaves a valid reservation that a refreshed keep-bookings closure preserves. Closing invalidates an earlier hold; later reopen leaves it cancelled. Current closure state feeds calendar windows/metrics, public slot occupancy and a sanitized public closure projection. Public labels contain neither reasons nor creator/contact data.
 
-## Remaining integration
+## Calendar entry points
 
-The primary Add booking and Closed Today controls will sit beside Today. Available-interval entry must select engine-generated starts that fit minimum duration, slot origin and buffer, not an arbitrary free-span boundary. Both themes, 360px/desktop browser journeys, public refresh and final evidence remain pending at this initial checkpoint. External messaging/refund delivery stays unconfigured; no action here sends a message or moves cash.
+Primary Add booking and Closed Today controls sit beside Today. Available-interval entry uses engine-generated starts that fit minimum duration, slot origin and buffer; the same accessible form is available from the primary button. Dark/light journeys at 360px and 1440px exercise these controls, public refresh and failure recovery. External messaging/refund delivery stays unconfigured; no action here sends a message or moves cash.
 
 See the [WO05A report](../ops/reports/V2-WO-05A.report.md) for actual execution results.
 
 ## Inherited-function audit
 
-Migration020's replacements were compared with their latest definitions through019. The first checkpoint incorrectly copied the older inventory provenance and manual replay/closure behavior; CI exposed the non-demo opt-in bypass and it is release-blocking until the corrected head passes. The correction restores007's conjunction of resource/venue/business demo provenance, active-business check before manual replay and unpriced manual-block branch. Existing payment-mode tests remain intact; dedicated manual compatibility tests are added.
+Migration020's replacements were compared with their latest definitions through019. The first checkpoint incorrectly copied the older inventory provenance and manual replay/closure behavior. CI exposed the non-demo opt-in bypass; the correction restored007's conjunction of resource/venue/business demo provenance, active-business check before manual replay and unpriced manual-block branch. The corrected backend and subsequent complete application runs passed the retained payment-mode tests and dedicated manual compatibility regressions. This finding is resolved; its execution history remains in the report.
 
 | Replaced function | Latest predecessor |
 | --- | --- |
@@ -68,7 +68,7 @@ Every owner creation/close/reopen entry acquires the venue gate, then locks the 
 
 Closed Today opens the initial preview directly. Full-day and From now changes refresh it automatically; chosen-time edits debounce for300ms. Confirmation is always explicit, and a stale revision still requires a fresh preview. Held guest bookings use an authorized status check every eight seconds. Unchanged responses preserve the existing countdown and focus; a venue-cancelled response removes confirmation and explains that reopening cannot restore that hold.
 
-The new browser suite covers dark/light at360px and1440px, including server quote changes, a delayed original POST after an early negative recovery lookup, a lost closure response after commit, supplied details, actual offline collection, closure/reopen public refresh and focus after cancellation. Results and capture provenance remain pending until its CI completes.
+The new browser suite covers dark/light at360px and1440px, including server quote changes, a delayed original POST after an early negative recovery lookup, a lost closure response after commit, supplied details, actual offline collection, closure/reopen public refresh and focus after cancellation. Executed results and capture provenance are recorded in the report and linked evidence; a source change requires its own final-head gate.
 
 ## Resolving an unrecorded request
 

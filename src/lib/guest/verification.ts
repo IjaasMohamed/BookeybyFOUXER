@@ -7,15 +7,26 @@ import { z } from "zod";
 import { bookingQuery } from "../booking/gateway";
 import { BookingError, clientIp, identity } from "../booking/security";
 
-interface EmailProvider { deliver(id:string, email:string, code:string):Promise<void> }
-class MockMailbox implements EmailProvider {
+import {pilotEmailBindings, previewEmailProvider, type GuestEmailProvider} from "./preview-email";
+
+class MockMailbox implements GuestEmailProvider {
   constructor(private readonly directory:string) {}
+  accepts(email:string) { return email.endsWith(".invalid"); }
   async deliver(id:string, email:string, code:string) {
-    if (!email.endsWith(".invalid")) throw new BookingError(400,"synthetic_email_required");
+    if (!this.accepts(email)) throw new BookingError(400,"synthetic_email_required");
     await writeFile(join(this.directory,id), code, {mode:0o600, flag:"wx"});
   }
 }
-export function provider():EmailProvider {
+export function provider():GuestEmailProvider {
+  const mode = process.env.BOOKEY_EMAIL_PROVIDER;
+  if (mode === "resend-preview") {
+    const delivery = previewEmailProvider(process.env);
+    if (!delivery) throw new BookingError(503,"verification_unavailable");
+    return delivery;
+  }
+  if ((mode && mode !== "mock") || pilotEmailBindings.some(name => Boolean(process.env[name]))) {
+    throw new BookingError(503,"verification_unavailable");
+  }
   const db = new URL(process.env.BOOKEY_BOOKING_DATABASE_URL || "about:blank");
   const dir = process.env.BOOKEY_MOCK_MAILBOX;
   if (!dir || dirname(dir)!==tmpdir() || !/^bookey-mail-[a-zA-Z0-9]+$/.test(basename(dir)) || process.env.TURNSTILE_SECRET_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.VERCEL || !["127.0.0.1","localhost","[::1]"].includes(db.hostname)
@@ -32,12 +43,16 @@ export async function issue(request:Request) {
   if(retry) throw new BookingError(429,"rate_limit",retry);
   const {email,phone}=contact.parse(await readJson(request));
   const normalized=email.toLowerCase();
-  if(!normalized.endsWith(".invalid")) throw new BookingError(400,"synthetic_email_required");
+  if(!delivery.accepts(normalized)) {
+    if(delivery instanceof MockMailbox) throw new BookingError(400,"synthetic_email_required");
+    throw new BookingError(503,"verification_unavailable");
+  }
   const sid=session(request) ?? randomBytes(32).toString("hex");
   const id=randomUUID(), code=String(randomInt(1000000)).padStart(6,"0");
   const ok=await bookingQuery<boolean>("issueCode",[id,identity("session",sid),identity("email",normalized),identity("phone",phone),identity(id,code)]);
   if(!ok) throw new BookingError(429,"resend_later",60);
-  await delivery.deliver(id,normalized,code);
+  try { await delivery.deliver(id,normalized,code); }
+  catch { throw new BookingError(503,"verification_unavailable",60); }
   const secure=new URL(request.url).protocol==="https:" ? "; Secure" : "";
   return Response.json({proof:id},{headers:{"Cache-Control":"no-store","Set-Cookie":"bookey_guest="+sid+"; Path=/api; HttpOnly; SameSite=Strict; Max-Age=86400"+secure}});
 }

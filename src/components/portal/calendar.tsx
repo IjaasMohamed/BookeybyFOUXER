@@ -189,3 +189,4 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
   {selected&&<BookingDrawer key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
  </section>;
 }
+

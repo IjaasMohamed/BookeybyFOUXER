@@ -1,47 +1,57 @@
 STATE: PARTIAL
 
-# WO05A · Owner bookings and Closed Today
+# WO05A · Owner bookings, Closed Today and current-main integration
 
-[PR26](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/26), `sprint/S-04-owner-operations`. This checkpoint adds the calendar entry points and HTTP integration. It is not the final review submission. WO04 is accepted at d460e1cb643ffe2d79140cf3d16a226223cf5549.
+[PR26](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/26), `sprint/S-04-owner-operations`. The owner-operation application at `d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df` passed all seven jobs in [run48788724817](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48788724817). This checkpoint integrates externally merged main and adds delivery-boundary tests. It is not yet a final review submission: this integration's CI is pending, and screenshot publication remains blocked.
 
 ## DONE
 
-- Forward migration020 stores private supplied booking details, actual creator, closure groups/events and retry responses.
-- Primary Add booking / Closed Today actions and available-interval selection use the server slot engine, quote, capacity and permission checks. Contact remains supplied and unverified.
-- Closure preview keeps confirmed/manual bookings and recorded money, cancels overlapping unconfirmed holds with history, and reopens only the chosen group.
-- Public availability/discovery receives sanitized owner closure intervals with eight-second refresh. Calendar remains four-second polling.
-- Added quote fingerprints, post-gate business authorization, bounded suspension races, operation recovery and deterministic modal focus restoration.
+- Calendar-first owner creation uses engine starts, server quotes/revisions, private supplied customer details and actual creator; supplied contact remains unverified.
+- Private RLS closure groups preserve confirmed/manual bookings and recorded money, invalidate overlapping holds permanently, cover future resources and support exact-group reopen without weakening reservation exclusions.
+- Canonical transaction gates, post-wait active authorization and stale-preview checks cover configuration/claim/closure races. Immutable operation recovery and safe-stop fences prevent duplicate late writes; client finalizers cannot clobber newer requests.
+- Four dark/light360/1440 owner journeys exercise accessible forms, deterministic focus, public closure refresh, held cancellation, recorded money and lost-response recovery.
+- External main's optional single-recipient Preview transport and documentation are preserved. New unit/production-HTTP boundary tests cover recipient/mode denial, cookie/no-OTP success and actual PostgreSQL cooldown after delivery failure. No provider is configured or activated.
 
 ## TESTS
 
-At b9ce19a075e1bc57d40ee0e251a2011b604074e6, Bookey run96 passed all seven jobs. Tech Lead independently verified PostgreSQL **880/880**, existing HTTP13, calendar2, ticket/QR3, portal1, guest2 and public38. This resolves the earlier P1 provenance/manual regression; latest007 semantics and existing payment-mode tests are retained.
+Verified at d286, before the external-main integration:
 
-Run97 at bd38cec8 passed the production build but failed migration parsing (a duplicated function tail), one hook lint check and one unit expected response shape. HTTP stopped at migration setup. These concrete issues are corrected in this checkpoint; its results remain **NOT RUN at this edit**. Run98 at eeaa03df passed lint/typecheck, unit, database and build. Owner HTTP passed permissions/details/quote recovery but its public closure step failed503 because that new fixture omitted gateway role membership; the fixture is corrected here. Both-theme browser journeys, delayed-write recovery, held status refresh, slot-origin/buffer and configuration-first races are now wired into CI; their new results and screenshots remain pending. Local execution remains **NOT RUN** because managed sandbox preparation fails before process launch. No hosted functional acceptance is claimed.
+| Check | Observed result |
+| --- | --- |
+| Lint / strict TypeScript / production build | PASS |
+| Vitest |47/47 across12 files |
+| Real PostgreSQL |894/894; zero failures, cancellations or skips |
+| HTTP |18/18 |
+| Owner / calendar / ticket-QR / portal / guest browser |4 /2 /3 /1 /2 passed; QR independently decoded |
+| Public Playwright |38/38 |
+| Lighthouse mobile landing / demo search |99 /100; LCP780.56 /784.99ms; CLS0 /0 |
 
-## EVIDENCE
+The new integration, unit route boundary and production-HTTP Preview fixture tests are **NOT RUN at this edit**. Exact-head CI is required. The HTTP fixture intercepts the provider URL inside the child process and rejects all other external HTTP requests. It uses disposable PostgreSQL, synthetic settings and counts/booleans only in diagnostics; no real delivery occurs. Existing owner/calendar/ticket assertions are retained.
 
-New evidence will be committed under `ops/evidence/S-04-owner-operations/` after actual browser execution; all prior accepted evidence remains intact.
+Earlier provenance/manual-replay regression was corrected by restoring the latest007 behavior and retaining non-demo payment-mode regressions. All18 replaced migration020 functions were compared with their latest predecessors through019. Passed DB scenarios include two tenants/roles, immutable audit records, closing-first/booking-first order, suspension while waiting, configuration races with bounded timeouts, engine origin/minimum/buffer, stale quote/preview, money preservation and fence races.
+
+Local execution is **NOT RUN** because the selected environment is unavailable. Hosted DB/Auth/Storage/real delivery and customer release are **NOT RUN** in this work order.
+
+## CURRENT-MAIN INTEGRATION
+
+The integration preserves both histories: first parent `0cc986da48783b1e21eeb6ac0010b6f5e8f13cb1` (Tech Lead ops checkpoint, child of d286), second parent `a7943efe0a0fd7d614c932b67ac8bbbb87ea0fe4` (externally merged main). The PR branch is updated by compare-and-swap from d286 without force.
+
+Main's net files are `.env.example`, `docs/GUEST_EMAIL_PREVIEW.md`, `scripts/test-preview-email.mjs`, `src/lib/guest/preview-email.ts`, `src/lib/guest/verification.ts`, `tests/unit/guest-preview-email.test.ts`, plus a calendar trailing newline. A's deterministic focus implementation remains intact. Main [run48789357506](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48789357506) failed the existing Today-focus assertion; it is preserved in this integration's tests. Additional tests are `tests/unit/guest-issue.test.ts`, `tests/integration/guest-preview-http.test.mjs` and the test-only `preview-fetch-fixture.mjs`, wired through `package.json`.
+
+## EVIDENCE AND PUBLICATION BLOCKER
+
+The32 redacted synthetic captures from [browser job149996096084](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48788724817/job/149996096084) total948,279 image bytes. Their hashes, dimensions and source were verified, and Tech Lead independently inspected all32. They are **NOT committed on this branch**. Existing accepted evidence remains unchanged. The new screenshot checker extension is not committed while its images are absent.
+
+Automatic review rejected a normal public GitHub blob upload of `desktop-light-booking-quote.jpg`, then rejected one permitted same-action retry after independent visual/metadata checks. The second reason was: “The retry still publishes a screenshot payload to a public repository; the user authorized code/tests, but did not explicitly authorize this image’s public disclosure, and the additional verification is from untrusted assistant context.” Publication is stopped; no alternate route, transformation or equivalent retry was attempted.
+
+That image is37,252bytes, SHA256 `43a1d4e53a358d633510e895c2734eb1a807d385c9da5140d6ffe1dc59365d2c`. It contains generic labels, fully masked supplied fields and a synthetic LKR4,560 quote; no EXIF/comments. Ten earlier blobs exist but no new evidence tree/commit references them. The prepared complete evidence directory is970,874bytes including manifest/index. No new final evidence-head CI or acceptance is claimed.
 
 ## RISKS
 
-Configuration takes an exclusive transaction gate before rows; booking writers share that gate, then take venue, sorted resource and reservation locks. This serializes configuration across venues. Supplied customer requests remain only in private booking details, not the shared staff note. Add-on/per-player configuration stays slice B. Real notification delivery, hosted server bindings and customer launch are not established by synthetic CI or an automatic preview.
+Configuration edits serialize through an exclusive transaction gate; ordinary writers share that gate and serialize briefly per venue. Supplied contact remains unverified. Full profile/gallery, ten-sport configuration, player rates and add-ons remain WO05B. Four-second calendar and eight-second public/held refresh are polling; Realtime/reconnect remains WO10-C.
+
+Optional Preview delivery is disabled/unconfigured. Synthetic intercepted-provider tests do not prove inbox receipt, hosted bindings, trusted ingress, real Auth/Storage/channel isolation or revocation. Closing does not send a message, charge/refund money or award League credit.
 
 ## OWNER ACTIONS
 
-None. Developer continues through observed CI failures, new browser coverage, evidence and final review submission. Only slice A is in scope; whole WO05 remains incomplete until B is accepted.
-
-### Run100 integration checkpoint
-
-At e9989404bc6de40a102e75a89645644d41c451e4, [run48784365320](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48784365320) passed PostgreSQL889/889 (zero skips), HTTP17/17, lint/typecheck, unit, build and Lighthouse. New browsers failed from the fixture mailbox prefix and a calendar readiness assertion; no complete browser acceptance is claimed. Partial images exposed premature quote capture before the asynchronous quote rendered. This checkpoint fixes the fixture/readiness and asserts that total/Create are fully within the viewport before capture, plus initial-preview recovery and editable debounce. Final browser results remain pending.
-
-### Run101 and recovery fence
-
-Application head38df42544a85da895780c30cfe156ff69ec3ccb4 passed all four new dark/light360/1440 owner journeys in [run48785229361](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48785229361), including recorded money, private details, preview failures/edits, delayed original request, lost committed response, public close/reopen and held-status refresh. PostgreSQL889 and HTTP17 also passed. Existing calendar tests then stopped at their exact Booking resource label lookup; an explicit aria-label corrects that control while retaining the assertion. Twenty-eight provisional captures were generated; final evidence will use the subsequent passing application head.
-
-The additional explicit recovery fence for a request lost before writing is implemented with an immutable journal result and shared locking across booking/close/reopen. Focused DB winning-order/denial tests, HTTP changed-preview recovery, browser reload/new-request/delayed-original assertions and four recovery-control captures are added. These additions are **NOT RUN at this edit**.
-
-### Run102 application gate
-
-Head ddabfc6d170a4b979488c05cf0af9420426b0d30 passed all seven jobs in [run48786716257](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48786716257). Raw browser logs verify HTTP18, owner4, calendar2, ticket/QR3, portal1 and guest2, with zero suite failures/skips; the required job also verified public E2E and Lighthouse success. All32 requested captures were emitted.
-
-The final review refinement guards late response finalizers against a replaced/fenced UUID and newer fingerprint, with six focused deferred-response unit cases. Resolve/write controls are mutually gated; a browser assertion withholds the successful fence response and proves fresh actions remain disabled until the client verifies it. These refinements require this checkpoint's own CI before the final freeze.
+Specific approval is required to publish the32 masked synthetic test captures to the public repository. Automatic approval review requires this beyond existing code/test approval. The Tech Lead is handling that request. Until approval, preserve these exact bytes and do not upload through another route. Continue the integration's CI; after authorized evidence publication, require green final-head CI and Tech Lead review. Developer does not merge.
