@@ -121,7 +121,7 @@ grant execute on function bookey_private.lock_venue(uuid),bookey_private.lock_bo
 
 -- Gate existing application writers before their resource/row locks.
 create or replace function bookey_private.insert_inventory(p_resource uuid,p_start timestamptz,p_slots integer,p_state text)
-returns uuid language plpgsql set search_path='' as $
+returns uuid language plpgsql set search_path='' as $$
 declare occupied tstzrange; reservation uuid;
 begin
   perform bookey_private.lock_booking_resource(p_resource);
@@ -133,14 +133,14 @@ begin
     select r.business_id,r.venue_id,r.id,occupied,p_state,r.is_demo from public.resources r where id=p_resource
     returning id into reservation;
   return reservation;
-end $;
+end $$;
 
 create or replace function bookey_private.claim_inventory(p_resource uuid,p_start timestamptz,p_slots integer,p_state text)
-returns uuid language plpgsql set search_path='' as $
+returns uuid language plpgsql set search_path='' as $$
 begin
   perform bookey_private.lock_booking_resource(p_resource);
   return bookey_private.insert_inventory(p_resource,p_start,p_slots,p_state);
-end $;
+end $$;
 
 create or replace function bookey_private.quote(p_resource uuid,p_start timestamptz,p_slots integer)
 returns table (occupied tstzrange, amount bigint, fee integer, notice integer)
