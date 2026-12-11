@@ -61,3 +61,9 @@ Source of truth: [Owner v2 directive](V2_MASTER_DIRECTIVE.md), [8 December gap a
 8. WO-10A discovery/venue completion; WO-10B transactional extras; WO-10C full hardening, operational rehearsal and scoped hosted verification.
 
 These sub-slices preserve the Owner's sequence while limiting each PR to a reviewable outcome. None is accepted until its report and current-head checks establish it.
+
+## Accepted development checkpoints · 11 December 2026
+
+- WO03: PR21 reviewed at5282bcc6, merged3af2f2d5, with current-head and main CI plus8 inspected captures. Pay-at-venue ticket/manage, immutable offline payment records, actual QR-to-desk and default-off non-demo mode are delivered. Real guest delivery and activation remain unverified.
+- WO04: PR22 reviewed at eb89dda2c240d3349e521b5c44fc83e7a16eaab7, merged d460e1cb643ffe2d79140cf3d16a226223cf5549; head run48772426172 and main run48773269003 passed. Month/day/drawer, explicit completion and private history are accepted with757 DB/41 unit tests and all browser suites. Four-second polling is delivered; Supabase Realtime remains WO10C. Missing supplied contact/add-ons/League fields remain their assigned later work, not completed by an unavailable label.
+- Current implementation: WO05A owner-created bookings, default keep-bookings closure and targeted reopen. Full configuration remains WO05B. All other recovery-state rows above remain open until their mapped code, tests and report are reviewed.
