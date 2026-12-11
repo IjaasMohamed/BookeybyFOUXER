@@ -1,19 +1,27 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-type Intent={resource:string;start:string;slots:number;phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
-import {bookingAction,remember,type Booking} from "@/lib/booking/client";
+type Intent={resource:string;start:string;slots:number;players?:number;addons?:{id:string;quantity:number}[];phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
+import {bookingAction,remember,money,type Booking} from "@/lib/booking/client";
 import {ClosureNotice,type PublicClosure} from "@/components/public-closures";
 import {BookingTicket} from "@/components/booking-ticket";
 type Hold=Booking & {quote:NonNullable<Booking["quote"]>};
 type Claimed={booking:Hold;manageToken:string};
 type Slot={slot_start:string;occupancy:string};
+type Config={policy:{slotMinutes:number;minSlots:number;maxSlots:number;capacity:number;bufferMinutes:number}|null;requestedSlots?:number;requiresPlayers?:boolean;
+ addons:{id:string;name:string;unitMinor:number;basis:"booking"|"player";maxQuantity:number}[]};
+function availabilityQuery(resource:string,date:string,duration:number|null,party:string,extras:{id:string;quantity:number}[]){
+ const params=new URLSearchParams({resource,date,configured:"1"});
+ if(duration!==null)params.set("duration",String(duration));
+ if(party)params.set("players",party);
+ if(extras.length)params.set("addons",JSON.stringify(extras));
+ return params;
+}
 const calendarDate=(d:string)=>{const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(d));return ["year","month","day"].map(kind=>parts.find(p=>p.type===kind)!.value).join("-");};
 const time=(d:string)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"}).format(new Date(d));
-const money=(n:number)=>new Intl.NumberFormat("en-LK",{style:"currency",currency:"LKR"}).format(n/100);
 class ClaimError extends Error {constructor(message:string,readonly status:number){super(message);}}
 async function claim(intent:Intent,code?:string):Promise<Claimed>{
-  const {key,resource,start,slots,phone,proof}=intent;
-  const body={resource,start,slots,phone,proof};
+  const {key,resource,start,slots,phone,proof,players,addons}=intent;
+  const body={resource,start,slots,phone,proof,players,addons};
   const response=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":key},
     body:JSON.stringify({...body,action:"hold",code})});
   const data=await response.json();
@@ -24,6 +32,8 @@ export function GuestHold({resource}:{resource:string}) {
   const resultTitle=useRef<HTMLHeadingElement>(null),intentRef=useRef<Intent|null>(null);
   const storage="bookey-hold-"+resource;
   const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
+  const [duration,setDuration]=useState<number|null>(null),[party,setParty]=useState(""),[extras,setExtras]=useState<{id:string;quantity:number}[]>([]);
+  const [config,setConfig]=useState<Config|null>(null);
   const [searchedDate,setSearchedDate]=useState(""),[closures,setClosures]=useState<PublicClosure[]>([]);
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
@@ -45,6 +55,7 @@ export function GuestHold({resource}:{resource:string}) {
       if(!active)return;
       if(saved?.result)show(saved.result);
       else if(saved){setPending(saved.intent);setPhone(saved.intent.phone);setProof(saved.intent.proof);
+        setDuration(saved.intent.slots);setParty(saved.intent.players===undefined?"":String(saved.intent.players));setExtras(saved.intent.addons??[]);
         const day=calendarDate(saved.intent.start);setDate(day);setSearchedDate(day);
         msg("Enter your code to continue the pending verification. Reloading does not use an attempt.");}
       setRecovering(false);
@@ -58,18 +69,18 @@ export function GuestHold({resource}:{resource:string}) {
     const timer=setInterval(tick,500);return ()=>clearInterval(timer);
   },[hold]);
   useEffect(()=>{
-    if(!searchedDate||hold)return;
+    if(!searchedDate||hold||pending)return;
     let active=true,timer:ReturnType<typeof setTimeout>;
     async function refresh(){
-      try{const r=await fetch("/api/availability?"+new URLSearchParams({resource,date:searchedDate}),{cache:"no-store"});
+      try{const r=await fetch("/api/availability?"+availabilityQuery(resource,searchedDate,duration,party,extras),{cache:"no-store"});
         if(!r.ok)throw Error();
         const data=await r.json(),free:Slot[]=data.slots.filter((s:Slot)=>s.occupancy==="free");
-        if(active){setSlots(free);setClosures(data.closures??[]);setStart(previous=>free.some(s=>s.slot_start===previous)?previous:"");}
+        if(active){setSlots(free);setConfig(data.policy?data:null);setClosures(data.closures??[]);setStart(previous=>free.some(s=>s.slot_start===previous)?previous:"");}
       }catch{if(active)msg("Availability could not refresh. Check again before booking.");}
       if(active)timer=setTimeout(refresh,8000);
     }
-    timer=setTimeout(refresh,8000);return ()=>{active=false;clearTimeout(timer);};
-  },[searchedDate,resource,hold]);
+    void refresh();return ()=>{active=false;clearTimeout(timer);};
+  },[searchedDate,resource,hold,pending,duration,party,extras]);
   const heldId=hold?.id,heldState=hold?.state;
   useEffect(()=>{
     if(!heldId||heldState!=="held"||!token)return;
@@ -108,15 +119,15 @@ export function GuestHold({resource}:{resource:string}) {
     return <section className="hold-receipt"><h2 tabIndex={-1} ref={resultTitle}>Your ten-minute hold</h2><p>{new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.start))} · {time(hold.start)}–{time(hold.end)} (Colombo)</p>
       <p>Hold expires {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
       <p role="timer">{Math.floor(left/60)}m {left%60}s remaining</p><p className="sr-only" role="status">{Math.ceil(left/60)} minutes remaining</p>
-      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p><button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
+      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p><button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
   }
-  const selected=!!start&&slots.some(s=>s.slot_start===start);
+  const selected=!!start&&slots.some(s=>s.slot_start===start)&&(!config?.requiresPlayers||!!party);
   const frozen=busy||recovering||!!pending;
   async function verify(){
     const previous=intentRef.current;
     if(!previous&&(!selected||!proof||recovering)){msg("Choose an available time before verifying.");return;}
     const hadUnknown=!!previous&&previous.rejected!==true;
-    const intent:Intent=previous??{key:crypto.randomUUID(),resource,start,phone,proof,slots:1};
+    const intent:Intent=previous??{key:crypto.randomUUID(),resource,start,phone,proof,slots:duration??1,players:party?Number(party):undefined,addons:extras};
     const submitted={...intent,rejected:false,rejection:undefined,attempt:crypto.randomUUID()};
     intentRef.current=submitted;setPending(submitted);
     sessionStorage.setItem(storage,JSON.stringify(submitted));
@@ -128,7 +139,7 @@ export function GuestHold({resource}:{resource:string}) {
       const terminal=error instanceof ClaimError&&(
         (error.status===403&&error.message==="invalid_or_expired_code")||
         (error.status===409&&["slot_conflict","venue_closed"].includes(error.message))||
-        (error.status===422&&["not_bookable","outside_hours","minimum_duration","missing_price","pay_at_venue_disabled"].includes(error.message)));
+        (error.status===422&&["not_bookable","outside_hours","minimum_duration","missing_price","pay_at_venue_disabled","capacity_exceeded","party_required","addon_unavailable","quote_overflow"].includes(error.message)));
       if(current()&&!hadUnknown&&terminal&&error instanceof ClaimError){
         const rejected={...submitted,rejected:true,rejection:error.message};intentRef.current=rejected;setPending(rejected);
         sessionStorage.setItem(storage,JSON.stringify(rejected));
@@ -139,9 +150,9 @@ export function GuestHold({resource}:{resource:string}) {
   return <section className="guest-hold"><p>Choose a date in Sri Lanka time.</p>
     {recovering&&<p role="status">Checking for a pending reservation…</p>}
     <form onSubmit={e=>{e.preventDefault();if(intentRef.current||recovering)return;void run(async()=>{
-      const r=await fetch("/api/availability?"+new URLSearchParams({resource,date}));if(!r.ok)throw Error();
+      const r=await fetch("/api/availability?"+availabilityQuery(resource,date,duration,party,extras));if(!r.ok)throw Error();
       const data=await r.json(),free=data.slots.filter((s:Slot)=>s.occupancy==="free");
-      setSlots(free);setClosures(data.closures??[]);setSearchedDate(date);setStart("");
+      setSlots(free);setConfig(data.policy?data:null);setDuration(current=>current??data.requestedSlots??1);setClosures(data.closures??[]);setSearchedDate(date);setStart("");
       if(!free.length)msg("No available times for this date.");
     });}}>
       <label>Date<input type="date" required value={date} disabled={frozen} onChange={e=>{
@@ -150,6 +161,18 @@ export function GuestHold({resource}:{resource:string}) {
       <button disabled={frozen}>Find available times</button>
     </form>
     <ClosureNotice closures={closures}/>
+    {config?.policy&&!pending&&<fieldset disabled={frozen} className="booking-options"><legend>Reservation details</legend>
+      <label>Duration<select aria-label="Duration" value={duration??config.requestedSlots??config.policy.minSlots} onChange={e=>{setDuration(Number(e.target.value));setStart("");setSlots([]);setCode("");}}>
+        {Array.from({length:config.policy.maxSlots-config.policy.minSlots+1},(_,i)=>i+config.policy!.minSlots).map(n=><option key={n} value={n}>{n*config.policy!.slotMinutes} minutes ({n} {n===1?"slot":"slots"})</option>)}
+      </select></label>
+      <label>Players{config.requiresPlayers?" (required for per-player hourly pricing)":" (optional for unit pricing)"}
+        <input aria-label="Players" type="number" min="1" max={config.policy.capacity} required={config.requiresPlayers} value={party}
+         onChange={e=>{setParty(e.target.value);setStart("");setSlots([]);setCode("");}}/></label>
+      <p>Exclusive reservation · maximum {config.policy.capacity} players. Availability checks the complete duration and {config.policy.bufferMinutes}-minute buffer.</p>
+      {config.addons.length>0&&<><h3>Optional add-ons</h3>{config.addons.map(item=><label key={item.id}>{item.name} · {money(item.unitMinor)} {item.basis==="player"?"per player":"per booking"}
+       <input aria-label={item.name+" quantity"} type="number" min="0" max={item.maxQuantity} value={extras.find(x=>x.id===item.id)?.quantity??0}
+        onChange={e=>{const quantity=Number(e.target.value);setExtras(values=>[...values.filter(x=>x.id!==item.id),...(quantity>0?[{id:item.id,quantity}]:[])]);setStart("");setSlots([]);setCode("");}}/></label>)}</>}
+    </fieldset>}
     {slots.length>0&&!pending&&<label>Start time (Colombo)
       <select aria-label="Start time (Colombo)" value={start} disabled={frozen} onChange={e=>{setStart(e.target.value);setCode("");}}>
         <option value="">Choose an available time</option>
@@ -166,7 +189,7 @@ export function GuestHold({resource}:{resource:string}) {
       <label>Phone (+94)<input type="tel" required pattern="[+]94[0-9]{9}" value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setProof("");}}/></label>
       <button disabled={busy}>{proof?"Resend code":"Send verification code"}</button>
     </form>}
-    {pending&&<p>Pending reservation: {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo).
+    {pending&&<p>Pending reservation: {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo), {pending.slots} saved {pending.slots===1?"slot":"slots"}{pending.players?", "+pending.players+" players":""}.
       {pending.rejected?" That reservation attempt was rejected. Retry or choose a new time below.":" Its result is not yet known. Retry this original request; availability changes do not replace it."}</p>}
     {!recovering&&(pending||(proof&&selected))&&<form onSubmit={e=>{e.preventDefault();void run(verify);}}>
       <label>Email code<input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value)}/></label>

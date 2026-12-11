@@ -1,6 +1,13 @@
 import { Pool } from "pg";
 
 const statements = {
+  configuredAvailability:"select bookey_private.configured_availability($1,$2,$3,$4,$5::jsonb) as result",
+  configuredHold:"select bookey_private.customer_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) as result",
+  configuredGuestHold:"select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb) as result",
+  configuredManage:"select bookey_private.manage_booking($1,$2,$3,$4,$5,$6,$7,$8) as result",
+  moveQuote:"select bookey_private.move_quote($1,$2,$3,$4) as result",
+  moveOptions:"select bookey_private.move_options($1,$2,$3) as result",
+
   closures: "select public.bookey_closures($1,$2) as result",
   ticket: "select bookey_private.read_ticket($1,$2) as result",
   issueCode: "select bookey_private.issue_code($1,$2,$3,$4,$5) as result",

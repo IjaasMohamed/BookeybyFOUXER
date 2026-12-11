@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
-import {calendar,calendarMonth,bookingDetail,desk,recordPayment} from "@/lib/portal/calendar";
+import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} from "@/lib/portal/calendar";
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
@@ -48,6 +48,7 @@ export async function POST(request:Request) {
       if(input.action==="calendarMonth")return reply(await calendarMonth(actor,input));
       if(input.action==="bookingDetail")return reply(await bookingDetail(actor,input));
       if(input.action==="calendar")return reply(await calendar(actor,input));
+      if(input.action==="deskMoveQuote")return reply(await deskMoveQuote(actor,input));
       if(input.action==="desk")return reply(await desk(actor,input));
       if (input.action==="setup") return reply(await setup(actor,input));
       if (input.action==="workspace") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.workspace() as data")).rows[0].data));

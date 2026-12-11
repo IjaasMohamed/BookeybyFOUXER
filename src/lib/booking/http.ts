@@ -5,13 +5,16 @@ import { bookingQuery } from "./gateway";
 import { BookingError, clientIp, customerId, identity, manageToken, tokenHash, verifyChallenge } from "./security";
 
 const slot = { resource: z.uuid(), start: z.iso.datetime({ offset: true }), slots: z.int().min(1).max(48) };
+const addons=z.array(z.strictObject({id:z.uuid(),quantity:z.int().min(1).max(99)})).max(16);
 const phone = z.string().regex(/^\+94[0-9]{9}$/);
 const command = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("hold"), ...slot, phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
+  z.strictObject({ action: z.literal("hold"), ...slot, players:z.int().min(1).max(10000).optional(),addons:addons.optional(), phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
   z.strictObject({ action: z.literal("ticket"), id: z.uuid() }),
   z.strictObject({ action: z.literal("confirm"), id: z.uuid() }),
   z.strictObject({ action: z.literal("cancel"), id: z.uuid() }),
-  z.strictObject({ action: z.literal("move"), id: z.uuid(), ...slot }),
+  z.strictObject({ action: z.literal("move"), id: z.uuid(), resource:z.uuid(),start:slot.start,slots:slot.slots.optional(),quoteRevision:z.string().regex(/^[0-9a-f]{32}$/).optional() }),
+  z.strictObject({ action:z.literal("moveQuote"),id:z.uuid(),resource:z.uuid(),start:slot.start }),
+  z.strictObject({ action:z.literal("moveOptions"),id:z.uuid(),date:z.iso.date() }),
 ]);
 type Receipt = { state: string };
 
@@ -28,7 +31,7 @@ function failure(error: unknown) {
   if (code === "BK429") return json(429, { error: "hold_limit" }, 600);
   const known = ["invalid_interval", "invalid_state", "invalid_identity", "invalid_action", "key_reused", "invalid_transition",
     "unavailable", "unknown_booking", "inactive", "policy_window", "not_bookable", "outside_hours", "missing_price",
-    "payment_required", "pay_at_venue_disabled", "different_venue", "venue_closed", "minimum_duration"];
+    "payment_required", "pay_at_venue_disabled", "different_venue", "venue_closed", "minimum_duration", "capacity_exceeded", "party_required", "invalid_addons", "addon_unavailable", "quote_overflow", "quote_changed"];
   if (code && /^BK(400|403|404|409|422)$/.test(code) && error instanceof Error && known.includes(error.message))
     return json(Number(code.slice(2)), { error: error.message });
   return json(503, { error: "temporarily_unavailable" }, 1);
@@ -61,13 +64,13 @@ export async function book(request: Request) {
       let token = manageToken(key.data, input.phone);
       let row:Receipt|null;
       if(customer) {
-        row=await bookingQuery<Receipt>("hold",[key.data,tokenHash(token),number,ip,customer,input.resource,input.start,input.slots]);
+        row=await bookingQuery<Receipt>("configuredHold",[key.data,tokenHash(token),number,ip,customer,input.resource,input.start,input.slots,input.players??null,JSON.stringify(input.addons??[])]);
       } else {
         const sid=session(request);
         if(!input.proof || !sid) throw new BookingError(403,"verification_required");
         token=manageToken(key.data,identity("guest-manage",sid+input.proof));
-        row=await bookingQuery<Receipt|null>("guestHold",[key.data,tokenHash(token),number,ip,input.resource,input.start,input.slots,
-          input.proof,identity("session",sid),input.code?identity(input.proof,input.code):null]);
+        row=await bookingQuery<Receipt|null>("configuredGuestHold",[key.data,tokenHash(token),number,ip,input.resource,input.start,input.slots,
+          input.proof,identity("session",sid),input.code?identity(input.proof,input.code):null,input.players??null,JSON.stringify(input.addons??[])]);
         if(!row) throw new BookingError(403,"invalid_or_expired_code");
       }
       return row.state === "expired" ? json(410, { error: "expired", booking: row }) : json(201, { booking: row, manageToken: token });
@@ -78,8 +81,10 @@ export async function book(request: Request) {
       const row=await bookingQuery<Receipt>("ticket",[input.id,tokenHash(token)]);
       return row.state === "expired" ? json(410,{error:"expired",booking:row}) : json(200,{booking:row});
     }
-    const target = input.action === "move" ? [input.resource, input.start, input.slots] : [null, null, null];
-    const row = await bookingQuery<Receipt>("manage", [input.id, tokenHash(token), key.data, input.action, ...target]);
+    if(input.action==="moveQuote")return json(200,{booking:await bookingQuery("moveQuote",[input.id,tokenHash(token),input.resource,input.start])});
+    if(input.action==="moveOptions")return json(200,{booking:await bookingQuery("moveOptions",[input.id,tokenHash(token),input.date])});
+    const target = input.action === "move" ? [input.resource, input.start, input.slots??null] : [null, null, null];
+    const row = await bookingQuery<Receipt>("configuredManage", [input.id, tokenHash(token), key.data, input.action, ...target,input.action==="move"?input.quoteRevision??null:null]);
     return row.state === "expired" ? json(410, { error: "expired", booking: row }) : json(200, { booking: row });
   } catch (error) { return failure(error); }
 }
@@ -88,9 +93,19 @@ export async function availability(request: Request) {
   try {
     await rate("ip", clientIp(request.headers));
     const params = new URL(request.url).searchParams;
-    if (params.size !== 2) throw new BookingError(400, "invalid_query");
-    const values = z.strictObject({ resource: z.uuid(), date: z.iso.date() }).safeParse(Object.fromEntries(params));
+    if(params.size!==new Set(params.keys()).size)throw new BookingError(400,"invalid_query");
+    const values=z.strictObject({resource:z.uuid(),date:z.iso.date(),configured:z.literal("1").optional(),
+      duration:z.coerce.number().int().min(1).max(48).optional(),players:z.coerce.number().int().min(1).max(10000).optional(),
+      addons:z.string().max(2000).optional()}).safeParse(Object.fromEntries(params));
     if (!values.success) throw new BookingError(400, "invalid_query");
+    if(values.data.configured){
+      let selected:unknown=[];try{selected=values.data.addons?JSON.parse(values.data.addons):[];}catch{throw new BookingError(400,"invalid_query");}
+      const parsedAddons=addons.safeParse(selected);if(!parsedAddons.success)throw new BookingError(400,"invalid_query");
+      const options=await bookingQuery<Record<string,unknown>>("configuredAvailability",[values.data.resource,values.data.date,values.data.duration??null,values.data.players??null,JSON.stringify(parsedAddons.data)]);
+      const closures=await bookingQuery<unknown[]>("closures",[[values.data.resource],values.data.date]);
+      return json(200,{...options,closures});
+    }
+    if(values.data.duration!==undefined||values.data.players!==undefined||values.data.addons!==undefined)throw new BookingError(400,"invalid_query");
     const slots = await bookingQuery<unknown[]>("availability", [values.data.resource, values.data.date]);
     const closures=await bookingQuery<unknown[]>("closures",[[values.data.resource],values.data.date]);
     return json(200, { slots,closures });

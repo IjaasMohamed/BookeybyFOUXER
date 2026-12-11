@@ -38,7 +38,6 @@ export const matrix = {
     update: "role='staff'", target: `business_id=${bid} and user_id=${staff}`,
   },
   staff_venues: {
-    deleteFixture: `insert into public.venues(business_id,slug,name,city,kind) values (${bid},'empty-delete-fixture','Empty synthetic venue','Kandy','futsal') returning id`,
     readKey: 'venue_id', read: { guest:null, customer:[], staff:[3,6], owner:[3,6], foreignOwner:[9], foreignStaff:[9], admin:[3,6,9] },
     write: ['admin'], insert: `insert into public.staff_venues (business_id,venue_id,user_id,can_schedule) values (${bid},'${id(2,1)}',${staff},true)`,
     update: 'can_schedule=false', target: `venue_id=${vid} and user_id=${staff}`,
@@ -49,6 +48,7 @@ export const matrix = {
     update: 'granted_at=now()', target: `user_id='${actors.admin}'`,
   },
   venues: {
+    deleteFixture: `insert into public.venues(business_id,slug,name,city,kind) values (${bid},'empty-delete-fixture','Empty synthetic venue','Kandy','futsal') returning id`,
     read: venueReads, write: managers,
     insert: `insert into public.venues (business_id,slug,name,city,kind) values (${bid},'new-venue','Test court','Kandy','futsal')`,
     update: 'is_published=true', target: key(2, 6),

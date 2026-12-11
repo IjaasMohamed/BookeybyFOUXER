@@ -1,4 +1,4 @@
-import type {Payment} from "@/lib/booking/client";
+import type {Payment,AddonLine} from "@/lib/booking/client";
 export type Interval={start:string;end:string};
 export type CalendarRow=Interval&{id:string;resource:string;name:string;busyEnd:string;state:string;desk:string|null;
  note:string|null;reason:string|null;display:string;createdAt:string|null;completedAt:string|null;
@@ -8,7 +8,7 @@ export type Metrics={day?:string;bookingCount:number;holdCount?:number;historyCo
 export type Schedule={rows:CalendarRow[];resources:{id:string;name:string;available:Interval[];closed:Interval[]}[];
  metrics:Metrics;cursor:string;count:number;serverTime:string};
 export type Month={month:string;days:Metrics[];totals:Metrics};
-export type Detail=CalendarRow&{createdBy?:string|null;players?:number|null;requests?:string|null;customer:{kind:string;name:string|null;contact:string|null;league:string|null}|null;channel:string;addons:null;
+export type Detail=CalendarRow&{createdBy?:string|null;players?:number|null;requests?:string|null;customer:{kind:string;name:string|null;contact:string|null;league:string|null}|null;channel:string;addons:AddonLine[]|null;durationMinutes:number;slotMinutes:number|null;baseMinor:string;venueMinor:string;feeMinor:string;
  completedBy:string|null;delivery:{message:string;receipt:string};actions:Record<string,boolean>;
  payments:{id:string;kind:string;amountMinor:string;method:string;reference:string;recordedAt:string}[]|null;
  history:{event:string;at:string;actor:string|null;changes:{inventory:string;attendance:string|null;start:string;end:string;resource:string}}[]};

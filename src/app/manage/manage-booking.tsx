@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {BookingTicket} from "@/components/booking-ticket";
-import {bookingAction,remember,type Booking,type Credential} from "@/lib/booking/client";
+import {bookingAction,remember,money,type BookingQuote,type Booking,type Credential} from "@/lib/booking/client";
 type Slot={slot_start:string;occupancy:string};
 async function restoreTicket(){
  const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search),id=hash.get("id")??query.get("id");
@@ -17,6 +17,7 @@ async function restoreTicket(){
 export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
  const [credential,setCredential]=useState<Credential|null>(null),[booking,setBooking]=useState<Booking|null>(null);
  const [message,setMessage]=useState("Loading your booking…"),[busy,setBusy]=useState(false);
+ const [quote,setQuote]=useState<BookingQuote|null>(null);
  const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
  useEffect(()=>{
   let active=true;
@@ -26,7 +27,7 @@ export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
  async function run(work:()=>Promise<void>){
   setBusy(true);setMessage("");
   try{await work();}catch(e){
-   const errors:Record<string,string>={slot_conflict:"That time is unavailable. Your original booking is unchanged.",policy_window:"The booking is inside its change deadline. Contact the venue.",unknown_booking:"This private link is invalid.",invalid_transition:"This booking cannot be changed in its current state.",pay_at_venue_disabled:"This venue is not accepting new pay-at-venue confirmations. Contact the venue for help."};
+   const errors:Record<string,string>={slot_conflict:"That time is unavailable. Your original booking is unchanged.",policy_window:"The booking is inside its change deadline. Contact the venue.",unknown_booking:"This private link is invalid.",invalid_transition:"This booking cannot be changed in its current state.",quote_changed:"The price changed. Find new times and review the updated quote.",party_required:"This historical booking has no saved player count. Contact the venue before changing to per-player pricing.",pay_at_venue_disabled:"This venue is not accepting new pay-at-venue confirmations. Contact the venue for help."};
    setMessage(errors[e instanceof Error?e.message:""]??"The request was not completed. Retry the same action.");
   }finally{setBusy(false);}
  }
@@ -46,13 +47,19 @@ export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
    <p>Any collected amount stays on the record. Amounts due back after cancellation or a lower-price move require an offline refund review; Bookey does not send refunds.</p>
    {canChange&&<><button className="button button-quiet" disabled={busy} onClick={()=>void run(()=>change("cancel"))}>Cancel booking</button>
     <h2>Reschedule</h2><form onSubmit={e=>{e.preventDefault();void run(async()=>{
-     const response=await fetch("/api/availability?"+new URLSearchParams({resource:booking.resource,date}));
-     if(!response.ok)throw Error("availability");
-     const free:Slot[]=(await response.json()).slots.filter((s:Slot)=>s.occupancy==="free");setSlots(free);setStart(free[0]?.slot_start??"");if(!free.length)setMessage("No available times for this date.");
-    });}}><label>New date<input type="date" required value={date} onChange={e=>{setDate(e.target.value);setSlots([]);}}/></label><button className="button button-primary" disabled={busy}>Find new times</button></form>
-    {slots.length>0&&<form onSubmit={e=>{e.preventDefault();void run(()=>change("move",{resource:booking.resource,start,slots:booking.slotCount}));}}>
-     <label>New start time<select value={start} onChange={e=>setStart(e.target.value)}>{slots.map(s=><option key={s.slot_start} value={s.slot_start}>{new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Colombo"}).format(new Date(s.slot_start))}</option>)}</select></label>
-     <p>The new slot uses the venue’s current price. Your existing recorded payment will be carried over.</p><button className="button button-primary" disabled={busy}>Move to selected time</button>
+     const free=await bookingAction<Slot[]>(credential,"moveOptions",crypto.randomUUID(),{date});setQuote(null);setSlots(free);setStart(free[0]?.slot_start??"");if(!free.length)setMessage("No available times for this date.");
+    });}}><label>New date<input type="date" required value={date} onChange={e=>{setDate(e.target.value);setSlots([]);setQuote(null);setStart("");}}/></label><button className="button button-primary" disabled={busy}>Find new times</button></form>
+    {slots.length>0&&<form onSubmit={e=>{e.preventDefault();void run(async()=>{
+      if(!quote)setQuote(await bookingAction<BookingQuote>(credential,"moveQuote",crypto.randomUUID(),{resource:booking.resource,start}));
+      else {await change("move",{resource:booking.resource,start,quoteRevision:quote.revision});setSlots([]);setQuote(null);}
+     });}}>
+     <label>New start time<select value={start} onChange={e=>{setStart(e.target.value);setQuote(null);}}>{slots.map(s=><option key={s.slot_start} value={s.slot_start}>{new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Colombo"}).format(new Date(s.slot_start))}</option>)}</select></label>
+     <p>Your saved {booking.durationMinutes}-minute duration, party and add-ons remain unchanged. The destination base uses current pricing; recorded payments carry over.</p>
+     {quote&&<section aria-label="Reschedule quote"><h3>Reschedule quote</h3><dl>
+      <div><dt>New base price</dt><dd>{money(Number(quote.baseMinor))}</dd></div><div><dt>Saved add-ons</dt><dd>{money(Number(quote.addonsMinor))}</dd></div>
+      <div><dt>Saved service fee</dt><dd>{money(Number(quote.feeMinor))}</dd></div><div><dt>New total</dt><dd>{money(Number(quote.totalMinor))}</dd></div>
+      <div><dt>Offline refund review</dt><dd>{money(Number(quote.refundDueMinor??0))}</dd></div></dl></section>}
+     <button className="button button-primary" disabled={busy}>{quote?"Move to selected time":"Review reschedule quote"}</button>
     </form>}</>}
   </section>}
  </>}</>;
