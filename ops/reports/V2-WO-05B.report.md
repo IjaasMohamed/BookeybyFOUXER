@@ -11,7 +11,9 @@ DONE
 - Configuration retains the global exclusive configuration gate before venue/resource gates. No hosted settings or data were changed.
 
 TESTS
-- New lint/typecheck/unit/PostgreSQL/HTTP/browser/build/Lighthouse: **NOT RUN at this checkpoint**. CI will run the actual published revision.
+- Foundation run116 / [48814327595](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48814327595) at `16d14564f70a66cdf4be63ca2f9dbc6c0b1bb42b`: lint/typecheck, unit75, production build, HTTP30, owner4/calendar2/ticket4/portal1/guest2/public38 and Lighthouse passed. PostgreSQL reported 923 pass / 8 fail / 0 skip; aggregate Bookey CI failed.
+- Corrective checkpoint checks: **NOT RUN at this edit**. The fixes extend the private-table role matrix, add a narrow portal media lookup wrapper, use empty owned DELETE authorization fixtures while retaining restrictive history/catalog FKs, and preserve previous-day overnight spill during hours edits.
+- Lighthouse116: home99/search100, LCP778.8322/776.52095ms, CLS0. Exact-source Vercel `dpl_3M93qJjiKPmr4WZRQwLypWhz8UvZ` was READY; this proves build output, not hosted data-backed behavior.
 - Added tests cover exact decimal conversion, the fixed pricing examples, tenant mutation denial, owner-only profile/catalog/deposit/gallery configuration, assigned schedule scope, overnight ranges, registration-document exclusion and saved-policy immutability.
 - Existing migration inventory and public-table RLS matrix are extended explicitly. Earlier migration SQL is unchanged.
 - Accepted base: PR27 at `dc820cfadeb9dbb3d2dc84fd5b35ded248863eef`, merged as `76d3c8e3d26c36cd31da140ffcc0b8a457a34b79`; run113 `48806494736` and merged-main run114 `48808499620` passed all seven jobs. These results do not validate this new patch.

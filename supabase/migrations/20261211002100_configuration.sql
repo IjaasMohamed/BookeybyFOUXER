@@ -128,6 +128,13 @@ begin
   local_start:=cursor_at at time zone 'Asia/Colombo';
   segment_end:=least(ends,cursor_at+make_interval(mins=>v.slot_minutes),
    (local_start::date+1)::timestamp at time zone 'Asia/Colombo');
+  -- Split at every applicable rule boundary; old saved durations need not match today's slot length.
+  select least(segment_end,min(boundary)) into segment_end
+   from public.price_rules p cross join lateral (values
+    (p.valid_from),(p.valid_until),
+    ((local_start::date+p.local_from) at time zone 'Asia/Colombo'),
+    ((local_start::date+p.local_until) at time zone 'Asia/Colombo')) cuts(boundary)
+   where p.resource_id=rid and p.is_published and boundary>cursor_at and boundary<segment_end;
   local_end:=segment_end at time zone 'Asia/Colombo';
   end_clock:=case when local_end::date=local_start::date+1 and local_end::time=time '00:00'
    then time '24:00' else local_end::time end;
@@ -251,7 +258,7 @@ begin
   day:=(d->>'day')::integer;next_day:=case when day=7 then 1 else day+1 end;
   if day is null or day not between 1 and 7 or d->'ranges' is null or jsonb_typeof(d->'ranges')<>'array' or jsonb_array_length(d->'ranges')>8 then
    raise exception using errcode='BK422',message='invalid_hours'; end if;
-  delete from public.opening_hours where resource_id=rid and (iso_weekday=day or source_day=day);
+  delete from public.opening_hours where resource_id=rid and (source_day=day or (source_day is null and iso_weekday=day));
   for range_item in select value from jsonb_array_elements(d->'ranges') loop
    opens:=(range_item->>'opens')::time;closes:=(range_item->>'closes')::time;
    if opens is null or closes is null or opens=time '24:00' or opens=closes then
@@ -349,6 +356,40 @@ revoke all on function bookey_private.snapshot_inventory_policy(),
 grant execute on function bookey_private.quote_duration(uuid,timestamptz,integer,integer,jsonb,jsonb,integer,integer),
  bookey_private.quote_configured(uuid,timestamptz,integer,integer,jsonb) to bookey_writer;
 grant execute on function bookey_ops.configure(text,uuid,uuid,jsonb),bookey_ops.configuration(uuid),
- bookey_ops.register_gallery(uuid,uuid,text),bookey_private.gallery_file(uuid,boolean) to bookey_portal;
+ bookey_ops.register_gallery(uuid,uuid,text) to bookey_portal;
 grant execute on function bookey_private.gallery_file(uuid,boolean) to bookey_gateway;
 grant execute on function public.bookey_venue_profile(uuid) to anon,authenticated,bookey_gateway;
+
+create function bookey_ops.gallery_file(asset uuid,private_view boolean) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select bookey_private.gallery_file(asset,private_view)
+$$;
+revoke all on function bookey_ops.gallery_file(uuid,boolean) from public,anon,authenticated,bookey_gateway;
+grant execute on function bookey_ops.gallery_file(uuid,boolean) to bookey_portal;
+
+-- Existing callers share the same authored-day semantics as the multi-range editor.
+create or replace function bookey_ops.setup(action text,bid uuid,vid uuid,rid uuid,d jsonb) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare saved uuid;
+begin
+ if action in ('venue','resource','hours','price') then
+  perform pg_advisory_xact_lock(hashtextextended('bookey:configuration',0));
+ end if;
+ if vid is not null then perform bookey_private.lock_venue(vid); end if;
+ if action='hours' then
+  if not exists(select from public.venues where id=vid and business_id=bid) then
+   raise exception using errcode='BK403',message='Access denied'; end if;
+  return bookey_ops.configure('hours',vid,rid,jsonb_build_object('day',d->'day','ranges',
+   case when (d->>'closed')::boolean then '[]'::jsonb else
+    jsonb_build_array(jsonb_build_object('opens',d->'opens','closes',d->'closes')) end));
+ end if;
+ saved:=bookey_ops.setup_inventory(action,bid,vid,rid,d);
+ if action='resource' and d ? 'sportId' then
+  update public.resources set sport_id=nullif(d->>'sportId','') where id=saved and venue_id=vid and business_id=bid;
+ end if;
+ return saved;
+end $$;
+
+-- Venue-scoped catalog reads, gallery ordering and referenced-venue checks use these prefixes.
+create index venue_addons_by_venue on public.venue_addons(venue_id,id);
+create index gallery_assets_by_venue on bookey_private.gallery_assets(venue_id,position,id);

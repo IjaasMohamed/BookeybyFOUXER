@@ -27,6 +27,7 @@ export const matrix = {
     update: "name='Changed'", target: key(14,6),
   },
   businesses: {
+    deleteFixture: "insert into public.businesses(name) values ('Empty synthetic tenant') returning id",
     read: { guest:[1,2], customer:[1,2], staff:[1,2], owner:[1,2], foreignOwner:[1,2], foreignStaff:[1,2], admin:[1,2,3,4] },
     write: ['admin'], insert: "insert into public.businesses (name) values ('Test business')",
     update: "approval='suspended'", target: key(1, 1),
@@ -37,6 +38,7 @@ export const matrix = {
     update: "role='staff'", target: `business_id=${bid} and user_id=${staff}`,
   },
   staff_venues: {
+    deleteFixture: `insert into public.venues(business_id,slug,name,city,kind) values (${bid},'empty-delete-fixture','Empty synthetic venue','Kandy','futsal') returning id`,
     readKey: 'venue_id', read: { guest:null, customer:[], staff:[3,6], owner:[3,6], foreignOwner:[9], foreignStaff:[9], admin:[3,6,9] },
     write: ['admin'], insert: `insert into public.staff_venues (business_id,venue_id,user_id,can_schedule) values (${bid},'${id(2,1)}',${staff},true)`,
     update: 'can_schedule=false', target: `venue_id=${vid} and user_id=${staff}`,

@@ -55,7 +55,7 @@ test('WO05B exact configuration and private media authority',async t=>withTestDa
  await t.test('opaque gallery assets cannot address registration paths or cross a tenant boundary',async()=>{
   asset=randomUUID();
   await portalAs(f,actors.owner,db=>result(db,'select bookey_ops.register_gallery($1,$2,$3) value',[venue,asset,'image/jpeg']));
-  const file=(actor,privateView)=>portalAs(f,actor,db=>result(db,'select bookey_private.gallery_file($1,$2) value',[asset,privateView]));
+  const file=(actor,privateView)=>portalAs(f,actor,db=>result(db,'select bookey_ops.gallery_file($1,$2) value',[asset,privateView]));
   assert.equal(await file(actors.owner,false),null);
   assert.deepEqual(await file(actors.owner,true),{mime:'image/jpeg',path:venue+'/'+asset+'.jpeg'});
   assert.equal(await file(actors.foreignOwner,true),null);
@@ -76,6 +76,12 @@ test('WO05B exact configuration and private media authority',async t=>withTestDa
   const hours=async()=>(await f.admin.query('select iso_weekday,opens_at,closes_at,source_day from public.opening_hours where resource_id=$1 order by iso_weekday,opens_at',[resource])).rows;
   const saved=await hours();assert.equal(saved.filter(x=>x.iso_weekday===1).length,3);
   assert.ok(saved.some(x=>x.iso_weekday===2&&x.opens_at==='00:00:00'&&x.closes_at==='01:00:00'));
+  await configure(f,'hours',{day:2,ranges:[{opens:'09:00',closes:'17:00'}]});
+  const withTuesday=await hours();
+  assert.ok(withTuesday.some(x=>x.iso_weekday===2&&x.source_day===1&&x.closes_at==='01:00:00'));
+  await assert.rejects(configure(f,'hours',{day:2,ranges:[{opens:'00:30',closes:'09:00'}]}),{code:'BK422'});
+  assert.deepEqual(await hours(),withTuesday);
+  await configure(f,'hours',{day:2,ranges:[]});
   await assert.rejects(configure(f,'hours',{day:1,ranges:[{opens:'08:00',closes:'12:00'},{opens:'11:00',closes:'13:00'}]}),{code:'BK422'});
   assert.deepEqual(await hours(),saved);
   await configure(f,'hours',{day:1,ranges:[{opens:'08:00',closes:'00:00'}]});
