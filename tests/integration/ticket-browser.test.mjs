@@ -13,7 +13,7 @@ import {id} from '../db/policy-matrix.mjs';
 import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 
-for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['desktop',1440,1000,false],['desktop',1440,1000,true]])test(verifyDesk?'guest ticket QR checks in the same booking at the venue desk':layout+' synthetic non-demo ticket, private management and owner collection',async t=>withTestDatabase(async f=>{
+for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['desktop',1440,1000,false],['mobile',360,800,true],['desktop',1440,1000,true]])test(verifyDesk?layout+' guest ticket QR checks in the same booking at the venue desk':layout+' synthetic non-demo ticket, private management and owner collection',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin,{through:'20261208001400'});await migrateAndSeed(f.admin,{seedDemo:false});await installClock(f.admin);
  await f.admin.query('update public.businesses set is_demo=false where id=$1',[id(1,1)]);
  await f.admin.query('insert into bookey_private.pay_at_venue_settings values($1,true,$2)',[id(1,1),'WO03 synthetic browser opt-in']);
@@ -37,20 +37,33 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
    await page.goto(url+'/search?destination=Colombo&sport=futsal');
    await page.getByRole('link',{name:'Choose a slot'}).focus();await page.keyboard.press('Enter');
    await page.getByLabel('Date',{exact:true}).fill('2030-01-07');await page.getByRole('button',{name:'Find available times'}).click();
+   const chosenTime=page.getByLabel('Start time (Colombo)');
+   await expect(chosenTime).toHaveValue('');
+   await expect(page.getByRole('button',{name:'Send verification code'})).toHaveCount(0);
+   const [chosenStart]=await chosenTime.selectOption({label:verifyDesk?'08:30':'08:00'});
    await page.getByLabel('Email',{exact:true}).fill('browser-ticket@example.invalid');await page.getByLabel('Phone (+94)',{exact:true}).fill('+94700000005');
    const sent=page.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
    await page.getByRole('button',{name:'Send verification code'}).click();
    const proof=(await (await sent).json()).proof,code=await readFile(join(mailbox,proof),'utf8');
    await page.getByLabel('Email code').fill(code==='000000'?'111111':'000000');await page.getByRole('button',{name:'Verify and hold slot'}).click();
    await expect(page.getByRole('status')).toContainText('Code invalid');
+   if(verifyDesk)await page.evaluate(()=>{
+    const key=Object.keys(sessionStorage).find(name=>name.startsWith('bookey-hold-'));
+    const saved=JSON.parse(sessionStorage.getItem(key));delete saved.rejected;delete saved.attempt;delete saved.rejection;
+    sessionStorage.setItem(key,JSON.stringify(saved));
+   });
    await page.reload();await expect(page.getByLabel('Email code')).toBeVisible();
+   await expect(page.getByRole('button',{name:'Choose a time and request a new code'})).toHaveCount(verifyDesk?0:1);
    assert.equal((await f.admin.query('select attempts from bookey_private.guest_challenges where id=$1',[proof])).rows[0].attempts,1);
    await page.getByLabel('Email code').fill(code);await page.getByRole('button',{name:'Verify and hold slot'}).click();
    await expect(page.getByRole('heading',{name:'Booking quote',exact:true})).toBeVisible();
    await expect(page.getByText('Synthetic amounts in LKR.',{exact:false})).toHaveCount(0);
    await page.getByRole('button',{name:'Confirm pay-at-venue booking'}).focus();await page.keyboard.press('Enter');
    await expect(page.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
-   const bid=(await f.admin.query('select id from bookey_private.reservations')).rows[0].id;
+   const booked=(await f.admin.query('select id,lower(span) as starts_at from bookey_private.reservations')).rows;
+   assert.equal(booked.length,1);const bid=booked[0].id;
+   assert.equal(new Date(booked[0].starts_at).toISOString(),new Date(chosenStart).toISOString());
+   await page.reload();await expect(page.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
    const qr=join(mailbox,'ticket-qr.png');await page.getByTestId('ticket-qr').screenshot({path:qr});
    const decoded=execFileSync('zbarimg',['--quiet','--raw',qr],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
    assert.equal(decoded,'bookey:booking:'+bid);t.diagnostic('Rendered '+layout+' QR decoded to its booking reference; no manage credential.');
@@ -67,7 +80,7 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
    if(verifyDesk){
     const reservation=await f.admin.query('select state from bookey_private.reservations where id=$1',[bid]);
     assert.deepEqual(reservation.rows,[{state:'confirmed'}]);
-    const clock=await f.admin.query('update bookey_test_meta.clock set at=$1',['2030-01-07T02:30:00Z']);
+    const clock=await f.admin.query('update bookey_test_meta.clock set at=$1',[chosenStart]);
     assert.equal(clock.rowCount,1);
     await owner.getByText('Scan or enter booking code',{exact:true}).click();
     await owner.getByLabel('Booking code or QR scanner input').fill(decoded);

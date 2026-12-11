@@ -124,6 +124,8 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await guest.goto(url+'/reserve?resource='+secondResource);await guest.getByLabel('Light theme').setChecked(theme==='light');
    await guest.getByLabel('Date',{exact:true}).fill('2030-01-07');await guest.getByRole('button',{name:'Find available times'}).click();
    await expect(guest.getByLabel('Start time (Colombo)')).toBeVisible();
+   await expect(guest.getByLabel('Start time (Colombo)')).toHaveValue('');
+   await expect(guest.getByRole('button',{name:'Send verification code'})).toHaveCount(0);
    await guest.getByLabel('Start time (Colombo)').selectOption({label:'12:30'});
    await guest.getByLabel('Email',{exact:true}).fill('owner-hold@example.invalid');await guest.getByLabel('Phone (+94)',{exact:true}).fill('+94700000008');
    const codeResponse=guest.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
