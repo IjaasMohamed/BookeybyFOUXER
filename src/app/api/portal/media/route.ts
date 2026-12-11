@@ -1,4 +1,4 @@
-import {randomUUID} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {cookies} from "next/headers";
 import {z} from "zod";
 import {authClient,identify,PortalError,transaction} from "@/lib/portal/server";
@@ -19,13 +19,26 @@ export async function POST(req:Request){
     if(!(file instanceof File)||file.size>mediaLimit)return respond({error:"Select a file up to 5 MiB"},422);
     const bytes=new Uint8Array(await file.arrayBuffer());const mime=mediaType(bytes,doc);
     if(!mime||file.type!==mime)return respond({error:"Unsupported file format"},422);
-    await transaction(actor,async db=>{
-      await db.query("select bookey_ops.media_scope($1,$2,true)",[venue,doc]);
-      const ext=mime.split("/")[1],path=venue+"/"+randomUUID()+"."+ext;
-      const {error}=await authClient(true).storage.from(bucket).upload(path,bytes,{contentType:mime,upsert:false});
-      if(error)throw new PortalError(503,"Storage unavailable");
-    });
-    return respond({saved:true},201);
+    await transaction(actor,db=>db.query("select bookey_ops.media_scope($1,$2,true)",[venue,doc]));
+    const asset=randomUUID(),path=venue+"/"+asset+"."+mime.split("/")[1];
+    const store=authClient(true).storage.from(bucket);
+    const uploaded=await store.upload(path,bytes,{contentType:mime,upsert:false});
+    if(uploaded.error||uploaded.data?.path!==path)throw new PortalError(503,"Storage unavailable");
+    try{
+      const verified=await store.download(path);
+      if(verified.error||!verified.data||verified.data.size!==bytes.byteLength)throw new PortalError(503,"Stored file could not be verified");
+      const actual=new Uint8Array(await verified.data.arrayBuffer());
+      if(createHash("sha256").update(actual).digest("hex")!==createHash("sha256").update(bytes).digest("hex"))throw new PortalError(503,"Stored file could not be verified");
+      await transaction(actor,async db=>{
+        await db.query("select bookey_ops.media_scope($1,$2,true)",[venue,doc]);
+        if(!doc)await db.query("select bookey_ops.register_gallery($1,$2,$3)",[venue,asset,mime]);
+      });
+    }catch(error){
+      // Only this request's generated private object can be removed; no caller-controlled path enters cleanup.
+      await store.remove([path]).catch(()=>undefined);
+      throw error;
+    }
+    return respond({saved:true,...(!doc?{asset}:{})},201);
   }catch(e){
     if(e instanceof PortalError)return respond({error:e.message},e.status);
     if(e instanceof z.ZodError)return respond({error:"Invalid venue or file category"},422);

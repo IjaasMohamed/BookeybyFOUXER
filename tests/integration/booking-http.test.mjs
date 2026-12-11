@@ -22,7 +22,7 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
       return {'x-bookey-ip':ip,'x-bookey-time':time,'x-bookey-signature':createHmac('sha256',ingress).update(time+':'+ip).digest('hex')};
     }
     const start=i=>new Date(Date.parse(monday)+i*1800000).toISOString();
-    const body=(i=0)=>({action:'hold',resource:id(3,1),start:start(i),slots:1,phone:'+9470000'+String(i).padStart(4,'0')});
+    const body=(i=0)=>({action:'hold',resource:id(3,1),start:start(i),slots:1,durationMinutes:30,phone:'+9470000'+String(i).padStart(4,'0')});
     async function challenge(phone,email=randomUUID()+'@example.invalid',cookie='') {
       const response=await fetch(url+'/api/guest-code',{method:'POST',headers:{...headers(),'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({email,phone})});
       if(!response.ok)return {status:response.status};
@@ -61,7 +61,7 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
       const fresh=await challenge(data.phone),key=randomUUID();
       const held=await post(data,{key,verification:fresh}); assert.equal(held.status,201);
       assert.equal(Date.parse(held.body.booking.expiresAt)-Date.parse(held.body.booking.serverTime),600000);
-      assert.deepEqual(held.body.booking.quote,{currency:'LKR',demo:true,base:225000,tax:0,serviceFee:5000,total:230000,dueNow:0,dueAtVenue:230000});
+      assert.deepEqual(held.body.booking.quote,{currency:'LKR',demo:true,base:225000,addons:0,tax:0,serviceFee:5000,total:230000,dueNow:0,dueAtVenue:230000});
       assert.equal((await post(data,{verification:fresh})).status,403);
       assert.equal((await post(data,{key,verification:{...fresh,code:undefined}})).body.booking.expiresAt,held.body.booking.expiresAt);
     });
@@ -132,6 +132,45 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
       assert.equal((await post({...body(),challenge:'x'.repeat(8500)})).status,413);
       assert.equal((await fetch(url+'/api/availability?date=invalid',{headers:headers()})).status,400);
       assert.equal((await admin.query('select id from bookey_private.reservations')).rowCount,0);
+    });
+
+    await scenario('HTTP legacy pending intent is recoverable only after an actual commit',async()=>{
+      const {durationMinutes,...legacy}=body();assert.equal(durationMinutes,30);
+      const key=randomUUID(),verification=await challenge(legacy.phone);
+      const missing=await post(legacy,{key,verification});assert.equal(missing.status,422);assert.equal(missing.body.error,'duration_required');
+      assert.equal((await admin.query('select id from bookey_private.reservations')).rowCount,0);
+      const made=await post({...legacy,durationMinutes},{key,verification});assert.equal(made.status,201);
+      // Reproduce the exact pre022 stored payload layout; identity/capability and the committed span stay unchanged.
+      await admin.query("update bookey_private.reservations set create_payload=(select jsonb_agg(value order by ord) from jsonb_array_elements(create_payload) with ordinality x(value,ord) where ord<=5) where id=$1",[made.body.booking.id]);
+      await admin.query('update public.venues set slot_minutes=15 where id=$1',[id(2,1)]);
+      const recovered=await post(legacy,{key,verification:{...verification,code:undefined}});
+      assert.equal(recovered.status,201);assert.equal(recovered.body.booking.id,made.body.booking.id);
+      assert.equal(recovered.body.booking.durationMinutes,30);assert.equal(recovered.body.manageToken,made.body.manageToken);
+      await admin.query('update public.venues set slot_minutes=30 where id=$1',[id(2,1)]);
+    });
+    await scenario('configured duration and party quote the full span and recover unchanged intent',async()=>{
+      await admin.query('update public.resources set capacity=4 where id=$1',[id(3,1)]);
+      await admin.query('update public.venues set min_booking_slots=3 where id=$1',[id(2,1)]);
+      await admin.query("update public.price_rules set basis='player_hour',hourly_minor=30000 where resource_id=$1",[id(3,1)]);
+      await admin.query("update public.venue_addons set basis='player',unit_minor=12550,max_quantity=2 where id=$1",[id(14,1)]);
+      const selected=[{id:id(14,1),quantity:2}],params=new URLSearchParams({resource:id(3,1),date:'2030-01-07',configured:'1',duration:'3',players:'4',addons:JSON.stringify(selected)});
+      const options=await (await fetch(url+'/api/availability?'+params,{headers:headers()})).json();
+      assert.equal(options.policy.minSlots,3);assert.equal(options.requiresPlayers,true);
+      assert.ok(options.slots.some(s=>s.occupancy==='free'));
+      const data={...body(2),slots:3,durationMinutes:90,players:4,addons:selected},key=randomUUID();
+      const made=await post(data,{key});assert.equal(made.status,201);
+      assert.equal(made.body.booking.quote.base,180000);assert.equal(made.body.booking.quote.addons,100400);
+      assert.equal(made.body.booking.quote.total,285400);assert.equal(made.body.booking.durationMinutes,90);
+      await admin.query('update public.venues set slot_minutes=15 where id=$1',[id(2,1)]);
+      await admin.query('update public.venue_addons set enabled=false where id=$1',[id(14,1)]);
+      assert.deepEqual((await post(data,{key})).body,made.body);
+      assert.equal((await post({...data,players:3},{key})).body.error,'key_reused');
+      const confirm=await post({action:'confirm',id:made.body.booking.id},{token:made.body.manageToken});assert.equal(confirm.status,200);
+      const target={resource:id(3,1),start:start(10)},preview=await post({action:'moveQuote',id:made.body.booking.id,...target},{token:made.body.manageToken});
+      assert.equal(preview.status,200);assert.equal(preview.body.booking.durationMinutes,90);
+      const moved=await post({action:'move',id:made.body.booking.id,...target,quoteRevision:preview.body.booking.revision},{token:made.body.manageToken});
+      assert.equal(moved.status,200);assert.equal(moved.body.booking.durationMinutes,90);assert.equal(moved.body.booking.players,4);
+      assert.equal(moved.body.booking.slotMinutes,30);assert.equal(moved.body.booking.addons[0].unitMinor,12550);
     });
   },{BOOKEY_MOCK_MAILBOX:mailbox});
 }));

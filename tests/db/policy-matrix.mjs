@@ -21,7 +21,13 @@ const key = (group, n) => "id='" + id(group, n) + "'";
 // Reads list exact fixture keys. Each write targets business 1's private training court.
 // Every operation runs in its own rolled-back transaction against the real API login.
 export const matrix = {
+  venue_addons: {
+    read: venueReads, write: [], noDml: true,
+    insert: `insert into public.venue_addons(business_id,venue_id,name,unit_minor,basis) values (${bid},${vid},'DEMO extra',100,'booking')`,
+    update: "name='Changed'", target: key(14,6),
+  },
   businesses: {
+    deleteFixture: "insert into public.businesses(name) values ('Empty synthetic tenant') returning id",
     read: { guest:[1,2], customer:[1,2], staff:[1,2], owner:[1,2], foreignOwner:[1,2], foreignStaff:[1,2], admin:[1,2,3,4] },
     write: ['admin'], insert: "insert into public.businesses (name) values ('Test business')",
     update: "approval='suspended'", target: key(1, 1),
@@ -42,6 +48,7 @@ export const matrix = {
     update: 'granted_at=now()', target: `user_id='${actors.admin}'`,
   },
   venues: {
+    deleteFixture: `insert into public.venues(business_id,slug,name,city,kind) values (${bid},'empty-delete-fixture','Empty synthetic venue','Kandy','futsal') returning id`,
     read: venueReads, write: managers,
     insert: `insert into public.venues (business_id,slug,name,city,kind) values (${bid},'new-venue','Test court','Kandy','futsal')`,
     update: 'is_published=true', target: key(2, 6),

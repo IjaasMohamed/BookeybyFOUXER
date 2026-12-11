@@ -23,10 +23,14 @@ export async function productionServer(config, ingress, run, bindings={}) {
     let ready=false;
     for(let i=0;i<100;i++){
       if(child.exitCode!==null) throw Error('Production server exited before readiness');
-      try {ready=(await fetch(url)).ok;} catch {}
+      try {ready=(await fetch(url,{signal:AbortSignal.timeout(2000)})).ok;} catch {}
       if(ready) break; await delay(150);
     }
     assert.ok(ready,'Build the application with pnpm build before running HTTP tests');
     return await run(url);
-  } finally { child.kill('SIGTERM'); await ended; }
+  } finally {
+    child.kill('SIGTERM');
+    const forceStop=setTimeout(()=>child.kill('SIGKILL'),5000);
+    try{await ended;}finally{clearTimeout(forceStop);}
+  }
 }

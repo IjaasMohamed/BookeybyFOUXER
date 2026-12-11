@@ -48,9 +48,11 @@ for(const demo of [true,false])test('WO-03 ticket, collection and refund invaria
   const a=holdArgs(),b=await hold(f.admin,a);await manage(f.admin,b,a,'confirm');await pay(b,b.venueMinor+b.feeMinor);
   await f.admin.query('update public.venues set change_notice_minutes=60 where id=$1',[venue]);
   await f.admin.query('update bookey_private.venue_fees set fee_minor=9000 where venue_id=$1',[venue]);
+  await f.admin.query('update public.price_rules set hourly_minor=225000 where resource_id=$1 and is_published',[a.resource]);
   try{
    const moved=await manage(f.admin,b,a,'move',randomUUID(),{resource:a.resource,start:'2030-01-07T07:00Z',slots:1});
    assert.equal(moved.feeMinor,b.feeMinor);assert.equal(moved.noticeMinutes,720);
+   assert.equal(Date.parse(moved.end)-Date.parse(moved.start),3600000); // requested slot count cannot shorten saved duration
    assert.equal(moved.payment.balanceMinor,0);assert.equal(moved.payment.refundDueMinor,225000);
    assert.equal((await pay(b,225000,{kind:'refund'})).status,'paid');
    const cancelled=await manage(f.admin,b,a,'cancel');
@@ -58,7 +60,7 @@ for(const demo of [true,false])test('WO-03 ticket, collection and refund invaria
    assert.equal((await pay(b,230000,{kind:'refund'})).status,'refunded');
    await assert.rejects(pay(b,1,{kind:'refund'}),{code:'BK422'});
    assert.equal((await f.admin.query('select id from bookey_private.payment_entries where booking_id=$1',[b.id])).rowCount,3);
-  }finally{await f.admin.query('update public.venues set change_notice_minutes=720 where id=$1',[venue]);await f.admin.query('update bookey_private.venue_fees set fee_minor=5000 where venue_id=$1',[venue]);}
+  }finally{await f.admin.query('update public.price_rules set hourly_minor=450000 where resource_id=$1 and is_published',[a.resource]);await f.admin.query('update public.venues set change_notice_minutes=720 where id=$1',[venue]);await f.admin.query('update bookey_private.venue_fees set fee_minor=5000 where venue_id=$1',[venue]);}
  });
  await scenario('conflicting and multi-slot moves leave inventory and recorded money consistent',async()=>{
   const a=holdArgs(),b=await hold(f.admin,a);await manage(f.admin,b,a,'confirm');await pay(b,10000);

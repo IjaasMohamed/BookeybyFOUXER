@@ -1,20 +1,20 @@
 # Protected hosted execution plan
 
-DRAFT · 11 December 2026. This is a concrete staging plan, not a claim that hosted checks passed. Update the reviewed SHA and forward migration suffix immediately before execution.
+DRAFT · 12 December 2026, Sri Lanka. The hosted booking rehearsal is NOT RUN. Recheck the accepted source and complete migration suffix immediately before execution.
 
 ## Verified target and baseline
 
 - Existing Supabase BookeyByFOUXER, project ref `kkmazdvxdeebwyltjafw`, ap-south-1, PostgreSQL 17.12.0.002, ACTIVE_HEALTHY.
 - Existing Vercel `bookey` in Ijaas' projects, project `prj_4tHifrrZyvR7Mfz8IG7by6ZrUAkD`. Authentication protection is enabled except custom domains; do not attach a customer domain.
-- Latest accepted app source is PR25 head `1233beddd1c6ddd4723c39dc3b10471e81e09d61`, squash-merged as `64ad53dfe78b3c9ad6786bf0a1c158d200e2bfae`; exact-head run48801005914 passed every required check. This includes external PR23/24/26 changes. Recheck main and incorporate all later accepted slices before a hosted rehearsal. The older branch-scoped preview checkpoint below remains historical evidence, not the current full-product baseline.
-- Hosted migration history has the twelve repository versions through `20261208001400_auth_hook`. All eighteen inspected application tables have RLS. There is one DEMO business/venue, one unlisted resource and one reservation; no non-DEMO business, Auth user or platform administrator.
+- On 12 December the accepted baseline was PR27, reviewed at `dc820cfadeb9dbb3d2dc84fd5b35ded248863eef` and merged as `76d3c8e3d26c36cd31da140ffcc0b8a457a34b79`. All seven jobs passed on both revisions. This includes PR25’s guest booking repair and the actual HTTP boundary tests for the preview email adapter. [PR27](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/27) · [Reviewed CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48806494736) · [Merged CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48808499620)
+- Read-only inspection on 12 December found twelve recorded versions through `20261208001400_auth_hook`, 18/18 application tables with RLS enabled, 2 validated exclusion constraints, one non-superuser writer without BYPASSRLS and one active expiry job. PostgreSQL recorded 10 successful expiry executions in the preceding ten minutes. Auth users, platform administrators and non-DEMO businesses/venues each counted zero. One DEMO business was present. Cross-venue hosted denial remains NOT RUN.
 - Initial Vercel environment inventory was empty. The executed checkpoint below added two browser-safe, branch-scoped Preview settings; server bindings remain absent and protected search still reports live inventory unavailable. Build logs use Node 24 / pnpm 11.25.0 despite the project metadata's 26.x setting.
 
 ## Execution boundaries
 
 Use the already authorized existing project and protected preview. No new project, paid branch, provider spend, real merchant, card charge, customer data or live-domain cutover. The requested real guest-code proof uses exactly one authorized controlled inbox and the reviewed real adapter, after its private sender/key configuration and receipt-access requirements are resolved. CI never sends real mail. Do not seed/reset the hosted project, impersonate the Owner, insert Auth users directly, or use a migration administrator for runtime requests. Preserve existing records and previous evidence.
 
-At the accepted PR25 baseline, the un-applied forward suffix is015 sport discovery,016 guest verification,017 ticket payments,018 default-off pay-at-venue mode,019 calendar views and020 owner operations. Later accepted migrations must be added to the exact reviewed list before the final rehearsal; this document does not authorize an outdated partial suffix. Re-read the exact SQL and the live prefix immediately before applying. Run the repository's migration-aware CLI path from a trusted runner, with seeding disabled and the full fourteen-digit versions preserved. A management tool accepting only a migration name is not evidence that it will preserve the repository version; verify that behavior before substituting it. Never mark unapplied SQL as applied or hide drift.
+At the PR27 baseline the six pending versions are `20261208001500` sport discovery, `20261208001600` guest verification, `20261211001700` ticket payments, `20261211001800` pay-at-venue mode, `20261211001900` calendar views and `20261211002000` owner operations. On 12 December, read-only project inspection still returned the twelve versions through `20261208001400`. PR28 proposed `20261211002100`, `20261211002200` and `20261211002300`. Include each later migration only after its PR is accepted and reconcile the entire list again at rehearsal. Re-read the exact SQL and the live prefix immediately before applying. Run the repository's migration-aware CLI path from a trusted runner, with seeding disabled and the full fourteen-digit versions preserved. A management tool accepting only a migration name is not evidence that it will preserve the repository version; verify that behavior before substituting it. Never mark unapplied SQL as applied or hide drift.
 
 ## Binding inventory
 
@@ -29,7 +29,7 @@ At the accepted PR25 baseline, the un-applied forward suffix is015 sport discove
 | BOOKEY_PORTAL_ORIGIN | Exact protected HTTPS origin if required by the deployed reverse-proxy setup |
 | STAGING_DATABASE_URL | Migration/verification runner only; never an app/browser variable |
 
-Optional ingress/Turnstile/provider settings remain disabled until their actual integration is configured and tested. Do not turn localhost MockAuth or MockMailbox into hosted transports. PR24 was merged externally; its adapter is unconfigured and route-boundary integration remains under review. Do not activate the email adapter without its accepted route tests, one authorized controlled inbox and a dedicated restricted key with a revocation plan.
+Optional ingress/Turnstile/provider settings remain disabled until their actual integration is configured and tested. Do not turn localhost MockAuth or MockMailbox into hosted transports. PR27’s fixture HTTP tests exercised the actual route, enforced the restricted recipient and retained the resend cooldown after uncertain delivery. A real delivery is NOT RUN. Activation needs one authorized controlled inbox, a verified sender and a dedicated domain-restricted sending key. Record actual receipt time privately, publish only the result and elapsed duration, and confirm provider-side revocation at cleanup. [Guest preview procedure](../../docs/GUEST_EMAIL_PREVIEW.md)
 
 Official Supabase guidance uses a verified direct or session-pooler connection for migrations and transaction pooling for transient serverless traffic. Obtain this project's actual host/port/role string; never invent a pooler hostname. Transaction pooling must have no named prepared statements or session-scoped advisory lock dependency. Verify TLS certificate validation and the transaction-local caller/role reset on reuse.
 
@@ -46,7 +46,13 @@ Official Supabase guidance uses a verified direct or session-pooler connection f
 
 ## Current execution limitations
 
-The Windows execution environment is available again. Its original checkout is stale and remains untouched; an isolated clone attempt could not resolve github.com. Fresh local dependencies and application checks are NOT RUN; exact-source GitHub CI is the execution evidence. The required private runner/server/provider bindings and bootstrap identity are not configured. These are access/setup gaps, not failed application tests. Complete independent code and CI work while preparing the smallest exact access request needed for the hosted step. Reuse the Owner's existing authorization; do not ask again for publishing code or ordinary reversible development.
+The Windows checkout is stale. On 12 December its shell could not resolve the GitHub source archive or npm registry hosts. The offline pnpm index lacked the pinned Next.js, Playwright and Vitest packages. A fresh local full-suite run is NOT RUN. GitHub Actions ran the reviewed source on a provisioned runner. The required private runner/server/provider bindings and bootstrap identity are not configured. These are access/setup gaps, not failed application tests. Complete independent code and CI work while preparing the smallest exact access request needed for the hosted step. Reuse the Owner's existing authorization; do not ask again for publishing code or ordinary reversible development.
+
+## Disposable backup and migration rehearsal · 12 December 2026
+
+Windows PostgreSQL 18.6 ran on loopback with an isolated data directory. The 21 migration files and the synthetic seed matched their Git blob hashes at `6dab5faef627c82feff71140923d4bdc24f5d1f6`. After the first 12 versions, a 165,218-byte custom-format dump restored to a fresh database in that cluster. All 19 application and fixture Auth relation digests matched across 67 rows. The nine remaining versions then applied in order. Six fixture projections still matched, including the 11 stored price rules, 10 resources, nine venues and their tenant associations. RLS was enabled on 30 of 30 application tables after upgrade. The fixture server shut down cleanly.
+
+The existing hosted project uses PostgreSQL 17. Its backup and restore, migrations, credentials, guest email, booking/check-in and two-venue rehearsal remain NOT RUN. Capturing a backup from that project and verifying its restore is still required before applying its reviewed suffix.
 
 ## Executed preview configuration checkpoint · 11 December 2026
 

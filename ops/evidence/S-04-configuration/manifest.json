@@ -1,0 +1,795 @@
+{
+  "source_sha": "f515bf3ebd2ea647769121ff4b392286a46e7d77",
+  "run_id": "48860277345",
+  "browser_job_id": "150249901266",
+  "artifact_id": "16564141786",
+  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48860277345",
+  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48860277345/job/150249901266",
+  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48860277345/artifacts/16564141786",
+  "artifact_retention_days": 7,
+  "review_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/pull/28#issuecomment-7632694283",
+  "fixture": "Disposable database, local provider fixtures and generated photos. Customer-supplied fields and account identifiers were masked.",
+  "image_bytes": 1880225,
+  "captures": [
+    {
+      "file": "desktop-dark-addons.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "addons",
+      "width": 1118,
+      "height": 638,
+      "bytes": 21988,
+      "sha256": "17b7ec83c1f51db2bd5a5ff244e71045726210065d242caba79d41e75919540f"
+    },
+    {
+      "file": "desktop-dark-booking-rules.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "booking-rules",
+      "width": 1118,
+      "height": 956,
+      "bytes": 30050,
+      "sha256": "42d8ee54d1ba7b9f4fa0b72775550c310f0aaca5b555586e504d2b6fd2d70c09"
+    },
+    {
+      "file": "desktop-dark-deposit.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "deposit",
+      "width": 1118,
+      "height": 334,
+      "bytes": 16056,
+      "sha256": "c16acd58653d42349ed414b77db31c2449683beeb9c5f1a09254675dc4d6996a"
+    },
+    {
+      "file": "desktop-dark-gallery.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "gallery",
+      "width": 1118,
+      "height": 905,
+      "bytes": 41643,
+      "sha256": "1cb81a556d027d9f2ebd2bb5efec5e2e5a5035862f6b72959a57a449d41f9be6"
+    },
+    {
+      "file": "desktop-dark-guest-choices.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "whole-span availability, explicit duration, party and add-on choice",
+      "width": 480,
+      "height": 974,
+      "bytes": 29705,
+      "sha256": "aab542b7169c8032636a2c8668cbdf3141c980b184d7b9942ae8fba843b5db40"
+    },
+    {
+      "file": "desktop-dark-guest-hold.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "configured held quote before owner edits",
+      "width": 512,
+      "height": 590,
+      "bytes": 22697,
+      "sha256": "a5fce79db3a8de2ca068e3ff24c3aead09319b06304acde01e45d535be2c6281"
+    },
+    {
+      "file": "desktop-dark-guest-ticket.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "same configured ticket after reload and changed venue policy; no capability printed",
+      "width": 640,
+      "height": 993,
+      "bytes": 48899,
+      "sha256": "4bdfbd4ecffe09936a1248ba10dda25b0fec92276d04180cf6952c2373bf30d8"
+    },
+    {
+      "file": "desktop-dark-hours.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "hours",
+      "width": 1118,
+      "height": 717,
+      "bytes": 31634,
+      "sha256": "47f6423e168d2d3c9fc1fe93fb0502d9ff25e52e9c4800213812aa77ab86d5fa"
+    },
+    {
+      "file": "desktop-dark-move-refund.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "preserved offline collection and explicit bounded refund obligation after destination reprice",
+      "width": 638,
+      "height": 474,
+      "bytes": 22036,
+      "sha256": "272b99f45c4bdb1f6b6a47bd9ca54c2be24cdc6bee33a75116f0bb4d18d1c5e8"
+    },
+    {
+      "file": "desktop-dark-owner-quote.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "configured owner quote and create action, private supplied fields masked",
+      "width": 672,
+      "height": 984,
+      "bytes": 36685,
+      "sha256": "d3f6f6d16a6671524fbbb813bf50d2ee86d28548c965193183c84bf531725b87"
+    },
+    {
+      "file": "desktop-dark-pricing.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "pricing",
+      "width": 1118,
+      "height": 975,
+      "bytes": 50064,
+      "sha256": "8b1a90e8270693ce7567afa7a2e0d88bf30f40e4788e036f423bcbf1bf4054be"
+    },
+    {
+      "file": "desktop-dark-profile.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "profile",
+      "width": 1118,
+      "height": 1000,
+      "bytes": 42400,
+      "sha256": "4096a79fc044ca19c24a8bb865feb8ec37efa0cd953acfe8250f593642c462d6"
+    },
+    {
+      "file": "desktop-dark-public-profile.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "published profile, full supplied content and generated gallery",
+      "width": 1184,
+      "height": 1601,
+      "bytes": 63035,
+      "sha256": "b0ace395bb610c9f09b79cc39f042870b7935230d7362e7bfa64abc0c44bc795"
+    },
+    {
+      "file": "desktop-dark-resource.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "resource",
+      "width": 1118,
+      "height": 475,
+      "bytes": 14700,
+      "sha256": "9dd888839a33f6603777fa7f1395beb31de3c322832de64068b9d9fe539be65a"
+    },
+    {
+      "file": "desktop-dark-saved-booking.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "saved duration, party and immutable add-on details; private fields masked",
+      "width": 672,
+      "height": 984,
+      "bytes": 42937,
+      "sha256": "2124ca8f316118dfb748a848cd32a4977045a65defc9a2649cf0cbfcd8d9d8ca"
+    },
+    {
+      "file": "desktop-light-addons.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "addons",
+      "width": 1118,
+      "height": 638,
+      "bytes": 22682,
+      "sha256": "2630375bfb67ec037fa67382e9af85b18a11ba89a9f7f37a1053a0a521e01196"
+    },
+    {
+      "file": "desktop-light-booking-rules.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "booking-rules",
+      "width": 1118,
+      "height": 956,
+      "bytes": 31017,
+      "sha256": "a8412446a547a6c60bdcb78998b525ae02954718dd43727036b9844719bef819"
+    },
+    {
+      "file": "desktop-light-deposit.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "deposit",
+      "width": 1118,
+      "height": 334,
+      "bytes": 16325,
+      "sha256": "259320a324b294a079081b219b37122f43478e6cce8d1f9c6b240781b6a78392"
+    },
+    {
+      "file": "desktop-light-gallery.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "gallery",
+      "width": 1118,
+      "height": 905,
+      "bytes": 45695,
+      "sha256": "4e2ced5934843326fe81b515c7702e1f87fc9600e135e4c33e2103ee2a812af9"
+    },
+    {
+      "file": "desktop-light-guest-choices.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "whole-span availability, explicit duration, party and add-on choice",
+      "width": 480,
+      "height": 974,
+      "bytes": 29979,
+      "sha256": "89753a27ccbb819f6d25fe65b75071f40f3ad4de86b7763d45567b86abedc614"
+    },
+    {
+      "file": "desktop-light-guest-hold.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "configured held quote before owner edits",
+      "width": 512,
+      "height": 590,
+      "bytes": 22585,
+      "sha256": "6f1246888162a27788efa85ca4ef7989e08925a5d0390e3b6d7e7ff9a9c101c8"
+    },
+    {
+      "file": "desktop-light-guest-ticket.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "same configured ticket after reload and changed venue policy; no capability printed",
+      "width": 640,
+      "height": 993,
+      "bytes": 46929,
+      "sha256": "99ad5e9a66e7030779129ebc6ffc46b4b50c78ff2a58b86bbf2cebc5656974a7"
+    },
+    {
+      "file": "desktop-light-hours.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "hours",
+      "width": 1118,
+      "height": 717,
+      "bytes": 33223,
+      "sha256": "ca17048cce095364143bc97c0cc11496eb36f6c179d8e22cbe2ba41525cf8a29"
+    },
+    {
+      "file": "desktop-light-move-refund.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "preserved offline collection and explicit bounded refund obligation after destination reprice",
+      "width": 638,
+      "height": 474,
+      "bytes": 22844,
+      "sha256": "a4c35325c7f00411e243b162d63b3ace74ecfa2825c327a9de90df941913add7"
+    },
+    {
+      "file": "desktop-light-owner-quote.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "configured owner quote and create action, private supplied fields masked",
+      "width": 672,
+      "height": 984,
+      "bytes": 38792,
+      "sha256": "aa053e3b2542e90f6c9b221c4152927e4de4f80f6fa15d7aa5a0aa30ab70737d"
+    },
+    {
+      "file": "desktop-light-pricing.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "pricing",
+      "width": 1118,
+      "height": 975,
+      "bytes": 51347,
+      "sha256": "ca70629bf3edce7b7aca47551366b738361bd90c57a4d87d099497833a73eff8"
+    },
+    {
+      "file": "desktop-light-profile.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "profile",
+      "width": 1118,
+      "height": 1000,
+      "bytes": 43017,
+      "sha256": "97942f3c7e93b1c52648139c7f3acedb8bf3ef0e50a0b8f3187b0f1e135cc6f5"
+    },
+    {
+      "file": "desktop-light-public-profile.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "published profile, full supplied content and generated gallery",
+      "width": 1184,
+      "height": 1601,
+      "bytes": 64132,
+      "sha256": "94121550c150f11f449d3cc85096105a2f9e0ea9174ee6b8f71a8d4bbae20982"
+    },
+    {
+      "file": "desktop-light-resource.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "resource",
+      "width": 1118,
+      "height": 475,
+      "bytes": 14512,
+      "sha256": "bf9dcd766f056ec12a67670b979bc276ee3e1ac22efc25a4acb99ca29f9a2340"
+    },
+    {
+      "file": "desktop-light-saved-booking.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "saved duration, party and immutable add-on details; private fields masked",
+      "width": 672,
+      "height": 984,
+      "bytes": 46361,
+      "sha256": "de4d9fa4069dee2447fd78e2aa0be004e02678c4c773f0c914cc31105b6b4232"
+    },
+    {
+      "file": "mobile-dark-addons.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "addons",
+      "width": 286,
+      "height": 636,
+      "bytes": 15842,
+      "sha256": "d5414de8cabdbab8ddc584c23e6137926a84c5f1e347f56ac444a0bc620d4dda"
+    },
+    {
+      "file": "mobile-dark-booking-rules.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "booking-rules",
+      "width": 286,
+      "height": 978,
+      "bytes": 20724,
+      "sha256": "b91fb6051d5b964e9734559aef41b3757c0e3e4de13e426b0502e412d8c96f4c"
+    },
+    {
+      "file": "mobile-dark-deposit.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "deposit",
+      "width": 286,
+      "height": 428,
+      "bytes": 16092,
+      "sha256": "56bb42a203bbbbbfae37a40c7d298837f4e5a9946afd64934fb71cda69ad4293"
+    },
+    {
+      "file": "mobile-dark-gallery.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "gallery",
+      "width": 286,
+      "height": 1529,
+      "bytes": 37434,
+      "sha256": "542adafa4aa794d09daf8472a563e367460e4f58e799219c6818581bb6c9f4be"
+    },
+    {
+      "file": "mobile-dark-guest-choices.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "whole-span availability, explicit duration, party and add-on choice",
+      "width": 320,
+      "height": 1067,
+      "bytes": 27961,
+      "sha256": "edd0ad0954813a3ad07754bcea7163e500dcd62757b4ec84096eb7d2ea14369a"
+    },
+    {
+      "file": "mobile-dark-guest-hold.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "configured held quote before owner edits",
+      "width": 320,
+      "height": 638,
+      "bytes": 23041,
+      "sha256": "095d1e0d6d308f431ee9993a15d7d465ebb210191eb60b2b34e9c9bcef80276f"
+    },
+    {
+      "file": "mobile-dark-guest-ticket.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "same configured ticket after reload and changed venue policy; no capability printed",
+      "width": 320,
+      "height": 1081,
+      "bytes": 45564,
+      "sha256": "f38711eceda337cc754f9ed23ee2a5b18915efc31989c2d40a0fbd0cb84ce6dc"
+    },
+    {
+      "file": "mobile-dark-hours.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "hours",
+      "width": 286,
+      "height": 1224,
+      "bytes": 29992,
+      "sha256": "8e19239ea1ef9d2661ed237d2ff47d73be18b8d2a7dc2b29b5748e607d75ac24"
+    },
+    {
+      "file": "mobile-dark-move-refund.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "preserved offline collection and explicit bounded refund obligation after destination reprice",
+      "width": 310,
+      "height": 577,
+      "bytes": 19206,
+      "sha256": "8fa753560156eed817aa22c0a72dd921aa7d47ca1403828205cf4233037eefda"
+    },
+    {
+      "file": "mobile-dark-owner-quote.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "configured owner quote and create action, private supplied fields masked",
+      "width": 344,
+      "height": 784,
+      "bytes": 23750,
+      "sha256": "572953f34c929e19001badc3232c11712e9c60b26a6e6a1824279b01d4f96872"
+    },
+    {
+      "file": "mobile-dark-pricing.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "pricing",
+      "width": 286,
+      "height": 1208,
+      "bytes": 40794,
+      "sha256": "0112ab8bfab0d8d50ad1bf20ce0ff857a6d8b89f1d5f81ff3466b375976b93a0"
+    },
+    {
+      "file": "mobile-dark-profile.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "profile",
+      "width": 286,
+      "height": 1095,
+      "bytes": 33767,
+      "sha256": "84780726d498e3992d6d22ea8d7edb725c66d6e442bced88f2ac33d7f4220861"
+    },
+    {
+      "file": "mobile-dark-public-profile.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "published profile, full supplied content and generated gallery",
+      "width": 320,
+      "height": 1578,
+      "bytes": 41136,
+      "sha256": "54538950f2dbc5dd64a8b861b5857092136392c761518397e29fe5fd1f3000e1"
+    },
+    {
+      "file": "mobile-dark-resource.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "resource",
+      "width": 286,
+      "height": 496,
+      "bytes": 11379,
+      "sha256": "802bcd1a21089040c60280266cf07d04d42482901c20e5853324e0a13334809d"
+    },
+    {
+      "file": "mobile-dark-saved-booking.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "saved duration, party and immutable add-on details; private fields masked",
+      "width": 344,
+      "height": 784,
+      "bytes": 26283,
+      "sha256": "f41777214e1adeddb2fea41f1ab66df6364137331290dfed6b8760f44474f95f"
+    },
+    {
+      "file": "mobile-light-addons.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "addons",
+      "width": 286,
+      "height": 636,
+      "bytes": 16318,
+      "sha256": "942dda66e44f170874171ba23211948ece119c9f43434a6bf887d2e7b33db784"
+    },
+    {
+      "file": "mobile-light-booking-rules.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "booking-rules",
+      "width": 286,
+      "height": 978,
+      "bytes": 21194,
+      "sha256": "4e268a1eb90b15d381bad7a6715fc87a75cf6abb9b8f34e81f83116c6db78bc9"
+    },
+    {
+      "file": "mobile-light-deposit.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "deposit",
+      "width": 286,
+      "height": 428,
+      "bytes": 16486,
+      "sha256": "7f624309e6e47446a5746f7ef2d24a86408ba8667678b5b9ab4ef8001ed89733"
+    },
+    {
+      "file": "mobile-light-gallery.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "gallery",
+      "width": 286,
+      "height": 1529,
+      "bytes": 40435,
+      "sha256": "a5790f81e8941399c8a8c47a6b0a06e1e8e03e36eb1fc54b401b3560de8211d0"
+    },
+    {
+      "file": "mobile-light-guest-choices.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "whole-span availability, explicit duration, party and add-on choice",
+      "width": 320,
+      "height": 1067,
+      "bytes": 27801,
+      "sha256": "d9adaa0dd44900e24c9c0c9a8b7f6f54a44e94c8b6d491c5e94eb8f4675ae144"
+    },
+    {
+      "file": "mobile-light-guest-hold.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "configured held quote before owner edits",
+      "width": 320,
+      "height": 638,
+      "bytes": 22920,
+      "sha256": "385f9335ea09f16939f8ec1ec19ab3538fcce8a6b362451f18f99c470e66c140"
+    },
+    {
+      "file": "mobile-light-guest-ticket.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "same configured ticket after reload and changed venue policy; no capability printed",
+      "width": 320,
+      "height": 1081,
+      "bytes": 43456,
+      "sha256": "09c6251c519f76d70cabbc7d8217e6835ffb2b7d7aab86577bf502121e7b75e8"
+    },
+    {
+      "file": "mobile-light-hours.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "hours",
+      "width": 286,
+      "height": 1224,
+      "bytes": 31671,
+      "sha256": "0406d63b3f89207591b4092be5b63382f1b91b5bcdfa9a7468ccdba445e5ecea"
+    },
+    {
+      "file": "mobile-light-move-refund.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "preserved offline collection and explicit bounded refund obligation after destination reprice",
+      "width": 310,
+      "height": 577,
+      "bytes": 20212,
+      "sha256": "142243734b34558dc176614e8731a815f79808f9da61ddef116cdd918b573cb4"
+    },
+    {
+      "file": "mobile-light-owner-quote.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "configured owner quote and create action, private supplied fields masked",
+      "width": 344,
+      "height": 784,
+      "bytes": 24931,
+      "sha256": "39442d1337d5c2cf2671b87be4100b8763bd8d4013c53ed6fb1f313c5dcde36b"
+    },
+    {
+      "file": "mobile-light-pricing.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "pricing",
+      "width": 286,
+      "height": 1208,
+      "bytes": 41656,
+      "sha256": "2198942c9a34b0a75de8f7fe3295d40283224e003c45ce7d44b5226a2abc2e84"
+    },
+    {
+      "file": "mobile-light-profile.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "profile",
+      "width": 286,
+      "height": 1095,
+      "bytes": 34681,
+      "sha256": "071fa26b6874e2a854826e2606a9d9c79bb3ef8f1232e7a4704074d71552b539"
+    },
+    {
+      "file": "mobile-light-public-profile.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "published profile, full supplied content and generated gallery",
+      "width": 320,
+      "height": 1578,
+      "bytes": 41974,
+      "sha256": "2e1accd14b5071fa2adb43e9ac44754ed849ae08a488f3503795eee4b4d1becf"
+    },
+    {
+      "file": "mobile-light-resource.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "resource",
+      "width": 286,
+      "height": 496,
+      "bytes": 11441,
+      "sha256": "af496ea8ccd0254750499b73312e75d75040723cfef55e6946d04ef47a2f0ffa"
+    },
+    {
+      "file": "mobile-light-saved-booking.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "saved duration, party and immutable add-on details; private fields masked",
+      "width": 344,
+      "height": 784,
+      "bytes": 28115,
+      "sha256": "896685ac791aa5d5f9d138e95dfbecfa591f480e78e1dcbe5e43fb15df72843e"
+    }
+  ]
+}

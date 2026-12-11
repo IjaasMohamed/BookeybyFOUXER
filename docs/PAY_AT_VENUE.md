@@ -1,6 +1,6 @@
 # Pay-at-venue enablement contract
 
-This is a disabled-by-default application capability, not permission to activate a hosted business. Migration018 enables no business. The guest email adapter is still MockMailbox and rejects hosted use; it must be replaced and verified before real guest booking can launch.
+This is a disabled-by-default application capability, not permission to activate a hosted business. Migration018 enables no business. MockMailbox serves isolated fixtures. Single-recipient Preview delivery requires explicit settings and remains disabled. A protected rehearsal must verify receipt in an authorized inbox before launch. [Guest email preview](GUEST_EMAIL_PREVIEW.md)
 
 ## Trusted configuration
 

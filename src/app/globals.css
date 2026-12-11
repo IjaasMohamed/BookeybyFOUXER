@@ -186,7 +186,7 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .hold-receipt h2 { font-size: 2.3rem; margin-block: 1rem .5rem; }
 .hold-receipt dl { border-block: 1px solid var(--line); margin-top: .7rem; }
 .hold-receipt dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .4rem; }
-.hold-receipt dl div:nth-child(4) { border-top: 1px solid var(--line); font-weight: 700; }
+.hold-receipt .quote-total { border-top: 1px solid var(--line); font-weight: 700; }
 
 .booking-ticket { max-width: 40rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; margin-block: 1rem; }
 .booking-ticket svg { display: block; max-width: 100%; height: auto; margin-block: 1rem; }
@@ -283,3 +283,15 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 @media(max-width:600px){.calendar>header{align-items:stretch;flex-direction:column}.calendar-primary-actions{width:100%}.calendar-primary-actions button{flex:1 1 auto}}
 
 .owner-recovery{border:1px solid var(--line);border-radius:.75rem;padding:1rem;margin-block:.75rem}.owner-recovery button{margin:.25rem;min-height:44px}
+
+/* Configuration forms and public gallery retain readable widths at 360px. */
+.configuration-gallery,.public-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}
+.configuration-gallery article{min-width:0;border:1px solid var(--line);padding:1rem;border-radius:1rem}
+.configuration-gallery img,.public-gallery img{display:block;max-width:100%;height:auto;border-radius:.6rem;object-fit:cover}
+.hours-range{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;align-items:end;margin-block:.75rem}
+.booking-options{margin-block:1rem;min-width:0}
+.booking-options label{display:block;margin-block:.8rem}
+.booking-options select,.booking-options input{max-width:100%}
+.profile-readiness{padding:.75rem;border-left:3px solid currentColor}
+.venue-profile>section{margin-block:2rem}
+.venue-profile p{overflow-wrap:anywhere;white-space:pre-line}

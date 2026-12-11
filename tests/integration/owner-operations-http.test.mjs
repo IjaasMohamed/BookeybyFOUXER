@@ -30,7 +30,7 @@ test('WO05A HTTP owner booking, private details, closures and recovery',async t=
    const options=await call({action:'ownerOptions',venue:ownerVenue,resource:ownerResource,day:'2030-01-07',from:'2030-01-07T03:00:00Z',until:'2030-01-07T04:30:00Z'},owner);
    assert.equal(options.status,200);assert.ok(options.data.starts.length>0);
    assert.ok(options.data.starts.every(s=>Date.parse(s.start)>=Date.parse('2030-01-07T03:00Z')&&Date.parse(s.end)<=Date.parse('2030-01-07T04:30Z')));
-   const q=await quoted(fields);assert.equal(q.dueNowMinor,'0');assert.equal(q.addonsSupported,false);assert.match(q.revision,/^[0-9a-f]{32}$/);
+   const q=await quoted(fields);assert.equal(q.dueNowMinor,'0');assert.equal(q.addonsSupported,true);assert.match(q.revision,/^[0-9a-f]{32}$/);
    assert.equal((await call(input(q,{totalMinor:1}),owner)).status,400);
    assert.equal((await call(input(q,{phone:'not a phone'}),owner)).status,400);
    assert.equal((await call(input(q,{players:0}),owner)).status,400);

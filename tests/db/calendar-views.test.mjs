@@ -45,7 +45,7 @@ test('WO04 Colombo totals, timetable windows and role-scoped private drawer',asy
  await t.test('owner, restricted staff, two tenants and non-portal roles receive only authorized fields',async()=>{
   const owner=await detail(),staff=await detail(actors.staff);
   assert.equal(owner.customer.kind,'Guest; verification not recorded');assert.equal(owner.customer.contact,null);assert.equal(owner.customer.name,null);
-  assert.equal(owner.addons,null);assert.equal(owner.payments.length,1);assert.equal(owner.payments[0].reference,'DEMO offline record');
+  assert.deepEqual(owner.addons,[]);assert.equal(staff.addons,null);assert.equal(staff.components,null);assert.equal(owner.payments.length,1);assert.equal(owner.payments[0].reference,'DEMO offline record');
   assert.equal(owner.delivery.message,'not_configured');assert.equal(owner.delivery.receipt,'not_configured');
   assert.equal(staff.customer,null);assert.equal(staff.payments,null);assert.ok(Object.values(staff.actions).every(x=>!x));
   assert.equal(staff.canRecordPayment,false);assert.ok(staff.history.every(h=>h.actor===null));

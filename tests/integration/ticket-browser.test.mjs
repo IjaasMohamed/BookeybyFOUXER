@@ -104,6 +104,8 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
    await expect(owner.getByRole('button',{name:'Record payment received'})).toHaveCount(0);
    await page.reload();await expect(page.getByText('LKR 100.00',{exact:true})).toBeVisible();
    await page.getByLabel('New date').fill('2030-01-07');await page.getByRole('button',{name:'Find new times'}).click();
+   await page.getByRole('button',{name:'Review reschedule quote'}).click();
+   await expect(page.getByRole('region',{name:'Reschedule quote'})).toBeVisible();
    await page.getByRole('button',{name:'Move to selected time'}).click();await expect(page.getByRole('status').filter({hasText:'Booking moved.'})).toBeVisible();
    await page.getByRole('button',{name:'Cancel booking',exact:true}).click();await expect(page.getByText(/requires an offline refund review/)).toBeVisible();
    await audit('cancelled');assert.equal((await f.admin.query('select count(*)::int n from bookey_private.payment_entries')).rows[0].n,1);

@@ -34,12 +34,12 @@ test('forward upgrade preserves booked inventory, holds, prices, expiry and unsp
   await manage(f.admin,confirmed,b,'confirm');
   const snapshot=async()=>Promise.all([
     "select to_jsonb(r)-'sport_id' as data from public.resources r order by id",
-    'select * from public.price_rules order by id',
-    "select to_jsonb(r)-'created_at'-'completed_at'-'completed_by' as data from bookey_private.reservations r order by id",
-    "select conname,pg_get_constraintdef(oid) from pg_constraint where conrelid='bookey_private.reservations'::regclass and conname not in ('completion_record','reservations_desk_status_check','reservations_completed_by_fkey') order by conname",
+    "select to_jsonb(p)-'basis' as data from public.price_rules p order by id",
+    "select to_jsonb(r)-'created_at'-'completed_at'-'completed_by'-'slot_minutes_snapshot'-'buffer_minutes_snapshot'-'party_size'-'addon_lines'-'price_components'-'policy_snapshot' as data from bookey_private.reservations r order by id",
+    "select conname,pg_get_constraintdef(oid) from pg_constraint where conrelid='bookey_private.reservations'::regclass and conname not in ('completion_record','reservations_desk_status_check','reservations_completed_by_fkey','reservations_slot_minutes_snapshot_check','reservations_buffer_minutes_snapshot_check','reservations_party_size_check','reservations_addon_lines_check','reservations_price_components_check') order by conname",
   ].map(async sql=>(await f.admin.query(sql)).rows));
   const before=await snapshot();
-  assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261208001500_sport_discovery.sql','20261208001600_guest_verification.sql','20261211001700_ticket_payments.sql','20261211001800_pay_at_venue_mode.sql','20261211001900_calendar_views.sql','20261211002000_owner_operations.sql']);
+  assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261208001500_sport_discovery.sql','20261208001600_guest_verification.sql','20261211001700_ticket_payments.sql','20261211001800_pay_at_venue_mode.sql','20261211001900_calendar_views.sql','20261211002000_owner_operations.sql','20261211002100_configuration.sql','20261211002200_configured_bookings.sql','20261211002300_configuration_workspace.sql']);
   assert.deepEqual(await snapshot(),before);
   const added=await f.admin.query("select conname from pg_constraint where conrelid='bookey_private.reservations'::regclass and conname in ('completion_record','reservations_completed_by_fkey') order by conname");
   assert.deepEqual(added.rows.map(r=>r.conname),['completion_record','reservations_completed_by_fkey']);

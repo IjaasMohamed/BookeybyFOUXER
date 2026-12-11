@@ -151,6 +151,35 @@ if __name__ == "__main__":
             raise ValueError(f"WO04 evidence hash mismatch for {path.name}")
     print("8 WO04 calendar regions, viewports, synthetic provenance and SHA256 hashes verified")
 
+    configuration = EVIDENCE.parent / "S-04-configuration"
+    if {path.name for path in configuration.iterdir()} != {"README.md", "manifest.json"}:
+        raise ValueError("WO05B evidence directory must contain its two text files")
+    manifest = json.loads((configuration / "manifest.json").read_text(encoding="utf-8"))
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest["source_sha"]):
+        raise ValueError("WO05B capture source revision is missing")
+    screens = ("booking-rules", "profile", "resource", "hours", "pricing", "addons", "deposit",
+               "gallery", "public-profile", "owner-quote", "saved-booking", "guest-choices",
+               "guest-hold", "guest-ticket", "move-refund")
+    expected = {f"{layout}-{theme}-{screen}.jpg" for layout in ("mobile", "desktop")
+                for theme in ("dark", "light") for screen in screens}
+    captures = manifest["captures"]
+    if len(captures) != len(expected) or {item["file"] for item in captures} != expected:
+        raise ValueError("WO05B needs every screen at both viewport sizes in both themes")
+    for item in captures:
+        layout, theme, _ = item["file"].split("-", 2)
+        viewport = {"width": 360, "height": 800} if layout == "mobile" else {"width": 1440, "height": 1000}
+        if item["viewport"] != viewport or item["theme"] != theme:
+            raise ValueError(f"Incorrect WO05B viewport or theme for {item['file']}")
+        if not (0 < item["width"] <= viewport["width"] and item["height"] > 0 and item["bytes"] > 0):
+            raise ValueError(f"Incorrect WO05B dimensions or size for {item['file']}")
+        if not re.fullmatch(r"[0-9a-f]{64}", item["sha256"]) or not item["region"]:
+            raise ValueError(f"Missing WO05B provenance for {item['file']}")
+    image_bytes = sum(item["bytes"] for item in captures)
+    index_bytes = sum(path.stat().st_size for path in configuration.iterdir())
+    if image_bytes != manifest["image_bytes"] or image_bytes + index_bytes > 2_000_000:
+        raise ValueError("WO05B image and text-index byte totals must fit the sprint budget")
+    print(f"{len(captures)} WO05B metadata records validated. CI images {image_bytes:,} + text {index_bytes:,} bytes")
+
     total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
     print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} bytes")
     # PROTOCOL.md step 5 places evidence in each sprint's directory and caps that directory.

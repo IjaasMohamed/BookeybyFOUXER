@@ -66,7 +66,13 @@ test('PostgreSQL foundation', async t => withTestDatabase(async ({ admin, as, lo
       };
       for (const [op, statement] of Object.entries(statements)) {
         await t.test(name + ' ' + op + ' ' + table, () => as(identity, async client => {
-          const write = client.query(statement);
+          let sql=statement,params=[];
+          if(op==='DELETE'&&policy.write.includes(name)&&policy.deleteFixture){
+            // Authorization uses an empty owned fixture. Existing catalogue/history references remain restrictive.
+            const created=await client.query(policy.deleteFixture);
+            sql='delete from public.'+table+' where id=$1';params=[created.rows[0].id];
+          }
+          const write = client.query(sql,params);
           if (policy.write.includes(name)) assert.equal((await write).rowCount, 1);
           else if (op === 'INSERT' || name === 'guest' || policy.noDml) await assert.rejects(write, { code: '42501' });
           else assert.equal((await write).rowCount, 0);

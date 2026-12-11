@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import type {BookingQuote} from "@/lib/booking/client";
 import type {Venue} from "./venues";
 import {Field,Form,portal} from "./forms";
 import {PaymentRecord} from "./payment-record";
@@ -8,6 +9,7 @@ import {cash,timestamp,type Detail} from "./calendar-types";
 export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:{
  booking:string;venue:Venue;revision:number;close:(restore?:boolean)=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
+ const [moveQuote,setMoveQuote]=useState<BookingQuote|null>(null);
  const [message,setMessage]=useState("");
  const [detail,setDetail]=useState<Detail|null>(null),[error,setError]=useState("");
  useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>{d?.close();};},[]);
@@ -40,7 +42,10 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
     {detail.players!==null&&detail.players!==undefined&&<div><dt>Players</dt><dd>{detail.players}</dd></div>}
     {detail.createdBy&&<div><dt>Created by</dt><dd className="audit-actor">{detail.createdBy}</dd></div>}
     <div><dt>League tier</dt><dd>Not recorded; unavailable</dd></div>
-    <div><dt>Add-ons</dt><dd>Not recorded; unavailable</dd></div>
+    <div><dt>Duration</dt><dd>{detail.durationMinutes} minutes · {detail.slotMinutes?detail.slotMinutes+"-minute saved slots":"Historical slot size not recorded"}</dd></div>
+    <div><dt>Base price</dt><dd>{cash(detail.baseMinor)}</dd></div>
+    <div><dt>Saved add-ons</dt><dd>{detail.addons===null?"Restricted":detail.addons.length?detail.addons.map(a=><p key={a.id}>{a.name} × {a.quantity}{a.basis==="player"?" × "+a.players+" players":""} · {cash(a.totalMinor)}</p>):"None selected"}</dd></div>
+    <div><dt>Venue amount including add-ons</dt><dd>{cash(detail.venueMinor??"0")}</dd></div><div><dt>Saved service fee</dt><dd>{cash(detail.feeMinor??"0")}</dd></div>
     {detail.completedAt&&<div><dt>Completed at</dt><dd>{timestamp(detail.completedAt)}{detail.completedBy&&<span className="audit-actor"> · Actor {detail.completedBy}</span>}</dd></div>}
    </dl>
    {detail.requests&&<p data-sensitive>Customer requests · {detail.requests}</p>}
@@ -48,11 +53,18 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
    <div className="drawer-actions">
     {Object.entries({approve:"Approve booking",check_in:"Check in booking",complete:"Complete visit",no_show:"Mark no-show"}).map(([kind,label])=>detail.actions[kind]&&<button key={kind} onClick={()=>act(kind).catch(e=>notify(e.message))}>{label}</button>)}
    </div>
-   {detail.actions.move&&<details><summary>Move booking</summary><Form button="Move booking" fail={notify} submit={f=>act("move",f)}>
+   {detail.actions.move&&<details><summary>Move booking</summary><div onChange={()=>setMoveQuote(null)}>
+    <Form button={moveQuote?"Move booking":"Review move quote"} fail={notify} submit={async fields=>{
+     if(!moveQuote)setMoveQuote(await portal<BookingQuote>("deskMoveQuote",{venue:venue.id,booking,resource:fields.resource,start:fields.start}));
+     else {await act("move",{...fields,quoteRevision:moveQuote.revision});setMoveQuote(null);}
+    }}>
     <label>Booking resource<select name="resource" defaultValue={detail.resource}>{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
     <Field name="start" label="Start (Colombo)" type="datetime-local"/>
-    <Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue={String(Math.round((Date.parse(detail.end)-Date.parse(detail.start))/(venue.slot*60000)))}/>
-   </Form></details>}
+    <p>The saved {detail.durationMinutes}-minute duration, party, add-ons, service fee and recorded cash are preserved.</p>
+    {moveQuote&&<section aria-label="Move quote"><h3>Move quote</h3><dl className="drawer-facts">
+     <div><dt>New base</dt><dd>{cash(moveQuote.baseMinor)}</dd></div><div><dt>Saved add-ons</dt><dd>{cash(moveQuote.addonsMinor)}</dd></div>
+     <div><dt>New total</dt><dd>{cash(moveQuote.totalMinor)}</dd></div><div><dt>Offline refund review</dt><dd>{cash(moveQuote.refundDueMinor??"0")}</dd></div></dl></section>}
+    </Form></div></details>}
    {detail.actions.note&&<Form button="Save note" fail={notify} submit={f=>act("note",f)}>
     <Field key={detail.note} name="note" label="Staff note" defaultValue={detail.note??""} required={false}/></Form>}
    {(detail.actions.cancel||detail.actions.unblock)&&<details><summary>{detail.actions.unblock?"Unblock interval":"Cancel or decline booking"}</summary>

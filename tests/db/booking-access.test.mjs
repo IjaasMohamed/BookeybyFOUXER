@@ -21,16 +21,16 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
   const own=holdArgs({customer:actors.customer}), other=holdArgs({resource:id(3,2),customer:actors.foreignStaff});
   const one=await hold(admin,own), two=await hold(admin,other);
   const expected={guest:null,customer:[one.id],staff:[one.id],owner:[one.id],foreignOwner:[two.id],foreignStaff:[two.id],admin:[one.id,two.id]};
-  const tables=['booking_details','closure_groups','closure_events','owner_requests','reservation_history','reservations','booking_operations','request_limits','venue_fees','guest_challenges','payment_entries','pay_at_venue_settings','pay_at_venue_audit'];
+  const tables=['gallery_assets','booking_details','closure_groups','closure_events','owner_requests','reservation_history','reservations','booking_operations','request_limits','venue_fees','guest_challenges','payment_entries','pay_at_venue_settings','pay_at_venue_audit'];
   for(const [name,actor] of Object.entries(actors)) {
     for(const table of tables) {
       await t.test(name+' SELECT '+table,()=>as(actor,async db=>{
-        const key={booking_details:'booking_id',closure_groups:'id',closure_events:'sequence',owner_requests:'operation',reservation_history:'sequence',reservations:'id',booking_operations:'booking_id',request_limits:'subject',venue_fees:'venue_id',guest_challenges:'id',payment_entries:'id',pay_at_venue_settings:'business_id',pay_at_venue_audit:'sequence'}[table];
+        const key={gallery_assets:'id',booking_details:'booking_id',closure_groups:'id',closure_events:'sequence',owner_requests:'operation',reservation_history:'sequence',reservations:'id',booking_operations:'booking_id',request_limits:'subject',venue_fees:'venue_id',guest_challenges:'id',payment_entries:'id',pay_at_venue_settings:'business_id',pay_at_venue_audit:'sequence'}[table];
         const read=db.query('select '+key+' from bookey_private.'+table);
         if(table!=='reservations'||expected[name]===null) await assert.rejects(read,{code:'42501'});
         else assert.deepEqual((await read).rows.map(r=>r.id).sort(),[...expected[name]].sort());
       }));
-      const col={booking_details:'supplied_name',closure_groups:'reason',closure_events:'event',owner_requests:'payload_hash',reservation_history:'event',reservations:'state',booking_operations:'payload',request_limits:'attempts',venue_fees:'fee_minor',guest_challenges:'attempts',payment_entries:'amount_minor',pay_at_venue_settings:'enabled',pay_at_venue_audit:'enabled'}[table];
+      const col={gallery_assets:'alt',booking_details:'supplied_name',closure_groups:'reason',closure_events:'event',owner_requests:'payload_hash',reservation_history:'event',reservations:'state',booking_operations:'payload',request_limits:'attempts',venue_fees:'fee_minor',guest_challenges:'attempts',payment_entries:'amount_minor',pay_at_venue_settings:'enabled',pay_at_venue_audit:'enabled'}[table];
       for(const [op,sql] of Object.entries({
         INSERT:'insert into bookey_private.'+table+' default values',
         UPDATE:'update bookey_private.'+table+' set '+col+'='+col,
@@ -123,8 +123,22 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
     const q=await admin.query("select relname,relrowsecurity from pg_class where relnamespace='bookey_private'::regnamespace and relkind='r'");
     assert.deepEqual(q.rows.map(r=>r.relname).sort(),[...tables].sort());
     assert.ok(q.rows.every(r=>r.relrowsecurity));
-    const def=await admin.query("select p.proname,r.rolname,r.rolbypassrls from pg_proc p join pg_roles r on r.oid=p.proowner where p.proname in ('create_hold','manage_booking','bookey_manual','expire_holds')");
-    assert.equal(def.rowCount,4);assert.ok(def.rows.every(row=>row.rolname==='bookey_writer'&&!row.rolbypassrls));
+    const signatures=[
+      'bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer)',
+      'bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer)',
+      'bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer)',
+      'bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer,text)',
+      'public.bookey_manual(uuid,uuid,timestamptz,integer,text)',
+      'public.bookey_manual(uuid,uuid,timestamptz,integer,text,integer,jsonb)',
+      'bookey_private.expire_holds()',
+      'bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer)',
+      'bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer)',
+      'bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text)',
+      'bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb,integer)',
+    ];
+    const def=await admin.query("select p.oid::regprocedure::text signature,r.rolname,r.rolbypassrls,r.rolsuper,r.rolcanlogin from pg_proc p join pg_roles r on r.oid=p.proowner where p.oid=any($1::regprocedure[])",[signatures]);
+    assert.equal(def.rowCount,signatures.length);
+    assert.ok(def.rows.every(row=>row.rolname==='bookey_writer'&&!row.rolbypassrls&&!row.rolsuper&&!row.rolcanlogin));
   });
 }));
 

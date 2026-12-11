@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
-import {calendar,calendarMonth,bookingDetail,desk,recordPayment} from "@/lib/portal/calendar";
+import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} from "@/lib/portal/calendar";
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
+import {configure,configuration} from "@/lib/portal/configuration";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
@@ -43,11 +44,14 @@ export async function POST(request:Request) {
     }
     if (input.action==="media" && ["admin","business"].includes(access)) return reply(await mediaList(actor,input));
     if (access==="business") {
+      if(input.action==="configuration")return reply(await configuration(actor,input));
+      if(input.action==="configure")return reply(await configure(actor,input));
       if(ownerActions.includes(input.action))return reply(await ownerOperation(actor,input));
       if(input.action==="recordPayment")return reply(await recordPayment(actor,input));
       if(input.action==="calendarMonth")return reply(await calendarMonth(actor,input));
       if(input.action==="bookingDetail")return reply(await bookingDetail(actor,input));
       if(input.action==="calendar")return reply(await calendar(actor,input));
+      if(input.action==="deskMoveQuote")return reply(await deskMoveQuote(actor,input));
       if(input.action==="desk")return reply(await desk(actor,input));
       if (input.action==="setup") return reply(await setup(actor,input));
       if (input.action==="workspace") return reply(await transaction(actor,async db=>(await db.query("select bookey_ops.workspace() as data")).rows[0].data));
@@ -65,7 +69,7 @@ export async function POST(request:Request) {
     if (error instanceof ZodError || error instanceof SyntaxError) return reply({error:"Check the form fields"},400);
     const code=(error as {code?:string}).code;
     const message=(error as {message?:string}).message;
-    const ownerMessages:Record<string,string>={operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
+    const ownerMessages:Record<string,string>={ambiguous_price_window:"This overlaps an existing rate with the same category and effective date. Select that rate under Rate to edit, or use a different effective date.",overlapping_hours:"Opening ranges overlap. Separate the ranges, including any hours continuing from the previous day.",operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
       quote_changed:"The booking quote changed. Review the updated quote before creating the booking.",
       preview_changed:"The affected bookings or configuration changed. Preview the closure again.",
       capacity_exceeded:"Player count exceeds the saved resource capacity.",slot_conflict:"That interval is no longer available.",

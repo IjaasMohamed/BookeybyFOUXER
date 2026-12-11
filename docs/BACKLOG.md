@@ -1,18 +1,17 @@
-# Deferred foundation work
+# Remaining product and integration work
 
-| Target | Scope and exit |
+The [Owner v2 directive](../ops/owner/V2_MASTER_DIRECTIVE.md), [delivery map](../ops/owner/V2_DELIVERY_MAP.md) and current board supersede the original sprint bootstrap proposals. Implemented source is not equivalent to hosted acceptance; current execution is in [PROGRESS](PROGRESS.md).
+
+| Remaining contract | Required outcome |
 | --- | --- |
-| S-02 | Add transactional holds and the overlapping UTC allocation exclusion. Exercise concurrent sessions and cancellation/expiry boundaries. |
-| S-03 / S-04 | Build staff calendars, list/map discovery, live slot selection and the confirmed ticket. Validate a real pilot workflow before exposing a booking CTA. |
-| S-04 visual review | Evaluate lazy GSAP/ScrollTrigger landing scenes, Lottie/Rive feedback and an optional React Three Fiber hero. Load on demand, preserve a static fallback and measure the same mobile budgets. Keep booking/checkout usable with reduced motion and without animation assets. |
-| S-05 / S-06 | Prove idempotent payments/ledger in Mock and sandbox, then add PWA and Sinhala/Tamil catalogs with reviewed translations. SMS OTP is outside v1. |
+| WO05B final review | Complete actual configuration UI/Storage fixture execution, independent visual review, text-only evidence index and exact-head green checks. See [configuration contract](CONFIGURATION.md). |
+| WO06A / WO06B | Configurable subscriptions/invoices and explicit business/platform permission governance, with real DB authorization and audit proof. |
+| WO07 / WO08 / WO09 | Customer account/engagement, business operations and platform services assigned by their dispatched scopes. Do not count future placeholders as delivered. |
+| WO10-A guest details/discovery | Persist approved guest name/contact and durable verification provenance in the existing private booking-details contract; complete richer discovery and booking details. Phone hashes and ephemeral challenges alone are not proof of a verified customer label. |
+| WO10-B remaining booking features | Promotions, recurring/groups/waitlists and other explicitly assigned booking capabilities, without client-authored money or weakened exclusion. |
+| WO10-C integration/hardening | Supabase Realtime client subscribe/reconnect/resubscribe and cross-tenant event delivery; image decoding/metadata hardening; security/runtime/dependency verification; protected hosted rehearsal. |
+| Hosted release gates | Actual scoped migrations, protected runtime bindings, Auth issuance/refresh, real authorized email receipt, Storage proof, same-booking QR check-in and tenant isolation. Customer release remains a separate gate. |
 
-## V2 remaining detail contracts
+WO05A's private supplied name/contact/players/requests/channel/creator contract is accepted. WO05B adds explicit duration/party/add-on snapshots; it does not invent missing historical guest details. Messaging/receipt delivery and League identity/credit retain their own scheduled implementations and adapter proof. The calendar currently uses a four-second authenticated poll; this does not complete Realtime delivery.
 
-The [v2 delivery map](../ops/owner/V2_DELIVERY_MAP.md) supersedes older sprint targets above. WO04 does not complete later customer-detail requirements merely by displaying “unavailable”.
-
-- WO05A establishes private supplied name/contact/players/requests/channel and creator fields. Current verification is synthetic CI; final A acceptance is pending. WO05B must configure real add-on/per-player components and future quote snapshots; A does not invent unsupported pricing options.
-- WO10-A must persist approved verified guest name/contact and durable verification provenance into that same contract. Current phone hashes and ephemeral challenges are not proof of a verified customer label.
-- Messaging, receipt delivery and League identity/credit require their scheduled implementations and actual adapter proof. The drawer truthfully exposes their current absence.
-
-- WO10-C must add the Supabase Realtime client subscription, reconnect/resubscribe behavior and cross-tenant event-delivery verification. WO04 delivers a four-second authenticated calendar poll; it does not complete the v2 Realtime requirement.
+Pay-at-venue remains current. The online payment gateway is deferred; offline records describe money received/returned outside Bookey. Translation/legal approval, commercial prices and live notification/provider activation cannot be inferred from synthetic fixtures.
