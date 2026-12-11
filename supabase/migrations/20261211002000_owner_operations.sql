@@ -124,14 +124,14 @@ create or replace function bookey_private.insert_inventory(p_resource uuid,p_sta
 returns uuid language plpgsql set search_path='' as $$
 declare occupied tstzrange; reservation uuid;
 begin
+  if p_state is null or p_state not in ('held','confirmed','walk_in','closure') then
+    raise exception using errcode='BK400',message='invalid_state'; end if;
   perform bookey_private.lock_booking_resource(p_resource);
-  if p_state not in ('held','confirmed','walk_in','closure') or p_state is null then
-    raise exception using errcode='BK400',message='invalid_state';
-  end if;
-  occupied := bookey_private.inventory_span(p_resource,p_start,p_slots);
+  occupied:=bookey_private.inventory_span(p_resource,p_start,p_slots);
   insert into bookey_private.reservations(business_id,venue_id,resource_id,span,state,is_demo)
-    select r.business_id,r.venue_id,r.id,occupied,p_state,r.is_demo from public.resources r where id=p_resource
-    returning id into reservation;
+    select r.business_id,r.venue_id,r.id,occupied,p_state,r.is_demo and v.is_demo and b.is_demo
+    from public.resources r join public.venues v on v.id=r.venue_id join public.businesses b on b.id=r.business_id
+    where r.id=p_resource returning id into reservation;
   return reservation;
 end $$;
 
@@ -231,13 +231,15 @@ create or replace function public.bookey_manual(p_key uuid,p_resource uuid,p_sta
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare resource public.resources; r bookey_private.reservations; payload jsonb; new_id uuid; q record;
 begin
-  perform bookey_private.lock_booking_resource(p_resource);
   if p_key is null or p_kind is null or p_kind not in ('walk_in','closure') then
     raise exception using errcode='BK400',message='invalid_manual'; end if;
+  perform bookey_private.lock_booking_resource(p_resource);
   select * into resource from public.resources where id=p_resource;
   if not found or not (bookey_private.manages(resource.business_id) or
     bookey_private.assigned(resource.business_id,resource.venue_id,true)) then
     raise exception using errcode='BK403',message='forbidden'; end if;
+  perform 1 from public.businesses where id=resource.business_id and status='active' and approval='approved' for share;
+  if not found then raise exception using errcode='BK404',message='unavailable'; end if;
   payload:=jsonb_build_array('manual',auth.uid(),p_kind,p_resource,extract(epoch from p_start),p_slots);
   perform pg_advisory_xact_lock(hashtextextended('create:'||p_key,0));
   select * into r from bookey_private.reservations where create_key=p_key;
@@ -246,7 +248,12 @@ begin
     return bookey_private.receipt(r);
   end if;
   perform pg_advisory_xact_lock(hashtextextended('resource:'||p_resource,0));
-  select * into strict q from bookey_private.quote(p_resource,p_start,p_slots);
+  if p_kind='walk_in' then
+    select * into strict q from bookey_private.quote(p_resource,p_start,p_slots);
+  else
+    if p_start<=bookey_private.booking_now() then raise exception using errcode='BK422',message='not_bookable'; end if;
+    select null::bigint as amount,null::integer as fee into q;
+  end if;
   perform bookey_private.release_stale(p_resource);
   new_id:=bookey_private.claim_inventory(p_resource,p_start,p_slots,p_kind);
   update bookey_private.reservations set create_key=p_key,create_payload=payload,

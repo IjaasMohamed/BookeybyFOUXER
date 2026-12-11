@@ -65,6 +65,28 @@ test('WO05A supplied booking details, closure authority and retries',async t=>wi
   await reopen(f,closed.closure);await assert.rejects(manage(f.admin,pending,pendingArgs,'confirm'),{code:'BK409'});
   assert.equal((await f.admin.query('select state from bookey_private.reservations where id=$1',[pending.id])).rows[0].state,'cancelled');
  });
+ await t.test('manual blocks remain unpriced and inactive businesses cannot replay earlier manual requests',async()=>{
+  const manual=async operation=>{
+   const db=await f.connect();
+   try{
+    await db.query('begin');await db.query('set local role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[actors.owner]);
+    const r=await db.query("select public.bookey_manual($1,$2,'2030-01-07T10:30Z',1,'closure') value",[operation,secondResource]);
+    await db.query('commit');return r.rows[0].value;
+   }finally{await db.end();}
+  };
+  await f.admin.query('update public.price_rules set is_published=false where resource_id=$1',[secondResource]);
+  const op=randomUUID(),blocked=await manual(op);
+  assert.equal(blocked.state,'closure');assert.equal(blocked.venueMinor,null);assert.equal(blocked.feeMinor,null);
+  assert.deepEqual(await manual(op),blocked);
+  await f.admin.query("update public.businesses set status='past_due' where id=$1",[id(1,1)]);
+  try{await assert.rejects(manual(op),{code:'BK404',message:'unavailable'});}
+  finally{
+   await f.admin.query("update public.businesses set status='active' where id=$1",[id(1,1)]);
+   await f.admin.query('update public.price_rules set is_published=true where resource_id=$1',[secondResource]);
+  }
+  assert.equal((await f.admin.query('select count(*)::int n from bookey_private.reservations where create_key=$1',[op])).rows[0].n,1);
+ });
  await t.test('future from-time label, independent closures, maintenance and later resources',async()=>{
   const first=await applyClose(f,await previewClose(f,'2030-01-07T12:30Z'));
   const publicView=await f.as('guest',async db=>(await db.query('select public.bookey_closures($1,null) value',[[ownerResource]])).rows[0].value);

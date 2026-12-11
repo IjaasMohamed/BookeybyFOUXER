@@ -30,3 +30,30 @@ Closing first rejects subsequent claims and confirmations. Confirmation first le
 The primary Add booking and Closed Today controls will sit beside Today. Available-interval entry must select engine-generated starts that fit minimum duration, slot origin and buffer, not an arbitrary free-span boundary. Both themes, 360px/desktop browser journeys, public refresh and final evidence remain pending at this initial checkpoint. External messaging/refund delivery stays unconfigured; no action here sends a message or moves cash.
 
 See the [WO05A report](../ops/reports/V2-WO-05A.report.md) for actual execution results.
+
+## Inherited-function audit
+
+Migration020's replacements were compared with their latest definitions through019. The first checkpoint incorrectly copied the older inventory provenance and manual replay/closure behavior; CI exposed the non-demo opt-in bypass and it is release-blocking until the corrected head passes. The correction restores007's conjunction of resource/venue/business demo provenance, active-business check before manual replay and unpriced manual-block branch. Existing payment-mode tests remain intact; dedicated manual compatibility tests are added.
+
+| Replaced function | Latest predecessor |
+| --- | --- |
+| `bookey_private.insert_inventory` | `20261207000700_booking_limits.sql` |
+| `bookey_private.claim_inventory` | `20261207000600_booking_access.sql` |
+| `bookey_private.quote` | `20261211001900_calendar_views.sql` |
+| `bookey_private.create_hold` | `20261207000500_booking_lifecycle.sql` |
+| `public.bookey_manual` | `20261207000700_booking_limits.sql` |
+| `bookey_private.manage_booking` | `20261211001900_calendar_views.sql` |
+| `bookey_ops.desk` | `20261211001900_calendar_views.sql` |
+| `bookey_ops.record_payment` | `20261211001800_pay_at_venue_mode.sql` |
+| `bookey_ops.setup` | `20261208001500_sport_discovery.sql` |
+| `bookey_private.release_stale` | `20261207000500_booking_lifecycle.sql` |
+| `bookey_private.expire_holds` | `20261207000500_booking_lifecycle.sql` |
+| `bookey_private.resource_windows` | `20261211001900_calendar_views.sql` |
+| `bookey_private.day_metrics` | `20261211001900_calendar_views.sql` |
+| `bookey_ops.calendar` | `20261211001900_calendar_views.sql` |
+| `bookey_ops.booking_detail` | `20261211001900_calendar_views.sql` |
+| `public.bookey_occupancy` | `20261208001200_venue_setup.sql` |
+| `bookey_private.receipt` | `20261211001700_ticket_payments.sql` |
+| `bookey_private.record_reservation_history` | `20261211001900_calendar_views.sql` |
+
+The other intentional changes are the documented lock gates, expiry batching, authoritative closure projection, supplied details and cancellation-reason history. Completion, fee policy, payment enablement and exact-midnight coverage are retained.

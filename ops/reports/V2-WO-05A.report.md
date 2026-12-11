@@ -13,7 +13,9 @@ STATE: PARTIAL
 
 ## TESTS
 
-New migration and tests: **NOT RUN at checkpoint creation**; GitHub Actions is the executable environment. Local Windows commands remain NOT RUN because the managed sandbox fails before launch. No passing claim is made for this new revision.
+At e30114b2d8a3f51f82c79858fc0774d4a76a73a5, [run48777979043](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48777979043) passed lint/typecheck, Vitest, build and Lighthouse. PostgreSQL reported 873 PASS / 4 FAIL out of 877 tests; the new owner/closure groups passed, but existing non-demo mode tests exposed a P1 provenance regression. Ticket HTTP also failed (unexpected 201 instead of 422), preventing browser execution.
+
+The correction restores the latest007 inventory/manual definitions plus the intended locks; all18 replaced functions were audited against their latest predecessor through019. Existing mode tests are unchanged and dedicated unpriced-block/inactive-replay checks are added. Corrected-head results are **NOT RUN at this edit**; the P1 is unresolved until verified by CI. Local Windows execution remains NOT RUN because the managed sandbox fails before launch.
 
 ## EVIDENCE
 
