@@ -72,6 +72,7 @@ export const billingErrors: Readonly<Record<string, string>> = {
   billing_operation_conflict: "This saved request belongs to different invoice or plan details.",
   billing_terms_changed: "The subscription terms changed. Refresh and review them again.",
   subscription_period_issued: "An invoice has already been issued for the affected month. Choose a later assignment date or open the issued invoice.",
+  subscription_assignment_superseded: "A later effective date already applies to this first invoice month. Choose that effective date or a later billing month.",
   no_effective_subscription_plan: "Choose a month covered by an effective subscription plan.",
   registered_business_required: "Choose a registered business for subscription billing.",
   invalid_subscription_assignment: "Choose today or a future effective date and how to bill the first month.",

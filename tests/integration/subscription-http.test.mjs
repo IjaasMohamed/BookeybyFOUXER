@@ -68,5 +68,25 @@ test('monthly subscription HTTP contract with registered businesses and the actu
       assert.equal(empty.status,200); assert.deepEqual(empty.data.invoices,[]); assert.equal(empty.data.balanceMinor,'0');
       assert.equal((await call({action:'billingInvoice',invoice:id})).status,401);
     });
+    await t.test('an earlier effective date cannot replace a later assignment in the same invoice month',async()=>{
+      const lower=randomUUID();
+      assert.equal((await write({...amount,plan:lower,operation:randomUUID(),name:'DEMO Lower HTTP',monthlyAmount:'1050.00'})).status,200);
+      const initial={business:second.business,plan:lower,effectiveOn:'2031-01-15',partialMonth:'full_month'};
+      const early=await write({action:'reviewBillingAssignment',...initial}); assert.equal(early.status,200);
+      const later={...initial,plan,effectiveOn:'2031-01-20'};
+      const chosen=await write({action:'reviewBillingAssignment',...later}); assert.equal(chosen.status,200);
+      assert.equal((await write({action:'assignBillingPlan',...later,review:chosen.data.review,operation:randomUUID()})).status,200);
+      const refusal=await write({action:'assignBillingPlan',...initial,review:early.data.review,operation:randomUUID()});
+      assert.equal(refusal.status,409); assert.match(refusal.data.error,/later effective date/i);
+      const jan=await write({action:'billingDraft',business:second.business,period:'2031-01'});
+      assert.equal(jan.data.totalMinor,chosen.data.startingMonthMinor); assert.equal(jan.data.totalMinor,400000);
+      const defer={...initial,partialMonth:'next_month'};
+      const review=await write({action:'reviewBillingAssignment',...defer}); assert.equal(review.status,200);
+      assert.equal(review.data.startingMonthMinor,400000); assert.equal(review.data.newPlanStartingMonthMinor,0);
+      assert.equal((await write({action:'assignBillingPlan',...defer,review:review.data.review,operation:randomUUID()})).status,200);
+      const feb=await write({action:'billingDraft',business:second.business,period:'2031-02'});
+      const actual=await write({action:'issueBillingInvoice',business:second.business,period:'2031-02',review:feb.data.review,operation:randomUUID()});
+      assert.equal(actual.status,200); assert.equal(actual.data.totalMinor,105000); assert.equal(actual.data.totalMinor,review.data.plan.monthlyMinor);
+    });
   },auth.bindings));
 }));

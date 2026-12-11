@@ -200,6 +200,12 @@ begin
   if exists(select from bookey_ops.subscription_invoices where business_id = bid and period_start >= first_period) then
     raise exception using errcode='BK409', message='subscription_period_issued';
   end if;
+  -- Match the draft's first_month/effective_on/revision precedence. An earlier
+  -- effective date cannot replace a later assignment for the same billing month.
+  if exists(select from bookey_ops.subscription_assignments a where a.business_id = bid
+      and a.first_month = first_period and a.effective_on > effective) then
+    raise exception using errcode='BK409', message='subscription_assignment_superseded';
+  end if;
   select coalesce(max(revision), 0) into current_revision from bookey_ops.subscription_assignments where business_id = bid;
   if first_period > start_month then
     select coalesce((select i.total_minor from bookey_ops.subscription_invoices i where i.business_id = bid and i.period_start = start_month),

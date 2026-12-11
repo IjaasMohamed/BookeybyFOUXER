@@ -114,9 +114,38 @@ test('subscription terms, immutable issue, scoped statements and an unchanged bo
     const states=await f.admin.query("select bookey_private.billing_status(0,'2030-01-02','2030-01-03') as zero,bookey_private.billing_status(1,'2030-01-02','2030-01-02') as due,bookey_private.billing_status(1,'2030-01-02','2030-01-03') as overdue");
     assert.deepEqual(states.rows[0],{zero:'zero_balance',due:'unpaid',overdue:'overdue'});
   });
+  await t.test('a superseded full or deferred assignment is rejected and the winning preview equals the draft and issue', async () => {
+    const tenant=await registeredBillingOwner(f,'Assignment order');
+    const higher=randomUUID(),lower=randomUUID(),january='2031-01-01',february='2031-02-01';
+    await savePlan([higher,0,'2030-01-01','DEMO Higher',480000,7,3,randomUUID()]);
+    await savePlan([lower,0,'2030-01-01','DEMO Lower',220000,7,3,randomUUID()]);
+    const earlier=[tenant.business,lower,'2031-01-15','full_month'];
+    const decemberDeferred=[tenant.business,lower,'2030-12-15','next_month'];
+    const earlyReview=await billingCall(f,'assignmentReview',earlier);
+    const later=[tenant.business,higher,'2031-01-20','full_month'];
+    const winning=await billingCall(f,'assignmentReview',later);
+    await billingCall(f,'assign',[...later,winning.review,randomUUID()]);
+    const refused={code:'BK409',message:'subscription_assignment_superseded'};
+    await assert.rejects(billingCall(f,'assignmentReview',earlier),refused);
+    await assert.rejects(billingCall(f,'assign',[...earlier,earlyReview.review,randomUUID()]),refused);
+    await assert.rejects(billingCall(f,'assignmentReview',decemberDeferred),refused);
+    const startDraft=await billingCall(f,'draft',[tenant.business,january]);
+    const startIssue=await billingCall(f,'issue',[tenant.business,january,startDraft.review,issuer,randomUUID()]);
+    assert.equal(winning.startingMonthMinor,480000); assert.equal(startDraft.totalMinor,winning.startingMonthMinor);
+    assert.equal(startIssue.totalMinor,startDraft.totalMinor);
+    const next=[tenant.business,lower,'2031-01-15','next_month'];
+    const deferred=await billingCall(f,'assignmentReview',next);
+    assert.equal(deferred.firstMonth,february); assert.equal(deferred.newPlanStartingMonthMinor,0);
+    assert.equal(deferred.startingMonthMinor,startIssue.totalMinor);
+    await billingCall(f,'assign',[...next,deferred.review,randomUUID()]);
+    const billed=await billingCall(f,'draft',[tenant.business,february]);
+    const issuedNext=await billingCall(f,'issue',[tenant.business,february,billed.review,issuer,randomUUID()]);
+    assert.equal(billed.totalMinor,220000); assert.equal(billed.totalMinor,deferred.plan.monthlyMinor);
+    assert.equal(issuedNext.totalMinor,billed.totalMinor); assert.deepEqual(await billingCall(f,'invoice',[startIssue.id],tenant),startIssue);
+  });
   await t.test('both owners, assigned and restricted venue staff, anonymous and the platform role', async () => {
     const venue=await portalAs(f,a.id,db=>result(db,'select bookey_ops.setup($1,$2,$3,$4,$5) as value',
-      ['venue',a.business,null,null,{name:'DEMO Invoice venue',slug:'demo-invoice-venue',city:'Kandy',kind:'gaming',published:false,slot:30,min:1,max:4,buffer:0}]),a.epoch);
+      ['venue',a.business,null,null,{name:'DEMO Invoice venue',slug:'demo-invoice-venue',city:'Kandy',kind:'gaming',rules:'Synthetic invoice access fixture',approval:false,published:false,slot:30,min:1,max:4,buffer:0}]),a.epoch);
     for(const [user,canSchedule] of [[actors.staff,true],[actors.foreignStaff,false]]) {
       await f.admin.query("insert into public.business_members(business_id,user_id,role,is_demo) values($1,$2,'staff',true)",[a.business,user]);
       await f.admin.query('insert into public.staff_venues(business_id,user_id,venue_id,can_schedule) values($1,$2,$3,$4)',[a.business,user,venue,canSchedule]);
