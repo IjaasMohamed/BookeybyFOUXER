@@ -1,16 +1,18 @@
 "use client";
 import {useEffect,useState} from "react";
 import {Field,Form,portal,type Business} from "./forms";
+import {VenueServiceFee,type ReviewVenue} from "./venue-service-fee";
 type Overview={audit:{business:string;actor:string;event:string;reason:string;recorded_at:string}[];
   bookings:{id:string;business:string;state:string;starts:string}[]; disputes:{id:string;booking_id:string;reason:string;resolution:string|null}[];
   sync:{business_id:string;phase:string}[]};
-export function Oversight({rows,fail,refresh}:{rows:Business[];fail:(s:string)=>void;refresh:()=>Promise<void>}) {
+export function Oversight({actor,rows,fail,refresh}:{actor:string;rows:Business[];fail:(s:string)=>void;refresh:()=>Promise<void>}) {
   const [data,setData]=useState<Overview>();
   useEffect(()=>{portal<Overview>("oversight").then(setData).catch(e=>fail(e.message));},[rows,fail]);
-  const [venues,setVenues]=useState<{id:string;name:string;business:string}[]>([]);
+  const [venues,setVenues]=useState<ReviewVenue[]|null>(null);
   const [docs,setDocs]=useState<string[]>([]);
-  useEffect(()=>{portal<typeof venues>("reviewVenues").then(setVenues).catch(e=>fail(e.message));},[rows,fail]);
-  return <section><h2>Operations</h2><Form button="Update status" fail={fail} submit={async f=>{
+  useEffect(()=>{portal<ReviewVenue[]>("reviewVenues").then(setVenues).catch(e=>fail(e.message));},[rows,fail]);
+  const refreshVenues=async()=>{const updated=await portal<ReviewVenue[]>("reviewVenues");setVenues(updated);return updated;};
+  return <section><h2>Operations</h2><VenueServiceFee actor={actor} businesses={rows} venues={venues} refresh={refreshVenues}/><Form button="Update status" fail={fail} submit={async f=>{
     const r=await portal<{failed:number}>("lifecycle",f);await refresh();fail(r.failed?"Status saved. Auth synchronization needs retry.":"Status saved.");
   }}><label>Business<select aria-label="Business" name="business" required>{rows.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
   <label>Status<select aria-label="Status" name="target">{["active","past_due","suspended","revoked"].map(s=><option key={s} value={s}>{s.replace("_"," ")}</option>)}</select></label><Field name="reason" label="Reason"/></Form>
@@ -18,7 +20,7 @@ export function Oversight({rows,fail,refresh}:{rows:Business[];fail:(s:string)=>
   <button onClick={()=>portal("sync",{business:s.business_id}).then(refresh).catch(e=>fail(e.message))}>Retry Auth sync</button></article>)}
   <details><summary>Private registration documents</summary><Form fail={fail} button="Load documents" submit={async f=>{
     setDocs([]);const links=await portal<string[]>("media",{venue:f.venue,kind:"registration"});setDocs(links);if(!links.length)fail("No registration documents.");
-  }}><label>Venue<select name="venue" required aria-label="Review venue">{venues.map(v=><option key={v.id} value={v.id}>{v.business} · {v.name}</option>)}</select></label></Form>
+  }}><label>Venue<select name="venue" required aria-label="Review venue">{(venues??[]).map(v=><option key={v.id} value={v.id}>{v.business} · {v.name}</option>)}</select></label></Form>
   {docs.map((link,i)=><p key={link}><a href={link} target="_blank" rel="noreferrer">Registration document {i+1}</a></p>)}</details>
   <h3>Booking oversight</h3>{!data?.bookings.length && <p>No reservations to review.</p>}
   {data?.bookings.map(r=><details key={r.id}><summary>{r.business} · {r.state} · {new Date(r.starts).toLocaleString("en-GB",{timeZone:"Asia/Colombo"})}</summary>

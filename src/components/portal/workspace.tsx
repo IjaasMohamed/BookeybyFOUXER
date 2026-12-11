@@ -27,7 +27,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     }}><Field name="email" label="Email" type="email" defaultValue={email} autoComplete="username"/>
     <Field name="password" label="Temporary password" type="password" autoComplete="current-password"/>
     <Field name="next" label="New password (14 or more characters)" type="password" autoComplete="new-password"/></Form></section>}
-    {state==="admin" && area==="admin" && <Admin fail={setMessage}/>}
+    {state==="admin" && area==="admin" && <Admin actor={actor} fail={setMessage}/>}
     {state==="business" && area==="business" && <Venues actor={actor} fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(state==="admin"&&area==="business"))&&<p>Open your <a href={state==="admin"?"/admin":"/business"}>assigned workspace</a>.</p>}
     {["expired","inactive","denied"].includes(state)&&<section>{state==="inactive"&&<FouxerLogo/>}<h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setState("login")}>Return to sign in</button></section>}
