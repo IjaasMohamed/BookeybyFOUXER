@@ -106,7 +106,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zbar-tools
-      - run: node --test tests/integration/configuration-browser.test.mjs
+      - name: Run all configuration browser cases with bounded workers
+        timeout-minutes: 18
+        run: |
+          failed=0
+          for theme in dark light; do
+            for layout in mobile desktop; do
+              if ! BOOKEY_CONFIGURATION_CASE="$layout-$theme" timeout --signal=TERM --kill-after=15s 4m node --test tests/integration/configuration-browser.test.mjs; then
+                failed=1
+              fi
+            done
+          done
+          exit "$failed"
         env:
           BOOKEY_CONFIGURATION_CAPTURE: artifacts/configuration
       - name: Record redacted configuration evidence for review

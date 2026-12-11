@@ -21,7 +21,7 @@ Weekly hours support multiple ranges. An overnight range is stored as its author
 
 ## Exact quote arithmetic
 
-Owner amount fields take ordinary LKR strings with zero, one or two decimal places. The server rejects exponent notation, negative values, excess precision and out-of-range values; it converts digits directly to integer minor units. No client total is accepted. Rates are explicitly per unit per hour or per player per hour.
+Owner amount fields take ordinary LKR strings with zero, one or two decimal places. The server rejects exponent notation, negative values, excess precision and out-of-range values; it converts digits directly to integer minor units. No client total is accepted. Each rate request must specify per unit per hour or per player per hour. The server rejects a cached minor-unit form that omits the basis, so an old amount cannot become a rate 100 times higher.
 
 For each pricing segment, sum rateMinor × minutes × multiplier. The multiplier is one for unit/hour and the explicit saved party size for player/hour. Divide the total by60 and round half up once for the booking base. Segments split at opening, local rate, validity and midnight boundaries. Existing category precedence is holiday, weekend, peak, off-peak, base, then the newest applicable effective-from instant.
 

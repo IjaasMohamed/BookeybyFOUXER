@@ -11,12 +11,11 @@ DONE
 - Configuration retains the global exclusive configuration gate before venue/resource gates. No hosted settings or data were changed.
 
 TESTS
-- Latest executed checkpoint `16f93cfdc6bc29d800727b92c65536d0ffc0c56c`: [run122 / 48826772980](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48826772980) was RED. PostgreSQL972/972, unit75, lint, standalone typecheck, production build, HTTP39/39 and Lighthouse passed. Exact-source Vercel READY was independently inspected.
-- All four new configuration browser cases stopped at the exact Sport label. The select now has an explicit accessible label, preserving the all-ten-sport assertions. Eight booking-rules/profile captures were emitted; later configuration screens and the older downstream browser suites were NOT RUN.
-- The current checkpoint adds bounded real concurrent catalog-retirement/claim and price-edit/move tests, mixed unit/player hourly boundary examples, and explicit accessible labels for Sport, Weekday, Rate to edit and Hourly billing basis. Its new checks are **NOT RUN at this edit**.
-- Prior run121 `20a5aadb`: DB972/unit75/build/Lighthouse passed; lint failed JSX escaping and HTTP35/39 failed the synthetic Storage GET contract. Those observed issues are corrected and their checks passed in run122.
-- Prior run119 `aad4717`: DB969/quality/unit/build/HTTP31 passed; owner4/calendar2/ticket4/portal1 and two configured guest cases passed; two older guest cases failed an ambiguous selector and public was NOT RUN. The selector is corrected; the complete downstream suite still requires a new execution. Earlier red checkpoints were never accepted as complete.
-- Actual hosted Storage, mail delivery, migrations and user flows remain **NOT RUN**. CI uses loopback Auth/Storage, generated pixels and synthetic fixtures only.
+- Run123 at `531f9509760dd553e869e963375b230a11925a4b` passed PostgreSQL977/977, unit75, lint/typecheck, build, HTTP39 and Lighthouse. The database log confirms both catalog/claim commit orders, stale move quote rollback and mixed unit/player rounding. Vercel deployment `dpl_3MMQQfiM1veVJDAZ4iU2t7Fuonbv` was READY with compilation and TypeScript verified. [Run123](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48828157527)
+- GitHub showed the configuration-browser step in progress from 16:44:49Z through 18:56Z on 11 December. The completed-job log was unavailable. This corrective commit supersedes that stalled execution. Its four journeys, later browser suites and visual evidence cannot be counted as passing.
+- This checkpoint requires an explicit billing basis on ordinary-LKR HTTP price input. A regression submits the old missing-basis form and compares all previously stored prices unchanged. Each layout/theme now has a bounded separate process and reports its current phase. A failed case still fails the required browser job. These new checks are **NOT RUN at this edit**.
+- Run122 passed database972, unit75, quality, build, HTTP39 and Lighthouse. Its four configuration cases stopped at the Sport label. Eight partial captures were emitted. Run121's earlier JSX and synthetic Storage failures were corrected and their checks passed in run122.
+- Actual hosted Storage, real mail, hosted migrations and customer flows remain **NOT RUN**. Tests use disposable PostgreSQL, loopback providers, synthetic identities and generated image bytes.
 
 EVIDENCE
 - New screen captures: **NOT RUN**; no screenshot payload is published. Final WO05B uses the approved CI capture plus metadata-only repository index contract.

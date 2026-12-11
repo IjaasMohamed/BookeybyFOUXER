@@ -13,36 +13,48 @@ import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 import {syntheticPng} from './image-fixture.mjs';
 
-for(const theme of ['dark','light'])for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])
+const requested=process.env.BOOKEY_CONFIGURATION_CASE;
+const cases=['dark','light'].flatMap(theme=>[['mobile',360,800],['desktop',1440,1000]].map(([layout,width,height])=>({theme,layout,width,height})));
+if(requested&&!cases.some(c=>c.layout+'-'+c.theme===requested))throw Error('Unknown configuration browser case');
+for(const {theme,layout,width,height} of cases.filter(c=>!requested||c.layout+'-'+c.theme===requested))
 test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured booking',async t=>withTestDatabase(async f=>{
+ await f.admin.query("set statement_timeout='12s'");
  await migrateAndSeed(f.admin);await installClock(f.admin);await ownerFixture(f);
  await f.admin.query('grant bookey_portal,bookey_gateway to '+f.login);
  const mailbox=await mkdtemp(join(tmpdir(),'bookey-mail-'));t.after(()=>rm(mailbox,{recursive:true,force:true}));
  await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
-  const browser=await chromium.launch({executablePath:chromiumPath()});
+  const browser=await chromium.launch({executablePath:chromiumPath(),timeout:15000});
+  let phase='browser setup';
+  function stage(label){phase=label;console.log('Configuration '+layout+' '+theme+' — '+label);}
+  async function bounded(label,operation,ms=20000){
+   stage(label);let timer;
+   try{return await Promise.race([operation(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Timed out at '+label)),ms);})]);}
+   finally{clearTimeout(timer);}
+  }
+  const watchdog=setTimeout(()=>{console.error('Configuration worker deadline at '+phase);void browser.close().catch(()=>{});},180000);
   try{
    const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',isMobile:layout==='mobile',hasTouch:layout==='mobile'});
-   const page=await context.newPage();page.setDefaultTimeout(12000);
+   const page=await context.newPage();page.setDefaultTimeout(12000);page.setDefaultNavigationTimeout(15000);
    await page.clock.setSystemTime(new Date('2030-01-07T02:00:00Z'));
    const errors=[];page.on('pageerror',error=>errors.push(error.name));
    const button=(name,screen=page)=>screen.getByRole('button',{name,exact:true});
    const section=name=>page.locator('details').filter({has:page.getByText(name,{exact:true})}).last();
-   async function expand(name){const target=section(name);if(!await target.evaluate(el=>el.open)){if(layout==='mobile')await target.locator(':scope > summary').tap();else await target.locator(':scope > summary').click();}return target;}
+   async function expand(name){stage('open '+name);const target=section(name);if(!await target.evaluate(el=>el.open)){if(layout==='mobile')await target.locator(':scope > summary').tap();else await target.locator(':scope > summary').click();}return target;}
    async function collapse(name){const target=section(name);if(await target.evaluate(el=>el.open))await target.locator(':scope > summary').click();}
    async function save(name,action,screen=page){
-    const response=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action===action);
+    stage('save '+name);const response=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action===action);
     await button(name,screen).click();assert.equal((await response).status(),200,name+' authorized response');
     await expect(button(name,screen)).toBeEnabled();
    }
    async function capture(name,subject,screen=page,region=name){
-    await subject.scrollIntoViewIfNeeded();
-    const audit=await new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    await bounded('scroll '+name,()=>subject.scrollIntoViewIfNeeded({timeout:12000}));
+    const audit=await bounded('axe '+name,()=>new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze(),25000);
     assert.deepEqual(audit.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[]);
     assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.BOOKEY_CONFIGURATION_CAPTURE){
      const dir=process.env.BOOKEY_CONFIGURATION_CAPTURE,prefix=layout+'-'+theme+'-'+name;await mkdir(dir,{recursive:true});
-     await subject.screenshot({path:join(dir,prefix+'.jpg'),quality:40,
-      mask:[screen.locator('[data-sensitive],input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],.audit-actor,a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]});
+     await bounded('capture '+name,()=>subject.screenshot({path:join(dir,prefix+'.jpg'),quality:40,timeout:15000,
+      mask:[screen.locator('[data-sensitive],input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],.audit-actor,a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]}));
      await writeFile(join(dir,prefix+'.json'),JSON.stringify({viewport:{width,height},theme,region,fixture:'DEMO multi-sport venue; generated pixels; synthetic 2030 dates and amounts; private supplied fields masked'}));
     }
    }
@@ -151,7 +163,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await expect(publicPage.getByText(/deposit preference is 25.00%/)).toBeVisible();
    assert.equal((await publicPage.locator('main').innerHTML()).includes('bookey-registration'),false);
    await capture('public-profile',publicPage.locator('main'),publicPage,'published profile, full supplied content and generated gallery');
-   await publicPage.close();
+   await publicPage.close();stage('owner configured booking');
 
    await collapse('Venue settings');await button('Add booking').focus();await page.keyboard.press('Enter');
    let booking=page.getByRole('dialog',{name:'Add booking',exact:true});
@@ -179,7 +191,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await drawer.evaluate(el=>el.scrollTop=0);await capture('saved-booking',drawer,page,'saved duration, party and immutable add-on details; private fields masked');
    await page.keyboard.press('Escape');
 
-   const guest=await context.newPage();guest.setDefaultTimeout(12000);guest.on('pageerror',error=>errors.push(error.name));
+   stage('guest configured booking');const guest=await context.newPage();guest.setDefaultTimeout(12000);guest.on('pageerror',error=>errors.push(error.name));
    await guest.goto(url+'/reserve?resource='+ownerResource);await guest.getByLabel('Light theme').setChecked(theme==='light');
    await guest.getByLabel('Date',{exact:true}).fill('2030-01-07');await button('Find available times',guest).click();
    await expect(guest.getByText('Enter the number of players to see available times and per-player pricing.',{exact:true})).toBeVisible();
@@ -249,7 +261,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    const paymentSection=drawer.locator('section').filter({has:drawer.getByRole('heading',{name:'Payment records',exact:true})});
    await capture('move-refund',paymentSection,page,'preserved offline collection and explicit bounded refund obligation after destination reprice');
    await page.keyboard.press('Escape');
-   const restricted=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}),staff=await restricted.newPage();staff.setDefaultTimeout(12000);
+   stage('restricted staff boundary');const restricted=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}),staff=await restricted.newPage();staff.setDefaultTimeout(12000);
    await staff.goto(url+'/business/login');await staff.getByLabel('Email',{exact:true}).fill('staff@example.invalid');await staff.getByLabel('Password',{exact:true}).fill(auth.password);await button('Sign in',staff).click();
    await expect(staff.getByRole('heading',{name:'My venues'})).toBeVisible();await staff.getByLabel('Selected venue').selectOption(ownerVenue);
    await staff.getByText('Venue settings',{exact:true}).click();
@@ -258,6 +270,6 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    const denied=await restricted.request.post(url+'/api/portal',{headers:{origin:url},data:{action:'configure',kind:'deposit',venue:ownerVenue,fields:{kind:'none'}}});
    assert.equal(denied.status(),403);
    await restricted.close();await guest.close();assert.deepEqual(errors,[]);await context.close();
-  }finally{await browser.close();}
+  }finally{clearTimeout(watchdog);await browser.close();}
  },{...auth.bindings,BOOKEY_MOCK_MAILBOX:mailbox}));
 }));

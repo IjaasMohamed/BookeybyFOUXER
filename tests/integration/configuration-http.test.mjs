@@ -40,6 +40,10 @@ test('WO05B actual configuration and intercepted private Storage HTTP boundaries
   await t.test('ordinary decimal hourly pricing, add-on quote, and data-only deposit preference',async()=>{
    const price={hourly:'300.00',basis:'player_hour',category:'base',from:'00:00',until:'24:00',start:'2029-01-01',end:'',holiday:''};
    const pricing=fields=>call({action:'setup',kind:'price',business:id(1,1),venue,resource,fields},owner);
+   const beforeLegacy=(await f.admin.query('select id,hourly_minor,basis,valid_from from public.price_rules where resource_id=$1 order by id',[resource])).rows;
+   const {basis:legacyBasis,...legacyFields}=price;assert.equal(legacyBasis,'player_hour');
+   const legacy=await pricing({...legacyFields,hourly:'120000'});assert.equal(legacy.status,400);
+   assert.deepEqual((await f.admin.query('select id,hourly_minor,basis,valid_from from public.price_rules where resource_id=$1 order by id',[resource])).rows,beforeLegacy);
    for(const hourly of ['1.001','-1','1e2','21474836.48'])assert.equal((await pricing({...price,hourly})).status,400);
    assert.equal((await pricing({...price,hourly:300})).status,400);
    const first=await pricing(price);assert.equal(first.status,200);

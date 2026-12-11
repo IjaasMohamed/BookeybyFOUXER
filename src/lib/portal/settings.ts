@@ -14,7 +14,7 @@ const choices={
   staff:z.strictObject({user:z.uuid(),schedule:toggle}),
   hours:z.strictObject({day:int(1,7),opens:clock,closes:until,closed:toggle}),
   price:z.strictObject({hourly:z.string().transform((value,ctx)=>{try{return parseLkrMinor(value);}catch(error){ctx.addIssue({code:"custom",message:(error as Error).message});return z.NEVER;}}),
-    basis:z.enum(["unit_hour","player_hour"]).default("unit_hour"),category:z.enum(["base","peak","off_peak","weekend","holiday"]),from:clock,until,
+    basis:z.enum(["unit_hour","player_hour"]),category:z.enum(["base","peak","off_peak","weekend","holiday"]),from:clock,until,
     start:z.iso.date(),end:optionalDate,holiday:optionalDate}),
   blackout:z.strictObject({start:z.iso.datetime({local:true}),end:z.iso.datetime({local:true})}),
 };
