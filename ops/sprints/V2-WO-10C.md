@@ -21,6 +21,10 @@ Reconcile Customer discovery/details/identity/ticket/manage, accounts/reviews/Le
 - Close the known guest recovery gap where an uncertain first claim never arrives and its code expires: add a server-confirmed stop/fence before permitting a new intent, and prove a delayed original cannot create a second booking. A negative lookup alone is insufficient. Preserve usable retry/reload recovery and never reset merely because time passed.
 - Verify current-role/session/capability checks after permission changes and pooled connection reuse. No previous caller's transaction role or identity may remain on the next request.
 
+### Earlier coverage denominator
+
+At PR28 report head `a7d7c4311c170e47b63b42a2957974219334b142`, the [unit job](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48866596463/job/150271482558) measured the files selected in [the Vitest configuration](../../vitest.config.ts). It reported 90.90% lines, 86.04% statements, 83.79% branches and 90.47% functions. The include set covers the TypeScript booking directory plus the availability and bookings route wrappers. Later portal, ledger, SQL and RLS acceptance needs its own stated denominator and evidence. Preserve the current required checks when extending coverage.
+
 ## Runtime and security checks
 
 Verify current official documentation and published advisories for the exact installed versions before the hosted acceptance. Record affected versions and actual available fixes from primary sources; do not invent a patched version. The [official advance notice](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026), re-read on11December, schedules a security release for15December and says impact/affected versions will accompany it. Recheck that published release before hosted acceptance; the notice alone does not establish Bookey-specific exposure.

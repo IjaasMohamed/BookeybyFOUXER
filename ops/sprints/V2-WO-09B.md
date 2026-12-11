@@ -13,6 +13,7 @@ Give customers practical access, correction and deletion-request controls, and g
 - Mark unapproved exact text as draft in the administrative review flow; record version, approval actor/time and publication. Customers see only the approved published version at release. Development previews may display an explicit draft notice.
 - Separate necessary application state from optional marketing/analytics choices. Optional tracking remains off by default and requires the appropriate recorded choice before loading its provider. Withdrawing a choice prevents subsequent optional processing and clears relevant client state.
 - Record purpose, policy version, choice and time with minimal scoped evidence. Do not infer marketing consent from booking, account creation or acceptance of unrelated terms. Re-prompt only when a defined material change requires a new choice.
+- Where the booking flow requires agreement to published terms, associate the exact published version with the booking. Test a later republish against an existing confirmed booking and a new booking. The first keeps its original version, while the new flow displays and records the current version. Optional choices remain independently revocable.
 - Supply accessible acceptance/preferences UI without a deceptive “accept all” hierarchy or controls that silently consent on close. Refusal of optional tracking cannot disable core booking.
 
 ## Verified access and correction

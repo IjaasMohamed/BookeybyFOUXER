@@ -54,7 +54,7 @@ Source of truth: [Owner v2 directive](V2_MASTER_DIRECTIVE.md), [8 December gap a
 1. WO-03 confirmation/ticket/manage and collections, existing recovery PR.
 2. WO-04 month/day/drawer; explicitly model Available, Held, Booked, In progress, Completed, Blocked, Closed.
 3. WO-05A owner-created booking/closure; WO-05B missing configuration.
-4. WO-06A subscription/manual accounting; WO-06B roles/governance and staff controls.
+4. [WO-06A-1](../sprints/V2-WO-06A-1.md) new-venue fee and first booking, then 06A-2 plans/invoices and 06A-3 settlement/overdue handling. WO-06B follows with role governance and staff controls.
 5. WO-07A account/history; WO-07B verified reviews/League.
 6. WO-08A analytics/grounded insights; WO-08B notifications/support/CMS controls; WO-08C measured motion.
 7. WO-09A localization/PWA/SEO; WO-09B privacy/legal workflows.
@@ -77,3 +77,9 @@ Detailed queued orders now exist for [analytics](../sprints/V2-WO-08A.md), [noti
 Detailed closing orders also exist for [customer discovery and venue pages](../sprints/V2-WO-10A.md), [transactional extras](../sprints/V2-WO-10B.md) and [hardening/protected hosted acceptance](../sprints/V2-WO-10C.md). Before ready-to-sell status, actually prove owner onboarding, receipt of a real guest code, booking and same-booking QR check-in after reload, and venue isolation. A fixture or successful preview build does not satisfy that gate.
 
 WO05A review closeout was accepted atdc820cf through PR27, merged76d3c8e, with59 unit/894 DB/30 HTTP and all required browser/Lighthouse checks. The earlier recovery-state owner-creation/closure rows are superseded for delivered sliceA; full configuration remains WO05B. The32 previously inspected captures have a metadata-only index under the recorded exception, not published image payloads. Hosted real delivery/identity/storage/isolation remain open.
+
+## Accepted venue configuration · 12 December 2026, Sri Lanka
+
+[PR #28](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/28) was accepted at `a7d7c4311c170e47b63b42a2957974219334b142` and merged as `a4a2d2f24f60010030eefd18839ded958263c23b`. [Reviewed CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48866596463) and [merged-main CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48869165880) each passed all seven jobs. [Vercel preview](https://bookey-khxkwzu3r-ijaas-projects.vercel.app) built the reviewed source. Fixture coverage included 75 unit tests, 977 PostgreSQL checks, 39 HTTP cases, the configuration and booking browser journeys, and Lighthouse. The 60 original screenshots were visually reviewed and their [text index](../evidence/S-04-configuration/README.md) verified.
+
+The accepted scope covers ten sports and units, opening ranges, capacities, rates per unit or player, optional add-ons, a gallery, deposit preferences, and the immutability of existing booking and collection records. Promotion pricing, the hosted gallery, Realtime and customer release acceptance retain their assigned work orders.
