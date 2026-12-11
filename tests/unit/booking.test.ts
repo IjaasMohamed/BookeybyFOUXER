@@ -133,7 +133,7 @@ it("validates content, idempotency, authorization, query and size before allocat
   expect((await get("resource="+resource)).status).toBe(400);
   expect((await get("resource="+resource+"&date=2030-02-31")).status).toBe(400);
   query.mockImplementation(async name=>name==="limit"?0:[]);
-  expect(await (await get("resource="+resource+"&date=2030-01-07")).json()).toEqual({slots:[]});
+  expect(await (await get("resource="+resource+"&date=2030-01-07")).json()).toEqual({slots:[],closures:[]});
   query.mockRejectedValue(new Error("synthetic outage"));
   expect((await get("resource="+resource+"&date=2030-01-07")).status).toBe(503);
 });

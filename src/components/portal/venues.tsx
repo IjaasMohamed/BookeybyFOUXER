@@ -24,7 +24,7 @@ function Media({venue,owner,fail}:{venue:Venue;owner:boolean;fail:Fail}){
   {(owner?["photo","registration"]:["photo"]).map(kind=><button key={kind} onClick={()=>portal<string[]>("media",{venue:venue.id,kind}).then(urls=>{setFiles(urls);fail(urls.length?"":"No files uploaded.");}).catch(e=>fail(e.message))}>View {kind} files</button>)}
   {files.map((url,i)=><p key={url}><a href={url} target="_blank" rel="noreferrer">Open file {i+1}</a></p>)}</details>;
 }
-export function Venues({fail}:{fail:Fail}){
+export function Venues({fail,actor}:{fail:Fail;actor:string}){
   const [tenants,setTenants]=useState<Tenant[]>([]);
   const [business,setBusiness]=useState(""),[vid,setVenue]=useState(""),[rid,setResource]=useState("");
   useEffect(()=>{portal<Tenant[]>("workspace").then(setTenants).catch(e=>fail(e.message));},[fail]);
@@ -40,7 +40,7 @@ export function Venues({fail}:{fail:Fail}){
   return <><section><h2>My venues</h2>{tenant&&<><label>Business<select aria-label="Selected business" value={tenant.id} onChange={e=>{setBusiness(e.target.value);setVenue("");setResource("");}}>{tenants.map(t=><option key={t.id} value={t.id}>{t.demo?"DEMO · ":""}{t.name}</option>)}</select></label>
     {tenant.status==="past_due"&&<><p>Account past due. Contact support.</p><CompanyLinks/></>}
     <label>Venue<select aria-label="Selected venue" value={venue?.id??"new"} onChange={e=>{setVenue(e.target.value);setResource("");}}>{tenant.venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}{owner&&<option value="new">New venue</option>}</select></label>
-    {venue&&<Calendar key={venue.id} venue={venue} fail={fail}/>}
+    {venue&&<Calendar key={venue.id} venue={venue} actor={actor} fail={fail}/>}
     <details className="venue-configuration" open={!venue||!venue.resources.length}><summary>Venue settings</summary>
     {owner&&<details key={venue?.id??"new"} open={!venue}><summary>Venue profile and booking rules</summary><Form fail={fail} button="Save venue" submit={f=>save("venue",f)}>
       <Field name="name" label="Venue name" defaultValue={venue?.name}/><Field name="slug" label="Public slug" defaultValue={venue?.slug}/>

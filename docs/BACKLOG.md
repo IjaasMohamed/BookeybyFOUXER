@@ -11,7 +11,7 @@
 
 The [v2 delivery map](../ops/owner/V2_DELIVERY_MAP.md) supersedes older sprint targets above. WO04 does not complete later customer-detail requirements merely by displaying “unavailable”.
 
-- WO05 owner creation should establish a reusable private booking-details contract for recorded name/contact/channel/add-ons; the authorized drawer can read it without exposing fields in public projections.
+- WO05A establishes private supplied name/contact/players/requests/channel and creator fields. Current verification is synthetic CI; final A acceptance is pending. WO05B must configure real add-on/per-player components and future quote snapshots; A does not invent unsupported pricing options.
 - WO10-A must persist approved verified guest name/contact and durable verification provenance into that same contract. Current phone hashes and ephemeral challenges are not proof of a verified customer label.
 - Messaging, receipt delivery and League identity/credit require their scheduled implementations and actual adapter proof. The drawer truthfully exposes their current absence.
 

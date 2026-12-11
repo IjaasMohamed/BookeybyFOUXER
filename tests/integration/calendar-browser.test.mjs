@@ -54,7 +54,10 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    // Opening hours end at 22:00; availability never extends through closed hours.
    await expect(free).toHaveCount(0);
    const available=page.getByRole('button',{name:'DEMO Court B · Available · 13:00–22:00',exact:true});
-   await available.focus();await page.keyboard.press('Enter');await expect(page.getByRole('status').filter({hasText:'DEMO Court B · Available 13:00–22:00'})).toBeVisible();
+   await available.focus();await page.keyboard.press('Enter');
+   await expect(page.getByRole('dialog',{name:'Add booking',exact:true})).toBeVisible();
+   await expect(page.getByRole('dialog').getByLabel('Booking resource',{exact:true})).toHaveValue(s.empty);
+   await page.keyboard.press('Escape');await expect(available).toBeFocused();
    await page.getByRole('region',{name:'Resource timetable, scroll horizontally'}).evaluate(el=>el.scrollLeft=8*90);
    await audit('day');
    await page.getByRole('button',{name:'DEMO Court A · Booked · 23:00–24:00',exact:true}).focus();await page.keyboard.press('Enter');

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {DiscoveryClosures} from "@/components/public-closures";
 import { MapPin } from "lucide-react";
 import { SearchForm } from "@/components/search-form";
 import { demoPath } from "@/components/venue-directory";
@@ -32,6 +33,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       : unavailable ? <p role="status">Live inventory is unavailable. Please try your search again.</p>
       : units.length === 0 ? <p role="status">No matching units. Try another city or choose all sports.</p>
       : <section aria-labelledby="results-title"><h2 id="results-title">{units.length} {units.length === 1 ? "matching unit" : "matching units"}</h2>
+        {!demo&&<DiscoveryClosures resources={units.map(u=>u.resource_id)}/>}
         <ul className="unit-list">{units.map(u => <li className="card" key={u.resource_id}>
           <div className="unit-city"><MapPin size={15} aria-hidden="true" />{u.city}{u.is_demo && " · DEMO"}</div>
           <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label ?? "Sport not specified"}</p>

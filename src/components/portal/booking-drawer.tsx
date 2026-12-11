@@ -6,7 +6,7 @@ import {PaymentRecord} from "./payment-record";
 import {cash,timestamp,type Detail} from "./calendar-types";
 
 export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:{
- booking:string;venue:Venue;revision:number;close:()=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
+ booking:string;venue:Venue;revision:number;close:(restore?:boolean)=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
  const [message,setMessage]=useState("");
  const [detail,setDetail]=useState<Detail|null>(null),[error,setError]=useState("");
@@ -20,10 +20,11 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
   }
   void read();return ()=>{active=false;clearTimeout(timer);};
  },[booking,venue.id,revision]);
+ function finish(){dialog.current?.close();close(!detail||["held","confirmed","walk_in","closure"].includes(detail.state));}
  const notify=(value:string)=>{setMessage(value);fail(value);};
  const act=async(kind:string,fields:Record<string,unknown>={})=>{await write(kind,{...fields,booking});notify("Calendar updated.");};
- return <dialog className="booking-drawer portal" ref={dialog} aria-labelledby="booking-drawer-title" onCancel={e=>{e.preventDefault();close();}}>
-  <header><h2 id="booking-drawer-title">Booking details</h2><button onClick={close} aria-label="Close booking details">Close</button></header>
+ return <dialog className="booking-drawer portal" ref={dialog} aria-labelledby="booking-drawer-title" onCancel={e=>{e.preventDefault();finish();}}>
+  <header><h2 id="booking-drawer-title">Booking details</h2><button onClick={finish} aria-label="Close booking details">Close</button></header>
   <p role="status" aria-live="polite">{message}</p>
   {error?<p role="alert">{error}</p>:!detail?<p role="status">Loading booking details…</p>:<>
    <p className="calendar-state" data-state={detail.display}>{detail.display}</p>
@@ -35,11 +36,14 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
     <div><dt>Booked at</dt><dd>{detail.createdAt?timestamp(detail.createdAt):"Unavailable for this earlier booking"}</dd></div>
     <div><dt>Channel</dt><dd>{detail.channel}</dd></div>
     <div><dt>Customer</dt><dd>{detail.customer?.kind??"Restricted to scheduling staff and owners"}</dd></div>
-    <div><dt>Name and contact</dt><dd>{detail.customer?"Not recorded; unavailable":"Restricted"}</dd></div>
+    <div><dt>Name and contact</dt><dd data-sensitive={detail.customer?.name?true:undefined}>{detail.customer?.name?<>{detail.customer.name}<br/>{detail.customer.contact}</>:detail.customer?"Not recorded; unavailable":"Restricted"}</dd></div>
+    {detail.players!==null&&detail.players!==undefined&&<div><dt>Players</dt><dd>{detail.players}</dd></div>}
+    {detail.createdBy&&<div><dt>Created by</dt><dd className="audit-actor">{detail.createdBy}</dd></div>}
     <div><dt>League tier</dt><dd>Not recorded; unavailable</dd></div>
     <div><dt>Add-ons</dt><dd>Not recorded; unavailable</dd></div>
     {detail.completedAt&&<div><dt>Completed at</dt><dd>{timestamp(detail.completedAt)}{detail.completedBy&&<span className="audit-actor"> · Actor {detail.completedBy}</span>}</dd></div>}
    </dl>
+   {detail.requests&&<p data-sensitive>Customer requests · {detail.requests}</p>}
    {detail.note&&<p>Note · {detail.note}</p>}{detail.reason&&<p>Reason · {detail.reason}</p>}
    <div className="drawer-actions">
     {Object.entries({approve:"Approve booking",check_in:"Check in booking",complete:"Complete visit",no_show:"Mark no-show"}).map(([kind,label])=>detail.actions[kind]&&<button key={kind} onClick={()=>act(kind).catch(e=>notify(e.message))}>{label}</button>)}

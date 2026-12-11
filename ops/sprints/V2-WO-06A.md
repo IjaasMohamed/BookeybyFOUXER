@@ -1,0 +1,40 @@
+# WO-06A · Subscription invoices and recorded settlement
+
+DRAFT. Dispatch after WO05A/B acceptance and healthy main. This is slice A of [WO06](V2-WO-06.md); role/governance slice B remains required.
+
+## Objective and entry points
+
+FOUXER configures plans, assigns a business and issues a monthly invoice. The business sees its plan, invoices, due dates and recorded balance. FOUXER can record offline settlement, reverse an erroneous record and apply a configured overdue policy through the existing lifecycle adapter. Build on accepted ledger, audit, suspension and credential behavior; no real charge is made by this feature.
+
+## Ordered work
+
+1. **Plans and assignments.** Server-validated ordinary LKR amounts, billing period/due/grace settings and versioned plan assignments. Empty production configuration is explicit. Names and prices are synthetic only in fixtures. Plan edits affect future invoices, never issued lines. A change's effective date and treatment of a partial month must be shown before confirmation; do not silently invent a prorated amount or backdate an assignment.
+2. **Invoice draft → issue.** One canonical tenant/calendar billing period in Asia/Colombo; one issuance under concurrent/retried requests. A draft can be reviewed/changed. Issue freezes lines, total, LKR currency, business/customer-facing identity snapshot, issue/due/grace timestamps and invoice number. Show period boundaries explicitly, including December→January and leap February. A later correction is an audited void/reversal or new adjustment, not an UPDATE to issued money. Do not invent tax, VAT, company registration or bank details.
+3. **Offline payment record.** Admin records exact amount, occurred-on date, payment method, reference and optional note using a request key. Exact retry returns the prior result; same key/different payload conflicts. Payment/reversal ledger is append-only; reject overpayment rather than silently creating an unimplemented credit balance. A reversal references the original entry and cannot exceed its remaining amount. A paid invoice can become partially/unpaid after a reversal, with audit; no deletion of money history. Clearly label this as a record of an external payment.
+4. **Business finance and printing.** Plan, current balance, invoice list/detail and print/download view with actual approved company contacts. Show unpaid/partially paid/paid/overdue/void states consistently. Separate venue booking cash, service-fee receivable, optional commission and subscription billing; do not add them into one misleading earnings number. Reporting derives from the same ledger and reconciles to the printed invoice.
+5. **Due/grace evaluation and suspension.** Scheduled idempotent evaluation with a controlled clock in tests. Reminder outbox is deduplicated and visibly pending unless a transport delivered it. Auto-suspension defaults OFF. A configured synthetic ON policy can transition after the disclosed grace boundary; preserve future reservations and existing financial history. Use the existing audited lifecycle entry point and safe provider retry/reconciliation. Manual override/revoke/reinstate require reason; record who made it and whether automatic evaluation may supersede it. Avoid a repeat-job loop that immediately undoes a deliberate reinstatement. Suspension must block old-token business writes and new booking claims and remove public listings.
+6. **Permissions and operational clarity.** Current authorized FOUXER administrator performs financial mutations; businesses only read their own statements. Prepare functions for WO06B Finance role without granting it prematurely. Existing scheduling/restricted staff cannot see unauthorized finance or mutate it. Expose unconfigured schedules and provider delivery accurately.
+
+## Fixed ledger examples (synthetic only)
+
+| Operation | Invoice total | Net recorded payment | Balance |
+| --- | --- | --- | --- |
+| Issue invoice | LKR 3,500.00 | LKR 0.00 | LKR 3,500.00 |
+| Record first payment | LKR 3,500.00 | LKR 1,000.00 | LKR 2,500.00 |
+| Record remainder | LKR 3,500.00 | LKR 3,500.00 | LKR 0.00 |
+| Reverse LKR 500 of the remainder | LKR 3,500.00 | LKR 3,000.00 | LKR 500.00 |
+
+An exact retry at any line leaves totals unchanged. An extra LKR 0.01 when the balance is zero is rejected. Voiding a settled invoice cannot orphan positive payment records; require a defined complete reversal before void, or implement an equally explicit reconciled credit/refund model with tests.
+
+## Acceptance and evidence
+
+- PostgreSQL RLS for every new table; explicit grants, scoped definers and full affected role/operation matrix. Two tenants, own/foreign business users, scheduling/restricted staff and FOUXER admin. Include direct INSERT/UPDATE/DELETE and self-promotion attempts.
+- Concurrent invoice generation, duplicate/different-payload settlement, payment versus reversal, due evaluation versus manual override, and tenant suspension versus booking. Follow the accepted configuration/venue/resource/row lock order where relevant.
+- Boundary tests for ordinary decimal input, negative/overflow money, month/year/leap periods, issue/due/grace equality, draft edits, immutable issued lines, partial/complete/reversed payment, void rules and job retries.
+- HTTP/browser admin plan → assignment → draft → issued invoice → partial/full record → reversal; business statement/print reconciles. Overdue → suspend → old-session denial → reinstatement. Provider failure remains explicit and retryable.
+- 360px/desktop, both themes, keyboard/focus, axe, reduced motion and no console errors. Evidence `ops/evidence/S-05-subscriptions/` <=2,000,000 bytes including manifests.
+- Full final-head Bookey CI and report `ops/reports/V2-WO-06A.report.md`, architecture/progress/requirement trace. Real external settlement, hosted schedules and Auth bans are NOT RUN until actually exercised under the hosted plan.
+
+## Out of scope and done
+
+No card/bank/gateway charge, paid provider, fabricated live plan, tax/legal terms or receipt that claims Bookey moved money. WO06B still completes Manager/Finance/Support, 2FA and governance. Slice A requires executed evidence of the actual admin and business paths, not only a billing schema.

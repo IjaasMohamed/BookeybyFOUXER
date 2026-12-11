@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
 import {calendar,calendarMonth,bookingDetail,desk,recordPayment} from "@/lib/portal/calendar";
+import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
@@ -24,15 +25,15 @@ export async function POST(request:Request) {
       if (error?.message==="Issued credentials expired") return reply({state:"expired"});
       if (error || !data.session) throw new PortalError(401,"Sign-in unsuccessful. Contact account support if access has changed.");
       const token=data.session.access_token;
-      const access=await state(await identify(token));
-      const res=reply({state:access});
+      const actor=await identify(token),access=await state(actor);
+      const res=reply({state:access,actor:actor.id});
       if (["business","admin","change"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
     const actor=await identify((await cookies()).get(cookie)?.value);
     const access=await state(actor);
-    if (input.action==="session") return reply({state:access});
+    if (input.action==="session") return reply({state:access,actor:actor.id});
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
@@ -42,6 +43,7 @@ export async function POST(request:Request) {
     }
     if (input.action==="media" && ["admin","business"].includes(access)) return reply(await mediaList(actor,input));
     if (access==="business") {
+      if(ownerActions.includes(input.action))return reply(await ownerOperation(actor,input));
       if(input.action==="recordPayment")return reply(await recordPayment(actor,input));
       if(input.action==="calendarMonth")return reply(await calendarMonth(actor,input));
       if(input.action==="bookingDetail")return reply(await bookingDetail(actor,input));
@@ -62,6 +64,13 @@ export async function POST(request:Request) {
     if (error instanceof PortalError) return reply({error:error.message},error.status);
     if (error instanceof ZodError || error instanceof SyntaxError) return reply({error:"Check the form fields"},400);
     const code=(error as {code?:string}).code;
+    const message=(error as {message?:string}).message;
+    const ownerMessages:Record<string,string>={operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
+      quote_changed:"The booking quote changed. Review the updated quote before creating the booking.",
+      preview_changed:"The affected bookings or configuration changed. Preview the closure again.",
+      capacity_exceeded:"Player count exceeds the saved resource capacity.",slot_conflict:"That interval is no longer available.",
+      invalid_closure_day:"Choose an interval within today in Colombo time.",key_reused:"This operation key belongs to different details."};
+    if(message&&ownerMessages[message]&&code?.startsWith("BK"))return reply({error:ownerMessages[message]},Number(code.slice(2)));
     if (code==="BK403" || code==="42501") return reply({error:"Access denied"},403);
     if (["P0002","23505","BK409","23P01"].includes(code??"")) return reply({error:"The record changed or already exists. Refresh and retry."},409);
     if (code?.startsWith("22") || (code==="23514" || code==="23503") || code==="BK422" || code==="BK400") return reply({error:"Check the submitted values"},422);

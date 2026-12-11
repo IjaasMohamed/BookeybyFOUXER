@@ -269,3 +269,17 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 }
 
 .calendar-description { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* Primary owner actions remain above timetable statistics at narrow widths. */
+.calendar-primary-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.calendar-primary-actions button{min-height:44px}
+.owner-booking fieldset,.owner-closure fieldset{display:grid;gap:1rem;min-width:0;border:0;padding:0}
+.owner-booking label,.owner-closure label{display:grid;gap:.35rem;min-width:0}
+.portal textarea{width:100%;min-height:6rem;max-width:100%;padding:.75rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:var(--ink);font:inherit}
+.owner-quote,.owner-closure section{padding:1rem;border:1px solid var(--line);border-radius:.75rem}
+.closure-groups,.closure-affected{list-style:none;padding:0;display:grid;gap:1rem}
+.closure-groups li,.closure-affected li{border-bottom:1px solid var(--line);padding-bottom:1rem;overflow-wrap:anywhere}
+.owner-closure-notice p{padding:.75rem;border:1px solid var(--line);border-radius:.5rem}
+@media(max-width:600px){.calendar>header{align-items:stretch;flex-direction:column}.calendar-primary-actions{width:100%}.calendar-primary-actions button{flex:1 1 auto}}
+
+.owner-recovery{border:1px solid var(--line);border-radius:.75rem;padding:1rem;margin-block:.75rem}.owner-recovery button{margin:.25rem;min-height:44px}
