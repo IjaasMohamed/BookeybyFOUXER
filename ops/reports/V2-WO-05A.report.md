@@ -16,7 +16,7 @@ STATE: PARTIAL
 
 At b9ce19a075e1bc57d40ee0e251a2011b604074e6, Bookey run96 passed all seven jobs. Tech Lead independently verified PostgreSQL **880/880**, existing HTTP13, calendar2, ticket/QR3, portal1, guest2 and public38. This resolves the earlier P1 provenance/manual regression; latest007 semantics and existing payment-mode tests are retained.
 
-The UI/HTTP additions, fingerprint and suspension tests in this checkpoint are **NOT RUN at this edit** and will execute in its own CI. New both-theme browser journeys and screenshots are being completed. Local execution remains **NOT RUN** because managed sandbox preparation fails before process launch. No hosted functional acceptance is claimed.
+Run97 at bd38cec8 passed the production build but failed migration parsing (a duplicated function tail), one hook lint check and one unit expected response shape. HTTP stopped at migration setup. These concrete issues are corrected in this checkpoint; its results remain **NOT RUN at this edit**. New both-theme browser journeys and screenshots are being completed. Local execution remains **NOT RUN** because managed sandbox preparation fails before process launch. No hosted functional acceptance is claimed.
 
 ## EVIDENCE
 

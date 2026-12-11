@@ -20,7 +20,7 @@ function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
  <p className="calendar-caption">Closed: {metrics.closedMinutes} resource-minutes · Blocked: {metrics.blockedMinutes} resource-minutes{!month&&<> · Active holds: {metrics.holdCount} · Cancelled/expired: {metrics.historyCount}</>}</p></>;
 }
 const states=["Available","Held","Booked","In progress","Completed","Blocked","Closed"];
-export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
+export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;actor:string}){
  const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
  const [schedule,setSchedule]=useState<Schedule|null>(null),[month,setMonth]=useState<Month|null>(null);
  const [revision,setRevision]=useState(0),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true);
@@ -83,7 +83,7 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
   else{focusPlan.current={booking:null,fallback:false};fail(result.reopened?"Selected closure reopened. Cancelled holds remain cancelled.":
    "Venue closed. "+result.keptBookings+" bookings kept; "+result.invalidatedHolds+" holds ended. No messages or money were sent.");}
  },[fail]);
- const owner=useOwnerRequests(venue.id,ownerSaved);
+ const owner=useOwnerRequests(venue.id,actor,ownerSaved);
  useLayoutEffect(()=>{
   if(selected||ownerSeed||closing)return;
   const goal=focusPlan.current;

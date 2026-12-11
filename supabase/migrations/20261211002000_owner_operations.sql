@@ -535,7 +535,7 @@ declare prior bookey_private.owner_requests; payload text; quote jsonb; receipt 
 begin
  perform bookey_private.schedule_access(vid);
  perform bookey_private.lock_venue(vid);
- if quote_revision is null or quote_revision !~ '^[0-9a-f]{32}$' or customer_name is null or length(trim(customer_name)) not between 1 and 120
+ if op is null or quote_revision is null or quote_revision !~ '^[0-9a-f]{32}$' or customer_name is null or length(trim(customer_name)) not between 1 and 120
   or phone is null or phone !~ '^\+94[0-9]{9}$' or requests is null or length(requests)>1000
   or channel is null or channel not in ('walk_in','phone') then
   raise exception using errcode='BK400',message='invalid_customer_details'; end if;
@@ -553,30 +553,6 @@ begin
  bid:=(receipt->>'id')::uuid;
  insert into bookey_private.booking_details(booking_id,supplied_name,supplied_phone,players,requests,channel,created_by)
  values(bid,trim(customer_name),phone,players,requests,channel,auth.uid());
- insert into bookey_ops.audit(business_id,actor,event,reason)
- select business_id,auth.uid(),'owner booking created',channel from public.venues where id=vid;
- receipt:=jsonb_build_object('booking',bid,'resource',rid,'day',(starts at time zone 'Asia/Colombo')::date,'quote',quote);
- insert into bookey_private.owner_requests values(auth.uid(),op,vid,payload,receipt);
- return receipt;
-end $$; then raise exception using errcode='BK400',message='invalid_quote'; end if;
- if op is null or customer_name is null or length(trim(customer_name)) not between 1 and 120
-  or phone is null or phone !~ '^\+94[0-9]{9}$' or requests is null or length(requests)>1000
-  or channel is null or channel not in ('walk_in','phone') then
-  raise exception using errcode='BK400',message='invalid_customer_details'; end if;
- payload:=md5(jsonb_build_array('owner_booking',vid,rid,extract(epoch from starts),slots,trim(customer_name),phone,players,requests,channel)::text);
- perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
- select * into prior from bookey_private.owner_requests where actor=auth.uid() and operation=op;
- if found then
-  if prior.venue_id<>vid or prior.payload_hash<>payload then raise exception using errcode='BK409',message='key_reused'; end if;
-  return prior.response;
- end if;
- quote:=bookey_private.owner_quote(vid,rid,starts,slots,players);
- -- Both channels are manual reserved inventory, not a record of arrival.
- receipt:=public.bookey_manual(op,rid,starts,slots,'walk_in');
- bid:=(receipt->>'id')::uuid;
- insert into bookey_private.booking_details(booking_id,supplied_name,supplied_phone,players,requests,channel,created_by)
- values(bid,trim(customer_name),phone,players,requests,channel,auth.uid());
- update bookey_private.reservations set staff_note=requests where id=bid;
  insert into bookey_ops.audit(business_id,actor,event,reason)
  select business_id,auth.uid(),'owner booking created',channel from public.venues where id=vid;
  receipt:=jsonb_build_object('booking',bid,'resource',rid,'day',(starts at time zone 'Asia/Colombo')::date,'quote',quote);

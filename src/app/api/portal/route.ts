@@ -25,15 +25,15 @@ export async function POST(request:Request) {
       if (error?.message==="Issued credentials expired") return reply({state:"expired"});
       if (error || !data.session) throw new PortalError(401,"Sign-in unsuccessful. Contact account support if access has changed.");
       const token=data.session.access_token;
-      const access=await state(await identify(token));
-      const res=reply({state:access});
+      const actor=await identify(token),access=await state(actor);
+      const res=reply({state:access,actor:actor.id});
       if (["business","admin","change"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
     const actor=await identify((await cookies()).get(cookie)?.value);
     const access=await state(actor);
-    if (input.action==="session") return reply({state:access});
+    if (input.action==="session") return reply({state:access,actor:actor.id});
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
