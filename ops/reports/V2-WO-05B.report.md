@@ -13,12 +13,15 @@ DONE
 TESTS
 - Run123 at `531f9509760dd553e869e963375b230a11925a4b` passed PostgreSQL977/977, unit75, lint/typecheck, build, HTTP39 and Lighthouse. The database log confirms both catalog/claim commit orders, stale move quote rollback and mixed unit/player rounding. Vercel deployment `dpl_3MMQQfiM1veVJDAZ4iU2t7Fuonbv` was READY with compilation and TypeScript verified. [Run123](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48828157527)
 - GitHub showed the configuration-browser step in progress from 16:44:49Z through 18:56Z on 11 December. The completed-job log was unavailable. This corrective commit supersedes that stalled execution. Its four journeys, later browser suites and visual evidence cannot be counted as passing.
-- This checkpoint requires an explicit billing basis on ordinary-LKR HTTP price input. A regression submits the old missing-basis form and compares all previously stored prices unchanged. Each layout/theme now has a bounded separate process and reports its current phase. A failed case still fails the required browser job. These new checks are **NOT RUN at this edit**.
+- Run123's configuration step was cancelled at 19:00:15 UTC after more than two hours without a completed case.
+- Run124 at `6dab5faef627c82feff71140923d4bdc24f5d1f6` passed lint, standalone typecheck, build, unit75/75, PostgreSQL977/977 and HTTP39/39 including unchanged prices after the old missing-basis form. Lighthouse scored home99/search100, LCP786.52/785.48 ms, CLS0/0. Vercel deployment `dpl_EpPaUAcK19gZHz7bnqZLR14mnXUM` was READY. Each configuration browser worker failed on the response-body read after its first photo upload returned201. Later browser suites were NOT RUN. [Run124](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48853413167)
+- This follow-up checks both uploaded images through the rendered card, decoded dimensions and independent database ID. It verifies the owner's booking code and the guest's booking ID through UI and database readback. Execution pending at submission.
+- The Tech Lead separately rehearsed verified migrations and seed on a loopback PostgreSQL18.6 fixture. Dump/restore at the 12-version prefix matched 19 table digests and 67 fixture rows. Nine forward versions applied, all 30 application tables had RLS and six pre-existing projections were preserved. Three local preview-mail adapter tests passed without network access.
 - Run122 passed database972, unit75, quality, build, HTTP39 and Lighthouse. Its four configuration cases stopped at the Sport label. Eight partial captures were emitted. Run121's earlier JSX and synthetic Storage failures were corrected and their checks passed in run122.
 - Actual hosted Storage, real mail, hosted migrations and customer flows remain **NOT RUN**. Tests use disposable PostgreSQL, loopback providers, synthetic identities and generated image bytes.
 
 EVIDENCE
-- New screen captures: **NOT RUN**; no screenshot payload is published. Final WO05B uses the approved CI capture plus metadata-only repository index contract.
+- Run124 retained 28 partial synthetic configuration captures (761,053 image bytes). A complete passing 60-capture set and final text-only index are pending. Eight earlier profile/rules captures received provisional visual review. Images remain in CI.
 - Existing reports, images and the WO05A metadata-only index remain intact.
 
 RISKS / REMAINING

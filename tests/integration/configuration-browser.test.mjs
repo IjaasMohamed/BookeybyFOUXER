@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {chromium,expect} from '@playwright/test';
@@ -136,10 +136,19 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await expect(gallery.getByText('No gallery photos uploaded.')).toBeVisible();
    for(const [index,label] of [[0,'DEMO purple court'],[1,'DEMO purple room']]){
     await gallery.getByLabel('Venue photo (JPEG, PNG or WebP, up to 5 MiB)').setInputFiles({name:'generated.png',mimeType:'image/png',buffer:syntheticPng(80+index*20,50)});
-    const uploaded=page.waitForResponse(r=>r.url().endsWith('/api/portal/media'));await button('Upload venue photo',gallery).click();
-    const uploadReply=await uploaded;assert.equal(uploadReply.status(),201);const asset=(await uploadReply.json()).asset;
+    stage('upload private photo '+(index+1));
+    const uploaded=page.waitForResponse(r=>r.url().endsWith('/api/portal/media'));
+    await button('Upload venue photo',gallery).click();assert.equal((await uploaded).status(),201);
+    await expect(gallery.getByText('Photo uploaded privately. Add alternative text before enabling it.',{exact:true})).toBeVisible();
     await expect(gallery.locator('article')).toHaveCount(index+1);
-    const card=gallery.locator('article').filter({has:page.locator('img[src="/api/portal/gallery/'+asset+'"]')});
+    const newImage=gallery.getByAltText('Private venue photo awaiting alternative text',{exact:true});
+    await expect(newImage).toBeVisible();
+    await expect.poll(()=>newImage.evaluate(img=>img.complete?img.naturalWidth:0)).toBe(80+index*20);
+    const assetPath=await newImage.getAttribute('src');
+    const privateRows=(await f.admin.query('select id from bookey_private.gallery_assets where venue_id=$1 and not enabled',[ownerVenue])).rows;
+    assert.equal(privateRows.length,1);
+    assert.equal(assetPath,'/api/portal/gallery/'+privateRows[0].id);
+    const card=gallery.locator('article').filter({has:page.locator('img[src="'+assetPath+'"]')});
     await card.getByLabel('Photo alternative text').fill(label);await card.getByLabel('Photo order').fill(index?'0':'5');
     await card.getByLabel('Use as cover').setChecked(true);await card.getByLabel('Enable public photo').check();
     await save('Save photo','configure',card);
@@ -182,8 +191,10 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await capture('owner-quote',booking,page,'configured owner quote and create action, private supplied fields masked');
    const created=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action==='ownerBooking');
    await button('Create booking',booking).click();const creation=await created;assert.equal(creation.status(),200);
-   const ownerBooking=(await creation.json()).booking;
    let drawer=page.getByRole('dialog',{name:'Booking details',exact:true});await expect(drawer).toBeVisible();
+   const booked=(await f.admin.query("select id from bookey_private.reservations where resource_id=$1 and lower(span)='2030-01-07 10:00 Asia/Colombo'::timestamptz and state in ('confirmed','walk_in')",[ownerResource])).rows;
+   assert.equal(booked.length,1);
+   const ownerBooking=booked[0].id;await expect(drawer.locator('.booking-reference code')).toHaveText(ownerBooking);
    await expect(drawer.getByText('90 minutes · 30-minute saved slots',{exact:true})).toBeVisible();
    await expect(drawer.getByText('DEMO equipment rental × 2 × 4 players · LKR 1,004.00',{exact:true})).toBeVisible();
    await drawer.getByLabel('Recorded amount (LKR)').fill('2854.00');await drawer.getByLabel('Payment record reference').fill('DEMO configured cash record');
@@ -210,12 +221,17 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await chosen.selectOption({label:'14:00'});await capture('guest-choices',guest.locator('.guest-hold'),guest,'whole-span availability, explicit duration, party and add-on choice');
    await guest.getByLabel('Email',{exact:true}).fill('configured@example.invalid');await guest.getByLabel('Phone (+94)',{exact:true}).fill('+94700000008');
    const sent=guest.waitForResponse(r=>r.url().endsWith('/api/guest-code'));await button('Send verification code',guest).click();
-   const sentResponse=await sent;assert.equal(sentResponse.status(),200);const proof=(await sentResponse.json()).proof;
-   await guest.getByLabel('Email code').fill(await readFile(join(mailbox,proof),'utf8'));
+   assert.equal((await sent).status(),200);
+   await expect(guest.getByLabel('Email code')).toBeVisible();
+   const deliveries=await readdir(mailbox);
+   assert.equal(deliveries.length,1);
+   assert.match(deliveries[0],/^[0-9a-f-]{36}$/);
+   await guest.getByLabel('Email code').fill(await readFile(join(mailbox,deliveries[0]),'utf8'));
    const held=guest.waitForResponse(r=>r.url().endsWith('/api/bookings')&&r.request().postDataJSON().action==='hold');
    await button('Verify and hold slot',guest).click();const heldResponse=await held;assert.equal(heldResponse.status(),201);
-   const guestBooking=(await heldResponse.json()).booking.id;
    await expect(guest.getByRole('heading',{name:'Your ten-minute hold'})).toBeVisible();
+   const heldRows=(await f.admin.query("select id from bookey_private.reservations where resource_id=$1 and lower(span)='2030-01-07 14:00 Asia/Colombo'::timestamptz and state='held'",[ownerResource])).rows;
+   assert.equal(heldRows.length,1);const guestBooking=heldRows[0].id;
    await expect(guest.locator('.hold-receipt')).toContainText('LKR 2,854.00');
    const snapshots=(await f.admin.query('select id,venue_minor,fee_minor,party_size,addon_lines,slot_minutes_snapshot,buffer_minutes_snapshot,extract(epoch from(upper(span)-lower(span)))/60 as duration from bookey_private.reservations where id=any($1::uuid[]) order by id',[[ownerBooking,guestBooking]])).rows;
    assert.equal(snapshots.length,2);for(const saved of snapshots){assert.equal(Number(saved.duration),90);assert.equal(saved.party_size,4);assert.equal(saved.venue_minor,'280400');assert.equal(saved.addon_lines[0].totalMinor,'100400');assert.equal(saved.addon_lines[0].id,extra);}
