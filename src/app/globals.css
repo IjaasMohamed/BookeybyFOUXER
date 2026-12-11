@@ -193,3 +193,10 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .booking-reference { overflow-wrap: anywhere; }
 .booking-ticket dl>div { display: flex; gap: 1rem; justify-content: space-between; }
 .booking-ticket dd { margin: 0; }
+.booking-management { max-width: 40rem; margin-block: 2rem; }
+.booking-management h2 { font-size: 2.3rem; margin-block: 1.5rem .75rem; }
+.booking-management p { margin-block: .75rem; }
+.booking-management form { display: grid; gap: 1rem; margin-block: 1rem; }
+.booking-management label { display: grid; gap: .35rem; }
+.booking-management input, .booking-management select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; color: var(--ink); }
+

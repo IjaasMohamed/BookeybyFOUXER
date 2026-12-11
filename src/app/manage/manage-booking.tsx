@@ -42,17 +42,17 @@ export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
  const canChange=booking&&["held","confirmed"].includes(booking.state)&&!["checked_in","no_show"].includes(booking.desk??"");
  return <><p role="status">{message}</p>{booking&&credential&&<>
   <BookingTicket booking={booking} credential={credential}/>
-  {!ticketOnly&&<section><h2>Booking policy</h2><p>Changes and cancellation are available until {booking.noticeMinutes} minutes before the booked start. A move keeps this policy and service fee, and uses the destination venue price.</p>
+  {!ticketOnly&&<section className="booking-management"><h2>Booking policy</h2><p>Changes and cancellation are available until {booking.noticeMinutes} minutes before the booked start. A move keeps this policy and service fee, and uses the destination venue price.</p>
    <p>Any collected amount stays on the record. Amounts due back after cancellation or a lower-price move require an offline refund review; Bookey does not send refunds.</p>
-   {canChange&&<><button disabled={busy} onClick={()=>void run(()=>change("cancel"))}>Cancel booking</button>
+   {canChange&&<><button className="button button-quiet" disabled={busy} onClick={()=>void run(()=>change("cancel"))}>Cancel booking</button>
     <h2>Reschedule</h2><form onSubmit={e=>{e.preventDefault();void run(async()=>{
      const response=await fetch("/api/availability?"+new URLSearchParams({resource:booking.resource,date}));
      if(!response.ok)throw Error("availability");
      const free:Slot[]=(await response.json()).slots.filter((s:Slot)=>s.occupancy==="free");setSlots(free);setStart(free[0]?.slot_start??"");if(!free.length)setMessage("No available times for this date.");
-    });}}><label>New date<input type="date" required value={date} onChange={e=>{setDate(e.target.value);setSlots([]);}}/></label><button disabled={busy}>Find new times</button></form>
+    });}}><label>New date<input type="date" required value={date} onChange={e=>{setDate(e.target.value);setSlots([]);}}/></label><button className="button button-primary" disabled={busy}>Find new times</button></form>
     {slots.length>0&&<form onSubmit={e=>{e.preventDefault();void run(()=>change("move",{resource:booking.resource,start,slots:booking.slotCount}));}}>
      <label>New start time<select value={start} onChange={e=>setStart(e.target.value)}>{slots.map(s=><option key={s.slot_start} value={s.slot_start}>{new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Colombo"}).format(new Date(s.slot_start))}</option>)}</select></label>
-     <p>The new slot uses the venue’s current price. Your existing recorded payment will be carried over.</p><button disabled={busy}>Move to selected time</button>
+     <p>The new slot uses the venue’s current price. Your existing recorded payment will be carried over.</p><button className="button button-primary" disabled={busy}>Move to selected time</button>
     </form>}</>}
   </section>}
  </>}</>;

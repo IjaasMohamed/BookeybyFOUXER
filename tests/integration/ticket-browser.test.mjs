@@ -96,8 +96,11 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
    await audit('cancelled');assert.equal((await f.admin.query('select count(*)::int n from bookey_private.payment_entries')).rows[0].n,1);
    await expect(owner.getByRole('button',{name:'Record refund already returned'})).toBeVisible({timeout:10000});
    await owner.getByLabel('Payment record reference').fill('DEMO returned outside Bookey');
+   const refundResponse=owner.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON()?.action==='recordPayment');
    await owner.getByRole('button',{name:'Record refund already returned'}).click();
-   await expect(owner.getByText(/Collected LKR 0.00.*refunded/)).toBeVisible();
+   const refund=await refundResponse;assert.equal(refund.status(),200);assert.equal((await refund.json()).status,'refunded');
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.payment_entries')).rows[0].n,2);
+   await expect(owner.getByText(/Collected LKR\s0\.00.*refunded/)).toBeVisible();
    await page.reload();await expect(page.getByText('Offline refund recorded: LKR 100.00.')).toBeVisible();
    assert.deepEqual(errors,[]);
   }finally{await browser.close();}
