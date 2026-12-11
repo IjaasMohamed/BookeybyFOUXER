@@ -291,7 +291,10 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    const entries=(await f.admin.query('select kind,amount_minor from bookey_private.payment_entries where booking_id=$1',[ownerBooking])).rows;
    assert.deepEqual(entries,[{kind:'collection',amount_minor:'285400'}]);
    await expect(drawer).toContainText('refund pending');await expect(drawer).toContainText('LKR 900.00');
-   const paymentSection=drawer.locator('section').filter({has:drawer.getByRole('heading',{name:'Payment records',exact:true})});
+   const paymentSection=drawer.locator('section').filter({has:page.getByRole('heading',{name:'Payment records',exact:true})});
+   await expect(paymentSection).toHaveCount(1);
+   await expect(paymentSection).toBeVisible();
+   await expect(paymentSection).toContainText('LKR 900.00');
    await capture('move-refund',paymentSection,page,'preserved offline collection and explicit bounded refund obligation after destination reprice');
    await page.keyboard.press('Escape');
    stage('restricted staff boundary');const restricted=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}),staff=await restricted.newPage();staff.setDefaultTimeout(12000);
