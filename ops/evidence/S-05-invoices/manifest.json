@@ -1,0 +1,488 @@
+{
+  "source_sha": "b6473d0c8bb34a3c2fd88e3f79cc3c36d1b23d83",
+  "run_id": 48896757919,
+  "browser_job_id": 150377482186,
+  "artifact_id": 16581282890,
+  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48896757919",
+  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48896757919/job/150377482186",
+  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48896757919/artifacts/16581282890",
+  "artifact_retention_days": 7,
+  "artifact_archive_bytes": 5048113,
+  "artifact_archive_sha256": "d260de7abdedc07d70bc641ef1ee53779b73f8c5d4db5d768278d771b40f6f92",
+  "fixture": "Registered synthetic business with a confirmed booking, an existing LKR 100.00 venue collection and a separate LKR 3,500.00 subscription invoice.",
+  "image_bytes": 830810,
+  "pdf_bytes": 126180,
+  "archive_bytes": 956990,
+  "captures": [
+    {
+      "file": "desktop-dark-assignment.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Full starting-month review before confirmation",
+      "width": 796,
+      "height": 287,
+      "bytes": 18835,
+      "sha256": "698b4072fe6bcfeda106d5d668e2be5f5c5ac8c54b9170872b9cb8ff7d52fef8"
+    },
+    {
+      "file": "desktop-dark-draft.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Subscription draft and separate zero recorded amount",
+      "width": 796,
+      "height": 462,
+      "bytes": 23216,
+      "sha256": "ccbcab610857ea1cf7a0d6096f79240983b79f8050a5c4bf658f78815f6d1d47"
+    },
+    {
+      "file": "desktop-dark-issued.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Issued invoice number, dates, charges and balance",
+      "width": 796,
+      "height": 534,
+      "bytes": 25140,
+      "sha256": "e4c3c2a1d79b1dc829e29750e83fa509bcfb6f78d0c19cb29c0bc2280a5435c6"
+    },
+    {
+      "file": "desktop-dark-owner-invoice.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
+      "width": 1018,
+      "height": 726,
+      "bytes": 35627,
+      "sha256": "0c4636088153acd2960b9aacd79d5b68a5108bcf800de533fbfe6af117af69bd"
+    },
+    {
+      "file": "desktop-dark-partial-month.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Deferred assignment with zero new-plan charge in the starting month",
+      "width": 796,
+      "height": 287,
+      "bytes": 18343,
+      "sha256": "9b1ef9eb1e3b18ba828aea1032270956f76ff73158d533064c0bf683e309e2b0"
+    },
+    {
+      "file": "desktop-dark-plan.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Monthly LKR plan, due and grace terms",
+      "width": 862,
+      "height": 694,
+      "bytes": 31194,
+      "sha256": "aef5d21bdc5c1b11aad0853e4749f18802c543457d963c595632b6e93b37d4ee"
+    },
+    {
+      "file": "desktop-dark-print.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Printable invoice with private contact fields masked for the archive",
+      "width": 768,
+      "height": 764,
+      "bytes": 35585,
+      "sha256": "72402c1b55b7daa1bf4eace0ac19685fc891082afc4b4e903ecd0425527c2ba6"
+    },
+    {
+      "file": "desktop-dark-statement.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Owner subscription statement showing the one issued obligation",
+      "width": 1084,
+      "height": 470,
+      "bytes": 25844,
+      "sha256": "b140e66bb87838f1dec69dac4ce4d140e415a9c6a14d8360efc3cff1af6e75e6"
+    },
+    {
+      "file": "desktop-light-assignment.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Full starting-month review before confirmation",
+      "width": 796,
+      "height": 287,
+      "bytes": 19618,
+      "sha256": "e85b8e9fb0e014386fd84f0398bc2a16839c942faa7dbafadffd47d04c3684c3"
+    },
+    {
+      "file": "desktop-light-draft.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Subscription draft and separate zero recorded amount",
+      "width": 796,
+      "height": 462,
+      "bytes": 24261,
+      "sha256": "73d8d8141bd357142ce4b064d7032d670f52f60367088345d60c9a6f038af87c"
+    },
+    {
+      "file": "desktop-light-issued.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Issued invoice number, dates, charges and balance",
+      "width": 796,
+      "height": 534,
+      "bytes": 26578,
+      "sha256": "8f251f96c77b330deaa1ca72e6884eb72e278ff832ee9dbfbed1afcbde591e15"
+    },
+    {
+      "file": "desktop-light-owner-invoice.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
+      "width": 1018,
+      "height": 726,
+      "bytes": 37048,
+      "sha256": "5565744dd3e0875d9c9e401fde5a9a315f90df4e545121c2f114c5b91386d725"
+    },
+    {
+      "file": "desktop-light-partial-month.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Deferred assignment with zero new-plan charge in the starting month",
+      "width": 796,
+      "height": 287,
+      "bytes": 19080,
+      "sha256": "709aabfa3c2b42ceee4089e718651405ee795279af4d55f5849b5f963da0bef3"
+    },
+    {
+      "file": "desktop-light-plan.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Monthly LKR plan, due and grace terms",
+      "width": 862,
+      "height": 694,
+      "bytes": 31674,
+      "sha256": "b6001948ffbcfab8a478e670a6d96f03e2a7109e34e4d823c2925c727630cd4c"
+    },
+    {
+      "file": "desktop-light-print.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Printable invoice with private contact fields masked for the archive",
+      "width": 768,
+      "height": 764,
+      "bytes": 36602,
+      "sha256": "1fcd42e954539b6a86ae691025fa4ab0e21008a221ec318412466a3c534c3e82"
+    },
+    {
+      "file": "desktop-light-statement.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Owner subscription statement showing the one issued obligation",
+      "width": 1084,
+      "height": 470,
+      "bytes": 27160,
+      "sha256": "e93f9c67859b23a9705b88652b064c38eb5700b51506e48dea6c4549f3b32241"
+    },
+    {
+      "file": "mobile-dark-assignment.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Full starting-month review before confirmation",
+      "width": 252,
+      "height": 576,
+      "bytes": 20035,
+      "sha256": "b1bf9e24f9b4e31fe6060833e1c28efe4e45b08072da5f74f2780991cea83248"
+    },
+    {
+      "file": "mobile-dark-draft.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Subscription draft and separate zero recorded amount",
+      "width": 252,
+      "height": 694,
+      "bytes": 21416,
+      "sha256": "a8b7360f0d0adee4ca70e03c98c3fa963cfa9ff25b0d73d5d62b8323b70f8f06"
+    },
+    {
+      "file": "mobile-dark-issued.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Issued invoice number, dates, charges and balance",
+      "width": 252,
+      "height": 823,
+      "bytes": 20514,
+      "sha256": "374f250a8085c2d1bd9d0931ecf5f8e5565e731aa98f687217f9512a372358b6"
+    },
+    {
+      "file": "mobile-dark-owner-invoice.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
+      "width": 218,
+      "height": 1147,
+      "bytes": 33970,
+      "sha256": "6863a9e6dd522ddcfc5b9bdc202e2afece82ccb48d67749258c5c804229ae955"
+    },
+    {
+      "file": "mobile-dark-partial-month.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Deferred assignment with zero new-plan charge in the starting month",
+      "width": 252,
+      "height": 552,
+      "bytes": 19416,
+      "sha256": "483db1eb8c9c184338d403fe69df51903b6493879644af709f0848574617562c"
+    },
+    {
+      "file": "mobile-dark-plan.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Monthly LKR plan, due and grace terms",
+      "width": 286,
+      "height": 683,
+      "bytes": 22295,
+      "sha256": "db76691814a65f3eff3cef7ed0a9e96cce9a06f1f7d32dd29aebf8101c7880ca"
+    },
+    {
+      "file": "mobile-dark-print.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Printable invoice with private contact fields masked for the archive",
+      "width": 332,
+      "height": 922,
+      "bytes": 30671,
+      "sha256": "3519de83fa7c3674e4efb2d1c8129961cf8bad184c557a9c9f5a67849f5a7e52"
+    },
+    {
+      "file": "mobile-dark-statement.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Owner subscription statement showing the one issued obligation",
+      "width": 252,
+      "height": 711,
+      "bytes": 25020,
+      "sha256": "7e02246fb89d4b4626a7a44d0b2668c92a2b4e1b193c7ab1a9d2b8518f23b990"
+    },
+    {
+      "file": "mobile-light-assignment.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Full starting-month review before confirmation",
+      "width": 252,
+      "height": 576,
+      "bytes": 20949,
+      "sha256": "b58f18311a078955aced7d4500690fbf8ba35c25629b7df82b110b7c593322ac"
+    },
+    {
+      "file": "mobile-light-draft.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Subscription draft and separate zero recorded amount",
+      "width": 252,
+      "height": 694,
+      "bytes": 22397,
+      "sha256": "4f35d2469d8ba15fefdedd356208698cccefef513a4ad100a6b78ea4ef3be617"
+    },
+    {
+      "file": "mobile-light-issued.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Issued invoice number, dates, charges and balance",
+      "width": 252,
+      "height": 823,
+      "bytes": 21631,
+      "sha256": "5f908dfb78313d29db342b6982b636363988210ee31a0a2366c1c0d493436fe9"
+    },
+    {
+      "file": "mobile-light-owner-invoice.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
+      "width": 218,
+      "height": 1147,
+      "bytes": 35335,
+      "sha256": "bab8796392b60da639adb69f0ec91af7020736925d6d98a3166a0761b8dbfe1c"
+    },
+    {
+      "file": "mobile-light-partial-month.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Deferred assignment with zero new-plan charge in the starting month",
+      "width": 252,
+      "height": 552,
+      "bytes": 20302,
+      "sha256": "1b01791a8aab5e6c467b5176b3882ffca8f6bf4e18cd3721842e3590073046bc"
+    },
+    {
+      "file": "mobile-light-plan.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Monthly LKR plan, due and grace terms",
+      "width": 286,
+      "height": 683,
+      "bytes": 23150,
+      "sha256": "28360422cd632ce5f7c861c1b984c5a230d1db883cf89397a1725ccbab34ad3b"
+    },
+    {
+      "file": "mobile-light-print.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Printable invoice with private contact fields masked for the archive",
+      "width": 332,
+      "height": 922,
+      "bytes": 31803,
+      "sha256": "2d78a2b129787bc60fe43f8e96d522b99c9225c67a804a80388025e652435956"
+    },
+    {
+      "file": "mobile-light-statement.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Owner subscription statement showing the one issued obligation",
+      "width": 252,
+      "height": 711,
+      "bytes": 26101,
+      "sha256": "080eb2b85471ab29cf82946aa9b8086e89e0ddad5a8a2d7de699c460fde9d931"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "desktop-dark-print-review.pdf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Redacted A4 invoice review copy",
+      "bytes": 31545,
+      "sha256": "bb27228f199fd4a36f1d8a34748449e982313c476f3aec985142f221b9dadd0f",
+      "originalBytes": 32609,
+      "originalSha256": "6a4ff0050877297a36d91154e3e60a7f993b832d3a4933cc93036dd3dcc2f0bb"
+    },
+    {
+      "file": "desktop-light-print-review.pdf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Redacted A4 invoice review copy",
+      "bytes": 31545,
+      "sha256": "951563e828622c85501ea02a81a0d9d299067d9eeb67f8f8e5978d31bbbdb4fd",
+      "originalBytes": 32609,
+      "originalSha256": "0528d0d405526e671f06eff978954101bb03eebdc54cd37575f6b8cd22f40985"
+    },
+    {
+      "file": "mobile-dark-print-review.pdf",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Redacted A4 invoice review copy",
+      "bytes": 31545,
+      "sha256": "3cf1402919b199b527caf9e47f3aa3cb4e9f15fa1e481f5c817956af266eb709",
+      "originalBytes": 32609,
+      "originalSha256": "c13fb8ef545f9139a75727087708c720242c927099898645f236b9a3b66f35ba"
+    },
+    {
+      "file": "mobile-light-print-review.pdf",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Redacted A4 invoice review copy",
+      "bytes": 31545,
+      "sha256": "14311185a794d6400a58eb5a511a65302b9224c4ff581237302d2e7f34c5f4a5",
+      "originalBytes": 32609,
+      "originalSha256": "73cd6e2b44f97283e02ebff5194cad5e18bb27ec73b868bb5833c6a674b7ef5f"
+    }
+  ]
+}

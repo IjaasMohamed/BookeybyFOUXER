@@ -168,6 +168,9 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
           company.name,company.email,company.phone,owner.email,'Recorded payments','Balance due']) {
           assert.ok(content.includes(normalize(value)),'PDF contains the expected invoice field');
         }
+        for (const [label, amount] of [['Invoice total','3,500.00'],['Recorded payments','0.00'],['Balance due','3,500.00']]) {
+          assert.ok(content.includes(label + ' LKR ' + amount), 'Extracted PDF reconciles ' + label);
+        }
         assert.ok(!content.includes('LKR 4,000.00'));assert.ok(!content.includes('LKR 100.00'));
         if(directory) {
           await paper.locator('[data-contact]').evaluateAll(nodes=>nodes.forEach(node=>{node.textContent='Contact verified · omitted from review copy';}));
