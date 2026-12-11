@@ -1,29 +1,51 @@
 # Product specification
 
-Bookey by FOUXER helps Sri Lankan players choose a gaming station or futsal court and reserve a specific time. S-01 delivers a fictional five-city directory, two activity filters, venue details with sample LKR/hour rates, light and dark themes, and a database foundation. The discovery demo accepts no reservations or payments. The [Owner directive](OWNER_DIRECTIVE.md) governs the product contract.
+## Current authority
 
-| Participant | Intended workflow |
+The [Owner's v2 master directive](../ops/owner/V2_MASTER_DIRECTIVE.md) supersedes conflicting v1 proposals while preserving working code. Later [WO03 payment instructions](../ops/sprints/V2-WO-03.md) defer gateway integration. The [delivery map](../ops/owner/V2_DELIVERY_MAP.md), current work orders and [verified progress](PROGRESS.md) distinguish accepted implementation from queued requirements. This document does not choose production prices or authorize hosted activation.
+
+Bookey by FOUXER is a sport and gaming venue booking platform for Sri Lanka, with a public customer portal, isolated business workspaces and a FOUXER administration portal. Its catalogue covers Futsal, Snooker, 8-Ball, Swimming Pool, indoor games, indoor tennis, indoor badminton, indoor table tennis, PS5 gaming and gaming PCs. The model must remain extensible.
+
+The primary revenue model is **business subscriptions plus a configurable customer service fee**, both controlled by FOUXER. Commission is optional/configurable where approved; it is not a fixed default or the sole basis for invoices. Subscription billing and finance governance remain queued work, with no invented plan amounts.
+
+## Participants and delivered boundaries
+
+| Participant | Product workflow and current boundary |
 | --- | --- |
-| Guest | Browse published approved venues and, in the planned booking flow, reserve without an account. |
-| Customer | Book as a guest with a name, +94 phone and optional email. Use the QR ticket and manage link. An optional email/password account adds history. |
-| Business Staff | Work within assigned venues, update permitted hours, operate the calendar, register walk-ins and check tickets. |
-| Business Owner | Configure resources, hours, prices, staff, policies and statements for their business. |
-| FOUXER Super Admin | Verify, approve or suspend businesses, resolve disputes, audit transactions and invoice commission. |
+| Guest | Book without creating an account. Search, a verified hold, private ticket and capability-authorized management exist in code; complete booking details/discovery and real delivery integration remain tracked work. |
+| Registered customer | Optional profile, history, favourites, reviews, language/privacy controls and Bookey League are scheduled capabilities; guest checkout does not depend on them. |
+| Business staff | Current assignment-based calendar access, permitted scheduling, check-in/completion and private-detail boundaries are enforced. Expanded Manager/Finance/Support role governance is queued. |
+| Business owner | Operates the calendar, scoped booking drawer and offline payment records. WO05A adds supplied-detail booking creation and Closed Today/reopen; its review/evidence status is recorded in the report. Full profile/gallery, ten-sport configuration, player rates and add-ons are WO05B. |
+| FOUXER admin | Issued-account and business lifecycle foundations exist. Subscription invoices, monitoring, moderation and broader governance are scheduled slices, not completed finance operations. |
 
-### Booking and money lifecycle
+WO03 tickets/pay-at-venue and WO04 month/day/calendar completion were accepted. WO05A's owner operations passed synthetic CI at its recorded application revision, and all 32 original captures were independently inspected. The closeout adds missing provider-route boundary coverage and a text-only capture index under the recorded storage exception; its combined-source CI remains a separate acceptance gate. Screenshot payload publication is deferred. The static S-01 directory is a retained demonstration, not the current completeness boundary. Fictional venues, prices and test captures are never represented as real listings.
 
-The booking API reserves all consecutive selected slots until ten minutes after creation or the slot start, whichever comes first. The guest can confirm, cancel or move with an opaque manage credential. It can confirm, expire or cancel. Confirmation requires the complete allocation and the correct payment state. Manual approval, if configured, must preserve the disclosed hold and refund rules. Later visits progress to checked in, fulfilled or no-show. Venue cancellations and failed moves have explicit recovery paths.
+## Booking and money
 
-S-05 starts with deterministic Mock and PayHere sandbox. The default proposal is a separately disclosed LKR 50 customer service fee online and the venue balance on arrival. Approved businesses may collect a deposit or the full venue price online. The server snapshots all amounts in minor units, including commission, before checkout. Proposed commission is 5% of fulfilled venue value after venue discounts/refunds, excluding the service fee. Round once per booking and cap cumulative reversals at the original charge.
+The booking engine reserves exclusive resource time with database exclusion constraints, transactional claims and expiring ten-minute holds. Booking changes require the current scoped authorization or private manage capability. The QR contains a booking reference only. Inventory, attendance and recorded money remain separate: check-in does not collect payment, elapsed time does not complete attendance, and explicit completion does not yet award League credit.
 
-A payment attempt progresses through pending to verified success or failure. Validate the server notification signature, merchant/order identity, amount, currency and provider status. Store a unique provider event identity and post ledger entries atomically. Duplicate notifications return the existing outcome. If money arrives after expiry, preserve the released inventory and route the amount to reconciliation/refund. A redirect can show pending status. Refunds and reversals create new ledger entries, and monthly statements reconcile paid invoices separately from customer collections.
+The current payment model is **pay at venue**. Due now is zero; the quoted venue amount and disclosed service fee are due at the venue. Non-demo confirmation and offline collection require trusted, default-off business enablement. Prices, policy cutoffs and financial totals come from the server/database; browser-authored totals are not accepted. Existing recorded obligations remain manageable when new collection is disabled.
 
-### FOUXER business operations
+Manual collection/refund entries record money already received or returned outside Bookey. They are append-only and retry-safe; they do not send money, establish provider settlement or mark a synthetic gateway response as paid. Cancellation and price-changing moves preserve recorded cash and show any bounded refund obligation. Live cancellation/tax terms require their approved configuration; test values are not production terms. See [pay-at-venue](PAY_AT_VENUE.md) and [owner operations](OWNER_OPERATIONS.md).
 
-The Owner provisions one Super Admin in Supabase. FOUXER issues each business account through the server admin API. Planned credential delivery is one-time, printable and shareable, with a forced password change and seven-day unused-password expiry. Business status transitions require a reason and audit record. Only active businesses may accept new bookings. Suspension or revocation must close membership and database access even for existing sessions, hide listings and apply the Auth ban. Existing future bookings stay valid unless an admin explicitly cancels and notifies customers. Reinstate reverses the restrictions.
+A future gateway needs a separately reviewed adapter, current provider documentation, sandbox proof, verified callbacks, idempotent event handling and reconciliation/refund behavior. Gateway collection, online deposits and actual payout/refund execution are deferred. Deposit preferences in configuration do not imply an online charge.
 
-Monthly invoices derive commission from the ledger. The admin manually records payments and references. The default grace is seven days. Automatic suspension starts off. These are future business and finance work orders.
+## Current services and remaining product
 
-### Local operation and consent
+The calendar provides Month, Day, Week and List, resource timetables, seven explicit display states, scoped details/history and recorded-money/occupancy figures. Its delivered refresh is four-second polling; the public/held booking views refresh every eight seconds. Supabase Realtime/reconnect and cross-tenant delivery proof remain queued. See [calendar contract](CALENDAR.md).
 
-Use UTC for instants, Asia/Colombo for display, +94 for normalized Sri Lankan telephone numbers and English at pilot. Plan Sinhala/Tamil catalogs, accessible labels and low-bandwidth use at 360px. Minimise personal data, verify export/deletion requests and de-identify retained accounting records under the approved policy. V1 has no SMS OTP. The notification adapter stays off until a provider is approved and configured. Turnstile stays off until server-side verification keys exist. The Colombo pilot needs consenting partners. Commercial terms, cancellation policy, retention and published legal text remain with the Owner. [Product brief](../ops/PROJECT_BRIEF.md) · [Owner decisions](../ops/owner/OWNER_DECISIONS.md)
+Business account issuance, forced password change, expiry and suspension foundations are implemented with synthetic Auth/Storage verification. Hosted issuance/refresh, tenant/channel isolation and storage proof remain separate. FOUXER subscription billing, due dates, recorded invoice payments and suspension rules are scheduled work; no commission-only invoice contract or automatic suspension default is implied here.
+
+Customer account features, verified reviews, League, grounded AI insights, analytics, notifications, promotions, recurring/group bookings, richer discovery, PWA and localisation follow the delivery map. League tiers are Bronze, Silver, Gold, Platinum and Diamond; credit requires verified eligible completion and the future anti-abuse contract. AI must disclose a real data basis and remain unavailable when evidence is insufficient.
+
+Guest delivery uses MockMailbox for disposable local synthetic fixtures. An optional single-recipient protected-Preview transport is present but disabled/unconfigured; Production, mixed and incomplete settings fail closed. Its tests intercept external requests. Real received-inbox proof, provider authorization/revocation and hosted rehearsal remain outstanding. No notification is described as sent merely because a fixture or provider acceptance succeeded.
+
+## Local operation, safety and consent
+
+Store instants in UTC and display Asia/Colombo time; canonical Sri Lankan phone input uses +94. Design from 360px upward, with accessible labels, keyboard/touch operation, reduced motion and measured mobile performance. English is implemented; Sinhala/Tamil and the complete PWA/offline contract remain scheduled.
+
+Real venue content, photos, commercial/cancellation terms, legal text, retention and pilot consent must come from approved sources. Keep secrets, customer contacts and private registration documents out of this public repository and evidence. Hosted activation, provider spending and customer-facing release retain their explicit authorization gates. A generated preview or green synthetic CI does not establish a live service.
+
+## Superseded v1 proposals
+
+The earlier S-01/current-product description, a proposed online LKR 50 customer fee, 5% fulfilled-value commission and commission-only monthly invoices are historical proposals superseded by the v2 subscription/configurable-fee model and later gateway deferral. They are not active production prices, defaults or implementation-completion claims. [Historical owner directive](OWNER_DIRECTIVE.md) remains available for provenance.
