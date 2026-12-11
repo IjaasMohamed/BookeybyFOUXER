@@ -102,10 +102,30 @@ jobs:
       - run: tar -xzf /tmp/bookey-build.tgz
       - run: pnpm test:booking-http
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Install independent ticket QR decoder
+      - name: Install ticket QR decoder and invoice PDF text reader
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends zbar-tools
+          sudo apt-get install -y --no-install-recommends zbar-tools poppler-utils
+      - name: Exercise subscription billing, owner statements and PDF printing
+        id: subscription
+        timeout-minutes: 12
+        run: |
+          failed=0
+          for theme in dark light; do
+            for layout in mobile desktop; do
+              if ! BOOKEY_INVOICE_CASE="$layout-$theme" timeout --signal=TERM --kill-after=10s 150s node --test tests/integration/subscription-browser.test.mjs; then
+                failed=1
+              fi
+            done
+          done
+          exit "$failed"
+        env:
+          BOOKEY_INVOICE_CAPTURE: artifacts/subscription-invoices
+      - name: Index subscription screenshots and synthetic print evidence
+        if: ${{ !cancelled() }}
+        run: node scripts/subscription-evidence.mjs
+        env:
+          BOOKEY_INVOICE_OUTCOME: ${{ steps.subscription.outcome }}
       - name: Run all configuration browser cases with bounded workers
         timeout-minutes: 18
         run: |
@@ -167,6 +187,7 @@ jobs:
             artifacts/owner-operations/
             artifacts/configuration/
             artifacts/venue-activation/
+            artifacts/subscription-invoices/
             playwright-report/
             test-results/
           retention-days: 7

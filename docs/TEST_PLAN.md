@@ -29,6 +29,10 @@ WO05B uses disposable PostgreSQL to check ordinary LKR validation, unit/player h
 
 The configuration browser suite edits all ten sport/unit/capacity combinations at 360px and 1440px in both themes. It covers profile, hours, rates, add-ons, deposit preferences, gallery, server-calculated quotes, saved details, policy edits, reload and moves with recorded cash. It exercises restricted staff denial, keyboard/touch, reduced motion, axe and horizontal overflow. Captures remain in CI artifacts. The repository stores text provenance and the sprint report identifies the screens actually reached.
 
+### Subscription billing
+
+PostgreSQL checks cover date boundaries, registered owners and venue staff, immutable terms and identity, a booking ledger upgrade, assignment precedence and the two lock orders for simultaneous changes. HTTP exercises the strict ordinary-LKR contract and authenticated invoice/print reads. The invoice browser suite creates a separate LKR 100.00 venue receipt, issues the LKR 3,500.00 monthly fixture through Admin, changes its plan and reloads the same invoice through the owner statement. Chromium produces a PDF and Poppler extracts its actual text. The checked artifact stores masked screenshots and a contact-redacted PDF review copy per viewport/theme. The job logs contain metadata only for this suite. [Finance contract](SUBSCRIPTION_BILLING.md)
+
 ### Browser and performance
 
 Playwright starts the built app on loopback. It checks 360×800 and 1440×1000 in Chromium, both themes, keyboard focus, reduced motion and no JavaScript. On discovery, Contact, About, 404 and 500, it finds the footer image by its exact accessible name, decodes the JPEG and checks the selected source and original dimensions. The support suite checks the served bytes against the Owner's original and verifies the PWA icons. Set `BOOKEY_CAPTURE_DIR=ops/evidence/S-01` to refresh the 20 full-page captures. Fonts and artwork must finish loading. Keep each failure trace and HTML report in the browser artifact.

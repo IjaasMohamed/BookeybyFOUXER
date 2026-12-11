@@ -143,6 +143,16 @@ test('subscription terms, immutable issue, scoped statements and an unchanged bo
     assert.equal(billed.totalMinor,220000); assert.equal(billed.totalMinor,deferred.plan.monthlyMinor);
     assert.equal(issuedNext.totalMinor,billed.totalMinor); assert.deepEqual(await billingCall(f,'invoice',[startIssue.id],tenant),startIssue);
   });
+  await t.test('statement resolves this Colombo month using the same plan as the monthly draft',async()=>{
+    const tenant=await registeredBillingOwner(f,'Current plan fixture');
+    const today=(await f.admin.query('select bookey_private.billing_today()::text as day')).rows[0].day;
+    const month=today.slice(0,7)+'-01', pid=randomUUID();
+    await savePlan([pid,0,month,'DEMO Current',12345,2,1,randomUUID()]);
+    const args=[tenant.business,pid,today,'full_month']; const preview=await billingCall(f,'assignmentReview',args);
+    await billingCall(f,'assign',[...args,preview.review,randomUUID()]);
+    const statement=await billingCall(f,'statement',[tenant.business],tenant),draft=await billingCall(f,'draft',[tenant.business,month]);
+    assert.equal(statement.periodPlan.plan.id,draft.terms.plan.id); assert.equal(statement.periodPlan.plan.monthlyMinor,draft.totalMinor);
+  });
   await t.test('both owners, assigned and restricted venue staff, anonymous and the platform role', async () => {
     const venue=await portalAs(f,a.id,db=>result(db,'select bookey_ops.setup($1,$2,$3,$4,$5) as value',
       ['venue',a.business,null,null,{name:'DEMO Invoice venue',slug:'demo-invoice-venue',city:'Kandy',kind:'gaming',rules:'Synthetic invoice access fixture',approval:false,published:false,slot:30,min:1,max:4,buffer:0}]),a.epoch);
@@ -167,6 +177,41 @@ test('subscription terms, immutable issue, scoped statements and an unchanged bo
     for(const role of ['bookey_portal','bookey_gateway','bookey_writer','anon','authenticated']) {
       const permissions=await f.admin.query("select has_table_privilege($1,'bookey_ops.subscription_invoices','insert') as direct,has_function_privilege($1,'bookey_private.billing_draft_data(uuid,date,date)','execute') as trusted",[role]);
       assert.deepEqual(permissions.rows[0],{direct:false,trusted:false});
+    }
+  });
+}));
+
+test('concurrent plan edits and invoice issue preserve the reviewed monthly amount in either lock order', async t => withTestDatabase(async f => {
+  await migrateAndSeed(f.admin);
+  const tenant=await registeredBillingOwner(f,'Billing lock order'), plan=randomUUID();
+  await billingCall(f,'plan',[plan,0,'2028-01-01','DEMO Original',350000,7,3,randomUUID()]);
+  const assign=[tenant.business,plan,'2028-01-01','full_month'],review=await billingCall(f,'assignmentReview',assign);
+  await billingCall(f,'assign',[...assign,review.review,randomUUID()]);
+  let revision=1, amount=350000;
+  for(const winner of ['edit','issue']) await t.test(winner+' commits first',async()=>{
+    const period=winner==='edit'?'2030-12-01':'2031-01-01', nextAmount=amount+10000;
+    const draft=await billingCall(f,'draft',[tenant.business,period]);
+    const editor=await actorTransaction(f,actors.admin),issuerTx=await actorTransaction(f,actors.admin);
+    const edit=()=>result(editor,billingSql.plan,[plan,revision,'2028-01-01','DEMO Revised',nextAmount,7,3,randomUUID()]);
+    const issue=()=>result(issuerTx,billingSql.issue,[tenant.business,period,draft.review,issuer,randomUUID()]);
+    try {
+      const first=winner==='edit'?editor:issuerTx,second=winner==='edit'?issuerTx:editor;
+      const performed=winner==='edit'?await edit():await issue();
+      const pid=(await second.query('select pg_backend_pid() as pid')).rows[0].pid;
+      const awaiting=(winner==='edit'?issue():edit()).then(value=>({value}),error=>({error}));
+      await waitForBlocked(f,pid);await first.query('commit');const outcome=await awaiting;
+      if(winner==='edit') {
+        assert.equal(outcome.error?.code,'BK409');assert.equal(outcome.error?.message,'billing_draft_changed');await second.query('rollback');
+        const fresh=await billingCall(f,'draft',[tenant.business,period]);
+        assert.equal(fresh.state,'draft');assert.equal(fresh.totalMinor,nextAmount);
+      } else {
+        assert.equal(outcome.error,undefined);await second.query('commit');
+        assert.equal(performed.totalMinor,amount);assert.deepEqual(await billingCall(f,'invoice',[performed.id],tenant),performed);
+        assert.equal((await billingCall(f,'draft',[tenant.business,'2031-02-01'])).totalMinor,nextAmount);
+      }
+      revision++;amount=nextAmount;
+    } finally {
+      await editor.query('rollback').catch(()=>{});await issuerTx.query('rollback').catch(()=>{});await editor.end();await issuerTx.end();
     }
   });
 }));

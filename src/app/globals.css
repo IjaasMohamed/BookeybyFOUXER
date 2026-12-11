@@ -297,3 +297,19 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .profile-readiness{padding:.75rem;border-left:3px solid currentColor}
 .venue-profile>section{margin-block:2rem}
 .venue-profile p{overflow-wrap:anywhere;white-space:pre-line}
+
+.subscription-admin,.business-subscription{margin-block:1rem;padding:.65rem 1rem;border:1px solid var(--line);border-radius:.65rem}
+.subscription-admin>summary,.business-subscription>summary{font-weight:650}
+.subscription-admin section,.subscription-statement,.subscription-review,.subscription-invoice{min-width:0;margin-block:1rem}
+.subscription-review,.subscription-invoice{border:1px solid var(--line);border-radius:.65rem;padding:clamp(.8rem,2.5vw,1.5rem);background:var(--surface)}
+.subscription-invoice header{margin-bottom:.9rem}
+.invoice-dates,.invoice-amounts{margin:.7rem 0;font-variant-numeric:tabular-nums}
+.invoice-dates>div,.invoice-amounts>div{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding:.35rem 0}
+.invoice-dates dd,.invoice-amounts dd{margin:0;text-align:right}
+.invoice-amounts>div:last-child{border-top:1px solid var(--line);font-weight:700}
+.invoice-lines{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.invoice-lines caption,.invoice-lines th,.invoice-lines td{text-align:left;padding:.45rem .12rem}
+.invoice-lines th,.invoice-lines td{border-bottom:1px solid var(--line)}
+.invoice-lines td:last-child,.invoice-lines th:last-child{text-align:right}
+.invoice-list{list-style:none;margin:.5rem 0;padding:0}
+.invoice-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem 0}

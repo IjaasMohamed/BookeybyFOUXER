@@ -393,6 +393,7 @@ declare
   entries jsonb;
   balance numeric;
   assignments jsonb;
+  period_plan jsonb;
   as_of date := bookey_private.billing_today();
 begin
   if not (bookey_private.is_admin() or bookey_private.owns(bid)) then
@@ -413,8 +414,13 @@ begin
         and pv.effective_month <= greatest(a.first_month, bookey_private.billing_month(as_of))
       order by pv.effective_month desc, pv.revision desc limit 1
     ) v on true where a.business_id = bid;
+  select jsonb_build_object('effectiveOn', a.effective_on, 'firstMonth', a.first_month, 'plan', bookey_private.billing_version_data(v)) into period_plan
+    from (select sa.* from bookey_ops.subscription_assignments sa where sa.business_id = bid and sa.first_month <= bookey_private.billing_month(as_of)
+      order by sa.first_month desc, sa.effective_on desc, sa.revision desc limit 1) a
+    join lateral (select pv.* from bookey_ops.subscription_plan_versions pv where pv.plan_id = a.plan_id
+      and pv.effective_month <= bookey_private.billing_month(as_of) order by pv.effective_month desc, pv.revision desc limit 1) v on true;
   return jsonb_build_object('businessId',bid,'businessName',business_name,'currency','LKR',
-    'asOf',as_of,'assignments',assignments,'invoices',entries,'recordedMinor','0','balanceMinor',balance::text);
+    'asOf',as_of,'periodPlan',period_plan,'assignments',assignments,'invoices',entries,'recordedMinor','0','balanceMinor',balance::text);
 end
 $billing$;
 

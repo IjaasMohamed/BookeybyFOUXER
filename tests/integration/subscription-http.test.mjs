@@ -11,7 +11,7 @@ test('monthly subscription HTTP contract with registered businesses and the actu
   await withMockAuth(f.admin, auth => productionServer(f.apiConfig,'',async url => {
     const {call,signIn,register}=invoicePortal(url);
     const admin=(await signIn(auth.email,auth.password)).cookie;
-    const first=await register(admin,'Invoice HTTP'), second=await register(admin,'Other invoice HTTP');
+    const first=await register(admin,'Invoice & HTTP'), second=await register(admin,'Other invoice HTTP');
     const staff=(await signIn('staff@example.invalid',auth.password)).cookie;
     const plan=randomUUID(), amount={action:'saveBillingPlan', plan, operation:randomUUID(), expectedRevision:0,
       effectiveMonth:'2028-01', name:'DEMO Monthly', monthlyAmount:'3500.00', dueDays:7, graceDays:3};
@@ -67,6 +67,22 @@ test('monthly subscription HTTP contract with registered businesses and the actu
       const empty=await write({action:'billingStatement',business:second.business},second.cookie);
       assert.equal(empty.status,200); assert.deepEqual(empty.data.invoices,[]); assert.equal(empty.data.balanceMinor,'0');
       assert.equal((await call({action:'billingInvoice',invoice:id})).status,401);
+    });
+    await t.test('printed HTML is private, escapes registered text and requires the same invoice access after reload',async()=>{
+      const route=url+'/business/invoices/'+id+'/print';
+      for(const [cookie,status] of [[null,401],[staff,403],[second.cookie,403]]) {
+        const denied=await fetch(route,{headers:cookie?{cookie}:{},signal:AbortSignal.timeout(8000)});
+        assert.equal(denied.status,status); assert.match(denied.headers.get('cache-control'),/private.*no-store/);
+        assert.doesNotMatch(await denied.text(),/DEMO Invoice|3,500|BK-INV-/);
+      }
+      for(const cookie of [admin,first.cookie]) {
+        const printed=await fetch(route,{headers:{cookie},signal:AbortSignal.timeout(8000)});
+        assert.equal(printed.status,200); assert.match(printed.headers.get('content-type'),/text\/html/);
+        assert.match(printed.headers.get('cache-control'),/private.*no-store/);
+        assert.match(printed.headers.get('content-security-policy'),/frame-ancestors 'none'/);
+        const html=await printed.text(); assert.ok(html.includes(number)); assert.ok(html.includes('DEMO Invoice &amp; HTTP')); assert.ok(html.includes('3,500.00'));
+      }
+      assert.equal((await fetch(url+'/business/invoices/invalid/print',{headers:{cookie:admin}})).status,404);
     });
     await t.test('an earlier effective date cannot replace a later assignment in the same invoice month',async()=>{
       const lower=randomUUID();

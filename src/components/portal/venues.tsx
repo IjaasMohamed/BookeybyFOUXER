@@ -6,6 +6,7 @@ import sports from "@/data/sports.json";
 import {VenueConfiguration,WeeklyHours,PriceEditor,type Configuration} from "./venue-configuration";
 import {formatLkrMinor} from "@/lib/pricing";
 import {Calendar} from "./calendar";
+import {BusinessSubscription} from "./invoice-view";
 export type Resource={id:string;name:string;kind:string;sportId:string|null;capacity:number;listed:boolean;hours:{day:number;opens:string;closes:string;sourceDay?:number|null}[];
   prices:{category:string;hourly:number;basis:"unit_hour"|"player_hour";start:string;end:string|null;from:string;until:string;holiday:string|null;startDate:string;throughDate:string|null}[]};
 export type Venue={id:string;name:string;city:string;kind:string;slug:string;rules:string;published:boolean;approval:boolean;
@@ -45,6 +46,7 @@ export function Venues({fail,actor}:{fail:Fail;actor:string}){
   return <><section><h2>My venues</h2>{tenant&&<><label>Business<select aria-label="Selected business" value={tenant.id} onChange={e=>{setBusiness(e.target.value);setVenue("");setResource("");}}>{tenants.map(t=><option key={t.id} value={t.id}>{t.demo?"DEMO · ":""}{t.name}</option>)}</select></label>
     {tenant.status==="past_due"&&<><p>Account past due. Contact support.</p><CompanyLinks/></>}
     <label>Venue<select aria-label="Selected venue" value={venue?.id??"new"} onChange={e=>{setVenue(e.target.value);setResource("");}}>{tenant.venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}{owner&&<option value="new">New venue</option>}</select></label>
+    {owner&&<BusinessSubscription key={tenant.id} business={tenant.id}/>}
     {venue&&<Calendar key={venue.id} venue={venue} actor={actor} fail={fail}/>}
     <details className="venue-configuration" open={!venue||!venue.resources.length}><summary>Venue settings</summary>
     {owner&&<details key={venue?.id??"new"} open={!venue}><summary>Venue profile and booking rules</summary><Form fail={fail} button="Save venue" submit={f=>save("venue",f)}>

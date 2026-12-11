@@ -1,0 +1,81 @@
+"use client";
+import {useEffect, useState} from "react";
+import {billingDate, billingMonth, billingStatus, invoiceAmounts, invoicePeriod, type InvoiceDraft, type IssuedInvoice, type SubscriptionStatement} from "@/lib/billing-view";
+import {formatLkrMinor} from "@/lib/pricing";
+import {portal} from "./forms";
+
+export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) {
+  return <article className="subscription-invoice" aria-label={invoice.state === "issued" ? "Issued subscription invoice" : "Subscription invoice draft"}>
+    <header><h4>{invoice.state === "issued" ? invoice.number : "Invoice draft"}</h4>
+      <p>{invoice.customer.name}</p>
+      {invoice.state === "issued" && <p>{billingStatus(invoice.status)}</p>}
+    </header>
+    {invoice.state === "issued" && <details className="invoice-parties"><summary>Billing identities</summary>
+      <dl><div><dt>Issued by</dt><dd>{invoice.issuer.name}<br/><span data-contact>{invoice.issuer.phone} · {invoice.issuer.email}</span><br/>{invoice.issuer.website}</dd></div>
+        <div><dt>Billed to</dt><dd>{invoice.customer.name}<br/><span data-contact>{invoice.customer.contact} · {invoice.customer.email}</span><br/>{invoice.customer.city}, {invoice.customer.district}</dd></div></dl>
+    </details>}
+    <dl className="invoice-dates">
+      <div><dt>Billing period · Colombo</dt><dd>{invoicePeriod(invoice.periodStart, invoice.periodEnd)}</dd></div>
+      <div><dt>{invoice.state === "issued" ? "Issued" : "Issue date"}</dt><dd>{billingDate(invoice.issueOn)}</dd></div>
+      <div><dt>Due date</dt><dd>{billingDate(invoice.dueOn)}</dd></div>
+      <div><dt>Grace through</dt><dd>{billingDate(invoice.graceThrough)}</dd></div>
+    </dl>
+    <table className="invoice-lines"><caption>Subscription charges</caption>
+      <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+      <tbody>{invoice.lines.map((line, index) => <tr key={index}><td>{line.description}</td><td>{line.quantity}</td><td>{formatLkrMinor(line.unitMinor)}</td><td>{formatLkrMinor(line.amountMinor)}</td></tr>)}</tbody>
+    </table>
+    <dl className="invoice-amounts">{invoiceAmounts(invoice).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {invoice.state === "issued" && <a href={"/business/invoices/" + invoice.id + "/print"} target="_blank" rel="noreferrer">Open printable invoice</a>}
+  </article>;
+}
+
+export function Statement({business, revision = 0}: {business: string; revision?: number}) {
+  const [data, setData] = useState<SubscriptionStatement | null>(null);
+  const [invoice, setInvoice] = useState<IssuedInvoice | null>(null);
+  const [message, setMessage] = useState("");
+  const [reload, setReload] = useState(0);
+  const [opening, setOpening] = useState(false);
+  useEffect(() => {
+    let active = true;
+    portal<SubscriptionStatement>("billingStatement", {business}).then(result => {
+      if (active) { setData(result); setMessage(""); }
+    }).catch((error: Error) => { if (active) setMessage(error.message); });
+    return () => { active = false; };
+  }, [business, revision, reload]);
+  async function open(id: string) {
+    setOpening(true); setMessage("");
+    try { setInvoice(await portal<IssuedInvoice>("billingInvoice", {invoice: id})); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "The invoice could not be opened."); }
+    finally { setOpening(false); }
+  }
+  return <section className="subscription-statement" aria-label="Business subscription statement">
+    <h3>Subscription statement</h3>
+    {message && <p role="alert">{message}</p>}
+    {!data && !message && <p role="status">Loading statement…</p>}
+    {data && <>
+      <p>{data.businessName} · {billingDate(data.asOf)}</p>
+      <dl className="invoice-amounts"><div><dt>Subscription balance</dt><dd>{formatLkrMinor(data.balanceMinor)}</dd></div>
+        <div><dt>Recorded subscription payments</dt><dd>{formatLkrMinor(data.recordedMinor)}</dd></div></dl>
+      <h4>Plan for {billingMonth(data.asOf)}</h4>
+      {data.periodPlan ? <p>{data.periodPlan.plan.name} · {formatLkrMinor(data.periodPlan.plan.monthlyMinor)} per month.</p> : <p>No subscription covers this month.</p>}
+      <h4>Plan assignments</h4>
+      {data.assignments.length === 0 ? <p>No subscription plan has been assigned.</p> : <ul>{data.assignments.map(item =>
+        <li key={item.id}><strong>{item.plan.name}</strong> · {formatLkrMinor(item.plan.monthlyMinor)} per month.
+          {" "}Effective {billingDate(item.effectiveOn)}. First billed month {billingMonth(item.firstMonth)}.</li>)}</ul>}
+      <h4>Issued invoices</h4>
+      {data.invoices.length === 0 ? <p>No subscription invoices have been issued.</p> : <ul className="invoice-list">{data.invoices.map(item =>
+        <li key={item.id}><span>{billingMonth(item.periodStart)} · {billingStatus(item.status)} · {formatLkrMinor(item.balanceMinor)} due</span>
+          <button type="button" disabled={opening} onClick={() => open(item.id)}>Open invoice {item.number}</button></li>)}</ul>}
+    </>}
+    <button type="button" onClick={() => setReload(value => value + 1)}>Refresh statement</button>
+    {invoice && <InvoiceView invoice={invoice}/>}
+  </section>;
+}
+
+export function BusinessSubscription({business}: {business: string}) {
+  const [open, setOpen] = useState(false);
+  return <details className="business-subscription" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>Subscription statement and invoices</summary>
+    {open && <Statement key={business} business={business}/>}
+  </details>;
+}
