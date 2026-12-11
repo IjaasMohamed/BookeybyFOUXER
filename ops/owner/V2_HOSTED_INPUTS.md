@@ -7,7 +7,7 @@ Updated 11 December 2026. Development continues with synthetic fixtures and expl
 | Input | Verified state | Required before its actual hosted flow |
 | --- | --- | --- |
 | Existing project | Bookey Supabase is active; history ends at014; Vercel builds Git previews | Exact reviewed forward suffix, preserved migration versions and protected preview SHA |
-| Runtime bindings | Vercel environment inventory is empty | Project URL/publishable key, separate restricted TLS booking/portal logins and server-only booking secret; Auth/Storage secret only for the reviewed server adapter |
+| Runtime bindings | Two browser-safe Supabase settings now exist, Preview-only on staging/bookey-verified-20261211; server bindings remain absent | Project URL/publishable key, separate restricted TLS booking/portal logins and server-only booking secret; Auth/Storage secret only for the reviewed server adapter |
 | Administrator | No Auth user or platform-admin row was present | An actual Owner-authorized verified Auth identity for the singleton bootstrap; no fabricated password or direct Auth-table insertion |
 | Guest delivery | Local MockMailbox cannot run on Vercel; external Preview adapter is review-only | Accepted route/provider tests, one authorized controlled recipient, verified sender and restricted temporary provider key if the chosen transport needs one |
 | Synthetic role verification | No issued hosted test accounts observed | Two disjoint DEMO tenants/accounts and assigned staff created through the actual application, with private credentials |

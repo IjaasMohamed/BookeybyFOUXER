@@ -8,7 +8,7 @@ DRAFT · 11 December 2026. This is a concrete staging plan, not a claim that hos
 - Existing Vercel `bookey` in Ijaas' projects, project `prj_4tHifrrZyvR7Mfz8IG7by6ZrUAkD`. Authentication protection is enabled except custom domains; do not attach a customer domain.
 - Accepted source baseline `d460e1cb643ffe2d79140cf3d16a226223cf5549`; main CI 48773269003 passed. Later accepted slices must be incorporated before final acceptance.
 - Hosted migration history has the twelve repository versions through `20261208001400_auth_hook`. All eighteen inspected application tables have RLS. There is one DEMO business/venue, one unlisted resource and one reservation; no non-DEMO business, Auth user or platform administrator.
-- Vercel's environment inventory is empty. Git builds succeed, but protected search reports live inventory unavailable. Build logs use Node 24 / pnpm 11.25.0 despite the project metadata’s 26.x setting.
+- Vercel's environment inventory is empty. Git builds succeed, but protected search reports live inventory unavailable. Build logs use Node24 / pnpm11.25.0 despite the project metadata's26.x setting.
 
 ## Execution boundaries
 
@@ -25,7 +25,7 @@ For the baseline, the forward suffix is 015 sport discovery, 016 guest verificat
 | SUPABASE_SECRET_KEY | Existing project secret, server-only; required for the Auth/Storage administration adapter |
 | BOOKEY_BOOKING_DATABASE_URL | Dedicated NOINHERIT LOGIN granted only bookey_gateway; verified TLS |
 | BOOKEY_PORTAL_DATABASE_URL | Separate dedicated NOINHERIT LOGIN granted only bookey_portal; verified TLS |
-| BOOKEY_BOOKING_SECRET | Stable cryptographically random server-only secret of at least 32 bytes |
+| BOOKEY_BOOKING_SECRET | Stable cryptographically random server-only secret of at least32bytes |
 | BOOKEY_PORTAL_ORIGIN | Exact protected HTTPS origin if required by the deployed reverse-proxy setup |
 | STAGING_DATABASE_URL | Migration/verification runner only; never an app/browser variable |
 
@@ -47,3 +47,7 @@ Official Supabase guidance uses a verified direct or session-pooler connection f
 ## Current execution limitations
 
 Local process startup is blocked by the managed sandbox's invalid workspace-path configuration. The available connectors have no verified path for supplying the existing Supabase secret key or bootstrap identity, and the required protected runner bindings are absent. These are access/setup gaps, not failed application tests. Complete independent code and CI work while preparing the smallest exact access request needed for the hosted step. Reuse the Owner's existing authorization; do not ask again for publishing code or ordinary reversible development.
+
+## Executed preview configuration checkpoint · 11 December 2026
+
+Created `staging/bookey-verified-20261211` at accepted main `d460e1cb643ffe2d79140cf3d16a226223cf5549`. Configured only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, both Preview-only and restricted to that branch; metadata read-back verified the scopes. Deployment `dpl_BwxRpQ7VE3zWSfdPD57Le2XbnpHX` reached READY with matching Git metadata at the [protected preview](https://bookey-9ko86czdp-ijaas-projects.vercel.app). Authenticated home/search fetches returned HTTP200; search still reports live inventory unavailable. No database, Auth, server secret or provider mutation occurred. The managed browser runtime failed before any dashboard page could be read. This checkpoint proves configuration/build/public-shell behavior only.
