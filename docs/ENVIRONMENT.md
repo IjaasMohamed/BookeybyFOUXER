@@ -41,3 +41,7 @@ With a trusted reverse proxy, set a separate `BOOKEY_INGRESS_SECRET` on both ser
 ### S-03 operations verification
 
 Node 24.22.3, pnpm 11.25.0, Chromium 156.0.8078.79, disposable PostgreSQL 17.12 and Docker server 29.9.2 were available on 8 December. Build before running `node --test tests/integration/portal-browser.test.mjs`. It starts a production Next server, a restricted PostgreSQL login and loopback MockAuth. Set `BOOKEY_PORTAL_CAPTURE=ops/evidence/S-03` to regenerate scrubbed screenshots. The live Bookey health probe returned proxy CONNECT 403; hosted database and transport commands reported missing bindings. [Hosted verification](HOSTED_VERIFICATION.md)
+
+### WO04 execution environment · 11 December 2026
+
+Local process launch is unavailable because the managed Windows sandbox rejects an invalid `file:///workspace` configuration before executing commands. Local Node/package-manager/DB/browser checks are therefore NOT RUN for this work order; the previously reported installed tools do not establish execution. No escalation, hosted database access or repeated install attempt is used. Source is read and committed through the approved GitHub connection; GitHub Actions runs the frozen lock, production build, disposable PostgreSQL and browser suites. Bounded redacted calendar captures are also emitted with source SHA and SHA256 in CI logs for independent inspection without a local materialization requirement.

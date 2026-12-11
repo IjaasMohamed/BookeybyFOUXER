@@ -77,6 +77,7 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.keyboard.press('s');await page.keyboard.press('Enter');
       await expect(page.getByRole('combobox',{name:'Sport',exact:true})).toHaveValue('snooker');
       await page.getByLabel('Player capacity').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
+      if(!await page.getByRole('heading',{name:'Published schedule'}).isVisible())await page.getByText('Venue settings',{exact:true}).click();
       await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();const profile=page.getByText('Venue profile and booking rules',{exact:true});await profile.click();await capture('venue-setup',page,profile);await profile.click();
       const setup = page.getByText('Resource setup',{exact:true});
       await setup.click();
@@ -119,9 +120,9 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await button('Publish price').click();await expect(page.getByText('base · LKR 600.00 / hour')).toBeVisible();
       await page.getByLabel('Calendar date').fill('2030-01-07');
       const deskHeading=page.getByRole('heading',{name:'Booking calendar'});
-      await expect(page.getByRole('heading',{name:'2030-01-07'})).toBeVisible();
+      await expect(page.getByRole('heading',{name:'2030-01-07 · Resource timetable'})).toBeVisible();
       const watch=await context.newPage();await watch.goto(url+'/business');await watch.getByLabel('Calendar date').fill('2030-01-07');
-      await expect(watch.getByRole('heading',{name:'2030-01-07'})).toBeVisible();
+      await expect(watch.getByRole('heading',{name:'2030-01-07 · Resource timetable'})).toBeVisible();
       const dayUrl=url+'/api/availability?resource='+inventory.resource+'&date=2030-01-07';
       const occupancy=async()=>{const res=await fetch(dayUrl);assert.equal(res.status,200);return (await res.json()).slots;};
       assert.ok((await occupancy()).every(s=>s.occupancy==='free'));
@@ -135,14 +136,14 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await button('Reserve interval').click();await expect(watch.getByText('2 new bookings received')).toBeVisible({timeout:9800});
       const nextPoll=watch.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON()?.action==='calendar');
       assert.equal((await (await nextPoll).json()).count,0);await expect(watch.getByText('2 new bookings received')).toBeVisible();
-      await watch.close();await expect(page.getByText(/10:00–10:30 · DEMO Room · walk_in/)).toBeVisible();
+      await watch.close();await expect(page.getByRole('button',{name:'DEMO Room · Booked · 10:00–10:30',exact:true})).toBeVisible();
       await capture('calendar-day',page,deskHeading);await button('Week').click();await capture('calendar-week',page,deskHeading);
       await button('List').click();await capture('calendar-list',page,deskHeading);
       await f.admin.query("update bookey_test_meta.clock set at='2030-01-07T04:30:00Z'");
       const ref=(await f.admin.query("select id from bookey_private.reservations where venue_id=$1 and state='walk_in'",[inventory.venue])).rows[0].id;
       await page.getByText('Scan or enter booking code',{exact:true}).click();
       await page.getByLabel('Booking code or QR scanner input').fill('bookey:booking:'+ref);
-      await button('Check in by code').click();await expect(page.getByText(/DEMO Room · checked_in/)).toBeVisible();
+      await button('Check in by code').click();await expect(page.getByRole('button',{name:/DEMO Room.*In progress/})).toBeVisible();
       const tenantSession=await context.storageState();
       await button('Sign out').click();await page.goto(url+'/admin');await login(auth.email,auth.password);
       const businessId=(await f.admin.query('select business_id from bookey_ops.accounts where email=$1',[fields.email])).rows[0].business_id;

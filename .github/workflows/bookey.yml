@@ -106,6 +106,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends zbar-tools
+      - run: node --test tests/integration/calendar-browser.test.mjs
+        env:
+          BOOKEY_CALENDAR_CAPTURE: artifacts/calendar
+      - name: Record redacted calendar evidence for review
+        if: ${{ !cancelled() }}
+        run: node scripts/calendar-evidence.mjs
       - run: node --test tests/integration/ticket-browser.test.mjs
         env:
           BOOKEY_TICKET_CAPTURE: artifacts/tickets
@@ -124,6 +130,7 @@ jobs:
           path: |
             artifacts/guest-hold/
             artifacts/tickets/
+            artifacts/calendar/
             playwright-report/
             test-results/
           retention-days: 7
