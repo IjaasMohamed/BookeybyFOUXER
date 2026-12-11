@@ -1,0 +1,494 @@
+{
+  "source_sha": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+  "run_id": 48788724817,
+  "job_id": 149996096084,
+  "repository_images": false,
+  "binary_publication": "Deferred pending explicit Owner approval; no image payload is included in this index.",
+  "review": {
+    "reviewer": "Tech Lead",
+    "status": "All32 actual CI images independently inspected; no material visual finding",
+    "hashes": "Checked against actual CI capture bytes; not revalidated from repository image files"
+  },
+  "captures": [
+    {
+      "file": "desktop-dark-booking-details.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "created booking dialog, private supplied details masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "d32badbfe9dcb41f8aa73f2afdbe851c65ae6e41ce5cc3a37671aad77b05342d",
+      "width": 672,
+      "height": 984,
+      "bytes": 41754
+    },
+    {
+      "file": "desktop-dark-booking-form.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "booking creation dialog, top and private fields masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "d690189ea511f60543c8f17fc835bd64f49f34ddd0e305397873110d26134647",
+      "width": 672,
+      "height": 984,
+      "bytes": 35956
+    },
+    {
+      "file": "desktop-dark-booking-quote.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "booking creation dialog, revised server quote and create action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "8ea37971fdc4b89497801fe082e4d5b3864a358700551a00963ee6e7faa15b01",
+      "width": 672,
+      "height": 984,
+      "bytes": 35714
+    },
+    {
+      "file": "desktop-dark-closure-confirm.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "closure dialog affected bookings, recorded money and confirmation",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "ed438272b9ad2212949892b254360c87a7d432e43934117c198a81a613bdc2db",
+      "width": 672,
+      "height": 984,
+      "bytes": 53898
+    },
+    {
+      "file": "desktop-dark-closure-preview.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "closure dialog top, affected reservation counts and keep-bookings policy",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "b2ccd50ae341f8684949604e03e9529cfc375ed4ca24fff1fc45fde923fd18f8",
+      "width": 672,
+      "height": 984,
+      "bytes": 51239
+    },
+    {
+      "file": "desktop-dark-hold-ended.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "authorized guest hold refresh, permanent venue closure reason and no confirmation action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "6af22c70aa71851542c6ce5eb573e7ba821685c8f8ef0215f4de0ac60422531c",
+      "width": 1184,
+      "height": 451,
+      "bytes": 20091
+    },
+    {
+      "file": "desktop-dark-public-closed.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "guest availability after eight-second closure refresh",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "b3911cf906cf6babacc81a8c04ca2fbea40b1893bcf911c85905955cbc249d5f",
+      "width": 1184,
+      "height": 596,
+      "bytes": 22315
+    },
+    {
+      "file": "desktop-dark-request-recovery.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "unresolved owner request and explicit safe-stop control after reload",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "3e03b8b39e0e0dc03853b1b051379b39bb86d11c27db33a7841ed82ceecdc809",
+      "width": 1068,
+      "height": 234,
+      "bytes": 17295
+    },
+    {
+      "file": "desktop-light-booking-details.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "created booking dialog, private supplied details masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "415e75643d59279f81cf559c1bd8c574c7c483947f761d140a976ab6aa388db2",
+      "width": 672,
+      "height": 984,
+      "bytes": 44991
+    },
+    {
+      "file": "desktop-light-booking-form.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "booking creation dialog, top and private fields masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "e19cf5e5edcf86755ef32229d5080196713b67ef7adbee63e48c4e2e13d60c62",
+      "width": 672,
+      "height": 984,
+      "bytes": 38300
+    },
+    {
+      "file": "desktop-light-booking-quote.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "booking creation dialog, revised server quote and create action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "43a1d4e53a358d633510e895c2734eb1a807d385c9da5140d6ffe1dc59365d2c",
+      "width": 672,
+      "height": 984,
+      "bytes": 37252
+    },
+    {
+      "file": "desktop-light-closure-confirm.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "closure dialog affected bookings, recorded money and confirmation",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "fffa3696b79163c6612f54d35aed6f6d06e4dd6b9c238491a5b3dbe52cf3c441",
+      "width": 672,
+      "height": 984,
+      "bytes": 56890
+    },
+    {
+      "file": "desktop-light-closure-preview.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "closure dialog top, affected reservation counts and keep-bookings policy",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "0eb1963fa95dc39c697282a64b6e23c39c8c0339abf3dacf60da26ba9e79784c",
+      "width": 672,
+      "height": 984,
+      "bytes": 53576
+    },
+    {
+      "file": "desktop-light-hold-ended.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "authorized guest hold refresh, permanent venue closure reason and no confirmation action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "805d517de89a412247bdb18f8cb53344af6a693836ce643a7a88ef33bf502435",
+      "width": 1184,
+      "height": 451,
+      "bytes": 19923
+    },
+    {
+      "file": "desktop-light-public-closed.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "guest availability after eight-second closure refresh",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "75faee9ec26c3d27940bdd38fef35274fd1ef23c55e0201986f1b00736c33e85",
+      "width": 1184,
+      "height": 596,
+      "bytes": 22280
+    },
+    {
+      "file": "desktop-light-request-recovery.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "unresolved owner request and explicit safe-stop control after reload",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "2db49bd14a1425e862c2edbdc8f374de19f06a7f89bf4f06393b74bc72107d28",
+      "width": 1068,
+      "height": 234,
+      "bytes": 18287
+    },
+    {
+      "file": "mobile-dark-booking-details.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "created booking dialog, private supplied details masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "eeb0d028a24e731dfdbf326f080d1476271e118ab05f145420be9b75d30344aa",
+      "width": 344,
+      "height": 784,
+      "bytes": 27970
+    },
+    {
+      "file": "mobile-dark-booking-form.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "booking creation dialog, top and private fields masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "e2c00fb7ccde6546999b58b3d42ad2192587929018f127fab073f3f866165650",
+      "width": 344,
+      "height": 784,
+      "bytes": 23015
+    },
+    {
+      "file": "mobile-dark-booking-quote.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "booking creation dialog, revised server quote and create action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "0cf6fd5412ae5ddc2b9d972f55d49b419666ab46ed55c344d5143a73707895f4",
+      "width": 344,
+      "height": 784,
+      "bytes": 24835
+    },
+    {
+      "file": "mobile-dark-closure-confirm.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "closure dialog affected bookings, recorded money and confirmation",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "e3f3211c2bb588069de03fbb8b6b6c5d7146e7f55ae6c6c03ce450f34d04802a",
+      "width": 344,
+      "height": 784,
+      "bytes": 34179
+    },
+    {
+      "file": "mobile-dark-closure-preview.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "closure dialog top, affected reservation counts and keep-bookings policy",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "8755c74c54611b364865d2799c824e61b2e0991fa9a829e768bdf5d649df2ab7",
+      "width": 344,
+      "height": 784,
+      "bytes": 31486
+    },
+    {
+      "file": "mobile-dark-hold-ended.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "authorized guest hold refresh, permanent venue closure reason and no confirmation action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "153be9fbbb69080498b0835de393e51db6044112d6437682253217bc677a0c0a",
+      "width": 320,
+      "height": 361,
+      "bytes": 12838
+    },
+    {
+      "file": "mobile-dark-public-closed.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "guest availability after eight-second closure refresh",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "6be7b0e4011ead473a5543f3e463cbd76b7baa12061f5ed52e9afc230bed7fdc",
+      "width": 320,
+      "height": 475,
+      "bytes": 14105
+    },
+    {
+      "file": "mobile-dark-request-recovery.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "unresolved owner request and explicit safe-stop control after reload",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "f5fe5e59c24614d04eb92c26de6d58862fff74858e6004ba0cee64a7f4abd0b2",
+      "width": 260,
+      "height": 449,
+      "bytes": 16815
+    },
+    {
+      "file": "mobile-light-booking-details.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "created booking dialog, private supplied details masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "366f9419ffcac7f97d236b4cb5e09be194e73588fb63b2ebef2d41dbd95b777b",
+      "width": 344,
+      "height": 784,
+      "bytes": 29485
+    },
+    {
+      "file": "mobile-light-booking-form.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "booking creation dialog, top and private fields masked",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "3a6ac03517c03260ad0ed977928e2842ce19a5bf4efdf85165dec22ba4214ac7",
+      "width": 344,
+      "height": 784,
+      "bytes": 24377
+    },
+    {
+      "file": "mobile-light-booking-quote.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "booking creation dialog, revised server quote and create action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "b6565df9180f4cf75559ad2aec8157ab9d6be2d818b010f2e2020f25befe6e08",
+      "width": 344,
+      "height": 784,
+      "bytes": 25996
+    },
+    {
+      "file": "mobile-light-closure-confirm.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "closure dialog affected bookings, recorded money and confirmation",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "f8436a933d0a1f0168de56966cdaf50d36444fa0f458f4589561304eacf533d6",
+      "width": 344,
+      "height": 784,
+      "bytes": 36050
+    },
+    {
+      "file": "mobile-light-closure-preview.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "closure dialog top, affected reservation counts and keep-bookings policy",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "54bff68147a0028c97c58c76d3c6a93b7acc6cac67ed2390c99c1f1838598c2e",
+      "width": 344,
+      "height": 784,
+      "bytes": 33068
+    },
+    {
+      "file": "mobile-light-hold-ended.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "authorized guest hold refresh, permanent venue closure reason and no confirmation action",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "9153fde20a094b1c2c50276c0b9f039d5b396bcbe18588114615df1b59694cf8",
+      "width": 320,
+      "height": 361,
+      "bytes": 12633
+    },
+    {
+      "file": "mobile-light-public-closed.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "guest availability after eight-second closure refresh",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "8e15cdab4a795dea506bb629a2bcfa25e55ea4e5b4c90d23905d59a14dd2bbae",
+      "width": 320,
+      "height": 475,
+      "bytes": 14065
+    },
+    {
+      "file": "mobile-light-request-recovery.jpg",
+      "revision": "d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "unresolved owner request and explicit safe-stop control after reload",
+      "fixture": "DEMO owner venue; supplied synthetic contacts masked; fabricated 2030 bookings and offline amounts",
+      "sha256": "05eb0060b52309e305bcec8d9925a3705d4f25b6f2cee921fa5a1500195552fb",
+      "width": 260,
+      "height": 449,
+      "bytes": 17601
+    }
+  ]
+}

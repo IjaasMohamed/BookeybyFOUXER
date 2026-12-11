@@ -1,58 +1,49 @@
 # Bookey by FOUXER
 
-Bookey lets people in Sri Lanka discover gaming centres and futsal courts and reserve a specific resource and time. FOUXER, the Mother Company, approves participating businesses. Each business receives its bookings live. FOUXER earns a customer service fee and invoices businesses for commission.
+Bookey is a Sri Lankan sport and gaming venue booking platform with Customer, Business and FOUXER Admin portals. The current product contract is the [Owner v2 directive](owner/V2_MASTER_DIRECTIVE.md), its later [delivery instructions](sprints/V2-WO-03.md#delivery-sequence-after-acceptance), and the Owner's current repair/rehearsal instructions. The [delivery map](owner/V2_DELIVERY_MAP.md) assigns the complete scope; the [board](BOARD.md) and executed reports establish progress.
 
-## Who does what
+This brief describes required behavior, not a claim that every feature or hosted integration is complete. The earlier commission-first model, mandatory guest account and gateway-first delivery sequence are superseded.
 
-| Role | Responsibilities |
-| --- | --- |
-| Guest | Browse public venues, search, view prices and availability. Sign in to hold or book. |
-| Customer | Manage their identity, bookings, tickets, favourites, rebooks and eligible reviews. |
-| Business Staff | Work within assigned venues and permissions. Operate the calendar, walk-ins and check-in. |
-| Business Owner | Configure their business, venues, resources, prices, staff, policies and statements. |
-| Super Admin | Represent FOUXER. Approve, suspend, moderate, oversee bookings, settle disputes and invoice businesses. |
+## Product and roles
 
-## A booking from discovery to the invoice
+Customers search, compare and reserve a specific time and unit. Guests can book without creating an account, using the accepted verification flow. Registered customers add private history, favourites, profile/security controls, verified reviews, Bookey League and privacy requests.
 
-FOUXER registers or invites a business, checks its registration documents and approves it. The business configures its venue, resources, hours and pricing before publication. A customer picks a venue, resource, local date and duration. A database transaction holds the entire selection for ten minutes and snapshots its price and policy. Checkout collects the service fee and the venue amount due online for that payment mode. A verified successful payment confirms the booking and issues a QR e-ticket. The business calendar receives the change via Realtime. Authorized staff scan the ticket on arrival. The ledger records fees and commission and FOUXER generates monthly statements and tracks invoice payments.
+The catalogue covers futsal, snooker, 8-ball, swimming, indoor games, indoor tennis, indoor badminton, indoor table tennis, PS5 gaming and gaming PCs. Use an extensible sport/resource model and understandable court/table/pool/lane/console/PC/room/area labels. A configured party capacity does not silently turn an exclusive resource into shared inventory.
 
-## Product scope
+Business Owner, Manager and Staff access is isolated by business and assigned venue, with explicit operation permissions. FOUXER Super Admin, Finance and Support authority is separately scoped. FOUXER provisions businesses; credential issuance, first-login changes, suspension, revocation and reinstatement are audited and must affect existing sessions as defined by the security contract.
 
-- **Customer.** Search by city or district, venue type, price, amenities and availability now or tonight. Switch between a map and list. A venue page includes gallery, rules, price and reviews. The live grid supports multi-slot bookings. Support phone OTP or email sign-in, booking history, policy-based cancellation and rescheduling, ticket and reminders, post-visit reviews, favourites and one-tap rebooking.
-- **Business.** Guide onboarding with a checklist. Configure futsal courts, PC or console stations, or rooms, operating schedules, peak and off-peak, weekend and holiday prices. Provide day and week calendars, walk-ins, manual reservations and blocked slots using the same conflict rules as online sales. Support optional approval or decline with clear payment outcomes, QR check-in, cancellation, no-show handling, earnings and commission statements, staff access controls and review replies.
-- **FOUXER.** Invite, register, approve and suspend businesses with private registration documents. Configure commission and service fees per business. Provide all-bookings oversight, refunds and disputes, invoicing and payment tracking, analytics, an audit log, review moderation and feature flags.
+## Customer journey
 
-## Money, identity and language
+Search by destination, date/time, sport, party size and units; use truthful list/grid/map results, filters and sorting. Approved venue pages show actual gallery, facilities, resources, prices, policies, eligible reviews and location. Unknown data stays unknown.
 
-Default to venue payment on arrival plus a small online service fee. A business can instead collect a deposit or the full venue amount online. Calculate every amount on the server, using integer LKR minor units. Record provider events, fee components, commission, refunds and reversals in an append-only ledger. Reconcile bookings, provider settlements and invoices without charging commission twice. Start with a sandbox PayHere adapter for LKR and a deterministic Mock adapter for tests. Verify PayHere's server notification signature and payment identity, amount, currency and status. Make duplicate callbacks harmless. A browser redirect cannot confirm a booking.
+A customer deliberately chooses an available time, supplies details and configured add-ons, verifies the required identity, and receives an atomic ten-minute hold with a visible countdown and server quote. Confirm the enabled payment mode, then issue a stable ticket with booking identity, QR, calendar, directions, receipt/share and authorized manage/rebook actions. Preserve request identity through lost replies and reloads. Availability changes and venue closure must never silently change the chosen time.
 
-Store times in UTC, show dates and time in Asia/Colombo, and validate Sri Lankan phone numbers in +94 form. Design for low bandwidth and 360px phones. Launch in English with message catalogs and fonts ready for Sinhala and Tamil. Include consent, data minimisation and verified account export and deletion. Retain or de-identify accounting entries and restrict access according to the Owner-approved policy. The legal review covers Sri Lanka's Personal Data Protection Act No. 9 of 2022 as amended. [Data Protection Authority](https://www.dpa.gov.lk/Background)
+Waitlists, recurring bookings, atomic multi-unit groups, private invites, contribution records, promotions and bank-transfer receipt review remain part of the agreed complete scope. Their claims must be supported by actual implementation and tests, not placeholder controls.
 
-## Technology and reliability
+## Business and FOUXER operations
 
-Use the latest stable release within Next.js 16.x at scaffold time, App Router, strict TypeScript, Tailwind CSS, shadcn/ui and Zod. Pin tested dependencies. Use Motion from `motion/react` for UI, GSAP and ScrollTrigger for landing scroll scenes, Lottie or Rive for small animations, and React Three Fiber only in the lazy landing hero with a static fallback. Supabase supplies PostgreSQL, Auth, Realtime, RLS, Storage and scheduled jobs. Use Vitest, Playwright with axe, Lighthouse CI, GitHub Actions, Vercel and an installable PWA. Changes to the locked stack require a Tech Lead-approved ADR.
+Keep the business calendar first: month/day/week/list, resource timetables, seven clear states, scoped booking drawer and audit history. Today, add a walk-in and close today are quick, accessible actions. Owner-created bookings share the guest inventory engine. Venue closure preserves confirmed bookings and recorded money unless a separate explicit action changes them; reopen only the selected closure group.
 
-1. Use a PostgreSQL exclusion constraint on resource and overlapping time range for inventory-occupying statuses. Use transactional functions for holds, manual bookings, closures, moves and confirmations. Expire holds automatically. Prove that exactly one of N simultaneous overlapping claims wins and adjacent slots can both succeed. Multi-slot writes are all-or-nothing.
-2. Enable RLS on every application table. Test every role, including unauthorized and cross-business access, against real PostgreSQL. Keep service credentials on the server, validate inputs with Zod, rate-limit auth and booking endpoints, and audit administrative and financial actions. Derive permission and price independently of client payloads.
-3. Enforce an append-only ledger in PostgreSQL, with server-side amounts, idempotent posting and reconciliation tests for each payment mode.
-4. Every feature ships with executed tests. Target at least 90% coverage for booking, ledger and RLS each. Document the denominator, including a role/operation policy matrix for SQL. A skipped suite, a config file or a screenshot cannot establish that a test passed.
-5. Ship small verified increments. Keep main deployable from S-01 onwards and put forward-only migrations in `supabase/migrations/`. Seed fictional Sri Lankan venues in Colombo, Kandy, Galle, Negombo and Jaffna.
-6. Meet WCAG 2.2 AA basics, including keyboard, visible focus, text alternatives, screen-reader feedback, contrast and non-colour status cues. Reserve media and skeleton space to avoid shifts.
+Complete venue profile/gallery/address/location, all sports/units, opening hours, capacity/duration/buffers, maintenance, exact hourly/per-player pricing, add-ons and deposit preferences. Configuration edits affect future quotes and never rewrite historical snapshots or collections.
 
-## Visual direction
+Business analytics, finance, CRM, reviews, notifications and staff settings use authorized data. FOUXER manages lifecycle, configurable subscriptions/invoices, manual payment records, grace/suspension policy, governance, moderation, content, support and observed health. A chart, insight or status badge must disclose its real data basis or unavailable state.
 
-Use a dark-first gaming and sport identity with a light mode, design tokens and Sinhala/Tamil-capable fonts. Aim for a distinctive ticket confirmation, animated slot grid, shared venue-card transition, live availability cue, success celebration, stable skeletons and a scroll-driven landing page. Animate transform and opacity. Honour reduced motion, lazy-load GSAP, Lottie/Rive and 3D, and keep booking and checkout immediately interactive. Target mobile LCP below 2.5 s, CLS below 0.1 and Lighthouse mobile performance at least 85 on a documented mid-range Android/4G profile.
+## Money, identity and privacy
 
-## Research and delivery
+Keep pay-at-venue. Payment gateway integration is deferred by the Owner. Existing offline payment/refund entries record external events; they do not mean Bookey charged a card, transferred money or verified a bank receipt. No live provider activation, commercial price, tax or legal term is inferred from a fixture.
 
-Compare BookMyShow for holds, fees and tickets, Playtomic/Hudle/Playo for discovery and availability, Fresha/Booksy for business calendars, and Skedda for resource scheduling. The Developer records observed patterns, sources and Bookey decisions in `docs/RESEARCH.md` in one page. These products are research references.
+FOUXER's current revenue model is configurable monthly business subscriptions plus a transparent configurable customer service fee. Keep venue collections, subscription obligations and any separately configured commission distinct. Calculate exact LKR amounts on the server, snapshot components and preserve append-only records and bounded reversals. A browser redirect or receipt image cannot establish payment.
 
-| Sprint | Outcome |
-| --- | --- |
-| S-01 | Runnable foundation, CI, design system, database and RLS harness, evidence. |
-| S-02 | Transactional booking, race-safe allocation and per-role RLS. |
-| S-03 | Business and FOUXER operations, walk-ins and check-in. |
-| S-04 | Discovery through checkout, QR ticket, history and Owner preview. |
-| S-05 | PayHere, fees, ledger reconciliation, invoicing and refunds. |
-| S-06 | Notifications, reviews, PWA, SEO and internationalisation. |
-| S-07 | Hardening, deployed acceptance, explicit release decision and go-live. |
+Store instants in UTC and display Asia/Colombo. Distinguish supplied contact from verified identity; normalize supported +94 numbers. Use minimal private data, verified export/deletion requests, consent/preferences and explicit approved retention rules that preserve required accounting facts.
+
+English remains usable, with Sinhala/Tamil catalogs and fonts. Translation and legal review status must be explicit. Approved FOUXER contacts come from `src/config/company.ts`; never invent real venue or company details.
+
+## Engineering and delivery
+
+Keep the established pinned Next.js/TypeScript/Tailwind/component stack, Motion, Supabase PostgreSQL/Auth/Storage/Realtime, Vitest/Playwright/axe, GitHub Actions and Vercel. Verify official APIs before integration and record any approved stack change. Use original navy/ivory/gold Bookey artwork, mobile-first layouts from360px to4K, light/dark themes, keyboard access, reduced motion and fast booking input.
+
+Use database exclusion constraints and transactional, canonically locked writers for inventory. Prove one-winner overlapping claims, adjacent success, rollback and expiry. Enable/test RLS on every application relation and verify actual role/operation denials against PostgreSQL. Keep runtime credentials server-only and out of Git, screenshots and logs.
+
+Follow the [delivery protocol](PROTOCOL.md). One active implementation PR, focused work orders, conventional commits, forward migrations and synthetic fixtures. Current-head required CI includes lint, typecheck, unit, real DB, browser/axe, production build and Lighthouse; failed/skipped checks cannot become a pass. Record what ran, its evidence and what is NOT RUN in `docs/PROGRESS.md`.
+
+A successful build or fixture suite is development evidence. Before calling Bookey ready to sell, a protected hosted rehearsal must prove owner onboarding, a real guest email code, booking and same-booking QR check-in, and venue isolation. Use the [hosted execution plan](owner/V2_HOSTED_EXECUTION_PLAN.md) with actual reviewed inputs. Do not change live data or launch publicly based on fixture evidence. Ask the Owner only for a genuinely missing decision/access after preparing a concrete reviewable step.

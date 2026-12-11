@@ -70,3 +70,9 @@ Provider acceptance alone is not received-inbox proof.
 3. If the rehearsal separately authorized synthetic business activation,
    use the audited off switch and verify the expected status. Do not reset
    the database, delete obligations, rotate a shared key or enable real customers.
+
+## Automated boundary verification
+
+The adapter-only script above is supplemented by `tests/unit/guest-issue.test.ts` and `tests/integration/guest-preview-http.test.mjs`, wired into `pnpm test` and `pnpm test:booking-http`. They exercise the actual issue/route boundary: denied recipients create no challenge or send, Production/mixed/incomplete modes fail closed, success returns only proof plus the HttpOnly cookie, and uncertain delivery returns 503 while real PostgreSQL retains its 60-second resend cooldown.
+
+The HTTP suite uses a test-process preloader that intercepts the fixed provider URL and blocks every other external HTTP request. Credentials, recipient and responses are synthetic; no email is sent. Fixture diagnostics record attempt counts and a boolean outbound-contract result, never OTP/cookie/contact/provider credentials. Its execution result is recorded in the [WO05A report](../ops/reports/V2-WO-05A.report.md). These tests do not activate a provider or replace protected-hosted received-inbox and cleanup proof.

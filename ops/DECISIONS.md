@@ -15,3 +15,17 @@ WO05A defaults to preserving existing confirmed/walk-in bookings and their finan
 
 Engineering ADRs belong in Developer-owned `docs/DECISIONS.md`. A locked-stack change needs a linked Tech Lead acceptance before implementation.
 
+
+## WO05 evidence and external merge checkpoint · 11 December 2026
+
+The current code/tests publishing approval persists. Automatic approval review separately rejected a new screenshot upload and its permitted same-action retry because image disclosure was not explicitly covered. Stop screenshot publication; obtain the requested screenshot-specific Owner decision. Do not route the same payload through another tool, encode it in text, or claim uncommitted captures are stored in the repository. Existing CI capture inspection and code/test verification can be recorded truthfully while publication is pending.
+
+Root inspected all32 WO05A captures from source d2867ad7/run48788724817 and found no new material visual defect. This was a source-review checkpoint. PR26 was subsequently merged externally into d9558bb5, whose main run48793575352 passed. The ff3 additional tests/docs integration did not run CI because PR26 was already closed. Selectively carry that delta onto accepted PR25 main; preserve all external merges and the deliberate-time/recovery repair.
+
+For WO05B, add bounded party size to the shared server quote/hold/snapshot contract and the minimal guest picker needed for per-player rates; do not silently price a new per-player booking for one player. Full guest contact/discovery remains WO10A. Snapshot new duration/slot policy; for legacy reservations preserve actual start/end duration and never invent historical slot size. Moves cannot reinterpret old slot counts using edited current configuration, discard saved add-on components or rewrite recorded cash.
+
+## WO05A evidence storage exception · 11 December 2026
+
+For this closeout only, accept a text index of the32 already inspected synthetic captures from source `d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df`, CI run48788724817. The index records the actual capture names, regions, viewports, themes, byte sizes and hashes plus the CI evidence location. It contains no image payload and does not link to nonexistent repository images. The reviewer inspected the actual images, not only the index. The source and combined final candidate still require executed checks.
+
+This is a narrow Tech Lead test-evidence storage decision under the delivery protocol. It neither approves image publication nor bypasses the automatic approval rejection. The pending Owner decision on public screenshot publication remains separate. Preserve existing committed evidence and the unchanged evidence checker. Do not encode image bytes as text, use another upload route or assert that the CI-only captures are committed or validated from repository bytes. CI artifact retention is finite; the metadata index preserves provenance, not the images themselves.

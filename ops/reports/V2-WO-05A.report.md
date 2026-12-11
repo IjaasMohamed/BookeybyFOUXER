@@ -1,47 +1,54 @@
-STATE: PARTIAL
+STATE: READY_FOR_REVIEW
 
-# WO05A · Owner bookings and Closed Today
+# WO05A · Owner operations and delivery-boundary closeout
 
-[PR26](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/26), `sprint/S-04-owner-operations`. This checkpoint adds the calendar entry points and HTTP integration. It is not the final review submission. WO04 is accepted at d460e1cb643ffe2d79140cf3d16a226223cf5549.
+This is [PR27](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/27), the selective [WO05A closeout](../sprints/V2-WO-05A-CLOSEOUT.md) on `sprint/S-04-owner-review`, based on accepted PR25 main `64ad53dfe78b3c9ad6786bf0a1c158d200e2bfae` and Tech Lead ops parent `e0db61396e03cb80483e0292de292b12a083683a`. It preserves the accepted application's source and guest-flow tests. Only three new delivery-boundary test files, their package command, reconciled documentation and text-only evidence metadata are added.
+
+The previous owner application was externally merged through [PR26](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/26). Its final tested source was `d2867ad71225e9a2b8f03a0b6ff5afa16f0d21df`. The separate `ff3f40c46d8c53ea4e5591fbc139e1161c346d10` integration was preserved after that PR closed; its added boundary suites were **NOT RUN** there. This closeout selects those tests rather than copying its stale application/ops files.
+
+**The new combined-source CI is pending at this edit.** READY_FOR_REVIEW submits the concrete package under the recorded evidence-storage exception; it does not claim that new tests passed. Acceptance requires all seven checks on the resulting frozen head.
 
 ## DONE
 
-- Forward migration020 stores private supplied booking details, actual creator, closure groups/events and retry responses.
-- Primary Add booking / Closed Today actions and available-interval selection use the server slot engine, quote, capacity and permission checks. Contact remains supplied and unverified.
-- Closure preview keeps confirmed/manual bookings and recorded money, cancels overlapping unconfirmed holds with history, and reopens only the chosen group.
-- Public availability/discovery receives sanitized owner closure intervals with eight-second refresh. Calendar remains four-second polling.
-- Added quote fingerprints, post-gate business authorization, bounded suspension races, operation recovery and deterministic modal focus restoration.
+- Calendar-first creation uses engine-generated starts, server quote revisions, bounded players, private supplied customer details and actual creator. Supplied contact remains unverified.
+- Private RLS closure groups preserve confirmed/manual bookings and recorded money, permanently invalidate overlapping holds, cover future resources and support exact-group reopen without weakening inventory exclusion.
+- Ordered configuration/venue/resource/row locks, current authorization after waiting and stale-preview checks cover claim/closure/configuration races. Immutable operation fences and guarded browser finalizers prevent duplicate delayed writes or damage to newer requests.
+- Four dark/light 360px/1440px owner journeys exercise accessible forms, focus restoration, public/held refresh, private details, offline records and recovery. The capture index records the 32 actual inspected images without publishing their payloads.
+- New actual issue/route and real-PostgreSQL HTTP tests cover delivery allowlisting, disabled modes, cookie/proof boundaries and failed-delivery cooldown. The random UUID/OTP substring comparison was removed; exact response shape and hashed code identity remain asserted.
 
 ## TESTS
 
-At b9ce19a075e1bc57d40ee0e251a2011b604074e6, Bookey run96 passed all seven jobs. Tech Lead independently verified PostgreSQL **880/880**, existing HTTP13, calendar2, ticket/QR3, portal1, guest2 and public38. This resolves the earlier P1 provenance/manual regression; latest007 semantics and existing payment-mode tests are retained.
+| Source and run | Executed results |
+| --- | --- |
+| Owner application `d2867ad`, [run104 / 48788724817](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48788724817) | All seven jobs PASS. Unit47; PostgreSQL894; HTTP18; owner4/calendar2/ticket3/portal1/guest2/public38. No failures/skips. Lighthouse99/100, LCP780.5589/784.99075ms, CLS0/0. |
+| Accepted repair `1233bedd`, [run110 / 48801005914](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48801005914) | All seven jobs PASS. Lint/strict TypeScript/build; unit48; PostgreSQL894; HTTP18; owner4/calendar2/ticket4/portal1/guest2/public38. No failures/skips. Lighthouse100/100, LCP775.48555/779.66005ms, CLS0/0. |
+| Accepted main `64ad53d`, [run111 / 48804321251](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48804321251) | All seven jobs PASS, independently verified by Tech Lead. Its tree exactly matches reviewed PR25 tree4601b3b. |
+| Preserved `ff3f40c` boundary additions | NOT RUN; no workflow ran for that closed-PR branch update. |
+| This selective closeout | NOT RUN at publication; exact-head CI is required. |
+| Local, real mail and hosted functional acceptance | NOT RUN. CI is authoritative; the local checkout was stale and a fresh clone could not resolve GitHub. No live provider or hosted data is used. |
 
-Run97 at bd38cec8 passed the production build but failed migration parsing (a duplicated function tail), one hook lint check and one unit expected response shape. HTTP stopped at migration setup. These concrete issues are corrected in this checkpoint; its results remain **NOT RUN at this edit**. Run98 at eeaa03df passed lint/typecheck, unit, database and build. Owner HTTP passed permissions/details/quote recovery but its public closure step failed503 because that new fixture omitted gateway role membership; the fixture is corrected here. Both-theme browser journeys, delayed-write recovery, held status refresh, slot-origin/buffer and configuration-first races are now wired into CI; their new results and screenshots remain pending. Local execution remains **NOT RUN** because managed sandbox preparation fails before process launch. No hosted functional acceptance is claimed.
+The new unit suite calls the actual guest-code route and provider boundary. It proves denied recipients create no challenge or send; Production/local/mixed/incomplete settings fail closed; one normalized allowed recipient receives only proof plus an HttpOnly SameSite Secure cookie; no OTP/provider receipt escapes; uncertain delivery returns 503 and retry remains cooldown-blocked.
+
+The new production-HTTP suite uses real disposable PostgreSQL and a child-process fetch preloader. It intercepts only the provider's fixed endpoint, validates the synthetic outbound contract, blocks every other external HTTP request and records only attempt counts plus a boolean. It verifies no challenge/send for denied recipients or disabled settings; allowed success; and network, HTTP and malformed-receipt failure followed by real 60-second cooldown and later recovery. This test mechanism does not add a production endpoint override or send email.
+
+Existing full database, HTTP, browser, accessibility and performance checks remain required. No workflow/check configuration or earlier evidence validation is weakened. The inherited migration020 provenance/manual regression is resolved in executed backend/application runs; its latest007 provenance, active-business replay and unpriced-block safeguards remain covered. PR25's blank/non-first/stale choice, known rejection and unknown-write recovery, and both-width same-booking QR check-in remain unchanged.
 
 ## EVIDENCE
 
-New evidence will be committed under `ops/evidence/S-04-owner-operations/` after actual browser execution; all prior accepted evidence remains intact.
+[Text-only capture index](../evidence/S-04-owner-operations/README.md) and its [machine-readable metadata](../evidence/S-04-owner-operations/capture-index.json) identify all 32 captures from d286, [browser job149996096084](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48788724817/job/149996096084). Tech Lead independently inspected every actual image and verified source, dimensions and SHA256. No material visual finding remained. Supplied fields/creator identifiers were masked; fixtures used DEMO courts and fabricated 2030 bookings.
+
+The image bytes total948,279 and remain **unpublished in the repository**. This directory contains25,389 bytes of metadata/text only, below the2,000,000-byte per-sprint budget. The earlier evidence totals3,084,907 bytes; adding this text index produces3,110,296 aggregate bytes, reported informationally. The final checker still validates every earlier required image and the per-sprint size cap; it does not claim WO05A image-byte validation from absent repository files.
+
+Automatic approval review rejected the regular public image blob upload and a permitted same-action retry. Publication stopped. The Tech Lead approved a narrow metadata-only storage exception in [decisions](../DECISIONS.md); it omits the blocked payload rather than using another route. There are no embedded images, base64 payloads or links to nonexistent screenshot files. The separate screenshot-specific Owner question remains pending. Any later UI change needs its own actual review; these captures retain their original d286 provenance.
 
 ## RISKS
 
-Configuration takes an exclusive transaction gate before rows; booking writers share that gate, then take venue, sorted resource and reservation locks. This serializes configuration across venues. Supplied customer requests remain only in private booking details, not the shared staff note. Add-on/per-player configuration stays slice B. Real notification delivery, hosted server bindings and customer launch are not established by synthetic CI or an automatic preview.
+Configuration changes serialize under an exclusive transaction gate; ordinary writers share it and serialize briefly per venue. Supplied contact is unverified. Full profile/gallery, ten-sport configuration, player pricing and add-ons remain WO05B. Calendar four-second and public/held eight-second refresh are polling; Realtime/reconnect remains WO10-C.
+
+The optional single-recipient Preview email adapter is unchanged and disabled/unconfigured. Intercepted fixtures do not prove received-inbox delivery, trusted ingress, hosted Auth/Storage/channel isolation, provider revocation or customer release. Closing records no notification or money movement. No online payment or League credit is claimed.
+
+PR25's documented unknown guest-request limitation remains: a negative lookup alone cannot authorize abandoning an earlier unknown write. The owner operation fence does not imply a guest abandonment fence.
 
 ## OWNER ACTIONS
 
-None. Developer continues through observed CI failures, new browser coverage, evidence and final review submission. Only slice A is in scope; whole WO05 remains incomplete until B is accepted.
-
-### Run100 integration checkpoint
-
-At e9989404bc6de40a102e75a89645644d41c451e4, [run48784365320](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48784365320) passed PostgreSQL889/889 (zero skips), HTTP17/17, lint/typecheck, unit, build and Lighthouse. New browsers failed from the fixture mailbox prefix and a calendar readiness assertion; no complete browser acceptance is claimed. Partial images exposed premature quote capture before the asynchronous quote rendered. This checkpoint fixes the fixture/readiness and asserts that total/Create are fully within the viewport before capture, plus initial-preview recovery and editable debounce. Final browser results remain pending.
-
-### Run101 and recovery fence
-
-Application head38df42544a85da895780c30cfe156ff69ec3ccb4 passed all four new dark/light360/1440 owner journeys in [run48785229361](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48785229361), including recorded money, private details, preview failures/edits, delayed original request, lost committed response, public close/reopen and held-status refresh. PostgreSQL889 and HTTP17 also passed. Existing calendar tests then stopped at their exact Booking resource label lookup; an explicit aria-label corrects that control while retaining the assertion. Twenty-eight provisional captures were generated; final evidence will use the subsequent passing application head.
-
-The additional explicit recovery fence for a request lost before writing is implemented with an immutable journal result and shared locking across booking/close/reopen. Focused DB winning-order/denial tests, HTTP changed-preview recovery, browser reload/new-request/delayed-original assertions and four recovery-control captures are added. These additions are **NOT RUN at this edit**.
-
-### Run102 application gate
-
-Head ddabfc6d170a4b979488c05cf0af9420426b0d30 passed all seven jobs in [run48786716257](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48786716257). Raw browser logs verify HTTP18, owner4, calendar2, ticket/QR3, portal1 and guest2, with zero suite failures/skips; the required job also verified public E2E and Lighthouse success. All32 requested captures were emitted.
-
-The final review refinement guards late response finalizers against a replaced/fenced UUID and newer fingerprint, with six focused deferred-response unit cases. Resolve/write controls are mutually gated; a browser assertion withholds the successful fence response and proves fresh actions remain disabled until the client verifies it. These refinements require this checkpoint's own CI before the final freeze.
+None for code closeout under the Tech Lead's metadata-only exception. Screenshot payload publication remains deferred pending its separate explicit approval; no retry or alternate upload is authorized here. After exact-head green CI and Tech Lead acceptance, proceed to WO05B on its dispatched branch. Developer does not merge.
