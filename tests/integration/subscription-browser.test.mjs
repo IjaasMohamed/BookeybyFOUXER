@@ -150,7 +150,17 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await themePage(paper);await expect(paper.getByRole('heading',{name:invoice.number})).toBeVisible();
         await paper.reload();await themePage(paper);
         await capture('print',paper.getByRole('main'),paper,'Printable invoice with private contact fields masked for the archive');
-        await paper.emulateMedia({media:'print'});await expect(button(paper,'Print invoice')).toBeHidden();
+        await paper.evaluate(() => {
+          const originalPrint = window.print;
+          window.print = () => {
+            document.documentElement.dataset.printRequested = 'yes';
+            window.print = originalPrint;
+          };
+        });
+        const printButton = button(paper,'Print invoice');
+        await printButton.focus(); await printButton.press('Enter');
+        await expect(paper.locator('html')).toHaveAttribute('data-print-requested','yes');
+        await paper.emulateMedia({media:'print'});await expect(printButton).toBeHidden();
         const pdf=await paper.pdf({format:'A4',printBackground:true});
         assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
         const content=pdfText(pdf);

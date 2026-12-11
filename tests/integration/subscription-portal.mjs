@@ -37,7 +37,7 @@ export async function createInvoiceBookingFixture(call, owner, adminCookie) {
   };
   const venue = await setup('venue',null,null,{name:'DEMO Invoice Courts',slug:'demo-invoice-'+owner.business,
     city:'Kandy',kind:'sports',rules:'Synthetic fixture',published:'on',approval:'off',slot:'30',min:'1',max:'4',buffer:'0'});
-  const resource = await setup('resource',venue,null,{name:'DEMO Court',kind:'court',sportId:'tennis',capacity:'4',listed:'on'});
+  const resource = await setup('resource',venue,null,{name:'DEMO Court',kind:'court',sportId:'indoor-tennis',capacity:'4',listed:'on'});
   await setup('hours',venue,resource,{day:'1',opens:'08:00',closes:'18:00'});
   await setup('price',venue,resource,{category:'base',hourly:'600.00',basis:'unit_hour',start:'2029-01-01',end:'',from:'00:00',until:'24:00',holiday:''});
   const fee=await call({action:'setVenueFee',business:owner.business,venue,operation:randomUUID(),amount:'0.00',expectedFeeMinor:null},adminCookie);
