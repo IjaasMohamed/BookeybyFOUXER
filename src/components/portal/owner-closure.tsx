@@ -6,8 +6,8 @@ import type {OwnerResult} from "./owner-requests";
 type Group={id:string;start:string;end:string;reason:string;reopenedAt:string|null};
 type Preview={revision:string;start:string;end:string;day:string;serverTime:string;resourceCount:number;closures:Group[];
  affected:{id:string;name:string;starts:string;ends:string;state:string;desk_status:string|null;payment:{balanceMinor:number;collectedMinor:number;refundDueMinor:number}}[]};
-export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,recover,abandon,recoveryMessage}:{venue:string;close:()=>void;
- write:(action:string,fields:Record<string,unknown>)=>Promise<OwnerResult>;saved:(result:OwnerResult)=>void;reviewBooking:(booking:string)=>void;pending:boolean;recoveryMessage:string;recover:()=>Promise<void>;abandon:()=>Promise<void>}){
+export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,recover,abandon,resolving,recoveryMessage}:{venue:string;close:()=>void;
+ write:(action:string,fields:Record<string,unknown>)=>Promise<OwnerResult>;saved:(result:OwnerResult)=>void;reviewBooking:(booking:string)=>void;pending:boolean;resolving:boolean;recoveryMessage:string;recover:()=>Promise<void>;abandon:()=>Promise<void>}){
  const dialog=useRef<HTMLDialogElement>(null);
  const [preview,setPreview]=useState<Preview|null>(null),[groups,setGroups]=useState<Group[]>([]);
  const [mode,setMode]=useState("full"),[today,setToday]=useState(""),[time,setTime]=useState(""),[reason,setReason]=useState("");
@@ -37,18 +37,18 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
   try{const result=await write("reopenClosure",{closure:group.id});dialog.current?.close();saved(result);}
   catch(e){setMessage((e as Error).message);}finally{setBusy(false);}
  }
- return <dialog ref={dialog} className="booking-drawer portal owner-closure" aria-labelledby="owner-closure-title" onCancel={e=>{e.preventDefault();if(!busy)finish();}}>
-  <header><h2 id="owner-closure-title">Closed Today</h2><button disabled={busy} onClick={finish} aria-label="Close venue closure dialog">Close</button></header>
+ return <dialog ref={dialog} className="booking-drawer portal owner-closure" aria-labelledby="owner-closure-title" onCancel={e=>{e.preventDefault();if(!busy&&!resolving)finish();}}>
+  <header><h2 tabIndex={-1} id="owner-closure-title">Closed Today</h2><button disabled={busy||resolving} onClick={finish} aria-label="Close venue closure dialog">Close</button></header>
   <p role="status">{previewLoading?"Updating closure preview…":message||recoveryMessage}</p>{pending&&<div className="owner-recovery"><p>If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead.</p>
-   <button disabled={busy} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>
-   <button disabled={busy} onClick={()=>{setMessage("");void abandon();}}>Stop pending request</button></div>}
+   <button disabled={busy||resolving} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>
+   <button disabled={busy||resolving} onClick={()=>{setMessage("");void abandon().then(()=>dialog.current?.querySelector<HTMLHeadingElement>("h2")?.focus());}}>Stop pending request</button></div>}
   <p>Colombo date: {today||"Loading…"}. Confirmed bookings and recorded money stay intact. Overlapping unconfirmed holds will be cancelled and cannot be restored by reopening.</p>
   {groups.some(g=>!g.reopenedAt)&&<section aria-labelledby="active-owner-closures"><h3 id="active-owner-closures">Active owner closures</h3>
    <ul className="closure-groups">{groups.filter(g=>!g.reopenedAt).map(g=><li key={g.id}><p>{timestamp(g.start)}–{timestamp(g.end)}</p>
-    {g.reason&&<p>{g.reason}</p>}<button disabled={busy} onClick={()=>void reopen(g)}>Reopen this closure</button></li>)}</ul>
+    {g.reason&&<p>{g.reason}</p>}<button disabled={busy||resolving} onClick={()=>void reopen(g)}>Reopen this closure</button></li>)}</ul>
    <p>Reopening removes only the selected owner closure. Other closures, maintenance and opening hours remain in effect. Cancelled holds stay cancelled.</p>
   </section>}
-  <fieldset disabled={busy}><legend>Close the venue today</legend>
+  <fieldset disabled={busy||resolving}><legend>Close the venue today</legend>
    <label>Closing interval<select value={mode} onChange={e=>{setMode(e.target.value);setPreview(null);setPreviewLoading(true);setMessage("");}}>
     <option value="full">Full day</option><option value="from_now">From now</option><option value="from_time">From chosen time</option></select></label>
    {mode==="from_time"&&<label>Close from (Colombo)<input type="time" value={time} required onChange={e=>{setTime(e.target.value);setPreview(null);setPreviewLoading(true);setMessage("");}}/></label>}

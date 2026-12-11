@@ -125,12 +125,12 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
  return <section className="desk calendar" aria-labelledby="calendar-title">
   <header><div><p className="eyebrow">Venue operations · Asia/Colombo</p><h2 id="calendar-title">Booking calendar</h2></div>
    <div className="calendar-primary-actions"><button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button>
-   {venue.canSchedule&&<><button onClick={event=>addBooking(event.currentTarget)}>Add booking</button>
-    <button onClick={event=>{returnFocus.current=event.currentTarget;setClosing(true);}}>Closed Today</button></>}</div></header>
+   {venue.canSchedule&&<><button disabled={owner.pending||owner.resolving} onClick={event=>addBooking(event.currentTarget)}>Add booking</button>
+    <button disabled={owner.pending||owner.resolving} onClick={event=>{returnFocus.current=event.currentTarget;setClosing(true);}}>Closed Today</button></>}</div></header>
   {owner.message&&!owner.pending&&<p role="status">{owner.message}</p>}
   {owner.pending&&!ownerSeed&&!closing&&!selected&&<section className="owner-recovery" aria-labelledby="owner-recovery-title"><h3 id="owner-recovery-title">Pending owner request</h3>
    <p role="status">{owner.message}</p><p>Recover its completed result, or stop the pending request before reviewing fresh details. Stopping a completed request shows its result.</p>
-   <button onClick={()=>void owner.recover()}>Check previous request</button><button onClick={()=>void owner.abandon()}>Stop pending request</button></section>}
+   <button disabled={owner.resolving} onClick={()=>void owner.recover()}>Check previous request</button><button disabled={owner.resolving} onClick={()=>void owner.abandon().then(()=>fallbackFocus.current?.focus())}>Stop pending request</button></section>}
   <div className="calendar-toolbar"><label>Calendar date<input aria-label="Calendar date" type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
    <div className="desk-views" role="group" aria-label="Calendar view">{["Month","Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>navigate(day,v)}>{v}</button>)}</div></div>
   <details className="calendar-guide"><summary>How these figures are calculated</summary>
@@ -162,7 +162,7 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
     <div className="timetable">
      <div className="time-axis" aria-hidden="true">{Array.from({length:25},(_,h)=><span key={h} style={{left:h/24*100+"%"}}>{String(h).padStart(2,"0")}:00</span>)}</div>
      {schedule.resources.map(resource=><div className="resource-track" key={resource.id}><h4>{resource.name}</h4><div className="time-track">
-      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available"
+      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available" disabled={venue.canSchedule&&(owner.pending||owner.resolving)}
        onClick={event=>venue.canSchedule?addBooking(event.currentTarget,resource.id,span):setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+". This account has read-only calendar access.")}><span className="calendar-description">{resource.name} · </span><span>Available</span><span className="calendar-description"> · </span><small>{intervalLabel(span,day)}</small></button>)}
       {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span>Closed</span><small>{intervalLabel(span,day)}</small></div>)}
       {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} data-booking={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
@@ -183,8 +183,8 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
     <Field name="start" label="Closure begins (Colombo)" type="datetime-local" defaultValue={day+"T00:00"}/><Field name="end" label="Closure ends (Colombo)" type="datetime-local"/><Field name="reason" label="Closure reason"/></Form></details>
    <details><summary>Scan or enter booking code</summary><label>Scan QR image<input type="file" accept="image/*" capture="environment" onChange={event=>void scanImage(event.target.files?.[0])}/></label>
     <Form button="Check in by code" fail={fail} submit={scan}><Field name="booking" label="Booking code or QR scanner input" autoComplete="off"/></Form></details></div>}
-  {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} recoveryMessage={owner.message}/>}
-  {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} recoveryMessage={owner.message}
+  {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}/>}
+  {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}
    reviewBooking={booking=>{setClosing(false);setSelected(booking);}}/>}
   {selected&&<BookingDrawer key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
  </section>;
