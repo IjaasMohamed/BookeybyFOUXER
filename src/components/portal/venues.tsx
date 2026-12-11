@@ -40,6 +40,8 @@ export function Venues({fail}:{fail:Fail}){
   return <><section><h2>My venues</h2>{tenant&&<><label>Business<select aria-label="Selected business" value={tenant.id} onChange={e=>{setBusiness(e.target.value);setVenue("");setResource("");}}>{tenants.map(t=><option key={t.id} value={t.id}>{t.demo?"DEMO · ":""}{t.name}</option>)}</select></label>
     {tenant.status==="past_due"&&<><p>Account past due. Contact support.</p><CompanyLinks/></>}
     <label>Venue<select aria-label="Selected venue" value={venue?.id??"new"} onChange={e=>{setVenue(e.target.value);setResource("");}}>{tenant.venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}{owner&&<option value="new">New venue</option>}</select></label>
+    {venue&&<Calendar key={venue.id} venue={venue} fail={fail}/>}
+    <details className="venue-configuration" open={!venue||!venue.resources.length}><summary>Venue settings</summary>
     {owner&&<details key={venue?.id??"new"} open={!venue}><summary>Venue profile and booking rules</summary><Form fail={fail} button="Save venue" submit={f=>save("venue",f)}>
       <Field name="name" label="Venue name" defaultValue={venue?.name}/><Field name="slug" label="Public slug" defaultValue={venue?.slug}/>
       <Field name="city" label="City" defaultValue={venue?.city}/><Choice name="kind" label="Venue type" options={["gaming","futsal"]} value={venue?.kind}/>
@@ -69,5 +71,5 @@ export function Venues({fail}:{fail:Fail}){
     <Field name="start" label="Effective from" type="date"/><Field name="end" label="Through date (optional)" type="date" required={false}/>
     <Field name="from" label="Local start time" type="time" defaultValue="00:00"/><Field name="until" label="Local end time (24:00 for midnight)" defaultValue="24:00"/>
     <Field name="holiday" label="Holiday date for a holiday price" required={false} type="date"/></Form></details>}</>}
-    </>}</>}</section>{venue&&<Calendar key={venue.id} venue={venue} fail={fail}/>}</>;
+    </>}</details></>}</section></>;
 }

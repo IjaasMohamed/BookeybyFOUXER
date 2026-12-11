@@ -1,98 +1,145 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {Venue} from "./venues";
 import {Choice,Field,Form,portal,type Values} from "./forms";
-import {PaymentRecord} from "./payment-record";
-import type {Payment} from "@/lib/booking/client";
+import {BookingDrawer} from "./booking-drawer";
+import {cash,civilDay,civilMonth,dayFormat,intervalLabel,type CalendarRow,type Interval,type Metrics,type Month,type Schedule} from "./calendar-types";
 
-const dayFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Colombo",year:"numeric",month:"2-digit",day:"2-digit"});
-const clock=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"});
-type Row={id:string;resource:string;name:string;start:string;end:string;state:string;desk:string|null;note:string|null;reason:string|null;payment:Payment;canRecordPayment:boolean;canRecordCollection:boolean;canRecordRefund:boolean;demo:boolean};
-type Schedule={rows:Row[];cursor:string;count:number};
-export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
-  const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
-  const [rows,setRows]=useState<Row[]>([]),[revision,setRevision]=useState(0),[notice,setNotice]=useState("");
-  const [sound,setSound]=useState(false);
-  const received=useRef(0);
-  const cursor=useRef<string|null>(null),audio=useRef<AudioContext|null>(null);
-  const [marked,setMarked]=useState<string[]>([]);
-  useEffect(()=>{
-    let mounted=true,timer:ReturnType<typeof setTimeout>;
-    async function load(){
-      try {
-        const result=await portal<Schedule>("calendar",{venue:venue.id,day,days:view==="Day"?1:7,after:cursor.current});
-        if(!mounted)return;
-        cursor.current=result.cursor;setRows(result.rows);
-        if(result.count>0){
-          received.current+=result.count;
-          setNotice(received.current+" new booking"+(received.current===1?"":"s")+" received");
-          if(sound&&audio.current){
-            const ctx=audio.current,osc=ctx.createOscillator(),level=ctx.createGain();level.gain.value=.05;
-            osc.connect(level);level.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.12);
-          }
-        }
-      } catch(e){if(mounted)fail((e as Error).message);}
-      if(mounted)timer=setTimeout(load,4000);
-    }
-    void load();return ()=>{mounted=false;clearTimeout(timer);};
-  },[day,view,revision,venue.id,sound,fail]);
-  useEffect(()=>()=>{void audio.current?.close();},[]);
-  const refresh=()=>setRevision(n=>n+1);
-  async function write(kind:string,fields:Record<string,unknown>){
-    await portal("desk",{venue:venue.id,operation:crypto.randomUUID(),kind,fields});refresh();fail("Calendar updated.");
-  }
-  function interval(){return <><label>Booking resource<select name="resource" aria-label="Booking resource">{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-    <Field name="start" label="Start (Colombo)" type="datetime-local"/><Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue="1"/></>;}
-  function row(r:Row){return <details key={r.id}><summary>{clock.format(new Date(r.start))}–{clock.format(new Date(r.end))} · {r.name} · {r.desk??r.state}</summary>
-    <p>Booking code <code>{r.id}</code></p>{r.note&&<p>Note · {r.note}</p>}{r.reason&&<p>Reason · {r.reason}</p>}
-    {venue.canSchedule&&<>{r.desk==="pending"&&<button onClick={()=>write("approve",{booking:r.id}).catch(e=>fail(e.message))}>Approve booking</button>}
-    {["walk_in","confirmed"].includes(r.state)&&!["checked_in","no_show","completed"].includes(r.desk??"")&&<><button onClick={()=>write("check_in",{booking:r.id}).catch(e=>fail(e.message))}>Check in booking</button>
-    <button onClick={()=>write("no_show",{booking:r.id}).catch(e=>fail(e.message))}>Mark no-show</button><Form button="Move booking" fail={fail} submit={f=>write("move",{...f,booking:r.id})}>{interval()}</Form></>}
-    <Form button="Save note" fail={fail} submit={f=>write("note",{...f,booking:r.id})}><Field name="note" label="Staff note" defaultValue={r.note??""} required={false}/></Form>
-    {["held","confirmed","walk_in","closure"].includes(r.state)&&!["checked_in","no_show","completed"].includes(r.desk??"")&&<Form button={r.state==="closure"?"Unblock interval":r.desk==="pending"?"Decline booking":"Cancel booking"} fail={fail}
-      submit={f=>write(r.state==="closure"?"unblock":r.desk==="pending"?"decline":"cancel",{...f,booking:r.id})}><Field name="reason" label="Reason for change"/></Form>}</>}
-    {r.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(r.state)&&<PaymentRecord venue={venue.id} booking={r.id} payment={r.payment} demo={r.demo} canCollect={r.canRecordCollection} canRefund={r.canRecordRefund} refresh={refresh} fail={fail}/>}
-    <Form button="Submit dispute" fail={fail} submit={async f=>{await portal("dispute",{booking:r.id,...f});fail("Dispute opened.");}}><Field name="reason" label="Dispute reason"/></Form>
-    </details>;}
-  const dates=Array.from({length:view==="Day"?1:7},(_,i)=>{
-    // These are civil-date labels. PostgreSQL constructs the actual Colombo instants.
-    const d=new Date(day+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10);
-  });
-  async function scan(f:Values){
-    const id=f.booking.trim().replace(/^bookey:booking:/i,"");await write("check_in",{booking:id});
-  }
-  async function scanImage(file?:File){
-    if(!file)return;
-    type Detector=new(opts:{formats:string[]})=>{detect:(image:ImageBitmap)=>Promise<{rawValue:string}[]>};
-    const detector=(globalThis as typeof globalThis & {BarcodeDetector?:Detector}).BarcodeDetector;
-    if(!detector){fail("Use a QR scanner or enter the printed booking code on this device.");return;}
-    if(file.size>5*1024*1024){fail("Select a QR image smaller than 5 MiB.");return;}
-    try{
-      const image=await createImageBitmap(file);
-      try{const codes=await new detector({formats:["qr_code"]}).detect(image);
-        if(codes.length!==1)throw Error("Select an image with one booking QR code.");
-        await scan({booking:codes[0].rawValue});
-      }finally{image.close();}
-    }catch(e){fail((e as Error).message);}
-  }
-  return <section className="desk"><h2>Booking calendar</h2>
-    <label>Calendar date<input aria-label="Calendar date" type="date" value={day} onChange={e=>{if(e.target.value)setDay(e.target.value);}}/></label>
-    <div className="desk-views" role="group" aria-label="Calendar view">{["Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>setView(v)}>{v}</button>)}</div>
-    <label><span><input type="checkbox" checked={sound} onChange={async e=>{const enabled=e.target.checked;
-      if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> Sound for new bookings</span></label>
-    <p role="status" aria-live="polite">{notice}</p>
-    {view==="List"?<div><h3>Seven-day booking list</h3>{rows.length===0&&<p>No reservations.</p>}{rows.map(r=><div key={r.id}><small>{dayFormat.format(new Date(r.start))}</small>{row(r)}</div>)}</div>:
-    <div className={view==="Week"?"desk-week":""}>{dates.map(d=><div key={d}><h3>{d}</h3>
-    {rows.filter(r=>dayFormat.format(new Date(r.start))<=d && dayFormat.format(new Date(Date.parse(r.end)-1))>=d).map(row)}
-    {!rows.some(r=>dayFormat.format(new Date(r.start))<=d && dayFormat.format(new Date(Date.parse(r.end)-1))>=d)&&<p>No reservations.</p>}</div>)}</div>}
-    {venue.canSchedule&&<><details><summary>Walk-in or blocked slots</summary><Form button="Reserve interval" fail={fail} submit={f=>write(f.kind,f)}>
-      <Choice name="kind" label="Reservation type" options={["walk_in","block"]}/>{interval()}</Form></details>
-    <details><summary>Bulk closure or close a day</summary><Form button="Close selected resources" fail={fail} submit={f=>write("bulk_close",{...f,resources:marked})}>
-      {venue.resources.map(r=><label key={r.id}><span><input type="checkbox" checked={marked.includes(r.id)} onChange={e=>setMarked(e.target.checked?[...marked,r.id]:marked.filter(id=>id!==r.id))}/> {r.name}</span></label>)}
-      <Field name="start" label="Closure begins (Colombo)" type="datetime-local" defaultValue={day+"T00:00"}/><Field name="end" label="Closure ends (Colombo)" type="datetime-local"/>
-      <Field name="reason" label="Closure reason"/></Form></details>
-    <details><summary>Scan or enter booking code</summary><label>Scan QR image<input type="file" accept="image/*" capture="environment" onChange={e=>void scanImage(e.target.files?.[0])}/></label><Form button="Check in by code" fail={fail} submit={scan}>
-      <Field name="booking" label="Booking code or QR scanner input" autoComplete="off"/></Form></details></>}
-  </section>;
+function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
+ return <><dl className="calendar-figures">
+  <div><dt>{month?"Distinct bookings":"Bookings intersecting day"}</dt><dd>{metrics.bookingCount}</dd></div>
+  <div><dt>Booked occupancy</dt><dd>{metrics.occupancy===null?"Unavailable":metrics.occupancy+"%"}<small>{metrics.bookedMinutes} / {metrics.openMinutes} resource-minutes</small></dd></div>
+  <div><dt>Booked value</dt><dd>{cash(metrics.bookedMinor)}</dd></div>
+  <div><dt>Recorded collections</dt><dd>{cash(metrics.collectedMinor)}</dd></div>
+  <div><dt>Recorded refunds</dt><dd>{cash(metrics.refundedMinor)}</dd></div>
+  <div><dt>Net recorded</dt><dd>{cash(metrics.netMinor)}</dd></div>
+ </dl>{metrics.outsideOpenMinutes>0&&<p className="calendar-warning">Schedule mismatch: {metrics.outsideOpenMinutes} booked minutes fall outside configured open hours. Existing reservations are preserved.</p>}
+ <p className="calendar-caption">Closed: {metrics.closedMinutes} resource-minutes · Blocked: {metrics.blockedMinutes} resource-minutes{!month&&<> · Active holds: {metrics.holdCount} · Cancelled/expired: {metrics.historyCount}</>}</p></>;
 }
-
+const states=["Available","Held","Booked","In progress","Completed","Blocked","Closed"];
+export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
+ const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
+ const [schedule,setSchedule]=useState<Schedule|null>(null),[month,setMonth]=useState<Month|null>(null);
+ const [revision,setRevision]=useState(0),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true);
+ const [sound,setSound]=useState(false),[marked,setMarked]=useState<string[]>([]);
+ const [selected,setSelected]=useState<string|null>(null),[available,setAvailable]=useState("");
+ const received=useRef(0),cursor=useRef<string|null>(null),audio=useRef<AudioContext|null>(null);
+ const returnFocus=useRef<HTMLButtonElement|null>(null),timeline=useRef<HTMLDivElement|null>(null),scrolled=useRef("");
+ const pending=useRef<{payload:string;key:string}|null>(null);
+ useEffect(()=>{
+  let active=true,timer:ReturnType<typeof setTimeout>;
+  async function load(){
+   try{
+    if(view==="Month"){
+     const data=await portal<Month>("calendarMonth",{venue:venue.id,month:day.slice(0,7)+"-01"});
+     if(active){setMonth(data);setLoading(false);}
+    }else{
+     const data=await portal<Schedule>("calendar",{venue:venue.id,day,days:view==="Day"?1:7,after:cursor.current});
+     if(active){
+      setSchedule(data);setLoading(false);cursor.current=data.cursor;
+      if(data.count>0){
+       received.current+=data.count;setNotice(received.current+" new booking"+(received.current===1?"":"s")+" received");
+       if(sound&&audio.current){const ctx=audio.current,osc=ctx.createOscillator(),level=ctx.createGain();level.gain.value=.05;
+        osc.connect(level);level.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.12);}
+      }
+     }
+    }
+   }catch(error){if(active){setSchedule(null);setMonth(null);setLoading(false);fail((error as Error).message);}}
+   if(active)timer=setTimeout(load,4000);
+  }
+  void load();return ()=>{active=false;clearTimeout(timer);};
+ },[day,view,revision,venue.id,sound,fail]);
+ useEffect(()=>()=>{void audio.current?.close();},[]);
+ useEffect(()=>{
+  if(view!=="Day"||!schedule||!timeline.current||scrolled.current===day)return;
+  timeline.current.scrollLeft=8*90;scrolled.current=day;
+ },[schedule,view,day]);
+ const refresh=()=>setRevision(n=>n+1);
+ async function write(kind:string,fields:Record<string,unknown>){
+  const payload=JSON.stringify({venue:venue.id,kind,fields});
+  if(pending.current?.payload!==payload)pending.current={payload,key:crypto.randomUUID()};
+  await portal("desk",{venue:venue.id,operation:pending.current.key,kind,fields});pending.current=null;
+  refresh();fail("Calendar updated.");
+ }
+ function navigate(next:string,nextView=view){setDay(next);setView(nextView);setLoading(true);setAvailable("");}
+ function open(row:CalendarRow,target:HTMLButtonElement){returnFocus.current=target;setSelected(row.id);}
+ function close(){setSelected(null);queueMicrotask(()=>returnFocus.current?.focus());}
+ function interval(){return <><label>Booking resource<select name="resource" aria-label="Booking resource">{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+  <Field name="start" label="Start (Colombo)" type="datetime-local"/><Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue="1"/></>;}
+ function row(r:CalendarRow,date=day){return <button className="booking-list-row" key={r.id} onClick={event=>open(r,event.currentTarget)}>
+  <span>{intervalLabel(r,date)} · {r.name}</span><strong className="calendar-state" data-state={r.display}>{r.display}</strong>
+  {r.desk==="pending"&&<small>Approval pending</small>}</button>;}
+ function position(span:Interval,until=span.end):CSSProperties{
+  const start=Date.parse(day+"T00:00:00+05:30"),left=Math.max(0,(Date.parse(span.start)-start)/60000),right=Math.min(1440,(Date.parse(until)-start)/60000);
+  return {left:left/1440*100+"%",width:Math.max(0,right-left)/1440*100+"%"};
+ }
+ const rows=schedule?.rows??[],dates=Array.from({length:7},(_,i)=>civilDay(day,i));
+ const activeRows=rows.filter(r=>["held","confirmed","walk_in","closure"].includes(r.state));
+ async function scan(f:Values){await write("check_in",{booking:f.booking.trim().replace(/^bookey:booking:/i,"")});}
+ async function scanImage(file?:File){
+  if(!file)return;
+  type Detector=new(opts:{formats:string[]})=>{detect:(image:ImageBitmap)=>Promise<{rawValue:string}[]>};
+  const detector=(globalThis as typeof globalThis & {BarcodeDetector?:Detector}).BarcodeDetector;
+  if(!detector){fail("Use a QR scanner or enter the printed booking code on this device.");return;}
+  if(file.size>5*1024*1024){fail("Select a QR image smaller than 5 MiB.");return;}
+  try{const image=await createImageBitmap(file);try{const codes=await new detector({formats:["qr_code"]}).detect(image);
+   if(codes.length!==1)throw Error("Select an image with one booking QR code.");await scan({booking:codes[0].rawValue});}finally{image.close();}}
+  catch(error){fail((error as Error).message);}
+ }
+ return <section className="desk calendar" aria-labelledby="calendar-title">
+  <header><div><p className="eyebrow">Venue operations · Asia/Colombo</p><h2 id="calendar-title">Booking calendar</h2></div>
+   <button onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button></header>
+  <div className="calendar-toolbar"><label>Calendar date<input aria-label="Calendar date" type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
+   <div className="desk-views" role="group" aria-label="Calendar view">{["Month","Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>navigate(day,v)}>{v}</button>)}</div></div>
+  <details className="calendar-guide"><summary>How these figures are calculated</summary>
+   <p>Occupancy is confirmed and walk-in booked minutes divided by the selected venue’s configured open minutes across listed resources. No-show inventory stays reserved. Holds, cancellations and expired bookings are excluded. Overlapping opening hours count once. Closures and blocks are shown separately and do not reduce this denominator; no capacity means the ratio is unavailable.</p>
+   <p>Bookings intersecting a day count on that day; a midnight booking appears on both dates. Month counts use distinct booking IDs. Full booked value belongs once to the Colombo start date. Collections and refunds belong to the Colombo date they were recorded. Booked value is not collected revenue. No future revenue is assumed.</p>
+   <p>Completed requires a recorded completion after check-in. Elapsed time never verifies a visit. All times are Colombo civil time. Availability excludes active reservations and their configured buffers.</p></details>
+  <p className="calendar-caption">Refreshes every 4 seconds. Hosted realtime delivery remains pending verification.</p>
+  <label className="calendar-sound"><span><input type="checkbox" checked={sound} onChange={async event=>{const enabled=event.target.checked;
+   if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> Sound for new bookings</span></label>
+  <p role="status" aria-live="polite">{notice}</p>
+  {loading?<p role="status">Loading calendar…</p>:view==="Month"?month&&<>
+   <header className="month-navigation"><button aria-label="Previous month" onClick={()=>navigate(civilMonth(day,-1))}>← Previous</button>
+    <h3>{new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(month.month+"T00:00:00Z"))}</h3>
+    <button aria-label="Next month" onClick={()=>navigate(civilMonth(day,1))}>Next →</button></header>
+   <Figures metrics={month.totals} month/>
+   <div className="month-grid" aria-label="Month dates">{month.days.map((m,i)=><button key={m.day} className="month-day" data-day={m.day}
+    style={i===0?{"--weekday":new Date(m.day+"T00:00:00Z").getUTCDay()===0?7:new Date(m.day+"T00:00:00Z").getUTCDay()} as CSSProperties:undefined}
+    aria-label={"Open "+m.day+", "+m.bookingCount+" bookings"} onClick={()=>navigate(m.day!,"Day")}>
+     <span className="month-date">{new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"}).format(new Date(m.day+"T00:00:00Z"))}</span>
+     <strong>{m.bookingCount} bookings</strong><span>{m.occupancy===null?"No open capacity":m.occupancy+"% occupied"}</span>
+     <span>Net recorded<br/>{cash(m.netMinor)}</span><small>{m.openMinutes===0?"Closed":m.blockedMinutes>0?"Blocks recorded":"Open hours configured"}</small>
+    </button>)}</div>
+  </>:view==="Day"?schedule&&<>
+   <h3 className="day-title">{day} · Resource timetable</h3><Figures metrics={schedule.metrics}/>
+   <ul className="calendar-legend" aria-label="Calendar states">{states.map(s=><li className="calendar-state" data-state={s} key={s}>{s}</li>)}</ul>
+   <p className="calendar-caption">Scroll the timetable to see all 24 hours. Tab to an interval and press Enter for details. Closed hours stay visible behind existing bookings.</p>
+   <div className="timetable-scroll" tabIndex={0} role="region" aria-label="Resource timetable, scroll horizontally" ref={timeline}>
+    <div className="timetable">
+     <div className="time-axis" aria-hidden="true">{Array.from({length:25},(_,h)=><span key={h} style={{left:h/24*100+"%"}}>{String(h).padStart(2,"0")}:00</span>)}</div>
+     {schedule.resources.map(resource=><div className="resource-track" key={resource.id}><h4>{resource.name}</h4><div className="time-track">
+      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available" aria-label={resource.name+" · Available · "+intervalLabel(span,day)}
+       onClick={()=>setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+". Select Walk-in or blocked slots below to use the existing desk flow.")}><span>Available</span><small>{intervalLabel(span,day)}</small></button>)}
+      {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span>Closed</span><small>{intervalLabel(span,day)}</small></div>)}
+      {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
+       aria-label={r.name+" · "+r.display+" · "+intervalLabel(r,day)} onClick={event=>open(r,event.currentTarget)}>
+       <span>{r.display}</span><small>{intervalLabel(r,day)}</small>{r.busyEnd!==r.end&&<small>Includes booking buffer</small>}</button>)}
+     </div></div>)}
+    </div>
+   </div><p role="status">{available}</p>
+   <details className="day-booking-list"><summary>All reservations and history for this day ({rows.length})</summary>
+    {rows.length?rows.map(r=>row(r)):<p>No reservations. Configured open intervals remain available.</p>}</details>
+  </>:view==="List"?<div><h3>Seven-day booking list</h3>{rows.length===0&&<p>No reservations.</p>}{rows.map(r=><div key={r.id}><small>{dayFormat.format(new Date(r.start))}</small>{row(r,dayFormat.format(new Date(r.start)))}</div>)}</div>:
+   <div className="desk-week">{dates.map(d=><div key={d}><h3>{d}</h3>{rows.filter(r=>dayFormat.format(new Date(r.start))<=d&&dayFormat.format(new Date(Date.parse(r.end)-1))>=d).map(r=>row(r,d))}
+    {!rows.some(r=>dayFormat.format(new Date(r.start))<=d&&dayFormat.format(new Date(Date.parse(r.end)-1))>=d)&&<p>No reservations.</p>}</div>)}</div>}
+  {venue.canSchedule&&<div className="desk-tools"><details><summary>Walk-in or blocked slots</summary><Form button="Reserve interval" fail={fail} submit={f=>write(f.kind,f)}>
+   <Choice name="kind" label="Reservation type" options={["walk_in","block"]}/>{interval()}</Form></details>
+   <details><summary>Bulk closure or close a day</summary><Form button="Close selected resources" fail={fail} submit={f=>write("bulk_close",{...f,resources:marked})}>
+    {venue.resources.map(r=><label key={r.id}><span><input type="checkbox" checked={marked.includes(r.id)} onChange={event=>setMarked(event.target.checked?[...marked,r.id]:marked.filter(id=>id!==r.id))}/> {r.name}</span></label>)}
+    <Field name="start" label="Closure begins (Colombo)" type="datetime-local" defaultValue={day+"T00:00"}/><Field name="end" label="Closure ends (Colombo)" type="datetime-local"/><Field name="reason" label="Closure reason"/></Form></details>
+   <details><summary>Scan or enter booking code</summary><label>Scan QR image<input type="file" accept="image/*" capture="environment" onChange={event=>void scanImage(event.target.files?.[0])}/></label>
+    <Form button="Check in by code" fail={fail} submit={scan}><Field name="booking" label="Booking code or QR scanner input" autoComplete="off"/></Form></details></div>}
+  {selected&&<BookingDrawer key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
+ </section>;
+}

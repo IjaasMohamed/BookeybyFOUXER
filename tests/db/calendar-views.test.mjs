@@ -44,7 +44,7 @@ test('WO04 Colombo totals, timetable windows and role-scoped private drawer',asy
  });
  await t.test('owner, restricted staff, two tenants and non-portal roles receive only authorized fields',async()=>{
   const owner=await detail(),staff=await detail(actors.staff);
-  assert.equal(owner.customer.kind,'Verified guest');assert.equal(owner.customer.contact,null);assert.equal(owner.customer.name,null);
+  assert.equal(owner.customer.kind,'Guest; verification not recorded');assert.equal(owner.customer.contact,null);assert.equal(owner.customer.name,null);
   assert.equal(owner.addons,null);assert.equal(owner.payments.length,1);assert.equal(owner.payments[0].reference,'DEMO offline record');
   assert.equal(owner.delivery.message,'not_configured');assert.equal(owner.delivery.receipt,'not_configured');
   assert.equal(staff.customer,null);assert.equal(staff.payments,null);assert.ok(Object.values(staff.actions).every(x=>!x));
@@ -66,6 +66,10 @@ test('WO04 Colombo totals, timetable windows and role-scoped private drawer',asy
   const desk=(action,bid=s.bookings.partial,op=randomUUID(),uid=actors.owner)=>portalAs(f,uid,db=>result(db,'select bookey_ops.desk($1,$2,$3,$4) as value',[s.venue,op,action,{booking:bid,resource:s.resource,start:'2030-01-07T18:00',slots:1,reason:'DEMO change'}]));
   await assert.rejects(desk('complete',s.bookings.adjacent),{code:'BK409'});
   await assert.rejects(desk('complete',s.bookings.partial,randomUUID(),actors.staff),{code:'BK403'});
+  for(const [desk,at,by] of [[null,'2030-01-07T05:00Z',actors.owner],[null,null,actors.owner],
+   [null,'2030-01-07T05:00Z',null],['completed',null,actors.owner],['completed','2030-01-07T05:00Z',null],['completed',null,null]]){
+   await assert.rejects(f.admin.query('update bookey_private.reservations set desk_status=$1,completed_at=$2,completed_by=$3 where id=$4',[desk,at,by,s.bookings.adjacent]),{code:'23514'});
+  }
   const before=await detail(),key=randomUUID(),done=await Promise.all([desk('complete',s.bookings.partial,key),desk('complete',s.bookings.partial,key)]);
   assert.deepEqual(done[0],done[1]);await desk('complete');
   const after=await detail();assert.equal(after.display,'Completed');assert.equal(after.state,'confirmed');

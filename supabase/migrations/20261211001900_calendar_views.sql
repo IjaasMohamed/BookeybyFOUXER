@@ -6,7 +6,7 @@ alter table bookey_private.reservations
  add column completed_at timestamptz,
  add column completed_by uuid references auth.users(id),
  add constraint completion_record check((desk_status is distinct from 'completed' and completed_at is null and completed_by is null)
-   or (desk_status='completed' and completed_at is not null and completed_by is not null));
+   or (desk_status is not distinct from 'completed' and completed_at is not null and completed_by is not null));
 -- Do not invent creation dates for existing bookings.
 alter table bookey_private.reservations alter column created_at set default clock_timestamp();
 
@@ -226,7 +226,7 @@ language sql stable security definer set search_path='' as $$
  cash as (select coalesce(sum(p.amount_minor) filter(where p.kind='collection'),0) collected,
   coalesce(sum(p.amount_minor) filter(where p.kind='refund'),0) refunded
   from bookey_private.payment_entries p join bookey_private.reservations r on r.id=p.booking_id
-  cross join bounds b where r.venue_id=vid and p.created_at <@ b.span)
+  cross join bounds b where r.venue_id=vid and p.recorded_at <@ b.span)
  select jsonb_build_object('day',day,'bookingCount',b.count,'holdCount',b.holds,'historyCount',b.history,
   'openMinutes',c.opened,'bookedMinutes',c.booked,'closedMinutes',c.closed,'blockedMinutes',c.blocked,
   'outsideOpenMinutes',c.outside,'occupancy',case when c.opened>0 then round(c.booked*100/c.opened,2) end,
@@ -314,7 +314,7 @@ begin
  can_work:=owner_ok or bookey_private.assigned(r.business_id,vid,true);
  return bookey_private.calendar_row(r)||jsonb_build_object(
   'customer',case when can_work then jsonb_build_object('kind',case when r.customer_id is not null then 'Registered customer'
-    when r.phone_hash is not null then 'Verified guest' else 'Not recorded' end,'name',null,'contact',null,'league',null) else null end,
+    when r.phone_hash is not null then 'Guest; verification not recorded' else 'Not recorded' end,'name',null,'contact',null,'league',null) else null end,
   'channel',case when r.create_payload->>0='manual' then 'Venue desk' when r.manage_hash is not null then 'Online' else 'Not recorded' end,
   'addons',null,'completedBy',case when can_work then r.completed_by end,
   'delivery',jsonb_build_object('message','not_configured','receipt','not_configured'),
@@ -329,7 +329,7 @@ begin
    'cancel',can_work and r.state in ('held','confirmed','walk_in') and coalesce(r.desk_status,'') not in ('checked_in','no_show','completed'),
    'unblock',can_work and r.state='closure'),
   'payments',case when owner_ok then coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'kind',p.kind,
-    'amountMinor',p.amount_minor::text,'method',p.method,'reference',p.reference,'recordedAt',p.created_at) order by p.created_at,p.id)
+    'amountMinor',p.amount_minor::text,'method',p.method,'reference',p.reference,'recordedAt',p.recorded_at) order by p.recorded_at,p.id)
     from bookey_private.payment_entries p where p.booking_id=bid),'[]') else null end,
   'history',coalesce((select jsonb_agg(jsonb_build_object('event',h.event,'at',h.recorded_at,
     'actor',case when can_work then h.actor end,'changes',h.changes) order by h.sequence)

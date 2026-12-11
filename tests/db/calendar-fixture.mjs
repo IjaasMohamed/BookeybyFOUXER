@@ -28,7 +28,7 @@ export async function calendarFixture(f){
  await insert('expired',empty,'2030-01-07T15:00','2030-01-07T16:00','expired',100000);
  for(const [booking,kind,amount,at] of [[bookings.partial,'collection',10000,'2030-01-07T11:00'],
    [bookings.cancelled,'collection',20000,'2030-01-07T16:00'],[bookings.cancelled,'refund',20000,'2030-01-08T09:00']])
-  await f.admin.query("insert into bookey_private.payment_entries(booking_id,actor,request_key,kind,amount_minor,method,reference,created_at) values($1,$2,$3,$4,$5,'cash','DEMO offline record',$6)",[booking,actors.owner,randomUUID(),kind,amount,at+'+05:30']);
+  await f.admin.query("insert into bookey_private.payment_entries(booking_id,actor,request_key,kind,amount_minor,method,reference,recorded_at) values($1,$2,$3,$4,$5,'cash','DEMO offline record',$6)",[booking,actors.owner,randomUUID(),kind,amount,at+'+05:30']);
  await f.admin.query("update bookey_test_meta.clock set at='2030-01-07T05:00Z'");
  return {venue,resource,empty,closed,bookings};
 }
