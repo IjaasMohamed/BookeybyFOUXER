@@ -141,9 +141,16 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
         const rows=()=>f.admin.query('select id,expires_at,lower(span) as starts_at from bookey_private.reservations');
         const before=(await rows()).rows;assert.equal(before.length,1);
         assert.equal(new Date(before[0].starts_at).toISOString(),new Date(chosenStart).toISOString());
-        const availability=await page.waitForResponse(r=>r.url().includes('/api/availability?'));
+        const requestedPoll=await page.waitForRequest(r=>r.url().includes('/api/availability?'),{timeout:15000});
+        const availability=await requestedPoll.response();assert.ok(availability);
+        assert.equal(availability.status(),200);
+        const poll=new URL(availability.url()).searchParams;
+        assert.equal(poll.get('resource'),unknownIntent.resource);
+        assert.equal(poll.get('date'),'2030-01-07');
+        assert.equal(poll.get('duration'),String(unknownIntent.slots));
         const refreshed=await availability.json();
         assert.equal(refreshed.slots.find(s=>s.slot_start===chosenStart)?.occupancy,'held');
+        await expect(page.getByRole('status')).toContainText('Service unavailable');
         assert.equal(JSON.stringify(await saved())===JSON.stringify(unknownIntent),true);
         await expect(page.getByRole('button',{name:'Verify and hold slot'})).toBeEnabled();
         await expect(page.getByRole('button',{name:'Choose a time and request a new code'})).toHaveCount(0);
@@ -212,8 +219,21 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await expect.poll(()=>Promise.resolve(submitted?.durationMinutes)).toBe(90);
    assert.equal(submitted.slots,3);assert.equal(submitted.players,4);assert.deepEqual(submitted.addons,[{id:addon,quantity:2}]);
    assert.equal((await f.admin.query('select id from bookey_private.reservations')).rowCount,0);
-   await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);await page.reload();
+   await f.admin.query(`insert into bookey_private.closure_groups(business_id,venue_id,span,resource_snapshot,created_by)
+    select r.business_id,r.venue_id,tstzrange('2030-01-07 07:30Z','2030-01-07 08:00Z','[)'),array[r.id],m.user_id
+    from public.resources r join public.business_members m on m.business_id=r.business_id and m.role='owner' where r.id=$1`,[resource]);
+   await expect(page.getByText('Owner closure scheduled',{exact:true})).toBeVisible({timeout:15000});
+   await expect(page.getByRole('status').filter({hasText:'Service unavailable'})).toBeVisible();
+   await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);
+   const resumedPoll=page.waitForResponse(r=>r.url().includes('/api/availability?'),{timeout:15000});
+   await page.reload();
    await expect.poll(()=>page.getByRole('button',{name:'Verify and hold slot'}).count()).toBe(1);
+   const observed=await resumedPoll;assert.equal(observed.status(),200);
+   const params=new URL(observed.url()).searchParams;
+   assert.equal(params.get('resource'),resource);assert.equal(params.get('date'),'2030-01-07');
+   assert.equal(params.get('duration'),'3');assert.equal(params.get('players'),'4');
+   assert.deepEqual(JSON.parse(params.get('addons')),[{id:addon,quantity:2}]);
+   await expect(page.getByRole('status')).toContainText('Enter your code to continue the pending verification');
    const rejected=page.waitForResponse(r=>r.url().endsWith('/api/bookings')&&r.request().postDataJSON().action==='hold');
    await page.getByLabel('Email code',{exact:true}).fill(code);await page.getByRole('button',{name:'Verify and hold slot'}).click();
    assert.equal((await rejected).status(),409);

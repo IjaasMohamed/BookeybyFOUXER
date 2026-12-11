@@ -69,29 +69,37 @@ export function GuestHold({resource}:{resource:string}) {
     const timer=setInterval(tick,500);return ()=>clearInterval(timer);
   },[hold]);
   useEffect(()=>{
-    if(!searchedDate||hold||pending)return;
+    if(!searchedDate||hold)return;
     let active=true,timer:ReturnType<typeof setTimeout>;
+    const params=pending
+      ?availabilityQuery(pending.resource,calendarDate(pending.start),pending.slots,pending.players===undefined?"":String(pending.players),pending.addons??[])
+      :availabilityQuery(resource,searchedDate,duration,party,extras);
+    const current=()=>active&&(intentRef.current?.key??null)===(pending?.key??null);
     async function refresh(){
-      try{const r=await fetch("/api/availability?"+availabilityQuery(resource,searchedDate,duration,party,extras),{cache:"no-store"});
+      try{
+        const r=await fetch("/api/availability?"+params,{cache:"no-store"});
         if(!r.ok)throw Error();
-        const data=await r.json(),free:Slot[]=data.slots.filter((s:Slot)=>s.occupancy==="free");
-        if(active){
-          const next:Config|null=data.policy?data:null,changed=!!next?.policy&&!!configRef.current?.policy&&next.policy.slotMinutes!==configRef.current.policy.slotMinutes;
-          const retained=next?extras.filter(selected=>next.addons.some(item=>item.id===selected.id&&selected.quantity<=item.maxQuantity)):extras;
-          const removed=retained.length!==extras.length;
-          const badDuration=!!next?.policy&&duration!==null&&(duration<next.policy.minSlots||duration>next.policy.maxSlots);
-          const badParty=!!next?.policy&&!!party&&Number(party)>next.policy.capacity;
-          configRef.current=next;setConfig(next);setClosures(data.closures??[]);
-          if(removed)setExtras(retained);
-          if(badDuration)setDuration(next!.policy!.minSlots);
-          if(badParty)setParty("");
-          setSlots(removed||badDuration||badParty?[]:free);
-          setStart(previous=>!changed&&!removed&&!badDuration&&!badParty&&free.some(s=>s.slot_start===previous)?previous:"");
-          if(removed)msg("A selected add-on is no longer available. It was removed. Review the details and choose a new time.");
-          else if(changed||badDuration||badParty)msg("The venue changed its booking settings. Review duration and players, then choose a new time.");
-        }
-      }catch{if(active)msg("Availability could not refresh. Check again before booking.");}
-      if(active)timer=setTimeout(refresh,8000);
+        const data=await r.json();
+        if(!current())return;
+        setClosures(data.closures??[]);
+        // Pending requests keep their original selection even when their own hold occupies it.
+        if(pending)return;
+        const free:Slot[]=data.slots.filter((s:Slot)=>s.occupancy==="free");
+        const next:Config|null=data.policy?data:null,changed=!!next?.policy&&!!configRef.current?.policy&&next.policy.slotMinutes!==configRef.current.policy.slotMinutes;
+        const retained=next?extras.filter(selected=>next.addons.some(item=>item.id===selected.id&&selected.quantity<=item.maxQuantity)):extras;
+        const removed=retained.length!==extras.length;
+        const badDuration=!!next?.policy&&duration!==null&&(duration<next.policy.minSlots||duration>next.policy.maxSlots);
+        const badParty=!!next?.policy&&!!party&&Number(party)>next.policy.capacity;
+        configRef.current=next;setConfig(next);
+        if(removed)setExtras(retained);
+        if(badDuration)setDuration(next!.policy!.minSlots);
+        if(badParty)setParty("");
+        setSlots(removed||badDuration||badParty?[]:free);
+        setStart(previous=>!changed&&!removed&&!badDuration&&!badParty&&free.some(s=>s.slot_start===previous)?previous:"");
+        if(removed)msg("A selected add-on is no longer available. It was removed. Review the details and choose a new time.");
+        else if(changed||badDuration||badParty)msg("The venue changed its booking settings. Review duration and players, then choose a new time.");
+      }catch{if(current()&&!pending)msg("Availability could not refresh. Check again before booking.");}
+      finally{if(active)timer=setTimeout(refresh,8000);}
     }
     void refresh();return ()=>{active=false;clearTimeout(timer);};
   },[searchedDate,resource,hold,pending,duration,party,extras]);
