@@ -30,7 +30,7 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
         if(table!=='reservations'||expected[name]===null) await assert.rejects(read,{code:'42501'});
         else assert.deepEqual((await read).rows.map(r=>r.id).sort(),[...expected[name]].sort());
       }));
-      const col={reservations:'state',booking_operations:'payload',request_limits:'attempts',venue_fees:'fee_minor',guest_challenges:'attempts',payment_entries:'amount_minor',pay_at_venue_settings:'enabled',pay_at_venue_audit:'enabled'}[table];
+      const col={reservation_history:'event',reservations:'state',booking_operations:'payload',request_limits:'attempts',venue_fees:'fee_minor',guest_challenges:'attempts',payment_entries:'amount_minor',pay_at_venue_settings:'enabled',pay_at_venue_audit:'enabled'}[table];
       for(const [op,sql] of Object.entries({
         INSERT:'insert into bookey_private.'+table+' default values',
         UPDATE:'update bookey_private.'+table+' set '+col+'='+col,

@@ -46,7 +46,7 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await expect(page.locator('[data-day="2030-01-08"]')).toHaveAccessibleDescription(/12.5% occupancy.*Partial closure recorded/);
    await button('Next month').click();await expect(page.getByRole('heading',{name:'February 2030'})).toBeVisible();
    await button('Previous month').click();await expect(page.getByRole('heading',{name:'January 2030'})).toBeVisible();await audit('month');
-   await page.getByRole('button',{name:'Open 2030-01-07, 3 bookings',exact:true}).focus();await page.keyboard.press('Enter');
+   await page.locator('[data-day="2030-01-07"]').focus();await page.keyboard.press('Enter');
    await expect(page.getByRole('heading',{name:'2030-01-07 · Resource timetable'})).toBeVisible();
    await expect(page.getByRole('heading',{name:'DEMO Closed court',exact:true})).toBeVisible();
    await expect(page.getByText(/Schedule mismatch: 60 booked minutes/)).toBeVisible();

@@ -109,8 +109,8 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
    <Figures metrics={month.totals} month/>
    <div className="month-grid" aria-label="Month dates">{month.days.map((m,i)=><button key={m.day} className="month-day" data-day={m.day}
     style={i===0?{"--weekday":new Date(m.day+"T00:00:00Z").getUTCDay()===0?7:new Date(m.day+"T00:00:00Z").getUTCDay()} as CSSProperties:undefined}
-    aria-describedby={"calendar-day-"+m.day} aria-label={"Open "+m.day+", "+m.bookingCount+" bookings"} onClick={()=>navigate(m.day!,"Day")}>
-     <span className="month-date">{new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"}).format(new Date(m.day+"T00:00:00Z"))}</span>
+    aria-describedby={"calendar-day-"+m.day} onClick={()=>navigate(m.day!,"Day")}>
+     <span className="calendar-description">Open {m.day}. </span><span className="month-date">{new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"}).format(new Date(m.day+"T00:00:00Z"))}</span>
      <strong>{m.bookingCount} bookings</strong><span>{m.occupancy===null?"No open capacity":m.occupancy+"% occupied"}</span>
      <span>Net recorded<br/>{cash(m.netMinor)}</span><small>{closureLabel(m)}{(m.closedResourceCount??0)>0&&<> · {m.closedResourceCount} closed resource(s)</>}</small>
      <span className="calendar-description" id={"calendar-day-"+m.day}>{m.occupancy===null?"Occupancy unavailable":m.occupancy+"% occupancy"}; net recorded {cash(m.netMinor)}; {closureLabel(m)}.</span>
@@ -123,12 +123,12 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
     <div className="timetable">
      <div className="time-axis" aria-hidden="true">{Array.from({length:25},(_,h)=><span key={h} style={{left:h/24*100+"%"}}>{String(h).padStart(2,"0")}:00</span>)}</div>
      {schedule.resources.map(resource=><div className="resource-track" key={resource.id}><h4>{resource.name}</h4><div className="time-track">
-      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available" aria-label={resource.name+" · Available · "+intervalLabel(span,day)}
-       onClick={()=>setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+(venue.canSchedule?". Select Walk-in or blocked slots below to use the existing desk flow.":". This account has read-only calendar access."))}><span>Available</span><small>{intervalLabel(span,day)}</small></button>)}
+      {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available"
+       onClick={()=>setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+(venue.canSchedule?". Select Walk-in or blocked slots below to use the existing desk flow.":". This account has read-only calendar access."))}><span className="calendar-description">{resource.name} · </span><span>Available</span><span className="calendar-description"> · </span><small>{intervalLabel(span,day)}</small></button>)}
       {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span>Closed</span><small>{intervalLabel(span,day)}</small></div>)}
       {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
-       aria-label={r.name+" · "+r.display+" · "+intervalLabel(r,day)} onClick={event=>open(r,event.currentTarget)}>
-       <span>{r.display}</span><small>{intervalLabel(r,day)}</small>{r.busyEnd!==r.end&&<small>Includes booking buffer</small>}</button>)}
+       onClick={event=>open(r,event.currentTarget)}>
+       <span className="calendar-description">{r.name} · </span><span>{r.display}</span><span className="calendar-description"> · </span><small>{intervalLabel(r,day)}</small>{r.busyEnd!==r.end&&<small>Includes booking buffer</small>}</button>)}
      </div></div>)}
     </div>
    </div><p role="status">{available}</p>
