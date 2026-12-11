@@ -66,6 +66,13 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
         await expect(page.getByRole('combobox')).toBeVisible();
         await page.getByLabel('Email',{exact:true}).fill('fixture@example.invalid');
         await page.getByLabel('Phone (+94)',{exact:true}).fill('+94700000001');
+        await page.getByLabel('Email',{exact:true}).fill('fixture@example.test');
+        const deniedMail=page.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
+        await page.getByRole('button',{name:'Send verification code'}).click();
+        assert.equal((await deniedMail).status(),400);
+        await expect(page.getByRole('status')).toHaveText('Email verification is unavailable for this address. Check the address or try again later.');
+        assert.equal((await f.admin.query('select count(*)::int n from bookey_private.guest_challenges')).rows[0].n,0);
+        await page.getByLabel('Email',{exact:true}).fill('fixture@example.invalid');
         async function sendCode(){
           const sent=page.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
           await page.getByRole('button',{name:'Send verification code'}).click();

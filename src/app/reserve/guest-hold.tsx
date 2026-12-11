@@ -92,7 +92,7 @@ export function GuestHold({resource}:{resource:string}) {
       }
       const messages:Record<string,string>={invalid_transition:"This hold changed. Check its current status before continuing.",invalid_or_expired_code:"Code invalid or expired. Check your email and retry. If this attempt was rejected, you can request a new code.",
         slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
-        rate_limit:"Too many attempts. Please try again later.",synthetic_email_required:"Use a synthetic .invalid email address.",
+        rate_limit:"Too many attempts. Please try again later.",synthetic_email_required:"Email verification is unavailable for this address. Check the address or try again later.",
         venue_closed:"The venue closed this interval. Choose another available time.",
         pay_at_venue_disabled:"This venue is not accepting pay-at-venue bookings yet. Choose another venue."};
       msg(messages[error]??"Service unavailable. Please try again.");
