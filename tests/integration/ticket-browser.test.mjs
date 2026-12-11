@@ -71,8 +71,8 @@ for(const [layout,width,height,verifyDesk] of [['mobile',360,800,false],['deskto
     await owner.getByRole('combobox',{name:'Selected venue'}).selectOption(vid);
     await owner.getByLabel('Calendar date').fill('2030-01-07');
     await expect(owner.getByText(/South court · checked_in/)).toBeVisible();
-    const readback=await f.admin.query('select id,state from bookey_private.reservations');
-    assert.deepEqual(readback.rows,[{id:bid,state:'checked_in'}]);
+    const readback=await f.admin.query('select id,state,desk_status from bookey_private.reservations');
+    assert.deepEqual(readback.rows,[{id:bid,state:'confirmed',desk_status:'checked_in'}]);
     const payments=await f.admin.query('select count(*)::int n from bookey_private.payment_entries');
     assert.equal(payments.rows[0].n,0);
     assert.deepEqual(errors,[]);
