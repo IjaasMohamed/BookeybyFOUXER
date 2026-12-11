@@ -8,10 +8,14 @@ Do not relax Vercel protection to test a reservation.
 In a reviewed non-production branch, verify the application scope, exact
 Supabase project and recent backup/restore evidence before a separate rehearsal
 approval. Verify provider account and sender-domain ownership and check cost
-limits before creating anything. In the existing provider dashboard, use a
-sending-only credential for the verified sender, as narrowly scoped as
-available. Keep the key in Vercel's server-side secret store. No key, OTP,
-receipt ID, recipient, or customer data belongs in evidence/logs.
+limits before creating anything. In the existing Resend dashboard, create a
+new dedicated Bookey rehearsal key with **Sending access**, restricted to the
+one verified sender domain. Do not reuse an existing integration, shared, or
+live key, and do not grant full access. Record its non-secret rehearsal label
+and the operator who will revoke it. Keep the value only in Vercel's
+branch-scoped server-side secret store. No key value, OTP, receipt ID,
+recipient, or customer data belongs in evidence/logs.
+[Resend API key management](https://resend.com/docs/dashboard/api-keys/introduction)
 
 Set only on the branch-scoped protected Preview after approval:
 
@@ -39,11 +43,30 @@ or email), then one approved inbox (one delivery, received within the
 existing five-minute window). Verify the correct code once, confirm the
 synthetic pay-at-venue booking, recover the QR after refresh, check it in at
 the same venue, and verify that check-in recorded no payment. Test an expired
-challenge and resend policy. For provider error, show the generic unavailable
-message, preserve the existing cooldown and never auto-resend. Record only
-timestamps and counts. Provider acceptance alone is not received-inbox proof.
+challenge and resend policy. If delivery times out after acceptance is possible,
+the route returns a generic 503 with `Retry-After: 60` and does not return a new
+proof. A late message does not establish usable confirmation. Do not auto-retry,
+rotate the challenge early or remove its existing database cooldown. In a
+rehearsal, tell the tester to wait at least one minute, then request a fresh
+code and use only the latest code accepted by the booking form. Verify that
+an immediate manual retry is cooldown-blocked. Record only timestamps and counts.
+Provider acceptance alone is not received-inbox proof.
 
-Rollback: remove the preview-only mode and redeploy the reviewed preview;
-remove the branch-scoped credential and revert any separately approved
-synthetic business activation through the audited off switch. Do not reset
-the database, delete obligations or enable real customers.
+## End the rehearsal and verify revocation (mandatory)
+
+1. On completion, failure, or cancellation, delete the **dedicated rehearsal
+   key in Resend** before considering the rehearsal closed. In the provider
+   dashboard, verify that the uniquely labelled key is absent from active keys
+   and record the revocation outcome and UTC time. Do not send an email or expose
+   the old key to verify deletion. If deletion cannot be confirmed, keep
+   Preview access restricted and treat cleanup as blocked.
+2. Remove the branch-scoped delivery settings from Vercel and redeploy the
+   reviewed Preview with the adapter disabled. Verify settings by name only
+   and record the newly built deployment ID. Keep access protection enabled.
+   Environment changes apply only to new deployments: an old deployment URL
+   can still use the old key until the provider revokes it. Removing the
+   variable, redeploying, or removing an alias does **not** replace step 1.
+   [Vercel guidance on old deployments and secrets](https://vercel.com/docs/environment-variables/rotating-secrets#old-deployments-still-use-the-old-credential)
+3. If the rehearsal separately authorized synthetic business activation,
+   use the audited off switch and verify the expected status. Do not reset
+   the database, delete obligations, rotate a shared key or enable real customers.
