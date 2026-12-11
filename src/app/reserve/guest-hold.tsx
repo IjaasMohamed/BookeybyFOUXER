@@ -89,7 +89,6 @@ export function GuestHold({resource}:{resource:string}) {
           setStart(previous=>!changed&&!removed&&!badDuration&&!badParty&&free.some(s=>s.slot_start===previous)?previous:"");
           if(removed)msg("A selected add-on is no longer available. It was removed. Review the details and choose a new time.");
           else if(changed||badDuration||badParty)msg("The venue changed its booking settings. Review duration and players, then choose a new time.");
-          else if(next?.requiresPlayers&&!party)msg("Enter the number of players to see available times and per-player pricing.");
         }
       }catch{if(active)msg("Availability could not refresh. Check again before booking.");}
       if(active)timer=setTimeout(refresh,8000);
@@ -134,10 +133,12 @@ export function GuestHold({resource}:{resource:string}) {
     return <section className="hold-receipt"><h2 tabIndex={-1} ref={resultTitle}>Your ten-minute hold</h2><p>{new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.start))} · {time(hold.start)}–{time(hold.end)} (Colombo)</p>
       <p>Hold expires {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
       <p role="timer">{Math.floor(left/60)}m {left%60}s remaining</p><p className="sr-only" role="status">{Math.ceil(left/60)} minutes remaining</p>
-      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p><button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
+      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p><button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
   }
   const selected=!!start&&slots.some(s=>s.slot_start===start)&&(!config?.requiresPlayers||!!party);
   const frozen=busy||recovering||!!pending;
+  const playerHint=searchedDate&&!pending&&config?.requiresPlayers&&!party
+    ?"Enter the number of players to see available times and per-player pricing.":"";
   async function verify(){
     const previous=intentRef.current;
     if(!previous&&(!selected||!proof||recovering)){msg("Choose an available time before verifying.");return;}
@@ -168,7 +169,7 @@ export function GuestHold({resource}:{resource:string}) {
       const r=await fetch("/api/availability?"+availabilityQuery(resource,date,duration,party,extras));if(!r.ok)throw Error();
       const data=await r.json(),free=data.slots.filter((s:Slot)=>s.occupancy==="free");
       setSlots(free);configRef.current=data.policy?data:null;setConfig(configRef.current);setDuration(current=>current??data.requestedSlots??1);setClosures(data.closures??[]);setSearchedDate(date);setStart("");
-      if(data.requiresPlayers&&!party)msg("Enter the number of players to see available times and per-player pricing.");else if(!free.length)msg("No available times for this date.");
+      if(!free.length&&!(data.requiresPlayers&&!party))msg("No available times for this date.");
     });}}>
       <label>Date<input type="date" required value={date} disabled={frozen} onChange={e=>{
         setDate(e.target.value);setSlots([]);setStart("");setSearchedDate("");setClosures([]);setCode("");
@@ -214,6 +215,6 @@ export function GuestHold({resource}:{resource:string}) {
       const rejected=intentRef.current;if(!rejected?.rejected)return;
       reset();if(rejected.rejection!=="invalid_or_expired_code"){setProof(rejected.proof);setPhone(rejected.phone);}
     }}>{pending.rejection==="invalid_or_expired_code"?"Choose a time and request a new code":"Choose another time"}</button>}
-    <p role="status">{message}</p>
+    <p role="status">{message||playerHint}</p>
   </section>;
 }

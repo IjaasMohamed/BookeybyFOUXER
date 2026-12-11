@@ -41,12 +41,17 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    const section=name=>page.locator('details').filter({has:page.getByText(name,{exact:true})}).last();
    async function expand(name){stage('open '+name);const target=section(name);if(!await target.evaluate(el=>el.open)){if(layout==='mobile')await target.locator(':scope > summary').tap();else await target.locator(':scope > summary').click();}return target;}
    async function collapse(name){const target=section(name);if(await target.evaluate(el=>el.open))await target.locator(':scope > summary').click();}
-   async function save(name,action,screen=page){
+   async function applyTheme(screen){
+    await screen.getByLabel('Light theme').setChecked(theme==='light');
+    await expect(screen.locator('html')).toHaveCSS('color-scheme',theme);
+   }
+   async function save(name,action,screen=page,savedScreen=screen){
     stage('save '+name);const response=page.waitForResponse(r=>r.url().endsWith('/api/portal')&&r.request().postDataJSON().action===action);
     await button(name,screen).click();assert.equal((await response).status(),200,name+' authorized response');
-    await expect(button(name,screen)).toBeEnabled();
+    await expect(button(name,savedScreen)).toBeEnabled();
    }
    async function capture(name,subject,screen=page,region=name){
+    await expect(screen.locator('html')).toHaveCSS('color-scheme',theme);
     await bounded('scroll '+name,()=>subject.scrollIntoViewIfNeeded({timeout:12000}));
     const audit=await bounded('axe '+name,()=>new AxeBuilder({page:screen}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze(),25000);
     assert.deepEqual(audit.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[]);
@@ -63,7 +68,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await page.getByLabel('Password',{exact:true}).fill(auth.password);await button('Sign in').click();
    await expect(page.getByRole('heading',{name:'Booking calendar'})).toBeVisible();
    await page.getByLabel('Selected venue').selectOption(ownerVenue);
-   await page.getByLabel('Light theme').setChecked(theme==='light');await button('Today').click();
+   await applyTheme(page);await button('Today').click();
    await expand('Venue settings');
    let basic=await expand('Venue profile and booking rules');
    await basic.getByLabel('Venue type').selectOption('mixed');
@@ -164,6 +169,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await capture('gallery',gallery);await collapse('Venue gallery');
 
    const publicPage=await context.newPage();publicPage.setDefaultTimeout(12000);await publicPage.goto(url+'/venue/'+ownerResource);
+   await applyTheme(publicPage);
    await expect(publicPage.getByRole('heading',{name:'DEMO Owner venue',exact:true})).toBeVisible();
    await expect(publicPage.getByText('DEMO test address',{exact:true})).toBeVisible();
    await expect(publicPage.getByRole('img',{name:'DEMO purple room'})).toBeVisible();
@@ -203,7 +209,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await page.keyboard.press('Escape');
 
    stage('guest configured booking');const guest=await context.newPage();guest.setDefaultTimeout(12000);guest.on('pageerror',error=>errors.push(error.name));
-   await guest.goto(url+'/reserve?resource='+ownerResource);await guest.getByLabel('Light theme').setChecked(theme==='light');
+   await guest.goto(url+'/reserve?resource='+ownerResource);await applyTheme(guest);
    await guest.getByLabel('Date',{exact:true}).fill('2030-01-07');await button('Find available times',guest).click();
    await expect(guest.getByText('Enter the number of players to see available times and per-player pricing.',{exact:true})).toBeVisible();
    await expect(guest.getByLabel('Duration',{exact:true})).toHaveValue('3');
@@ -212,6 +218,7 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await guest.getByLabel('DEMO equipment rental quantity').fill('2');
    const chosen=guest.getByLabel('Start time (Colombo)');
    await expect(chosen).toBeVisible();await expect(chosen).toHaveValue('');
+   await expect(guest.getByText('Enter the number of players to see available times and per-player pricing.',{exact:true})).toHaveCount(0);
    await expect(chosen.locator('option').filter({hasText:/^11:00$/})).toHaveCount(0);
    await chosen.selectOption({label:'14:00'});
    await guest.getByLabel('Duration',{exact:true}).selectOption('4');
@@ -235,6 +242,10 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    await expect(guest.locator('.hold-receipt')).toContainText('LKR 2,854.00');
    const snapshots=(await f.admin.query('select id,venue_minor,fee_minor,party_size,addon_lines,slot_minutes_snapshot,buffer_minutes_snapshot,extract(epoch from(upper(span)-lower(span)))/60 as duration from bookey_private.reservations where id=any($1::uuid[]) order by id',[[ownerBooking,guestBooking]])).rows;
    assert.equal(snapshots.length,2);for(const saved of snapshots){assert.equal(Number(saved.duration),90);assert.equal(saved.party_size,4);assert.equal(saved.venue_minor,'280400');assert.equal(saved.addon_lines[0].totalMinor,'100400');assert.equal(saved.addon_lines[0].id,extra);}
+   const total=guest.locator('.hold-receipt .quote-total');
+   await expect(total.locator('dt')).toHaveText('Total');
+   await expect(total.locator('dd')).toHaveText('LKR 2,854.00');
+   await expect(total).toHaveCSS('font-weight','700');
    await capture('guest-hold',guest.locator('.hold-receipt'),guest,'configured held quote before owner edits');
 
    await expand('Venue settings');basic=await expand('Venue profile and booking rules');
@@ -246,13 +257,19 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
    const oldItem=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^DEMO equipment rental ·/})}).last();
    await oldItem.locator(':scope > summary').click();await oldItem.getByLabel('Add-on name').fill('DEMO renamed retired equipment');
    await oldItem.getByLabel('Add-on price (LKR)').fill('999.00');await oldItem.getByLabel('Offer add-on').uncheck();
-   await save('Save add-on','configure',oldItem);await collapse('Optional add-ons');
+   const retiredItem=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^DEMO renamed retired equipment .*Retired$/})}).last();
+   await save('Save add-on','configure',oldItem,retiredItem);
+   await expect(retiredItem.locator(':scope > summary')).toContainText('LKR 999.00');
+   await expect(retiredItem.getByLabel('Offer add-on')).not.toBeChecked();
+   const retired=(await f.admin.query('select name,unit_minor,enabled from public.venue_addons where venue_id=$1 and id=$2',[ownerVenue,extra])).rows;
+   assert.deepEqual(retired,[{name:'DEMO renamed retired equipment',unit_minor:99900,enabled:false}]);
+   await collapse('Optional add-ons');
    const current=(await f.admin.query('select id,venue_minor,fee_minor,party_size,addon_lines,slot_minutes_snapshot,buffer_minutes_snapshot,extract(epoch from(upper(span)-lower(span)))/60 as duration from bookey_private.reservations where id=any($1::uuid[]) order by id',[[ownerBooking,guestBooking]])).rows;
    assert.deepEqual(current,snapshots);
-   await guest.reload();await expect(guest.getByRole('heading',{name:'Your ten-minute hold'})).toBeVisible();
+   await guest.reload();await applyTheme(guest);await expect(guest.getByRole('heading',{name:'Your ten-minute hold'})).toBeVisible();
    await expect(guest.locator('.hold-receipt')).toContainText('LKR 2,854.00');
    await button('Confirm pay-at-venue booking',guest).click();await expect(guest.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
-   await guest.reload();await expect(guest.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
+   await guest.reload();await applyTheme(guest);await expect(guest.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
    assert.equal((await guest.locator('.booking-ticket .booking-reference').textContent()).trim(),guestBooking);
    await expect(guest.getByText('90 minutes, 4 players',{exact:true})).toBeVisible();
    await expect(guest.getByRole('list',{name:'Saved add-ons'})).toContainText('DEMO equipment rental × 2 × 4 players');
