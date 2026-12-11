@@ -15,3 +15,11 @@ WO05A defaults to preserving existing confirmed/walk-in bookings and their finan
 
 Engineering ADRs belong in Developer-owned `docs/DECISIONS.md`. A locked-stack change needs a linked Tech Lead acceptance before implementation.
 
+
+## WO05 evidence and external merge checkpoint · 11 December 2026
+
+The current code/tests publishing approval persists. Automatic approval review separately rejected a new screenshot upload and its permitted same-action retry because image disclosure was not explicitly covered. Stop screenshot publication; obtain the requested screenshot-specific Owner decision. Do not route the same payload through another tool, encode it in text, or claim uncommitted captures are stored in the repository. Existing CI capture inspection and code/test verification can be recorded truthfully while publication is pending.
+
+Root inspected all32 WO05A captures from source d2867ad7/run48788724817 and found no new material visual defect. This is a source-review checkpoint, not final evidence acceptance. External main merges PR23/24 require a fresh combined-source check; preserve their history and fix the observed calendar focus regression through the active PR26.
+
+For WO05B, add bounded party size to the shared server quote/hold/snapshot contract and the minimal guest picker needed for per-player rates; do not silently price a new per-player booking for one player. Full guest contact/discovery remains WO10A. Snapshot new duration/slot policy; for legacy reservations preserve actual start/end duration and never invent historical slot size. Moves cannot reinterpret old slot counts using edited current configuration, discard saved add-on components or rewrite recorded cash.

@@ -67,3 +67,9 @@ These sub-slices preserve the Owner's sequence while limiting each PR to a revie
 - WO03: PR21 reviewed at5282bcc6, merged3af2f2d5, with current-head and main CI plus8 inspected captures. Pay-at-venue ticket/manage, immutable offline payment records, actual QR-to-desk and default-off non-demo mode are delivered. Real guest delivery and activation remain unverified.
 - WO04: PR22 reviewed at eb89dda2c240d3349e521b5c44fc83e7a16eaab7, merged d460e1cb643ffe2d79140cf3d16a226223cf5549; head run48772426172 and main run48773269003 passed. Month/day/drawer, explicit completion and private history are accepted with757 DB/41 unit tests and all browser suites. Four-second polling is delivered; Supabase Realtime remains WO10C. Missing supplied contact/add-ons/League fields remain their assigned later work, not completed by an unavailable label.
 - Current implementation: WO05A owner-created bookings, default keep-bookings closure and targeted reopen. Full configuration remains WO05B. All other recovery-state rows above remain open until their mapped code, tests and report are reviewed.
+
+## Integration checkpoint · 11 December 2026
+
+WO05A source d2867ad7 has green CI and32 independently inspected synthetic captures; public screenshot publication remains blocked pending the specific Owner decision. It is not yet marked ACCEPTED. External PR23/24 merges are preserved and their red main calendar check is being resolved through the active PR26. Preview-email route boundaries require fresh integration tests; merged adapter code is not real email delivery.
+
+Detailed queued orders now exist for [analytics](../sprints/V2-WO-08A.md), [notifications/support/content](../sprints/V2-WO-08B.md), [measured motion](../sprints/V2-WO-08C.md), [localization/PWA/SEO](../sprints/V2-WO-09A.md) and [privacy/legal workflows](../sprints/V2-WO-09B.md). They preserve the full parent scope and remain DRAFT.

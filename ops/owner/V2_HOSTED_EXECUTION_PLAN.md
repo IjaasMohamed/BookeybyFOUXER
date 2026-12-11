@@ -6,9 +6,9 @@ DRAFT · 11 December 2026. This is a concrete staging plan, not a claim that hos
 
 - Existing Supabase BookeyByFOUXER, project ref `kkmazdvxdeebwyltjafw`, ap-south-1, PostgreSQL 17.12.0.002, ACTIVE_HEALTHY.
 - Existing Vercel `bookey` in Ijaas' projects, project `prj_4tHifrrZyvR7Mfz8IG7by6ZrUAkD`. Authentication protection is enabled except custom domains; do not attach a customer domain.
-- Accepted source baseline `d460e1cb643ffe2d79140cf3d16a226223cf5549`; main CI 48773269003 passed. Later accepted slices must be incorporated before final acceptance.
+- Accepted source baseline `d460e1cb643ffe2d79140cf3d16a226223cf5549`; main CI 48773269003 passed. Later accepted slices must be incorporated before final acceptance. External PR23/24 merges subsequently moved main to a7943efe; its calendar-focus CI failure is being repaired through PR26, so it is not a new accepted deployment baseline.
 - Hosted migration history has the twelve repository versions through `20261208001400_auth_hook`. All eighteen inspected application tables have RLS. There is one DEMO business/venue, one unlisted resource and one reservation; no non-DEMO business, Auth user or platform administrator.
-- Vercel's environment inventory is empty. Git builds succeed, but protected search reports live inventory unavailable. Build logs use Node24 / pnpm11.25.0 despite the project metadata's26.x setting.
+- Initial Vercel environment inventory was empty. The executed checkpoint below added two browser-safe, branch-scoped Preview settings; server bindings remain absent and protected search still reports live inventory unavailable. Build logs use Node 24 / pnpm 11.25.0 despite the project metadata's 26.x setting.
 
 ## Execution boundaries
 
@@ -29,7 +29,7 @@ For the baseline, the forward suffix is 015 sport discovery, 016 guest verificat
 | BOOKEY_PORTAL_ORIGIN | Exact protected HTTPS origin if required by the deployed reverse-proxy setup |
 | STAGING_DATABASE_URL | Migration/verification runner only; never an app/browser variable |
 
-Optional ingress/Turnstile/provider settings remain disabled until their actual integration is configured and tested. Do not turn localhost MockAuth or MockMailbox into hosted transports. Do not activate the review-only email adapter without its accepted route tests, one authorized controlled inbox and a dedicated restricted key with a revocation plan.
+Optional ingress/Turnstile/provider settings remain disabled until their actual integration is configured and tested. Do not turn localhost MockAuth or MockMailbox into hosted transports. PR24 was merged externally; its adapter is unconfigured and route-boundary integration remains under review. Do not activate the email adapter without its accepted route tests, one authorized controlled inbox and a dedicated restricted key with a revocation plan.
 
 Official Supabase guidance uses a verified direct or session-pooler connection for migrations and transaction pooling for transient serverless traffic. Obtain this project's actual host/port/role string; never invent a pooler hostname. Transaction pooling must have no named prepared statements or session-scoped advisory lock dependency. Verify TLS certificate validation and the transaction-local caller/role reset on reuse.
 
@@ -46,8 +46,8 @@ Official Supabase guidance uses a verified direct or session-pooler connection f
 
 ## Current execution limitations
 
-Local process startup is blocked by the managed sandbox's invalid workspace-path configuration. The available connectors have no verified path for supplying the existing Supabase secret key or bootstrap identity, and the required protected runner bindings are absent. These are access/setup gaps, not failed application tests. Complete independent code and CI work while preparing the smallest exact access request needed for the hosted step. Reuse the Owner's existing authorization; do not ask again for publishing code or ordinary reversible development.
+The selected Windows environment is now unavailable. Before it disconnected, managed sandbox configuration prevented process startup. The available connectors have no verified path for supplying the existing Supabase secret key or bootstrap identity, and the required protected runner bindings are absent. These are access/setup gaps, not failed application tests. Complete independent code and CI work while preparing the smallest exact access request needed for the hosted step. Reuse the Owner's existing authorization; do not ask again for publishing code or ordinary reversible development.
 
 ## Executed preview configuration checkpoint · 11 December 2026
 
-Created `staging/bookey-verified-20261211` at accepted main `d460e1cb643ffe2d79140cf3d16a226223cf5549`. Configured only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, both Preview-only and restricted to that branch; metadata read-back verified the scopes. Deployment `dpl_BwxRpQ7VE3zWSfdPD57Le2XbnpHX` reached READY with matching Git metadata at the [protected preview](https://bookey-9ko86czdp-ijaas-projects.vercel.app). Authenticated home/search fetches returned HTTP200; search still reports live inventory unavailable. No database, Auth, server secret or provider mutation occurred. The managed browser runtime failed before any dashboard page could be read. This checkpoint proves configuration/build/public-shell behavior only.
+Created `staging/bookey-verified-20261211` at accepted main `d460e1cb643ffe2d79140cf3d16a226223cf5549`. Configured only NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, both Preview-only and restricted to that branch; metadata read-back verified the scopes. Deployment `dpl_BwxRpQ7VE3zWSfdPD57Le2XbnpHX` reached READY with matching Git metadata at https://bookey-9ko86czdp-ijaas-projects.vercel.app. Authenticated home/search fetches returned HTTP200; search still reports live inventory unavailable. No database, Auth, server secret or provider mutation occurred. The managed browser runtime failed before any dashboard page could be read. This checkpoint proves configuration/build/public-shell behavior only.
