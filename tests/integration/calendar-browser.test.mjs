@@ -72,7 +72,9 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await visit.focus();await page.keyboard.press('Enter');
    const drawer=page.getByRole('dialog',{name:'Booking details'});
    await expect(drawer).toBeVisible();await expect(drawer.getByText('Guest; verification not recorded',{exact:true})).toBeVisible();
-   await expect(drawer.getByText('Not recorded; unavailable',{exact:true})).toHaveCount(3);
+   await expect(drawer.locator('.drawer-facts > div').filter({has:page.getByText('Name and contact',{exact:true})})).toContainText('Not recorded; unavailable');
+   await expect(drawer.locator('.drawer-facts > div').filter({has:page.getByText('League tier',{exact:true})})).toContainText('Not recorded; unavailable');
+   await expect(drawer.locator('.drawer-facts > div').filter({has:page.getByText('Saved add-ons',{exact:true})})).toContainText('None selected');
    await expect(drawer.getByRole('button',{name:'Complete visit',exact:true})).toBeVisible();
    let failNote=true;
    await page.route('**/api/portal',async route=>{

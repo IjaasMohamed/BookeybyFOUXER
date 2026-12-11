@@ -143,7 +143,7 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
       const options=await (await fetch(url+'/api/availability?'+params,{headers:headers()})).json();
       assert.equal(options.policy.minSlots,3);assert.equal(options.requiresPlayers,true);
       assert.ok(options.slots.some(s=>s.occupancy==='free'));
-      const data={...body(2),slots:3,players:4,addons:selected},key=randomUUID();
+      const data={...body(2),slots:3,durationMinutes:90,players:4,addons:selected},key=randomUUID();
       const made=await post(data,{key});assert.equal(made.status,201);
       assert.equal(made.body.booking.quote.base,180000);assert.equal(made.body.booking.quote.addons,100400);
       assert.equal(made.body.booking.quote.total,285400);assert.equal(made.body.booking.durationMinutes,90);

@@ -67,6 +67,11 @@ alter table bookey_private.reservations add column slot_minutes_snapshot integer
  add column addon_lines jsonb not null default '[]' check(jsonb_typeof(addon_lines)='array'),
  add column price_components jsonb not null default '[]' check(jsonb_typeof(price_components)='array'),
  add column policy_snapshot jsonb;
+-- Historical owner-created bookings have a recorded party in the private details contract.
+-- Copy only that known value; historical guest party and slot size remain unknown.
+update bookey_private.reservations r set party_size=d.players
+ from bookey_private.booking_details d where d.booking_id=r.id and r.party_size is null;
+
 create function bookey_private.snapshot_inventory_policy() returns trigger language plpgsql set search_path='' as $$
 declare v public.venues;
 begin

@@ -123,8 +123,18 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
     const q=await admin.query("select relname,relrowsecurity from pg_class where relnamespace='bookey_private'::regnamespace and relkind='r'");
     assert.deepEqual(q.rows.map(r=>r.relname).sort(),[...tables].sort());
     assert.ok(q.rows.every(r=>r.relrowsecurity));
-    const def=await admin.query("select p.proname,r.rolname,r.rolbypassrls from pg_proc p join pg_roles r on r.oid=p.proowner where p.proname in ('create_hold','manage_booking','bookey_manual','expire_holds')");
-    assert.equal(def.rowCount,4);assert.ok(def.rows.every(row=>row.rolname==='bookey_writer'&&!row.rolbypassrls));
+    const signatures=[
+      'bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer)',
+      'bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer)',
+      'bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer)',
+      'bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer,text)',
+      'public.bookey_manual(uuid,uuid,timestamptz,integer,text)',
+      'public.bookey_manual(uuid,uuid,timestamptz,integer,text,integer,jsonb)',
+      'bookey_private.expire_holds()',
+    ];
+    const def=await admin.query("select p.oid::regprocedure::text signature,r.rolname,r.rolbypassrls,r.rolsuper,r.rolcanlogin from pg_proc p join pg_roles r on r.oid=p.proowner where p.oid=any($1::regprocedure[])",[signatures]);
+    assert.equal(def.rowCount,signatures.length);
+    assert.ok(def.rows.every(row=>row.rolname==='bookey_writer'&&!row.rolbypassrls&&!row.rolsuper&&!row.rolcanlogin));
   });
 }));
 

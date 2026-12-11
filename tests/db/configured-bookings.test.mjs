@@ -4,11 +4,12 @@ import {randomUUID} from 'node:crypto';
 import {migrateAndSeed,withTestDatabase} from './fixture.mjs';
 import {actors,id} from './policy-matrix.mjs';
 import {hold,holdArgs,manage,installClock,resetBookings,monday,digest} from './booking-helpers.mjs';
+import {ownerFixture,createOwner} from './owner-fixture.mjs';
 import {portalAs,result} from './portal-helpers.mjs';
 const venue=id(2,1),resource=id(3,1),extra=id(14,1);
-const claim=(f,a,players,addons=[])=>result(f.admin,
- 'select bookey_private.create_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) value',
- [a.key,a.token,a.phone,a.ip,a.customer,a.resource,a.start,a.slots,players,JSON.stringify(addons)]);
+const claim=(f,a,players,addons=[],duration=a.slots*30)=>result(f.admin,
+ 'select bookey_private.create_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11) value',
+ [a.key,a.token,a.phone,a.ip,a.customer,a.resource,a.start,a.slots,players,JSON.stringify(addons),duration]);
 const available=(f,slots,players,addons=[])=>result(f.admin,
  "select bookey_private.configured_availability($1,'2030-01-07',$2,$3,$4::jsonb) value",[resource,slots,players,JSON.stringify(addons)]);
 const ownerQuote=(f,start=monday,slots=3,players=4,addons=[])=>portalAs(f,actors.owner,db=>result(db,
@@ -26,6 +27,14 @@ test('WO05B configured booking continuity and full-span availability',async t=>w
   await f.admin.query("update public.price_rules set hourly_minor=120000,basis='unit_hour' where resource_id=$1",[resource]);
   await f.admin.query("update public.venue_addons set name='DEMO equipment',unit_minor=12550,basis='player',max_quantity=2,enabled=true where id=$1",[extra]);
   await fn();
+ });
+ await scenario('lost-before-write intent rejects changed slot policy instead of shortening the duration',async()=>{
+  const a=holdArgs({slots:3}),originalMinutes=90; // payload prepared before the first database request
+  await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);
+  await assert.rejects(claim(f,a,4,[],originalMinutes),{code:'BK409',message:'configuration_changed'});
+  assert.equal((await f.admin.query('select id from bookey_private.reservations where create_key=$1',[a.key])).rowCount,0);
+  await f.admin.query('update public.venues set slot_minutes=30 where id=$1',[venue]);
+  assert.equal((await claim(f,a,4,[],originalMinutes)).durationMinutes,90);
  });
  await scenario('new snapshots reconcile base/add-ons/fee and exact retry after configuration changes',async()=>{
   const a=holdArgs({slots:3}),chosen=[{id:extra,quantity:2}],b=await claim(f,a,4,chosen);
@@ -99,10 +108,11 @@ test('WO05B configured booking continuity and full-span availability',async t=>w
  });
  await scenario('guest recovery retains original players/add-ons without an additional code attempt',async()=>{
   const a=holdArgs({slots:3}),cid=randomUUID(),session=digest('configuration-session'),code=digest('configuration-code');
-  await f.admin.query('select bookey_private.issue_code($1,$2,$3,$4,$5)',[cid,a.phone,a.ip,session,code]);
-  const guest=otp=>result(f.admin,'select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb) value',
-   [a.key,a.token,a.phone,a.ip,resource,monday,3,cid,session,otp,4,JSON.stringify([{id:extra,quantity:2}])]);
-  const b=await guest(code);
+  const issued=await f.admin.query('select bookey_private.issue_code($1,$2,$3,$4,$5) accepted',[cid,session,digest('configuration-email'),a.phone,code]);
+  assert.equal(issued.rows[0].accepted,true);
+  const guest=otp=>result(f.admin,'select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13) value',
+   [a.key,a.token,a.phone,a.ip,resource,monday,3,cid,session,otp,4,JSON.stringify([{id:extra,quantity:2}]),90]);
+  const b=await guest(code);assert.ok(b?.id);assert.equal(b.durationMinutes,90);
   await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);
   await f.admin.query('update public.venue_addons set enabled=false where id=$1',[extra]);
   assert.equal((await guest(null)).id,b.id);
@@ -122,4 +132,20 @@ test('WO05B legacy pre-snapshot duration stays unknown and moves by actual saved
  assert.equal(moved.durationMinutes,90);assert.equal(moved.slotMinutes,null);assert.equal(moved.slotCount,null);
  assert.equal(moved.venueMinor,old.venueMinor);assert.equal(moved.feeMinor,old.feeMinor);
  assert.equal(moved.end,'2030-01-07T10:00:00+00:00');
+}));
+
+test('WO05B upgrade retains a known historical owner party without inventing guest details',()=>withTestDatabase(async f=>{
+ await migrateAndSeed(f.admin,{through:'20261211002000'});await installClock(f.admin);await ownerFixture(f);
+ const old=await createOwner(f,{slots:3,players:4});
+ await migrateAndSeed(f.admin,{seedDemo:false});
+ const saved=(await f.admin.query('select * from bookey_private.reservations where id=$1',[old.booking])).rows[0];
+ assert.equal(saved.party_size,4);assert.equal(saved.slot_minutes_snapshot,null);
+ await f.admin.query('update public.venues set slot_minutes=15 where id=$1',[venue]);
+ await f.admin.query("update public.price_rules set basis='player_hour',hourly_minor=30000 where resource_id=$1",[resource]);
+ const q=await portalAs(f,actors.owner,db=>result(db,'select bookey_ops.desk_move_quote($1,$2,$3,$4) value',[venue,old.booking,resource,'2030-01-07T08:30:00Z']));
+ assert.equal(q.durationMinutes,90);assert.equal(q.players,4);assert.equal(q.baseMinor,'180000');
+ await portalAs(f,actors.owner,db=>result(db,'select bookey_ops.desk($1,$2,$3,$4) value',
+  [venue,randomUUID(),'move',{booking:old.booking,resource,start:'2030-01-07T14:00',quoteRevision:q.revision}]));
+ const detail=await portalAs(f,actors.owner,db=>result(db,'select bookey_ops.booking_detail($1,$2) value',[venue,old.booking]));
+ assert.equal(detail.players,4);assert.equal(detail.durationMinutes,90);assert.equal(detail.slotMinutes,null);assert.equal(detail.baseMinor,'180000');
 }));

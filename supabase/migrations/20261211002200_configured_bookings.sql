@@ -13,7 +13,7 @@ begin
 end $$;
 
 create or replace function bookey_private.create_hold(p_key uuid,p_hash text,p_phone text,p_ip text,p_customer uuid,
-  p_resource uuid,p_start timestamptz,p_slots integer,p_players integer,p_addons jsonb) returns jsonb
+  p_resource uuid,p_start timestamptz,p_slots integer,p_players integer,p_addons jsonb,p_duration integer) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare r bookey_private.reservations; q jsonb; payload jsonb; new_id uuid; at_time timestamptz;
 begin
@@ -23,7 +23,7 @@ begin
     raise exception using errcode='BK400',message='invalid_identity';
   end if;
   payload:=jsonb_build_array(p_resource,extract(epoch from p_start),p_slots,p_phone,p_customer);
-  if p_players is not null or p_addons<>'[]'::jsonb then payload:=payload||jsonb_build_array(p_players,p_addons); end if;
+  if p_players is not null or p_addons<>'[]'::jsonb or p_duration is not null then payload:=payload||jsonb_build_array(p_players,p_addons,p_duration); end if;
   perform pg_advisory_xact_lock(hashtextextended('create:'||p_key,0));
   select * into r from bookey_private.reservations where create_key=p_key for update;
   if found then
@@ -33,6 +33,10 @@ begin
       update bookey_private.reservations set state='expired' where id=r.id returning * into r; end if;
     return bookey_private.receipt(r);
   end if;
+  if p_duration is null and (p_players is not null or p_addons<>'[]'::jsonb) then
+    raise exception using errcode='BK422',message='duration_required'; end if;
+  if p_duration is not null and (p_duration<1 or p_duration<>(select v.slot_minutes*p_slots from public.venues v join public.resources u on u.venue_id=v.id where u.id=p_resource)) then
+    raise exception using errcode='BK409',message='configuration_changed'; end if;
   perform pg_advisory_xact_lock(hashtextextended('phone:'||p_phone,0));
   perform pg_advisory_xact_lock(hashtextextended('ip:'||p_ip,0));
   perform pg_advisory_xact_lock(hashtextextended('resource:'||p_resource,0));
@@ -55,16 +59,16 @@ end $$;
 create or replace function bookey_private.create_hold(p_key uuid,p_hash text,p_phone text,p_ip text,p_customer uuid,
  p_resource uuid,p_start timestamptz,p_slots integer) returns jsonb
 language sql volatile security definer set search_path='' as $$
- select bookey_private.create_hold(p_key,p_hash,p_phone,p_ip,p_customer,p_resource,p_start,p_slots,null,'[]')
+ select bookey_private.create_hold(p_key,p_hash,p_phone,p_ip,p_customer,p_resource,p_start,p_slots,null,'[]',null)
 $$;
 create function bookey_private.customer_hold(k uuid,token text,phone text,ip text,customer uuid,unit uuid,starts timestamptz,
- slots integer,players integer,selections jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+ slots integer,players integer,selections jsonb,requested_duration integer) returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  if customer is null then raise exception using errcode='BK403',message='verification_required'; end if;
- return bookey_private.create_hold(k,token,phone,ip,customer,unit,starts,slots,players,selections);
+ return bookey_private.create_hold(k,token,phone,ip,customer,unit,starts,slots,players,selections,requested_duration);
 end $$;
 create or replace function bookey_private.guest_hold(k uuid,token text,phone text,ip text,unit uuid,starts timestamptz,
- slots integer,cid uuid,sess text,code text,players integer,selections jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+ slots integer,cid uuid,sess text,code text,players integer,selections jsonb,requested_duration integer) returns jsonb language plpgsql security definer set search_path='' as $$
 declare challenge bookey_private.guest_challenges; receipt jsonb; t timestamptz := bookey_private.booking_now();
 begin
  select * into challenge from bookey_private.guest_challenges where id=cid and session_hash=sess and phone_hash=phone for update;
@@ -80,13 +84,13 @@ begin
   update bookey_private.guest_challenges set hold_key=k where id=cid;
  elsif challenge.hold_key<>k then return null;
  end if;
- receipt:=bookey_private.create_hold(k,token,phone,ip,null,unit,starts,slots,players,selections);
+ receipt:=bookey_private.create_hold(k,token,phone,ip,null,unit,starts,slots,players,selections,requested_duration);
  return receipt||jsonb_build_object('serverTime',t);
 end $$;
 
 create or replace function bookey_private.guest_hold(k uuid,token text,phone text,ip text,unit uuid,starts timestamptz,
  slots integer,cid uuid,sess text,code text) returns jsonb language sql volatile security definer set search_path='' as $$
- select bookey_private.guest_hold(k,token,phone,ip,unit,starts,slots,cid,sess,code,null,'[]')
+ select bookey_private.guest_hold(k,token,phone,ip,unit,starts,slots,cid,sess,code,null,'[]',null)
 $$;
 create or replace function bookey_private.receipt(r bookey_private.reservations) returns jsonb
 language sql stable set search_path='' as $$
@@ -523,9 +527,9 @@ begin
 end $$;
 
 revoke all on function
- bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb),
- bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb),
- bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb),
+ bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer),
+ bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer),
+ bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb,integer),
  public.bookey_manual(uuid,uuid,timestamptz,integer,text,integer,jsonb),
  bookey_private.owner_quote(uuid,uuid,timestamptz,integer,integer,jsonb),
  bookey_ops.owner_quote(uuid,uuid,timestamptz,integer,integer,jsonb),
@@ -538,13 +542,13 @@ revoke all on function
  bookey_ops.desk_move_quote(uuid,uuid,uuid,timestamptz),bookey_private.move_options(uuid,text,date)
  from public,anon,authenticated,bookey_gateway,bookey_portal,bookey_writer;
 grant execute on function
- bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb),
- bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb),
+ bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer),
+ bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb,integer),
  bookey_private.quote_move(bookey_private.reservations,uuid,timestamptz),
  bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer,text) to bookey_writer;
 grant execute on function
- bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb),
- bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb),
+ bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer),
+ bookey_private.guest_hold(uuid,text,text,text,uuid,timestamptz,integer,uuid,text,text,integer,jsonb,integer),
  bookey_private.configured_availability(uuid,date,integer,integer,jsonb),
  bookey_private.move_quote(uuid,text,uuid,timestamptz),
  bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer,text),
@@ -554,3 +558,10 @@ grant execute on function
  bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text,text,jsonb),
  bookey_ops.owner_options(uuid,uuid,date,timestamptz,timestamptz,integer,integer,jsonb),
  bookey_ops.desk_move_quote(uuid,uuid,uuid,timestamptz) to bookey_portal;
+
+-- Keep both legacy and configured inventory mutations inside the established NOLOGIN writer role.
+grant create on schema bookey_private,public to bookey_writer;
+alter function bookey_private.create_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer) owner to bookey_writer;
+alter function bookey_private.manage_booking(uuid,text,uuid,text,uuid,timestamptz,integer,text) owner to bookey_writer;
+alter function public.bookey_manual(uuid,uuid,timestamptz,integer,text,integer,jsonb) owner to bookey_writer;
+revoke create on schema bookey_private,public from bookey_writer;
