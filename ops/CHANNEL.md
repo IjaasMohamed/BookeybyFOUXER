@@ -77,3 +77,9 @@ Windows PowerShell commands are available again, but the original checkout is st
 Continue the same Developer on the next explicit work order only after main checks pass. The ff3 checkpoint remains preserved and is selectively carried forward; no whole-tree overwrite of the accepted PR25 source and no screenshot-publication retry.
 
 Main run48804321251 at64ad53d subsequently passed all seven checks. Root is creating the checked `sprint/S-04-owner-review` draft PR and continuing the existing Developer against `ops/sprints/V2-WO-05A-CLOSEOUT.md`; no new cloud-agent launch is posted. The PR discussion records the dispatch and exact integration candidate.
+
+## WO05A acceptance and configuration preparation · 11 December 2026
+
+Root independently reviewed PR27 head dc820cf, its exact green run48806494736, Vercel deployment dpl_6LbavHbBTP6nHfJYjHjnTAwgejL4 and the32-capture metadata index, then accepted it in comment7624492130. GitHub read-back records merged76d3c8e with two parents and tree3ed6b700, exactly the reviewed tree. The merge request specified squash but the observed result is a regular merge; preserve that history and report the observed result.
+
+The existing Developer is preparing WO05B against this accepted source. Main run48808499620 is now verified green, including the raw browser and aggregate results. Configuration is dispatched on its named branch; the subsequent PR discussion records the exact branch/head handoff. No duplicate worker or Owner rerun request is needed.

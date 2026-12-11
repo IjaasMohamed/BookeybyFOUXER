@@ -1,6 +1,6 @@
 # WO-05B · Complete venue and resource configuration
 
-**DRAFT.** Dispatch after WO05A acceptance and healthy main on `sprint/S-04-configuration`. This completes the remaining configuration slice of [WO05](V2-WO-05.md), preserving its owner creation/closure flows and the [full product map](../owner/V2_DELIVERY_MAP.md).
+**READY · main run48808499620 verified green.** Continue after accepted WO05A PR27 on `sprint/S-04-configuration`; the board records the actual dispatch. This completes the remaining configuration slice of [WO05](V2-WO-05.md), preserving its owner creation/closure flows and the [full product map](../owner/V2_DELIVERY_MAP.md).
 
 ## Objective and existing entry points
 
@@ -16,7 +16,7 @@ Extend the existing business portal Venue settings, setup RPCs, media adapter, p
 
 ## Shared guest and historical-booking contracts
 
-Per-player pricing requires a bounded party size in the common server quote, hold and booking snapshot. Add the minimal guest picker needed to provide that value; never silently assume one player for a new per-player booking. Expose a bounded guest duration/slot choice wherever configured minimum/maximum rules require it, so a resource with more than one required slot is bookable through the guest entry point. Preserve PR25's blank initial time, deliberate available choice and stable pending intent. Full customer names/contact and discovery completion remain WO10A. Existing unit-priced legacy reservations retain their semantics. Moves preserve saved players and immutable add-on lines while explicitly quoting any changed destination base.
+Per-player pricing requires a bounded party size in the common server quote, hold and booking snapshot. Add the minimal guest picker needed to provide that value; never silently assume one player for a new per-player booking. Expose a bounded guest duration/slot choice wherever configured minimum/maximum rules require it, so a resource with more than one required slot is bookable through the guest entry point. Availability must validate the entire requested span with capacity/opening/buffer rules, not only its first free slot. Changes to duration/party/date visibly invalidate incompatible fresh selections without choosing a replacement. Preserve PR25's blank initial time, deliberate available choice and stable pending intent. Full customer names/contact and discovery completion remain WO10A. Existing unit-priced legacy reservations retain their semantics. Pending/recovered requests retain their original complete duration/party/add-on intent and key; do not reconstruct them from changed current configuration. Moves preserve saved players and immutable add-on lines while explicitly quoting any changed destination base.
 
 Snapshot duration and slot-policy information for new bookings. Existing actual start/end span remains authoritative for legacy rows with no historical slot-size snapshot. A later slot-length edit must not reinterpret an older booking's slot count, receipt duration or move selection. Test old/new bookings through configuration edit → ticket/manage → move, including exact money and refund obligations.
 
@@ -36,7 +36,7 @@ For a per-player add-on priced LKR 125.50 with quantity two and four players, it
 - Quotes reconcile by hand across duration/player/add-on combinations, peak/weekend/holiday boundaries, decimal rounding, invalid/negative/overflow money and quantity. Existing holds keep price/policy after edits; new claims see new configuration. Moves and cancellations preserve recorded cash and correctly expose bounded refund obligations.
 - Inventory: resource/venue configuration races with create/hold/move/closure, minimum/maximum/capacity/buffer boundaries, adjacent and exact-midnight cases, no weakened exclusion constraint. Retired/unlisted items leave history readable.
 - HTTP and browser: owner edits profile/resource/hours/price/add-ons, creates a booking with the resulting server quote, views saved details, and confirms restricted staff denial. Exercise every sport's valid unit/capacity configuration. Demonstrate public display only for approved/published fields.
-- 360px and desktop, both themes, keyboard/touch/reduced motion, axe, honest loading/error/empty states and exact LKR labels. Cover the new visible configuration screens with redacted captures in `ops/evidence/S-04-configuration/`, <=2,000,000 bytes.
+- 360px and desktop, both themes, keyboard/touch/reduced motion, axe, honest loading/error/empty states and exact LKR labels. Capture every new visible configuration screen for actual review in the CI artifacts. Retain a text-only provenance index in `ops/evidence/S-04-configuration/`; do not upload repository image payloads while that publication is unapproved. The combined capture bytes plus index must stay <=2,000,000 bytes. Root must inspect the actual images, not just the index; current required checks and earlier committed-image validation remain unchanged.
 - Full final-head CI; report `ops/reports/V2-WO-05B.report.md`; update progress, architecture, quote contract and requirement trace.
 
 ## Boundaries

@@ -49,6 +49,11 @@ Measure home/results/venue/checkout and owner timetable with representative data
 
 Parse actual generated receipts, invoices, exports and calendar files. Confirm totals/time zone, bounded content and privacy, including account switches and service-worker caches.
 
+
+## Complete guest-delivery capability
+
+The existing `resend-preview` adapter deliberately rejects Production and all but one controlled recipient. Keep that rehearsal guard intact. Before development completion, supply and test the separately configured delivery mode needed by ordinary customer bookings, reusing the reviewed transport and code lifecycle rather than silently removing the Preview restrictions. Production activation defaults OFF and requires the recorded sender/key/origin/rate-limit configuration; no source change activates it. Cover allowed/disabled/mixed settings, cooldown, timeout/uncertain outcomes, recipient normalization, redacted diagnostics and production-mode boundaries with intercepted fixtures. Actual rehearsal still sends only to the authorized controlled inbox and records real receipt. Do not call a Preview-only allowlist a completed customer delivery service.
+
 ## Protected hosted rehearsal: required before ready to sell
 
 Use the existing protected preview and existing Bookey project with an exact reviewed source SHA and forward migration plan. Re-read actual schema/version/role/record state, protected bindings and backup evidence first. Keep records explicitly synthetic and separate from real partners/customers. Do not run disposable reset/seed suites against the hosted project.
