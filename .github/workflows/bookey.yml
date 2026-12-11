@@ -141,7 +141,17 @@ jobs:
       - name: Record redacted ticket evidence for review
         if: ${{ !cancelled() }}
         run: node scripts/ticket-evidence.mjs
-      - run: node --test tests/integration/portal-browser.test.mjs
+      - name: Register a venue and check in its first issued ticket
+        id: activation
+        timeout-minutes: 6
+        run: timeout --signal=TERM --kill-after=15s 5m node --test tests/integration/portal-browser.test.mjs
+        env:
+          BOOKEY_ACTIVATION_CAPTURE: artifacts/venue-activation
+      - name: Record redacted venue activation evidence for review
+        if: ${{ !cancelled() }}
+        run: node scripts/venue-activation-evidence.mjs
+        env:
+          BOOKEY_ACTIVATION_OUTCOME: ${{ steps.activation.outcome }}
       - run: node --test tests/integration/guest-hold-browser.test.mjs
         env:
           BOOKEY_HOLD_CAPTURE: artifacts/guest-hold
@@ -156,6 +166,7 @@ jobs:
             artifacts/calendar/
             artifacts/owner-operations/
             artifacts/configuration/
+            artifacts/venue-activation/
             playwright-report/
             test-results/
           retention-days: 7
