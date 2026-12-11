@@ -4,7 +4,7 @@ export type CalendarRow=Interval&{id:string;resource:string;name:string;busyEnd:
  note:string|null;reason:string|null;display:string;createdAt:string|null;completedAt:string|null;
  payment:Payment;canRecordPayment:boolean;canRecordCollection:boolean;canRecordRefund:boolean;demo:boolean};
 export type Metrics={day?:string;bookingCount:number;holdCount?:number;historyCount?:number;openMinutes:number;bookedMinutes:number;
- closedMinutes:number;blockedMinutes:number;outsideOpenMinutes:number;occupancy:number|null;bookedMinor:string;collectedMinor:string;refundedMinor:string;netMinor:string};
+ closedMinutes:number;blockedMinutes:number;closedOpenMinutes?:number;closedResourceCount?:number;recordedClosedMinutes?:number;outsideOpenMinutes:number;occupancy:number|null;bookedMinor:string;collectedMinor:string;refundedMinor:string;netMinor:string};
 export type Schedule={rows:CalendarRow[];resources:{id:string;name:string;available:Interval[];closed:Interval[]}[];
  metrics:Metrics;cursor:string;count:number;serverTime:string};
 export type Month={month:string;days:Metrics[];totals:Metrics};
@@ -22,4 +22,12 @@ export function intervalLabel(span:Interval,day:string){
  const midnight=Date.parse(day+"T00:00:00+05:30"),next=midnight+86400000;
  return (Date.parse(span.start)<midnight?"00:00":clock.format(new Date(span.start)))+"–"+
   (Date.parse(span.end)>=next?"24:00":clock.format(new Date(span.end)));
+}
+
+export function closureLabel(metrics:Metrics){
+ if(metrics.openMinutes===0)return "Closed · no open hours";
+ if((metrics.closedOpenMinutes??0)>=metrics.openMinutes)return "Closed · all open hours";
+ if((metrics.recordedClosedMinutes??0)>0)return "Partial closure recorded";
+ if(metrics.blockedMinutes>0)return "Blocks recorded";
+ return "Open hours configured";
 }

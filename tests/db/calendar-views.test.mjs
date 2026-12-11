@@ -95,7 +95,7 @@ test('WO04 midnight quote, pricing and inventory boundaries match opening hours'
   const a=holdArgs({start:'2030-01-07T18:00Z',slots:2}),b=await hold(f.admin,a);
   assert.equal(Date.parse(b.end),Date.parse('2030-01-08T00:30+05:30'));
   await manage(f.admin,b,a,'confirm');
-  const adjacent=await hold(f.admin,holdArgs({start:'2030-01-07T19:00Z'}));assert.ok(adjacent.id);
+  const adjacent=await hold(f.admin,holdArgs({start:'2030-01-07T19:00Z',slots:1}));assert.ok(adjacent.id);
  });
  await t.test('earlier closing hours and price windows cannot masquerade as midnight coverage',async()=>{
   await f.admin.query("update public.opening_hours set closes_at='23:45' where resource_id=$1 and iso_weekday=1",[id(3,1)]);

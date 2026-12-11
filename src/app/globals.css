@@ -267,3 +267,5 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
  .drawer-facts>div { grid-template-columns:6rem minmax(0,1fr); }
  .booking-drawer section { padding:.8rem; }
 }
+
+.calendar-description { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

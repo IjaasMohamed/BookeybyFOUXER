@@ -42,6 +42,8 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await expect(page.locator('.month-day')).toHaveCount(31);
    await expect(page.locator('[data-day="2030-01-07"]')).toContainText('10.71% occupied');
    await expect(page.locator('[data-day="2030-01-08"]')).toContainText('12.5% occupied');
+   await expect(page.locator('[data-day="2030-01-08"]')).toContainText('Partial closure recorded');
+   await expect(page.locator('[data-day="2030-01-08"]')).toHaveAccessibleDescription(/12.5% occupancy.*Partial closure recorded/);
    await button('Next month').click();await expect(page.getByRole('heading',{name:'February 2030'})).toBeVisible();
    await button('Previous month').click();await expect(page.getByRole('heading',{name:'January 2030'})).toBeVisible();await audit('month');
    await page.getByRole('button',{name:'Open 2030-01-07, 3 bookings',exact:true}).focus();await page.keyboard.press('Enter');
@@ -61,6 +63,15 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await expect(drawer).toBeVisible();await expect(drawer.getByText('Guest; verification not recorded',{exact:true})).toBeVisible();
    await expect(drawer.getByText('Not recorded; unavailable',{exact:true})).toHaveCount(3);
    await expect(drawer.getByRole('button',{name:'Complete visit',exact:true})).toBeVisible();
+   let failNote=true;
+   await page.route('**/api/portal',async route=>{
+    const body=route.request().postDataJSON();
+    if(failNote&&body.action==='desk'&&body.kind==='note'){failNote=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic temporary failure'})});}
+    else await route.continue();
+   });
+   await drawer.getByLabel('Staff note').fill('DEMO calendar note');await drawer.getByRole('button',{name:'Save note',exact:true}).click();
+   await expect(drawer.getByRole('status')).toHaveText('Synthetic temporary failure');
+   await drawer.getByRole('button',{name:'Save note',exact:true}).click();await expect(drawer.getByText('Note · DEMO calendar note',{exact:true})).toBeVisible();
    await audit('drawer',drawer);
    await drawer.getByRole('button',{name:'Complete visit',exact:true}).focus();await page.keyboard.press('Enter');
    await expect(drawer.locator('.calendar-state')).toHaveText('Completed');
@@ -75,11 +86,19 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await audit('drawer-history',drawer);
    await page.keyboard.press('Escape');await expect(drawer).toHaveCount(0);
    await expect(page.getByRole('button',{name:'DEMO Court A · Completed · 10:00–11:00',exact:true})).toBeFocused();
+   await page.getByRole('button',{name:'DEMO Court A · Booked · 11:00–12:00',exact:true}).click();
+   await page.getByRole('dialog').getByText('Cancel or decline booking',{exact:true}).click();
+   await page.getByRole('dialog').getByLabel('Reason for change').fill('DEMO cancellation');
+   await page.getByRole('dialog').getByRole('button',{name:'Cancel booking',exact:true}).click();
+   await expect(page.getByRole('dialog').locator('.calendar-state')).toHaveText('Cancelled');
+   await page.keyboard.press('Escape');await expect(button('Today')).toBeFocused();
    await button('Week').click();await expect(page.locator('.desk-week')).toBeVisible();
    await button('List').click();await expect(page.getByRole('heading',{name:'Seven-day booking list'})).toBeVisible();
    await button('Sign out').click();await login('staff@example.invalid');
    await page.getByRole('combobox',{name:'Selected venue'}).selectOption(s.venue);
    await page.getByLabel('Calendar date').fill('2030-01-07');
+   await page.getByRole('button',{name:'DEMO Court B · Available · 13:00–22:00',exact:true}).click();
+   await expect(page.getByRole('status').filter({hasText:'read-only calendar access'})).toBeVisible();
    await page.getByRole('button',{name:'DEMO Court A · Completed · 10:00–11:00',exact:true}).click();
    await expect(page.getByRole('dialog').getByText('Restricted to scheduling staff and owners',{exact:true})).toBeVisible();
    await expect(page.getByRole('dialog').getByRole('button',{name:'Save note',exact:true})).toHaveCount(0);

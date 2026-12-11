@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties} from "react";
 import type {Venue} from "./venues";
 import {Choice,Field,Form,portal,type Values} from "./forms";
 import {BookingDrawer} from "./booking-drawer";
-import {cash,civilDay,civilMonth,dayFormat,intervalLabel,type CalendarRow,type Interval,type Metrics,type Month,type Schedule} from "./calendar-types";
+import {cash,closureLabel,civilDay,civilMonth,dayFormat,intervalLabel,type CalendarRow,type Interval,type Metrics,type Month,type Schedule} from "./calendar-types";
 
 function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
  return <><dl className="calendar-figures">
@@ -24,7 +24,7 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
  const [sound,setSound]=useState(false),[marked,setMarked]=useState<string[]>([]);
  const [selected,setSelected]=useState<string|null>(null),[available,setAvailable]=useState("");
  const received=useRef(0),cursor=useRef<string|null>(null),audio=useRef<AudioContext|null>(null);
- const returnFocus=useRef<HTMLButtonElement|null>(null),timeline=useRef<HTMLDivElement|null>(null),scrolled=useRef("");
+ const fallbackFocus=useRef<HTMLButtonElement|null>(null),returnFocus=useRef<HTMLButtonElement|null>(null),timeline=useRef<HTMLDivElement|null>(null),scrolled=useRef("");
  const pending=useRef<{payload:string;key:string}|null>(null);
  useEffect(()=>{
   let active=true,timer:ReturnType<typeof setTimeout>;
@@ -61,9 +61,12 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
   await portal("desk",{venue:venue.id,operation:pending.current.key,kind,fields});pending.current=null;
   refresh();fail("Calendar updated.");
  }
- function navigate(next:string,nextView=view){setDay(next);setView(nextView);setLoading(true);setAvailable("");}
+ function navigate(next:string,nextView=view){
+  if(next!==day||nextView!==view)scrolled.current="";
+  setDay(next);setView(nextView);setLoading(true);setAvailable("");setRevision(n=>n+1);
+ }
  function open(row:CalendarRow,target:HTMLButtonElement){returnFocus.current=target;setSelected(row.id);}
- function close(){setSelected(null);queueMicrotask(()=>returnFocus.current?.focus());}
+ function close(){setSelected(null);queueMicrotask(()=>(returnFocus.current?.isConnected?returnFocus.current:fallbackFocus.current)?.focus());}
  function interval(){return <><label>Booking resource<select name="resource" aria-label="Booking resource">{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
   <Field name="start" label="Start (Colombo)" type="datetime-local"/><Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue="1"/></>;}
  function row(r:CalendarRow,date=day){return <button className="booking-list-row" key={r.id} onClick={event=>open(r,event.currentTarget)}>
@@ -88,14 +91,14 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
  }
  return <section className="desk calendar" aria-labelledby="calendar-title">
   <header><div><p className="eyebrow">Venue operations · Asia/Colombo</p><h2 id="calendar-title">Booking calendar</h2></div>
-   <button onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button></header>
+   <button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button></header>
   <div className="calendar-toolbar"><label>Calendar date<input aria-label="Calendar date" type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
    <div className="desk-views" role="group" aria-label="Calendar view">{["Month","Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>navigate(day,v)}>{v}</button>)}</div></div>
   <details className="calendar-guide"><summary>How these figures are calculated</summary>
    <p>Occupancy is confirmed and walk-in booked minutes divided by the selected venue’s configured open minutes across listed resources. No-show inventory stays reserved. Holds, cancellations and expired bookings are excluded. Overlapping opening hours count once. Closures and blocks are shown separately and do not reduce this denominator; no capacity means the ratio is unavailable.</p>
    <p>Bookings intersecting a day count on that day; a midnight booking appears on both dates. Month counts use distinct booking IDs. Full booked value belongs once to the Colombo start date. Collections and refunds belong to the Colombo date they were recorded. Booked value is not collected revenue. No future revenue is assumed.</p>
    <p>Completed requires a recorded completion after check-in. Elapsed time never verifies a visit. All times are Colombo civil time. Availability excludes active reservations and their configured buffers.</p></details>
-  <p className="calendar-caption">Refreshes every 4 seconds. Hosted realtime delivery remains pending verification.</p>
+  <p className="calendar-caption">Refreshes every 4 seconds.</p>
   <label className="calendar-sound"><span><input type="checkbox" checked={sound} onChange={async event=>{const enabled=event.target.checked;
    if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> Sound for new bookings</span></label>
   <p role="status" aria-live="polite">{notice}</p>
@@ -106,10 +109,11 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
    <Figures metrics={month.totals} month/>
    <div className="month-grid" aria-label="Month dates">{month.days.map((m,i)=><button key={m.day} className="month-day" data-day={m.day}
     style={i===0?{"--weekday":new Date(m.day+"T00:00:00Z").getUTCDay()===0?7:new Date(m.day+"T00:00:00Z").getUTCDay()} as CSSProperties:undefined}
-    aria-label={"Open "+m.day+", "+m.bookingCount+" bookings"} onClick={()=>navigate(m.day!,"Day")}>
+    aria-describedby={"calendar-day-"+m.day} aria-label={"Open "+m.day+", "+m.bookingCount+" bookings"} onClick={()=>navigate(m.day!,"Day")}>
      <span className="month-date">{new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"}).format(new Date(m.day+"T00:00:00Z"))}</span>
      <strong>{m.bookingCount} bookings</strong><span>{m.occupancy===null?"No open capacity":m.occupancy+"% occupied"}</span>
-     <span>Net recorded<br/>{cash(m.netMinor)}</span><small>{m.openMinutes===0?"Closed":m.blockedMinutes>0?"Blocks recorded":"Open hours configured"}</small>
+     <span>Net recorded<br/>{cash(m.netMinor)}</span><small>{closureLabel(m)}{(m.closedResourceCount??0)>0&&<> · {m.closedResourceCount} closed resource(s)</>}</small>
+     <span className="calendar-description" id={"calendar-day-"+m.day}>{m.occupancy===null?"Occupancy unavailable":m.occupancy+"% occupancy"}; net recorded {cash(m.netMinor)}; {closureLabel(m)}.</span>
     </button>)}</div>
   </>:view==="Day"?schedule&&<>
    <h3 className="day-title">{day} · Resource timetable</h3><Figures metrics={schedule.metrics}/>
@@ -120,7 +124,7 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
      <div className="time-axis" aria-hidden="true">{Array.from({length:25},(_,h)=><span key={h} style={{left:h/24*100+"%"}}>{String(h).padStart(2,"0")}:00</span>)}</div>
      {schedule.resources.map(resource=><div className="resource-track" key={resource.id}><h4>{resource.name}</h4><div className="time-track">
       {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available" aria-label={resource.name+" · Available · "+intervalLabel(span,day)}
-       onClick={()=>setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+". Select Walk-in or blocked slots below to use the existing desk flow.")}><span>Available</span><small>{intervalLabel(span,day)}</small></button>)}
+       onClick={()=>setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+(venue.canSchedule?". Select Walk-in or blocked slots below to use the existing desk flow.":". This account has read-only calendar access."))}><span>Available</span><small>{intervalLabel(span,day)}</small></button>)}
       {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span>Closed</span><small>{intervalLabel(span,day)}</small></div>)}
       {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
        aria-label={r.name+" · "+r.display+" · "+intervalLabel(r,day)} onClick={event=>open(r,event.currentTarget)}>

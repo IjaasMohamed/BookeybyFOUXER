@@ -1,10 +1,8 @@
-# S-04 WO-03 progress
+# Bookey development progress
 
-[Continuation PR #21](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/21) completes guest pay-at-venue confirmation, private tickets/management, OTP recovery, immutable offline payment records and trusted business opt-in. Source publication is Owner-approved; no hosted activation or customer launch occurred. Initial PR #18 was externally merged before WO-03 acceptance.
+WO03 was accepted and squash-merged as `3af2f2d5ba7041095c95870e3846c469b1204d5e`; [main run48763892735](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48763892735) passed all seven jobs. Its [inspected ticket/payment evidence](../ops/evidence/S-04/WO03.md) and [report](../ops/reports/V2-WO-03.report.md) remain preserved.
 
-All seven jobs passed at `44ee2ffddc85fc86885acd462b0efe473db1cf29` in [run 48760328327](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48760328327): lint/typecheck, 37 Vitest tests, 721 PostgreSQL tests, production build, HTTP: 10, ticket/refund plus QR desk: 3, portal: 1, guest hold: 2, public Playwright: 38 and Lighthouse. Review is submitted with inspected evidence. Final-head CI was pending at submission; acceptance waits for the frozen head's required check.
-
-[Eight inspected captures and exact hashes](../ops/evidence/S-04/WO03.md) show full ticket, management, collection and refund-pending states at 360px and 1440px viewports. Fixtures are synthetic and deliberately non-demo to test the enabled application path. See the [WO-03 report](../ops/reports/V2-WO-03.report.md) and [pay-at-venue contract](PAY_AT_VENUE.md).
+WO04 is in progress on [PR22](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/22). Month/day summaries, resource timetable, private booking drawer and explicit completion are implemented. CI iteration is ongoing: run48768066139 passed lint/typecheck, unit and build, but DB/HTTP fixture setup failed and prevented browser execution. The current corrections await execution; no screenshot or final acceptance claim is made. See the [current report](../ops/reports/V2-WO-04.report.md) and [calendar calculation/authorization contract](CALENDAR.md).
 
 ## Pending integrations
 

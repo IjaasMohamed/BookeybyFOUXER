@@ -21,11 +21,11 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
   const own=holdArgs({customer:actors.customer}), other=holdArgs({resource:id(3,2),customer:actors.foreignStaff});
   const one=await hold(admin,own), two=await hold(admin,other);
   const expected={guest:null,customer:[one.id],staff:[one.id],owner:[one.id],foreignOwner:[two.id],foreignStaff:[two.id],admin:[one.id,two.id]};
-  const tables=['reservations','booking_operations','request_limits','venue_fees','guest_challenges','payment_entries','pay_at_venue_settings','pay_at_venue_audit'];
+  const tables=['reservation_history','reservations','booking_operations','request_limits','venue_fees','guest_challenges','payment_entries','pay_at_venue_settings','pay_at_venue_audit'];
   for(const [name,actor] of Object.entries(actors)) {
     for(const table of tables) {
       await t.test(name+' SELECT '+table,()=>as(actor,async db=>{
-        const key={reservations:'id',booking_operations:'booking_id',request_limits:'subject',venue_fees:'venue_id',guest_challenges:'id',payment_entries:'id',pay_at_venue_settings:'business_id',pay_at_venue_audit:'sequence'}[table];
+        const key={reservation_history:'sequence',reservations:'id',booking_operations:'booking_id',request_limits:'subject',venue_fees:'venue_id',guest_challenges:'id',payment_entries:'id',pay_at_venue_settings:'business_id',pay_at_venue_audit:'sequence'}[table];
         const read=db.query('select '+key+' from bookey_private.'+table);
         if(table!=='reservations'||expected[name]===null) await assert.rejects(read,{code:'42501'});
         else assert.deepEqual((await read).rows.map(r=>r.id).sort(),[...expected[name]].sort());

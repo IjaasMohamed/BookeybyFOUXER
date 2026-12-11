@@ -14,7 +14,7 @@ export async function calendarFixture(f){
   await f.admin.query(`insert into bookey_private.reservations(id,business_id,venue_id,resource_id,span,state,is_demo,
     venue_minor,fee_minor,notice_minutes,desk_status,expires_at,create_payload,phone_hash)
    values($1,$2,$3,$4,tstzrange($5,$6,'[)'),$7,true,$8,$9,0,$10,'2030-01-07T15:00Z',$11,$12)`,
-   [bid,id(1,1),venue,unit,start+'+05:30',end+'+05:30',state,amount,amount===null?null:5000,desk,payload,state==='confirmed'?'synthetic-unrecoverable-hash':null]);
+   [bid,id(1,1),venue,unit,start+'+05:30',end+'+05:30',state,amount,amount===null?null:5000,desk,payload===null?null:JSON.stringify(payload),state==='confirmed'?'synthetic-unrecoverable-hash':null]);
   bookings[key]=bid;return bid;
  }
  await insert('partial',resource,'2030-01-07T10:00','2030-01-07T11:00','confirmed',100000,'checked_in');

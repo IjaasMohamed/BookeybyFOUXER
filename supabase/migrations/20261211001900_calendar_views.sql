@@ -215,7 +215,9 @@ language sql stable security definer set search_path='' as $$
  with bounds as (select tstzrange(day::timestamp at time zone 'Asia/Colombo',(day+1)::timestamp at time zone 'Asia/Colombo','[)') span),
  capacity as (select coalesce(sum(bookey_private.range_minutes(open_ranges)),0) opened,
   coalesce(sum(booked_minutes),0) booked,coalesce(sum(bookey_private.range_minutes(closed_ranges)),0) closed,
-  coalesce(sum(bookey_private.range_minutes(blocked_ranges)),0) blocked,coalesce(sum(outside_open_minutes),0) outside
+  coalesce(sum(bookey_private.range_minutes(blocked_ranges)),0) blocked,coalesce(sum(outside_open_minutes),0) outside,
+  coalesce(sum(bookey_private.range_minutes(closed_ranges*open_ranges)),0) closed_open,
+  count(*) filter(where isempty(open_ranges) or isempty(open_ranges-closed_ranges)) closed_resources
   from bookey_private.resource_windows(vid,day)),
  bookings as (select count(*) filter(where state in ('confirmed','walk_in')) count,
   count(*) filter(where state='held' and expires_at>bookey_private.booking_now()) holds,
@@ -229,7 +231,10 @@ language sql stable security definer set search_path='' as $$
   cross join bounds b where r.venue_id=vid and p.recorded_at <@ b.span)
  select jsonb_build_object('day',day,'bookingCount',b.count,'holdCount',b.holds,'historyCount',b.history,
   'openMinutes',c.opened,'bookedMinutes',c.booked,'closedMinutes',c.closed,'blockedMinutes',c.blocked,
-  'outsideOpenMinutes',c.outside,'occupancy',case when c.opened>0 then round(c.booked*100/c.opened,2) end,
+  'outsideOpenMinutes',c.outside,'closedOpenMinutes',c.closed_open,'closedResourceCount',c.closed_resources,
+  'recordedClosedMinutes',(select coalesce(sum(extract(epoch from (upper(r.span*b.span)-lower(r.span*b.span)))/60),0)
+    from bookey_private.reservations r cross join bounds b where r.venue_id=vid and r.state='closure'
+    and r.create_payload->>0 is distinct from 'manual' and r.span && b.span),'occupancy',case when c.opened>0 then round(c.booked*100/c.opened,2) end,
   'bookedMinor',b.value::text,'collectedMinor',p.collected::text,'refundedMinor',p.refunded::text,
   'netMinor',(p.collected-p.refunded)::text)
  from capacity c cross join bookings b cross join cash p
