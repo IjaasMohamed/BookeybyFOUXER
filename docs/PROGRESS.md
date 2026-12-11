@@ -2,7 +2,9 @@
 
 WO03 was accepted and squash-merged as `3af2f2d5ba7041095c95870e3846c469b1204d5e`; [main run48763892735](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48763892735) passed all seven jobs. Its [inspected ticket/payment evidence](../ops/evidence/S-04/WO03.md) and [report](../ops/reports/V2-WO-03.report.md) remain preserved.
 
-WO04 is **READY_FOR_REVIEW** on [PR22](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/22). Month/day summaries, the resource timetable, the private booking drawer and explicit completion are implemented. Application revision `f108bca6da9e59f2d75e0d81e454ffe35d6b5a1d` passed all seven jobs in [run48770637985](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48770637985): PostgreSQL757, Vitest41, HTTP13, calendar browser2, ticket/QR3, portal1, guest2 and public38. Eight redacted 360px/desktop captures are [inspectable](../ops/evidence/S-04-calendar/README.md). The subsequent evidence/checker/documentation head requires its own final CI gate; that result is pending at submission. See the [review report](../ops/reports/V2-WO-04.report.md) and [calendar contract](CALENDAR.md).
+WO04 was accepted and merged as `d460e1cb643ffe2d79140cf3d16a226223cf5549`; [main run48773269003](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48773269003) passed all seven jobs. Its [calendar evidence](../ops/evidence/S-04-calendar/README.md) remains preserved.
+
+WO05A is in progress on [PR26](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/26). The first checkpoint adds database owner-booking/private-detail and venue-closure contracts with focused tests, awaiting CI; UI and HTTP/browser integration remain pending. See the [WO05A report](../ops/reports/V2-WO-05A.report.md) and [owner operations contract](OWNER_OPERATIONS.md). Slice B configuration remains queued.
 
 ## Pending integrations
 
