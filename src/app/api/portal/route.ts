@@ -65,7 +65,7 @@ export async function POST(request:Request) {
     if (error instanceof ZodError || error instanceof SyntaxError) return reply({error:"Check the form fields"},400);
     const code=(error as {code?:string}).code;
     const message=(error as {message?:string}).message;
-    const ownerMessages:Record<string,string>={venue_closed:"Closed by owner for this interval. Choose another time.",
+    const ownerMessages:Record<string,string>={operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
       quote_changed:"The booking quote changed. Review the updated quote before creating the booking.",
       preview_changed:"The affected bookings or configuration changed. Preview the closure again.",
       capacity_exceeded:"Player count exceeds the saved resource capacity.",slot_conflict:"That interval is no longer available.",

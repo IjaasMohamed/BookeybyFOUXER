@@ -281,3 +281,5 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .closure-groups li,.closure-affected li{border-bottom:1px solid var(--line);padding-bottom:1rem;overflow-wrap:anywhere}
 .owner-closure-notice p{padding:.75rem;border:1px solid var(--line);border-radius:.5rem}
 @media(max-width:600px){.calendar>header{align-items:stretch;flex-direction:column}.calendar-primary-actions{width:100%}.calendar-primary-actions button{flex:1 1 auto}}
+
+.owner-recovery{border:1px solid var(--line);border-radius:.75rem;padding:1rem;margin-block:.75rem}.owner-recovery button{margin:.25rem;min-height:44px}

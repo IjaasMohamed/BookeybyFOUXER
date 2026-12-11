@@ -45,6 +45,8 @@ alter table bookey_private.closure_events enable row level security;
 alter table bookey_private.owner_requests enable row level security;
 revoke all on bookey_private.booking_details,bookey_private.closure_groups,bookey_private.closure_events,bookey_private.owner_requests
  from public,anon,authenticated,bookey_gateway,bookey_portal,bookey_writer;
+create trigger owner_requests_immutable before update or delete on bookey_private.owner_requests
+ for each row execute function bookey_private.immutable_payment_mode_audit();
 create trigger closure_events_immutable before update or delete on bookey_private.closure_events
  for each row execute function bookey_private.immutable_payment_mode_audit();
 
@@ -543,6 +545,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
  select * into prior from bookey_private.owner_requests where actor=auth.uid() and operation=op;
  if found then
+  if prior.response->>'abandoned'='true' then raise exception using errcode='BK409',message='operation_abandoned'; end if;
   if prior.venue_id<>vid or prior.payload_hash<>payload then raise exception using errcode='BK409',message='key_reused'; end if;
   return prior.response;
  end if;
@@ -568,6 +571,25 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
  select r.response into response from bookey_private.owner_requests r where r.actor=auth.uid() and r.operation=op and r.venue_id=vid;
  return jsonb_build_object('recorded',found,'result',response);
+end $$;
+
+-- A negative lookup is not cancellation: fence the original UUID under the same lock.
+create function bookey_ops.abandon_owner_operation(vid uuid,op uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare prior bookey_private.owner_requests; stopped jsonb;
+begin
+ perform bookey_private.schedule_access(vid);
+ if op is null then raise exception using errcode='BK400',message='invalid_operation'; end if;
+ perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
+ select * into prior from bookey_private.owner_requests where actor=auth.uid() and operation=op;
+ if found then
+  if prior.venue_id<>vid then raise exception using errcode='BK403',message='Access denied'; end if;
+  return jsonb_build_object('recorded',true,'result',prior.response);
+ end if;
+ stopped:=jsonb_build_object('abandoned',true,'day',(bookey_private.booking_now() at time zone 'Asia/Colombo')::date);
+ insert into bookey_private.owner_requests(actor,operation,venue_id,payload_hash,response)
+ values(auth.uid(),op,vid,md5('abandoned owner operation'),stopped);
+ return jsonb_build_object('recorded',true,'result',stopped);
 end $$;
 
 create function bookey_private.lock_venue_resources(vid uuid) returns void language plpgsql set search_path='' as $$
@@ -632,6 +654,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
  select * into prior from bookey_private.owner_requests where actor=auth.uid() and operation=op;
  if found then
+  if prior.response->>'abandoned'='true' then raise exception using errcode='BK409',message='operation_abandoned'; end if;
   if prior.venue_id<>vid or prior.payload_hash<>payload then raise exception using errcode='BK409',message='key_reused'; end if;
   return prior.response;
  end if;
@@ -664,6 +687,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended('owner-op:'||auth.uid()||':'||op,0));
  select * into prior from bookey_private.owner_requests where actor=auth.uid() and operation=op;
  if found then
+  if prior.response->>'abandoned'='true' then raise exception using errcode='BK409',message='operation_abandoned'; end if;
   if prior.venue_id<>vid or prior.payload_hash<>payload then raise exception using errcode='BK409',message='key_reused'; end if;
   return prior.response;
  end if;
@@ -854,13 +878,13 @@ revoke all on function bookey_private.schedule_access(uuid),
  bookey_private.closure_period(timestamptz),bookey_private.closure_snapshot(uuid,tstzrange),
  bookey_ops.owner_quote(uuid,uuid,timestamptz,integer,integer),bookey_ops.owner_options(uuid,uuid,date,timestamptz,timestamptz),
  bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text,text),
- bookey_ops.owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz,boolean),
+ bookey_ops.owner_operation(uuid,uuid),bookey_ops.abandon_owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz,boolean),
  bookey_ops.close_today(uuid,uuid,timestamptz,text,text),bookey_ops.reopen_closure(uuid,uuid,uuid),
  public.bookey_closures(uuid[],date) from public,anon,authenticated,bookey_gateway,bookey_portal,bookey_writer;
 grant execute on function bookey_ops.owner_quote(uuid,uuid,timestamptz,integer,integer),
  bookey_ops.owner_options(uuid,uuid,date,timestamptz,timestamptz),
  bookey_ops.owner_booking(uuid,uuid,uuid,timestamptz,integer,text,text,integer,text,text,text),
- bookey_ops.owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz,boolean),
+ bookey_ops.owner_operation(uuid,uuid),bookey_ops.abandon_owner_operation(uuid,uuid),bookey_ops.closure_preview(uuid,timestamptz,boolean),
  bookey_ops.close_today(uuid,uuid,timestamptz,text,text),bookey_ops.reopen_closure(uuid,uuid,uuid) to bookey_portal;
 grant execute on function public.bookey_closures(uuid[],date) to anon,authenticated,bookey_gateway;
 

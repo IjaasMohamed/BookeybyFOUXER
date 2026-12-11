@@ -33,3 +33,9 @@ None. Developer continues through observed CI failures, new browser coverage, ev
 ### Run100 integration checkpoint
 
 At e9989404bc6de40a102e75a89645644d41c451e4, [run48784365320](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48784365320) passed PostgreSQL889/889 (zero skips), HTTP17/17, lint/typecheck, unit, build and Lighthouse. New browsers failed from the fixture mailbox prefix and a calendar readiness assertion; no complete browser acceptance is claimed. Partial images exposed premature quote capture before the asynchronous quote rendered. This checkpoint fixes the fixture/readiness and asserts that total/Create are fully within the viewport before capture, plus initial-preview recovery and editable debounce. Final browser results remain pending.
+
+### Run101 and recovery fence
+
+Application head38df42544a85da895780c30cfe156ff69ec3ccb4 passed all four new dark/light360/1440 owner journeys in [run48785229361](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48785229361), including recorded money, private details, preview failures/edits, delayed original request, lost committed response, public close/reopen and held-status refresh. PostgreSQL889 and HTTP17 also passed. Existing calendar tests then stopped at their exact Booking resource label lookup; an explicit aria-label corrects that control while retaining the assertion. Twenty-eight provisional captures were generated; final evidence will use the subsequent passing application head.
+
+The additional explicit recovery fence for a request lost before writing is implemented with an immutable journal result and shared locking across booking/close/reopen. Focused DB winning-order/denial tests, HTTP changed-preview recovery, browser reload/new-request/delayed-original assertions and four recovery-control captures are added. These additions are **NOT RUN at this edit**.

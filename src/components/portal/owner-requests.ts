@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {portal} from "./forms";
-export type OwnerResult={booking?:string;resource?:string;closure?:string;day:string;reopened?:boolean;invalidatedHolds?:number;keptBookings?:number};
+export type OwnerResult={abandoned?:boolean;booking?:string;resource?:string;closure?:string;day:string;reopened?:boolean;invalidatedHolds?:number;keptBookings?:number};
 type Intent={key:string;fingerprint:string;retryable:boolean};
 type Lookup={recorded:boolean;result:OwnerResult|null};
 const unknown="The previous result is still unknown. Retry the unchanged request or check again.";
@@ -29,13 +29,18 @@ export function useOwnerRequests(venue:string,actor:string,recovered:(result:Own
   const latest=read();if(!latest||latest.key!==value.previous.key)return;
   if(value.response.recorded&&value.response.result){
    sessionStorage.removeItem(storage);intent.current=null;setPending(false);
-   setMessage("Recovered the completed operation.");recovered(value.response.result);
+   if(value.response.result.abandoned)setMessage("The pending request was stopped. You can review fresh details and try again.");
+   else{setMessage("Recovered the completed operation.");recovered(value.response.result);}
   }else{
    intent.current=latest;setPending(true);setMessage(unknown);
   }
  },[storage,recovered,read]);
  const failed=useCallback(()=>{setPending(true);setMessage(unknown);},[]);
  const recover=useCallback(async()=>{try{apply(await lookup());}catch{failed();}},[apply,lookup,failed]);
+ const abandon=useCallback(async()=>{
+  try{const previous=read();if(!previous)return;apply({previous,response:await portal<Lookup>("ownerAbandon",{venue,operation:previous.key})});}
+  catch{failed();}
+ },[read,apply,venue,failed]);
  useEffect(()=>{
   let active=true;
   void lookup().then(value=>{if(active)apply(value);}).catch(()=>{if(active)failed();});
@@ -61,5 +66,5 @@ export function useOwnerRequests(venue:string,actor:string,recovered:(result:Own
   }
   throw Error(data.error??unknown);
  }
- return {write,recover,pending,message};
+ return {write,recover,abandon,pending,message};
 }

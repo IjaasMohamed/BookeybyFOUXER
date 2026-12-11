@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 let names=[];try{names=await readdir('artifacts/owner-operations');}catch{}
-const captures=names.filter(n=>/^(mobile|desktop)-(dark|light)-(booking-form|booking-quote|booking-details|closure-preview|closure-confirm|public-closed|hold-ended)\.jpg$/.test(n)).sort();
+const captures=names.filter(n=>/^(mobile|desktop)-(dark|light)-(booking-form|booking-quote|booking-details|closure-preview|closure-confirm|public-closed|hold-ended|request-recovery)\.jpg$/.test(n)).sort();
 for(const name of captures){
  const bytes=await readFile('artifacts/owner-operations/'+name);
  const metadata=JSON.parse(await readFile('artifacts/owner-operations/'+name.replace(/\.jpg$/,'.json'),'utf8'));

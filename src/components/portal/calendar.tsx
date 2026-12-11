@@ -79,9 +79,9 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
  }
  const ownerSaved=useCallback((result:OwnerResult)=>{
   setOwnerSeed(null);setClosing(false);setRevision(n=>n+1);setDay(result.day);setView("Day");
-  if(result.booking){setSelected(result.booking);fail("Booking created. Contact supplied by the venue remains unverified.");}
+  if(result.booking){setSelected(result.booking);fail("Booking recorded. Contact supplied by the venue remains unverified.");}
   else{focusPlan.current={booking:null,fallback:false};fail(result.reopened?"Selected closure reopened. Cancelled holds remain cancelled.":
-   "Venue closed. "+result.keptBookings+" bookings kept; "+result.invalidatedHolds+" holds ended. No messages or money were sent.");}
+   "Closure recorded. "+result.keptBookings+" bookings kept; "+result.invalidatedHolds+" holds ended. No messages or money were sent.");}
  },[fail]);
  const owner=useOwnerRequests(venue.id,actor,ownerSaved);
  useLayoutEffect(()=>{
@@ -127,8 +127,10 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
    <div className="calendar-primary-actions"><button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}>Today</button>
    {venue.canSchedule&&<><button onClick={event=>addBooking(event.currentTarget)}>Add booking</button>
     <button onClick={event=>{returnFocus.current=event.currentTarget;setClosing(true);}}>Closed Today</button></>}</div></header>
-  {owner.message&&<p role="status">{owner.message}</p>}
-  {owner.pending&&!ownerSeed&&!closing&&!selected&&<button onClick={()=>void owner.recover()}>Check previous request</button>}
+  {owner.message&&!owner.pending&&<p role="status">{owner.message}</p>}
+  {owner.pending&&!ownerSeed&&!closing&&!selected&&<section className="owner-recovery" aria-labelledby="owner-recovery-title"><h3 id="owner-recovery-title">Pending owner request</h3>
+   <p role="status">{owner.message}</p><p>Recover its completed result, or stop the pending request before reviewing fresh details. Stopping a completed request shows its result.</p>
+   <button onClick={()=>void owner.recover()}>Check previous request</button><button onClick={()=>void owner.abandon()}>Stop pending request</button></section>}
   <div className="calendar-toolbar"><label>Calendar date<input aria-label="Calendar date" type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
    <div className="desk-views" role="group" aria-label="Calendar view">{["Month","Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>navigate(day,v)}>{v}</button>)}</div></div>
   <details className="calendar-guide"><summary>How these figures are calculated</summary>
@@ -181,8 +183,8 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
     <Field name="start" label="Closure begins (Colombo)" type="datetime-local" defaultValue={day+"T00:00"}/><Field name="end" label="Closure ends (Colombo)" type="datetime-local"/><Field name="reason" label="Closure reason"/></Form></details>
    <details><summary>Scan or enter booking code</summary><label>Scan QR image<input type="file" accept="image/*" capture="environment" onChange={event=>void scanImage(event.target.files?.[0])}/></label>
     <Form button="Check in by code" fail={fail} submit={scan}><Field name="booking" label="Booking code or QR scanner input" autoComplete="off"/></Form></details></div>}
-  {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} recoveryMessage={owner.message}/>}
-  {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} recoveryMessage={owner.message}
+  {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} recoveryMessage={owner.message}/>}
+  {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} recoveryMessage={owner.message}
    reviewBooking={booking=>{setClosing(false);setSelected(booking);}}/>}
   {selected&&<BookingDrawer key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
  </section>;

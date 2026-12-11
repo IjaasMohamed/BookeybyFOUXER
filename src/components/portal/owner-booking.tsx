@@ -7,8 +7,8 @@ import type {OwnerResult} from "./owner-requests";
 export type BookingSeed={resource:string;day:string;from:string|null;until:string|null};
 type Options={starts:{start:string;end:string}[];minSlots:number;maxSlots:number;slotMinutes:number;capacity:number};
 type Quote={revision:string;resource:string;start:string;end:string;venueMinor:string;feeMinor:string;totalMinor:string;players:number};
-export function OwnerBooking({venue,seed,close,write,saved,pending,recover,recoveryMessage}:{venue:Venue;seed:BookingSeed;close:()=>void;
- write:(action:string,fields:Record<string,unknown>)=>Promise<OwnerResult>;saved:(result:OwnerResult)=>void;pending:boolean;recoveryMessage:string;recover:()=>Promise<void>}){
+export function OwnerBooking({venue,seed,close,write,saved,pending,recover,abandon,recoveryMessage}:{venue:Venue;seed:BookingSeed;close:()=>void;
+ write:(action:string,fields:Record<string,unknown>)=>Promise<OwnerResult>;saved:(result:OwnerResult)=>void;pending:boolean;recoveryMessage:string;recover:()=>Promise<void>;abandon:()=>Promise<void>}){
  const dialog=useRef<HTMLDialogElement>(null);
  const [resource,setResource]=useState(seed.resource),[day,setDay]=useState(seed.day),[start,setStart]=useState("");
  const [slots,setSlots]=useState(venue.min),[players,setPlayers]=useState(1),[options,setOptions]=useState<Options|null>(null),[quote,setQuote]=useState<Quote|null>(null);
@@ -40,9 +40,11 @@ export function OwnerBooking({venue,seed,close,write,saved,pending,recover,recov
   onCancel={e=>{e.preventDefault();if(!busy)finish();}}>
   <header><h2 id="owner-booking-title">Add booking</h2><button disabled={busy} onClick={finish} aria-label="Close add booking">Close</button></header>
   <p>Choose a valid start in Colombo time. No money is collected by this form.</p>
-  <p role="status">{message||recoveryMessage}</p>{pending&&<button disabled={busy} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>}
+  <p role="status">{message||recoveryMessage}</p>{pending&&<div className="owner-recovery"><p>If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead.</p>
+   <button disabled={busy} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>
+   <button disabled={busy} onClick={()=>{setMessage("");void abandon();}}>Stop pending request</button></div>}
   <form onSubmit={submit}><fieldset disabled={busy}>
-   <label>Booking resource<select value={resource} onChange={e=>{setResource(e.target.value);setStart("");setOptions(null);clearQuote();}}>
+   <label>Booking resource<select aria-label="Booking resource" value={resource} onChange={e=>{setResource(e.target.value);setStart("");setOptions(null);clearQuote();}}>
     {venue.resources.filter(r=>r.listed).map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
    <label>Booking date<input type="date" required value={day} onChange={e=>{setDay(e.target.value);setStart("");setOptions(null);clearQuote();}}/></label>
    <label>Booking start (Colombo)<select required value={start} onChange={e=>{setStart(e.target.value);clearQuote();}}>

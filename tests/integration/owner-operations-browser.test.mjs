@@ -76,11 +76,12 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await audit('booking-quote',form,page,'booking creation dialog, revised server quote and create action');
    // Network accepted the first request but delayed its delivery to the server.
    // Early recovery must not mint a second operation identity.
-   let delayed=null,delayOnce=true,dropClosure=true,failPreview=true;
+   let delayed=null,delayOnce=true,dropClosure=true,failPreview=true,delayClosure=false,delayedClosure=null;
    await page.route('**/api/portal',async route=>{
     const body=route.request().postDataJSON();
     if(failPreview&&body.action==='closurePreview'){failPreview=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic preview unavailable'})});return;}
     if(delayOnce&&body.action==='ownerBooking'){delayOnce=false;delayed=body;await route.abort('failed');return;}
+    if(delayClosure&&body.action==='closeToday'){delayClosure=false;delayedClosure=body;await route.abort('failed');return;}
     if(dropClosure&&body.action==='closeToday'){
      dropClosure=false;const reply=await route.fetch();assert.equal(reply.status(),200);
      await route.abort('failed');return;
@@ -163,7 +164,7 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await expect(closure.getByRole('button',{name:'Check previous request',exact:true})).toBeEnabled();
    // The response was lost after commit; reload recovers the original group.
    await page.reload();await page.getByLabel('Light theme').setChecked(theme==='light');
-   await expect(page.getByRole('status').filter({hasText:'Venue closed.'})).toBeVisible();
+   await expect(page.getByRole('status').filter({hasText:'Closure recorded.'})).toBeVisible();
    assert.equal((await stored()).length,0);
    await expect(guest.getByText('Closed by owner now',{exact:true})).toBeVisible({timeout:10000});
    await expect(guest.getByLabel('Start time (Colombo)')).toHaveCount(0);
@@ -193,6 +194,29 @@ test('WO05A '+layout+' '+theme+' owner creation, closure and recovery',async t=>
    await page.keyboard.press('Escape');await expect(button('Today')).toBeFocused();
    const payment=(await f.admin.query('select bookey_private.payment_summary(r) value from bookey_private.reservations r where id=$1',[booking])).rows[0].value;
    assert.equal(payment.refundDueMinor,10000);assert.equal(payment.collectedMinor,10000);
+   // Lost before write, then reload and changed configuration: explicit fencing is required.
+   await button('Closed Today').click();closure=page.getByRole('dialog',{name:'Closed Today',exact:true});
+   await expect(closure.getByText('Closure preview',{exact:true})).toBeVisible();delayClosure=true;
+   await closure.getByRole('button',{name:'Close venue; keep bookings',exact:true}).click();
+   await expect(closure.getByRole('button',{name:'Check previous request',exact:true})).toBeEnabled();
+   assert.ok(delayedClosure);const abandonedKey=delayedClosure.operation;
+   await f.admin.query('update public.resources set capacity=capacity+1 where id=$1',[ownerResource]);
+   await page.reload();await page.getByLabel('Light theme').setChecked(theme==='light');
+   const recovery=page.getByRole('region',{name:'Pending owner request'});
+   await expect(recovery.getByRole('status')).toContainText('previous result is still unknown');
+   assert.equal((await stored())[0].key,abandonedKey);
+   await audit('request-recovery',recovery,page,'unresolved owner request and explicit safe-stop control after reload');
+   await recovery.getByRole('button',{name:'Stop pending request',exact:true}).click();
+   await expect(page.getByRole('status').filter({hasText:'pending request was stopped'})).toBeVisible();
+   assert.equal((await stored()).length,0);
+   assert.equal((await f.admin.query("select response->>'abandoned' stopped from bookey_private.owner_requests where operation=$1",[abandonedKey])).rows[0].stopped,'true');
+   await button('Closed Today').click();closure=page.getByRole('dialog',{name:'Closed Today',exact:true});
+   await expect(closure.getByText('Closure preview',{exact:true})).toBeVisible();
+   await closure.getByRole('button',{name:'Close venue; keep bookings',exact:true}).click();await expect(closure).toHaveCount(0);
+   const lateClosure=await context.request.post(url+'/api/portal',{headers:{origin:url},data:delayedClosure});
+   assert.equal(lateClosure.status(),409);assert.match((await lateClosure.json()).error,/request was stopped/);
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups where reopened_at is null')).rows[0].n,1);
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups')).rows[0].n,2);
    assert.deepEqual(errors,[]);t.diagnostic('Owner create/quote revision, delayed original request plus early recovery, committed closure reload, private details, offline money preservation, targeted reopen, keyboard focus, reduced motion and axe passed: '+layout+' '+theme+'.');
   }finally{await browser.close();}
  },{...auth.bindings,BOOKEY_MOCK_MAILBOX:mailbox}));

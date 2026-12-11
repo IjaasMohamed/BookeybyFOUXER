@@ -85,5 +85,23 @@ test('WO05A HTTP owner booking, private details, closures and recovery',async t=
    const fromNow=await call({action:'closurePreview',venue:ownerVenue,start:null,fromNow:true},owner);
    assert.equal(Date.parse(fromNow.data.start),Date.parse('2030-01-07T02:00Z'));
   });
+  await t.test('explicit recovery fences a missing request and preserves committed results',async()=>{
+   const operation=randomUUID(),p=(await call({action:'closurePreview',venue:ownerVenue,start:null},owner)).data;
+   const delayed={action:'closeToday',venue:ownerVenue,operation,start:p.start,revision:p.revision,reason:'DEMO delayed closure'};
+   assert.equal((await call({action:'ownerOperation',venue:ownerVenue,operation},owner)).data.recorded,false);
+   await f.admin.query('update public.resources set capacity=capacity+1 where id=$1',[ownerResource]);
+   const fence={action:'ownerAbandon',venue:ownerVenue,operation};
+   for(const cookie of [staff,foreign])assert.equal((await call(fence,cookie)).status,403);
+   const fenced=await call(fence,owner);assert.equal(fenced.status,200);assert.equal(fenced.data.result.abandoned,true);
+   assert.deepEqual((await call(fence,owner)).data,fenced.data);
+   const fresh=(await call({action:'closurePreview',venue:ownerVenue,start:null},owner)).data;
+   const created=await call({...delayed,operation:randomUUID(),start:fresh.start,revision:fresh.revision},owner);
+   assert.equal(created.status,200);
+   const late=await call(delayed,owner);assert.equal(late.status,409);assert.match(late.data.error,/request was stopped/);
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups where reopened_at is null')).rows[0].n,1);
+   assert.equal((await call({...fence,operation:command.operation},owner)).data.result.booking,booking);
+   const recovery=await call({action:'ownerOperation',venue:ownerVenue,operation},owner);
+   assert.equal(recovery.data.result.abandoned,true);
+  });
  },auth.bindings));
 }));

@@ -242,3 +242,49 @@ test('WO05A engine starts and configuration-first gates',async t=>withTestDataba
   }finally{await config.end();await waiting.end();}
  });
 }));
+
+test('WO05A operation fences are permanent and preserve a committed winner',async t=>withTestDatabase(async f=>{
+ await migrateAndSeed(f.admin);await installClock(f.admin);await ownerFixture(f);
+ const stop=(operation,actor=actors.owner)=>ownerCall(f,'select bookey_ops.abandon_owner_operation($1,$2) value',[ownerVenue,operation],actor);
+ await t.test('fencing a missing booking rejects its delayed write and all tenant mutation',async()=>{
+  const operation=randomUUID(),q=await ownerCall(f,"select bookey_ops.owner_quote($1,$2,'2030-01-07T04:30Z',2,2) value",[ownerVenue,ownerResource]);
+  for(const who of [actors.staff,actors.foreignOwner])await assert.rejects(stop(operation,who),{code:'BK403'});
+  const stopped=await stop(operation);assert.equal(stopped.result.abandoned,true);assert.deepEqual(await stop(operation),stopped);
+  await assert.rejects(createOwner(f,{operation,quoteRevision:q.revision}),{code:'BK409',message:'operation_abandoned'});
+  assert.equal((await f.admin.query('select count(*)::int n from bookey_private.reservations')).rows[0].n,0);
+  await assert.rejects(f.admin.query('update bookey_private.owner_requests set response=$1 where operation=$2',[{},operation]),{code:'BK403'});
+  await assert.rejects(f.admin.query('delete from bookey_private.owner_requests where operation=$1',[operation]),{code:'BK403'});
+  const fresh=await createOwner(f);assert.ok(fresh.booking);
+ });
+ await t.test('changed preview can be resolved without allowing a delayed close or reopen',async()=>{
+  const operation=randomUUID(),before=await previewClose(f);
+  assert.equal((await ownerCall(f,'select bookey_ops.owner_operation($1,$2) value',[ownerVenue,operation])).recorded,false);
+  await f.admin.query('update public.resources set capacity=capacity+1 where id=$1',[ownerResource]);
+  await stop(operation);
+  const current=await previewClose(f),closed=await applyClose(f,current);
+  await assert.rejects(applyClose(f,before,operation),{code:'BK409',message:'operation_abandoned'});
+  const reopenKey=randomUUID();await stop(reopenKey);
+  await assert.rejects(reopen(f,closed.closure,reopenKey),{code:'BK409',message:'operation_abandoned'});
+  assert.equal((await f.admin.query('select count(*)::int n from bookey_private.closure_groups where reopened_at is null')).rows[0].n,1);
+  await reopen(f,closed.closure);
+ });
+ for(const winner of ['booking','fence'])await t.test(winner+' wins before a genuinely waiting opposite operation',async()=>{
+  await resetBookings(f.admin);await f.admin.query("update bookey_test_meta.clock set at='2030-01-07T02:00Z'");
+  const operation=randomUUID(),q=await ownerCall(f,"select bookey_ops.owner_quote($1,$2,'2030-01-07T04:30Z',2,2) value",[ownerVenue,ownerResource]);
+  const sql="select bookey_ops.owner_booking($1,$2,$3,'2030-01-07T04:30Z',2,'DEMO guest','+94700000007',2,'DEMO request','phone',$4) value";
+  const args=[ownerVenue,operation,ownerResource,q.revision],first=await actorTransaction(f),second=await actorTransaction(f);
+  try{
+   const pid=(await second.query('select pg_backend_pid() pid')).rows[0].pid;
+   const firstResult=winner==='booking'?(await first.query(sql,args)).rows[0].value:
+    (await first.query('select bookey_ops.abandon_owner_operation($1,$2) value',[ownerVenue,operation])).rows[0].value;
+   const pending=(winner==='booking'?second.query('select bookey_ops.abandon_owner_operation($1,$2) value',[ownerVenue,operation]):second.query(sql,args))
+    .then(result=>({value:result.rows[0].value}),error=>({error}));
+   await waitForBlocked(f,pid);await first.query('commit');const result=await pending;
+   if(winner==='booking'){
+    assert.deepEqual(result.value.result,firstResult);await second.query('commit');
+    assert.equal((await stop(operation)).result.booking,firstResult.booking);
+   }else{assert.equal(result.error?.message,'operation_abandoned');await second.query('rollback');}
+   assert.equal((await f.admin.query('select count(*)::int n from bookey_private.booking_details')).rows[0].n,winner==='booking'?1:0);
+  }finally{await first.end();await second.end();}
+ });
+}));
