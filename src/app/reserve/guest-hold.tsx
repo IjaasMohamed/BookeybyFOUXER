@@ -27,8 +27,8 @@ export function GuestHold({resource}:{resource:string}) {
   useEffect(()=>{
     let active=true;
     const saved=sessionStorage.getItem(storage);
-    if(saved)try{const intent:Intent=JSON.parse(saved);setPending(intent);setPhone(intent.phone);setProof(intent.proof);setStart(intent.start);
-      claim(intent).then(h=>{if(active)show(h);}).catch(()=>{if(active)msg("Enter your code to continue the pending verification. Reloading does not use an attempt.");});
+    if(saved)try{const intent:Intent=JSON.parse(saved);
+      claim(intent).then(h=>{if(active)show(h);}).catch(()=>{if(active){setPending(intent);setPhone(intent.phone);setProof(intent.proof);setStart(intent.start);msg("Enter your code to continue the pending verification. Reloading does not use an attempt.");}});
     }catch{sessionStorage.removeItem(storage);}
     return ()=>{active=false;};
   },[storage]);
@@ -79,3 +79,4 @@ export function GuestHold({resource}:{resource:string}) {
       <button disabled={busy}>Verify and hold slot</button></form>}
     <p role="status">{message}</p></section>;
 }
+

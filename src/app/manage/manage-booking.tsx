@@ -3,21 +3,24 @@ import {useEffect,useState} from "react";
 import {BookingTicket} from "@/components/booking-ticket";
 import {bookingAction,remember,type Booking,type Credential} from "@/lib/booking/client";
 type Slot={slot_start:string;occupancy:string};
+async function restoreTicket(){
+ const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search),id=hash.get("id")??query.get("id");
+ let credential:Credential|null=null;
+ try{
+  if(id&&hash.get("key")?.match(/^[A-Za-z0-9_-]{43}$/)){credential={id,token:hash.get("key")!};remember(credential);history.replaceState(null,"",location.pathname+"?id="+encodeURIComponent(id));}
+  else if(id)credential=JSON.parse(sessionStorage.getItem("bookey-ticket-"+id)??"null");
+ }catch{}
+ if(!credential)return {credential:null,booking:null,message:"Open the private manage link from your confirmation to view this booking."};
+ try{return {credential,booking:await bookingAction(credential,"ticket",crypto.randomUUID()),message:""};}
+ catch{return {credential:null,booking:null,message:"This private link is invalid or unavailable. Contact FOUXER for help."};}
+}
 export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
  const [credential,setCredential]=useState<Credential|null>(null),[booking,setBooking]=useState<Booking|null>(null);
  const [message,setMessage]=useState("Loading your booking…"),[busy,setBusy]=useState(false);
  const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
  useEffect(()=>{
   let active=true;
-  const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search),id=hash.get("id")??query.get("id");
-  let c:Credential|null=null;
-  try{
-   if(id&&hash.get("key")?.match(/^[A-Za-z0-9_-]{43}$/)){c={id,token:hash.get("key")!};remember(c);history.replaceState(null,"",location.pathname+"?id="+encodeURIComponent(id));}
-   else if(id)c=JSON.parse(sessionStorage.getItem("bookey-ticket-"+id)??"null");
-  }catch{}
-  if(!c){setMessage("Open the private manage link from your confirmation to view this booking.");return;}
-  setCredential(c);
-  bookingAction(c,"ticket",crypto.randomUUID()).then(b=>{if(active){setBooking(b);setMessage("");}}).catch(()=>{if(active)setMessage("This private link is invalid or unavailable. Contact FOUXER for help.");});
+  restoreTicket().then(result=>{if(active){setCredential(result.credential);setBooking(result.booking);setMessage(result.message);}});
   return ()=>{active=false;};
  },[]);
  async function run(work:()=>Promise<void>){
