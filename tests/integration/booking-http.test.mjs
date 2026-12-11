@@ -61,7 +61,7 @@ test('production HTTP booking interfaces backed by real PostgreSQL',async t=>wit
       const fresh=await challenge(data.phone),key=randomUUID();
       const held=await post(data,{key,verification:fresh}); assert.equal(held.status,201);
       assert.equal(Date.parse(held.body.booking.expiresAt)-Date.parse(held.body.booking.serverTime),600000);
-      assert.deepEqual(held.body.booking.quote,{currency:'LKR',demo:true,base:225000,tax:0,serviceFee:5000,total:230000,dueNow:5000,dueAtVenue:225000});
+      assert.deepEqual(held.body.booking.quote,{currency:'LKR',demo:true,base:225000,tax:0,serviceFee:5000,total:230000,dueNow:0,dueAtVenue:230000});
       assert.equal((await post(data,{verification:fresh})).status,403);
       assert.equal((await post(data,{key,verification:{...fresh,code:undefined}})).body.booking.expiresAt,held.body.booking.expiresAt);
     });

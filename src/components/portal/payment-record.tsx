@@ -1,0 +1,25 @@
+"use client";
+import {Form,Field,Choice,portal,type Values} from "./forms";
+import {money,type Payment} from "@/lib/booking/client";
+export function PaymentRecord({venue,booking,payment,demo,refresh,fail}:{venue:string;booking:string;payment:Payment;demo:boolean;refresh:()=>void;fail:(s:string)=>void}){
+ async function save(kind:string,values:Values){
+  const storage="bookey-payment-"+booking,payload=JSON.stringify({kind,...values});
+  let previous:{payload:string;key:string}|null=null;try{previous=JSON.parse(sessionStorage.getItem(storage)??"null");}catch{}
+  const operation=previous?.payload===payload?previous.key:crypto.randomUUID();
+  sessionStorage.setItem(storage,JSON.stringify({payload,key:operation}));
+  await portal("recordPayment",{venue,booking,operation,kind,...values});refresh();fail("Offline payment record saved. No money was moved by Bookey.");
+ }
+ return <section><h4>Payment records</h4>
+  <p>Collected {money(payment.collectedMinor)} · Balance {money(payment.balanceMinor)} · {payment.status.replaceAll("_"," ")}</p>
+  {payment.refundDueMinor>0&&<p>Offline refund pending: {money(payment.refundDueMinor)}. Bookey has not sent a refund.</p>}
+  {!demo?<p>Live collection recording is not enabled.</p>:<>
+   <p>DEMO · Record money already received or returned outside Bookey.</p>
+   {(payment.balanceMinor>0||payment.refundDueMinor>0)&&<Form key={payment.balanceMinor+":"+payment.refundDueMinor} button={payment.refundDueMinor>0?"Record refund already returned":"Record payment received"} fail={fail}
+    submit={f=>save(payment.refundDueMinor>0?"refund":"collection",f)}>
+    <Field name="amount" label="Recorded amount (LKR)" type="number" min="0.01" step="0.01" defaultValue={((payment.refundDueMinor||payment.balanceMinor)/100).toFixed(2)}/>
+    <Choice name="method" label="Payment method" options={["cash","bank_transfer","other"]}/>
+    <Field name="reference" label="Payment record reference" autoComplete="off"/>
+   </Form>}
+  </>}
+ </section>;
+}

@@ -90,7 +90,7 @@ test('booking lifecycle under a database-controlled clock', async t => withTestD
   });
   const transitions = {
     held: {confirm:'confirmed',cancel:'cancelled',move:'held'},
-    confirmed: {confirm:'BK409',cancel:'cancelled',move:'confirmed'},
+    confirmed: {confirm:'confirmed',cancel:'cancelled',move:'confirmed'},
     cancelled: {confirm:'BK409',cancel:'BK409',move:'BK409'},
     expired: {confirm:'expired',cancel:'expired',move:'expired'},
   };

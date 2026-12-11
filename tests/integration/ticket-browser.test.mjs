@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {mkdtemp,mkdir,readFile,rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import {chromiumPath} from '../../scripts/chromium.mjs';
+import {withTestDatabase,migrateAndSeed} from '../db/fixture.mjs';
+import {installClock} from '../db/booking-helpers.mjs';
+import {withMockAuth} from './mock-auth.mjs';
+import {productionServer} from './production-server.mjs';
+
+for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])test(layout+' ticket, private management and owner collection',async t=>withTestDatabase(async f=>{
+ await migrateAndSeed(f.admin,{through:'20261208001400'});await migrateAndSeed(f.admin,{seedDemo:false});await installClock(f.admin);
+ await f.admin.query('grant bookey_gateway,bookey_portal to '+f.login);
+ const mailbox=await mkdtemp(join(tmpdir(),'bookey-mail-'));t.after(()=>rm(mailbox,{recursive:true,force:true}));
+ await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
+  const browser=await chromium.launch({executablePath:chromiumPath()});
+  try{
+   const ctx=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'}),page=await ctx.newPage();
+   const errors=[];page.on('pageerror',e=>errors.push(e.name));
+   async function audit(name,target=page){
+    const result=await new AxeBuilder({page:target}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    assert.deepEqual(result.violations.map(v=>v.id),[]);assert.ok(await target.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.BOOKEY_TICKET_CAPTURE){
+     const dir=process.env.BOOKEY_TICKET_CAPTURE;await mkdir(dir,{recursive:true});
+     await target.screenshot({path:join(dir,layout+'-'+name+'.jpg'),quality:60,mask:[target.locator('input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]});
+    }
+   }
+   await page.goto(url+'/search?destination=Colombo&sport=futsal');
+   await page.getByRole('link',{name:'Choose a slot'}).focus();await page.keyboard.press('Enter');
+   await page.getByLabel('Date',{exact:true}).fill('2030-01-07');await page.getByRole('button',{name:'Find available times'}).click();
+   await page.getByLabel('Email',{exact:true}).fill('browser-ticket@example.invalid');await page.getByLabel('Phone (+94)',{exact:true}).fill('+94700000005');
+   const sent=page.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
+   await page.getByRole('button',{name:'Send verification code'}).click();
+   const proof=(await (await sent).json()).proof,code=await readFile(join(mailbox,proof),'utf8');
+   await page.getByLabel('Email code').fill(code==='000000'?'111111':'000000');await page.getByRole('button',{name:'Verify and hold slot'}).click();
+   await expect(page.getByRole('status')).toContainText('Code invalid');
+   await page.reload();await expect(page.getByLabel('Email code')).toBeVisible();
+   assert.equal((await f.admin.query('select attempts from bookey_private.guest_challenges where id=$1',[proof])).rows[0].attempts,1);
+   await page.getByLabel('Email code').fill(code);await page.getByRole('button',{name:'Verify and hold slot'}).click();
+   await expect(page.getByRole('heading',{name:'DEMO quote'})).toBeVisible();
+   await page.getByRole('button',{name:'Confirm pay-at-venue booking'}).focus();await page.keyboard.press('Enter');
+   await expect(page.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
+   const bid=(await f.admin.query('select id from bookey_private.reservations')).rows[0].id;
+   const qr=join(mailbox,'ticket-qr.png');await page.getByTestId('ticket-qr').screenshot({path:qr});
+   const decoded=execFileSync('zbarimg',['--quiet','--raw',qr],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+   assert.equal(decoded,'bookey:booking:'+bid);t.diagnostic('Rendered '+layout+' QR decoded to its booking reference; no manage credential.');
+   await audit('ticket');
+   await page.reload();await expect(page.getByRole('heading',{name:'Your booking ticket'})).toBeVisible();
+   await page.getByRole('link',{name:'Manage booking',exact:true}).click();await expect(page.getByRole('heading',{name:'Booking policy'})).toBeVisible();
+   assert.equal(new URL(page.url()).hash,'');await audit('manage');
+   const owner=await ctx.newPage();await owner.goto(url+'/business/login');
+   await owner.getByLabel('Email',{exact:true}).fill('tenant@example.invalid');await owner.getByLabel('Password',{exact:true}).fill(auth.password);
+   await owner.getByRole('button',{name:'Sign in',exact:true}).click();
+   const vid=(await f.admin.query('select venue_id from bookey_private.reservations where id=$1',[bid])).rows[0].venue_id;
+   await owner.getByRole('combobox',{name:'Selected venue'}).selectOption(vid);
+   await owner.getByLabel('Calendar date').fill('2030-01-07');
+   await owner.getByText(/South court · confirmed/).click();
+   await owner.getByLabel('Recorded amount (LKR)').fill('100.00');await owner.getByLabel('Payment record reference').fill('DEMO receipt');
+   await owner.getByRole('button',{name:'Record payment received'}).click();await expect(owner.getByRole('status').filter({hasText:'Offline payment record saved'})).toBeVisible();
+   await audit('owner-payment',owner);
+   await page.reload();await expect(page.getByText('LKR 100.00',{exact:true})).toBeVisible();
+   await page.getByLabel('New date').fill('2030-01-07');await page.getByRole('button',{name:'Find new times'}).click();
+   await page.getByRole('button',{name:'Move to selected time'}).click();await expect(page.getByRole('status').filter({hasText:'Booking moved.'})).toBeVisible();
+   await page.getByRole('button',{name:'Cancel booking',exact:true}).click();await expect(page.getByText(/requires an offline refund review/)).toBeVisible();
+   await audit('cancelled');assert.equal((await f.admin.query('select count(*)::int n from bookey_private.payment_entries')).rows[0].n,1);
+   assert.deepEqual(errors,[]);
+  }finally{await browser.close();}
+ },{...auth.bindings,BOOKEY_MOCK_MAILBOX:mailbox}));
+}));
