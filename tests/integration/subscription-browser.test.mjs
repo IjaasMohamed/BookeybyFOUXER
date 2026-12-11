@@ -45,10 +45,12 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
       async function session() {
         const context=await browser.newContext({viewport:{width,height},isMobile:layout==='mobile',hasTouch:layout==='mobile',
           reducedMotion:'reduce',colorScheme:theme});
+        context.on('page',page=>{
+          page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
+          page.on('pageerror',error=>errors.push(error.name));
+          page.on('console',message=>{if(message.type()==='error')errors.push('console error');});
+        });
         const page=await context.newPage();
-        page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
-        page.on('pageerror',error=>errors.push(error.name));
-        page.on('console',message=>{if(message.type()==='error')errors.push('console error');});
         return {context,page};
       }
       async function login(page,path,email,password) {
@@ -110,7 +112,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         const draft=issue.getByRole('article',{name:'Subscription invoice draft'});
         await expect(draft).toContainText('1 Dec 2030 – 31 Dec 2030'); await expect(draft).toContainText('DEMO Monthly');
         for(const [label,amount] of [['Invoice total','3,500.00'],['Recorded payments','0.00'],['Balance due','3,500.00']]) {
-          assert.equal(normalize(await draft.locator('dt').filter({hasText:label}).locator('+ dd').textContent()),'LKR '+amount);
+          assert.equal(normalize(await draft.locator('dt').filter({hasText:label}).locator('..').locator('dd').textContent()),'LKR '+amount);
         }
         await capture('draft',draft,admin,'Subscription draft and separate zero recorded amount');
         await button(issue,'Issue subscription invoice').click();
@@ -133,7 +135,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         const statement=panel.getByRole('region',{name:'Business subscription statement'});
         await expect(statement.getByText('DEMO Invoice Club',{exact:false}).first()).toBeVisible();
         await expect(button(statement,'Open invoice '+invoice.number)).toBeVisible();
-        assert.equal(normalize(await statement.locator('dt').filter({hasText:'Subscription balance'}).locator('+ dd').textContent()),'LKR 3,500.00');
+        assert.equal(normalize(await statement.locator('dt').filter({hasText:'Subscription balance'}).locator('..').locator('dd').textContent()),'LKR 3,500.00');
         await capture('statement',statement,business,'Owner subscription statement showing the one issued obligation');
         await button(statement,'Open invoice '+invoice.number).click();
         const details=statement.getByRole('article',{name:'Issued subscription invoice'}); await expect(details).toContainText('DEMO Monthly');
