@@ -46,10 +46,10 @@ export function Calendar({venue,fail}:{venue:Venue;fail:(s:string)=>void}){
   function row(r:Row){return <details key={r.id}><summary>{clock.format(new Date(r.start))}–{clock.format(new Date(r.end))} · {r.name} · {r.desk??r.state}</summary>
     <p>Booking code <code>{r.id}</code></p>{r.note&&<p>Note · {r.note}</p>}{r.reason&&<p>Reason · {r.reason}</p>}
     {venue.canSchedule&&<>{r.desk==="pending"&&<button onClick={()=>write("approve",{booking:r.id}).catch(e=>fail(e.message))}>Approve booking</button>}
-    {["walk_in","confirmed"].includes(r.state)&&<><button onClick={()=>write("check_in",{booking:r.id}).catch(e=>fail(e.message))}>Check in booking</button>
+    {["walk_in","confirmed"].includes(r.state)&&!["checked_in","no_show","completed"].includes(r.desk??"")&&<><button onClick={()=>write("check_in",{booking:r.id}).catch(e=>fail(e.message))}>Check in booking</button>
     <button onClick={()=>write("no_show",{booking:r.id}).catch(e=>fail(e.message))}>Mark no-show</button><Form button="Move booking" fail={fail} submit={f=>write("move",{...f,booking:r.id})}>{interval()}</Form></>}
     <Form button="Save note" fail={fail} submit={f=>write("note",{...f,booking:r.id})}><Field name="note" label="Staff note" defaultValue={r.note??""} required={false}/></Form>
-    {["held","confirmed","walk_in","closure"].includes(r.state)&&<Form button={r.state==="closure"?"Unblock interval":r.desk==="pending"?"Decline booking":"Cancel booking"} fail={fail}
+    {["held","confirmed","walk_in","closure"].includes(r.state)&&!["checked_in","no_show","completed"].includes(r.desk??"")&&<Form button={r.state==="closure"?"Unblock interval":r.desk==="pending"?"Decline booking":"Cancel booking"} fail={fail}
       submit={f=>write(r.state==="closure"?"unblock":r.desk==="pending"?"decline":"cancel",{...f,booking:r.id})}><Field name="reason" label="Reason for change"/></Form>}</>}
     {r.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(r.state)&&<PaymentRecord venue={venue.id} booking={r.id} payment={r.payment} demo={r.demo} canCollect={r.canRecordCollection} canRefund={r.canRecordRefund} refresh={refresh} fail={fail}/>}
     <Form button="Submit dispute" fail={fail} submit={async f=>{await portal("dispute",{booking:r.id,...f});fail("Dispute opened.");}}><Field name="reason" label="Dispute reason"/></Form>
