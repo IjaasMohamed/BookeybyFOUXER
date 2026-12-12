@@ -17,7 +17,7 @@ export async function GET(_request: Request, context: {params: Promise<{invoice:
     const token = (await cookies()).get("bookey_portal")?.value;
     const actor = await identify(token);
     const access = await state(actor);
-    if (access !== "admin" && access !== "business") return failure("Access denied.", 403);
+    if (!["admin","business","finance"].includes(access)) return failure("Access denied.", 403);
     const data: IssuedInvoice = await billingAction(actor, access, {action: "billingInvoice", invoice});
     return new Response(invoicePrintHtml(data), {headers: {...invoicePrintHeaders, "Content-Type": "text/html; charset=utf-8"}});
   } catch (error) {

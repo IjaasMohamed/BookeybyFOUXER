@@ -1,11 +1,18 @@
 "use client";
 import {useEffect,useState} from "react";
 import {Field,Form,portal,type Business} from "./forms";
+import {CaseControl,type Officer,type CaseRow} from "./platform-access";
 import {VenueServiceFee,type ReviewVenue} from "./venue-service-fee";
 type Overview={audit:{business:string;actor:string;event:string;reason:string;recorded_at:string}[];
   bookings:{id:string;business:string;state:string;starts:string}[]; disputes:{id:string;booking_id:string;reason:string;resolution:string|null}[];
   sync:{business_id:string;phase:string}[]};
-export function Oversight({actor,rows,fail,refresh}:{actor:string;rows:Business[];fail:(s:string)=>void;refresh:()=>Promise<void>}) {
+export function Oversight({actor,rows,fail,refresh,people}:{people:Officer[];actor:string;rows:Business[];fail:(s:string)=>void;refresh:()=>Promise<void>}) {
+  const [queue,setQueue]=useState<CaseRow[]>([]);
+  useEffect(()=>{
+    let current=true;
+    portal<CaseRow[]>("caseQueue").then(list=>{if(current)setQueue(list);}).catch(e=>{if(current)fail(e.message);});
+    return ()=>{current=false;};
+  },[rows,fail]);
   const [data,setData]=useState<Overview>();
   useEffect(()=>{portal<Overview>("oversight").then(setData).catch(e=>fail(e.message));},[rows,fail]);
   const [venues,setVenues]=useState<ReviewVenue[]|null>(null);
@@ -34,8 +41,8 @@ export function Oversight({actor,rows,fail,refresh}:{actor:string;rows:Business[
   <h3>Booking oversight</h3>{!data?.bookings.length && <p>No reservations to review.</p>}
   {data?.bookings.map(r=><details key={r.id}><summary>{r.business} · {r.state} · {new Date(r.starts).toLocaleString("en-GB",{timeZone:"Asia/Colombo"})}</summary>
     <Form fail={fail} button="Open dispute" submit={async f=>{await portal("dispute",{...f,booking:r.id});await refresh();}}><Field name="reason" label="Dispute reason"/></Form></details>)}
-  <h3>Disputes</h3>{!data?.disputes.length && <p>No disputes.</p>}{data?.disputes.map(d=><article key={d.id}>{d.reason} · {d.resolution??"Open"}
-    {!d.resolution&&<Form fail={fail} button="Resolve dispute" submit={async f=>{await portal("dispute",{...f,booking:d.booking_id,caseId:d.id});await refresh();}}><Field name="reason" label="Resolution"/></Form>}</article>)}
+  <h3>Disputes</h3>{!data?.disputes.length && <p>No disputes.</p>}{data?.disputes.map(d=><article className="dispute-row" key={d.id}><strong>{d.reason} · {d.resolution??"Open"}</strong>
+    {!d.resolution&&queue.filter(item=>item.id===d.id).map(item=><CaseControl key={item.id+item.revision} item={item} people={people} refresh={refresh} fail={fail}/>)}</article>)}
   <h3>Audit log</h3>{!data?.audit.length && <p>No recorded changes.</p>}{data?.audit.map((a,i)=><p key={i}>{a.business} · {a.event} · {a.reason} <small>{a.recorded_at} · {a.actor}</small></p>)}
   </section>;
 }

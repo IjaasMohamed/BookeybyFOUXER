@@ -3,6 +3,8 @@ import {useEffect, useReducer, useState} from "react";
 import {billingDate, billingMonth, currentColomboDate, type AssignmentReview, type DraftResult, type IssuedInvoice, type PartialMonth, type PlanVersion} from "@/lib/billing-view";
 import {formatLkrMinor, lkrInput} from "@/lib/pricing";
 import {Field, Form, portal, type Business} from "./forms";
+import {CompanyLinks} from "@/components/public-shell";
+import {company} from "@/config/company";
 import {InvoiceView, Statement} from "./invoice-view";
 
 const fallback = new Map<string, string>();
@@ -301,4 +303,27 @@ export function SubscriptionAdmin({actor, businesses}: {actor: string; businesse
     <summary>Subscriptions and invoices</summary>
     {open && <BillingWorkspace actor={actor} businesses={businesses}/>}
   </details>;
+}
+
+export function Finance({actor}:{actor:string}){
+  const [businesses,setBusinesses]=useState<Pick<Business,"id"|"name">[]>([]);
+  const [business,setBusiness]=useState(""),[message,notify]=useState("");
+  const [revision,refresh]=useState(0);
+  useEffect(()=>{
+    portal<Pick<Business,"id"|"name">[]>("financeBusinesses").then(setBusinesses).catch(error=>notify(error.message));
+  },[]);
+  return <section className="subscription-admin finance-desk">
+    <p className="eyebrow">{company.name} · Finance</p>
+    <h2>Subscriptions and invoices</h2>
+    <p role="status">{message}</p>
+    <label>Billing business<select aria-label="Billing business" value={business} onChange={e=>setBusiness(e.target.value)}>
+      <option value="">Choose a registered business</option>
+      {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+    </select></label>
+    {business&&<div key={business}>
+      <InvoiceEditor actor={actor} business={business} refresh={()=>refresh(n=>n+1)}/>
+      <Statement key={revision} business={business} revision={revision}/>
+    </div>}
+    <details><summary>Help</summary><CompanyLinks/></details>
+  </section>;
 }

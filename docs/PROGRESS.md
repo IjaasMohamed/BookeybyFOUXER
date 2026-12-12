@@ -1,14 +1,12 @@
 # Bookey development progress
 
-[PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35) implements business access with review corrections at `d8848d646299b06ebb432655dce4438a1aea0f12`. [Role trace](BUSINESS_ACCESS.md) · [Report](../ops/reports/V2-WO-06B-1.report.md) · [Evidence](../ops/evidence/S-05-business-access/README.md)
+[PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36) implements WO06B-2 with the view correction at `230c09f6290ba0275e5d13d26b144378a9930c2c`. [Platform trace](PLATFORM_ACCESS.md) · [Results](../ops/reports/V2-WO-06B-2.report.md) · [Evidence](../ops/evidence/S-05-platform-access/README.md)
 
-Next is Tech Lead review. The protected pilot remains through 024. Resume with `git fetch origin sprint/S-05-business-access && git switch sprint/S-05-business-access && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 35` and run `pnpm build && node --test tests/db/business-access.test.mjs tests/integration/business-access-browser.test.mjs`.
+Cross-session view changes, calendar failure, audited exit and registration through QR check-in passed locally. Next is independent Tech Lead review. Keep the protected pilot at 024. Resume with `git fetch origin sprint/S-05-platform-access && git switch sprint/S-05-platform-access && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 36` and run `pnpm build && node --test tests/db/platform-access.test.mjs tests/integration/platform-access-browser.test.mjs`.
+
+[PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35) merged as `5dfdfccdb317db18782e4a05ca0f668cd18914f7`. [Business access](BUSINESS_ACCESS.md) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48995910055)
 
 [PR #34](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34) merged as `c6f188537216515067760eb4c13291c79cdfe614`. [Reconciliation](../ops/reports/V2-WO-06A.report.md)
-
-PR #33 fee recovery merged at `a020d9e8e6eff6a8cd638398a54db3368f8aa424` with seven [main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48977949911) passing. [Fee results](../ops/reports/V2-WO-06A-1-FEE-RETRY.report.md)
-WO06A-3 was accepted and merged as `15b4a3462e7c9e7c8fcced0fa36fa93a17d42eb4`. All seven jobs passed on [merged main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48964324210). [Settlement report](../ops/reports/V2-WO-06A-3.report.md)
-WO06A-2 was accepted and merged at `97be160fb640857b71b9c1b660eb67e0d6f83ed0`. All seven jobs passed on merged main. [Invoice acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/31#issuecomment-7648553256) · [Merged CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48956099832)
 
 ## Pending integrations
 

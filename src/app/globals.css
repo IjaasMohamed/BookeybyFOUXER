@@ -354,3 +354,14 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .staff-access .staff-card { padding: 1rem; background: var(--canvas); border-radius: .5rem; }
 .staff-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
 .portal .staff-buttons button + button { background: var(--surface); color: var(--ink); }
+
+.platform-access, .support-desk, .case-control, .business-view, .finance-desk { overflow-wrap:anywhere; }
+.portal :is(.platform-access,.support-desk,.case-control,.finance-desk,.business-view) :is(fieldset,input,label,select) { min-width:0; max-width:100%; }
+.portal .case-control, .portal .dispute-row { display:grid; width:100%; gap:.8rem; grid-template-columns:minmax(0,1fr); }
+.platform-access form, .case-control form, .support-case form, .business-view label { margin-block:1rem; }
+.view-banner { display:flex; flex-wrap:wrap; gap:.75rem; justify-content:space-between; align-items:center; padding:.9rem 1rem;
+  position:sticky; top:.25rem; z-index:3; background:var(--raised); border:2px solid var(--accent-text); border-radius:var(--radius); }
+.view-banner strong { color:var(--accent-text); font-size:1.15rem; }
+.portal .business-view section section { padding:1rem; background:var(--canvas); }
+.portal .support-case { background:var(--raised); padding:1rem; }
+.support-case p { margin-block:.6rem; }

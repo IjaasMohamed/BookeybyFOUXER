@@ -5,15 +5,24 @@ import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} f
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
 import {billingAction,billingActions,billingErrors} from "@/lib/portal/billing";
 import {configure,configuration,setVenueFee} from "@/lib/portal/configuration";
+import {platformAction,platformActions} from "@/lib/portal/platform";
 import {staffAction} from "@/lib/portal/staff";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
 import { z,ZodError } from "zod";
 import { changePassword, issue } from "@/lib/portal/accounts";
-import { authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
+import { type Actor, authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
 const cookie = "bookey_portal";
 function reply(data:unknown,status=200) {return NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});}
+async function session(actor:Actor,access:string){
+  if(access!=="view")return {state:access,actor:actor.id};
+  // A concurrent exit may have committed. Read state and scope in one snapshot.
+  const current=await transaction(actor,async db=>(await db.query(
+    "select bookey_ops.session_state() as state, bookey_ops.view_scope() as view"
+  )).rows[0]);
+  return {actor:actor.id,...current};
+}
 export async function POST(request:Request) {
   try {
     if (!sameOrigin(request) || !request.headers.get("content-type")?.startsWith("application/json"))
@@ -29,8 +38,8 @@ export async function POST(request:Request) {
       if (error || !data.session) throw new PortalError(401,"Sign-in unsuccessful. Contact account support if access has changed.");
       const token=data.session.access_token;
       const actor=await identify(token),access=await state(actor);
-      const res=reply({state:access,actor:actor.id});
-      if (["business","admin","change"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
+      const res=reply(await session(actor,access));
+      if (["business","admin","change","finance","support","view"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
@@ -38,7 +47,7 @@ export async function POST(request:Request) {
     if(input.action==="session"&&!token)return reply({state:"login"});
     const actor=await identify(token);
     const access=await state(actor);
-    if (input.action==="session") return reply({state:access,actor:actor.id});
+    if (input.action==="session") return reply(await session(actor,access));
     if(input.observe===true && ["calendar","calendarMonth","bookingDetail"].includes(input.action)){
       if(access!=="business")return reply({accessChanged:true});
       const venue=z.uuid().parse(input.venue);
@@ -48,7 +57,8 @@ export async function POST(request:Request) {
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
-    if (billingActions.includes(input.action) && ["business","admin"].includes(access)) return reply(await billingAction(actor,access,input));
+    if(platformActions.includes(input.action))return reply(await platformAction(actor,access,input));
+    if (billingActions.includes(input.action) && ["business","admin","finance"].includes(access)) return reply(await billingAction(actor,access,input));
     if (input.action==="dispute" && ["admin","business"].includes(access)) {
       const v=z.object({booking:z.uuid(),reason:z.string().trim().min(1).max(500),caseId:z.uuid().optional()}).parse(input);
       await transaction(actor,db=>db.query("select bookey_ops.dispute($1,$2,$3)",[v.booking,v.reason,v.caseId??null]));return reply({saved:true});
