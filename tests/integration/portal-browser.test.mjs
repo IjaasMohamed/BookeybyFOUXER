@@ -82,6 +82,8 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.keyboard.press('s');await page.keyboard.press('Enter');
       await expect(page.getByRole('combobox',{name:'Sport',exact:true})).toHaveValue('snooker');
       await page.getByLabel('Maximum players (exclusive reservation)').fill('8');await page.getByLabel('List resource').check();await button('Save resource').click();
+      // The workspace refresh can close Venue settings when the first resource appears.
+      await expect(page.getByRole('heading',{name:'Published schedule',includeHidden:true})).toBeAttached();
       if(!await page.getByRole('heading',{name:'Published schedule'}).isVisible())await page.getByText('Venue settings',{exact:true}).click();
       await expect(page.getByRole('heading',{name:'Published schedule'})).toBeVisible();const profile=page.getByText('Venue profile and booking rules',{exact:true});await profile.click();await capture('venue-setup',page,profile);await profile.click();
       const setup = page.getByText('Resource setup',{exact:true});
