@@ -5,6 +5,7 @@ import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} f
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
 import {billingAction,billingActions,billingErrors} from "@/lib/portal/billing";
 import {configure,configuration,setVenueFee} from "@/lib/portal/configuration";
+import {platformAction,platformActions} from "@/lib/portal/platform";
 import {staffAction} from "@/lib/portal/staff";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
@@ -30,7 +31,7 @@ export async function POST(request:Request) {
       const token=data.session.access_token;
       const actor=await identify(token),access=await state(actor);
       const res=reply({state:access,actor:actor.id});
-      if (["business","admin","change"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
+      if (["business","admin","change","finance","support","view"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
     }
@@ -48,7 +49,8 @@ export async function POST(request:Request) {
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
-    if (billingActions.includes(input.action) && ["business","admin"].includes(access)) return reply(await billingAction(actor,access,input));
+    if(platformActions.includes(input.action))return reply(await platformAction(actor,access,input));
+    if (billingActions.includes(input.action) && ["business","admin","finance"].includes(access)) return reply(await billingAction(actor,access,input));
     if (input.action==="dispute" && ["admin","business"].includes(access)) {
       const v=z.object({booking:z.uuid(),reason:z.string().trim().min(1).max(500),caseId:z.uuid().optional()}).parse(input);
       await transaction(actor,db=>db.query("select bookey_ops.dispute($1,$2,$3)",[v.booking,v.reason,v.caseId??null]));return reply({saved:true});

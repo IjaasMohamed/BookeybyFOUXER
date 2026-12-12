@@ -1,0 +1,164 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {migrateAndSeed,withTestDatabase} from './fixture.mjs';
+import {actors,id} from './policy-matrix.mjs';
+import {installClock,hold,holdArgs} from './booking-helpers.mjs';
+import {ownerFixture,ownerCall,createOwner,actorTransaction,waitForBlocked} from './owner-fixture.mjs';
+import {billingCall,billingSql,issuer,registeredBillingOwner} from './subscription-fixture.mjs';
+import {reserve} from './portal-helpers.mjs';
+
+const blocked={code:'BK403'},stale={code:'BK409'},why='DEMO rota';
+const assign='select bookey_ops.assign_platform($1,$2,$3,$4,$5,$6) value';
+const change='select bookey_ops.case_change($1,$2,$3,$4,$5) value';
+const args=(uid,revision,role)=>[uid,uid+'@example.invalid',revision,role,why,randomUUID()];
+test('WO06B-2 current platform authorization with a populated upgrade',async t=>withTestDatabase(async f=>{
+ await migrateAndSeed(f.admin,{through:'20261212002800'});await installClock(f.admin);await ownerFixture(f);
+ const a=id(1,1),v=id(2,1),north=await createOwner(f),south=await hold(f.admin,holdArgs({resource:id(3,2)}));
+ const call=(who,sql,values=[])=>ownerCall(f,sql,values,who);
+ const root=(sql,values)=>call(actors.admin,sql,values);
+ const state=who=>call(who,'select bookey_ops.session_state() value');
+ const dispute='select bookey_ops.dispute($1,$2) value';
+ await call(actors.owner,dispute,[north.booking,'DEMO North']);
+ await call(actors.foreignOwner,dispute,[south.id,'DEMO South']);
+ assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,1);
+ const [finance,first,second]=[randomUUID(),randomUUID(),randomUUID()];
+ for(const uid of [finance,first,second])await f.admin.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[uid,uid+'@example.invalid']);
+ const queue=who=>call(who,'select bookey_ops.case_queue() value');
+ const detail=(who,cid)=>call(who,'select bookey_ops.case_detail($1) value',[cid]);
+ const role=(uid,revision,kind)=>root(assign,args(uid,revision,kind));
+ const assigned=async(cid,revision,uid)=>root(change,[cid,revision,uid,why,randomUUID()]);
+ const [one,two]=(await f.admin.query('select id from bookey_ops.disputes order by reason')).rows.map(r=>r.id);
+ await t.test('verified identities, singleton, role revisions and raw grants',async()=>{
+  assert.equal(await state(actors.admin),'admin');
+  for(const uid of [actors.admin,actors.owner,randomUUID()])await assert.rejects(role(uid,0,'support'),blocked);
+  await assert.rejects(role(first,0,'admin'),{code:'BK422'});
+  await assert.rejects(root(assign,[first,'wrong@example.invalid',0,'finance',why,randomUUID()]),blocked);
+  const grant=args(finance,0,'finance');
+  await root(assign,grant);await root(assign,grant);
+  await assert.rejects(root(assign,[...args(first,0,'finance').slice(0,-1),grant.at(-1)]),stale);
+  await role(first,0,'support');await role(second,0,'support');
+  await assert.rejects(role(first,0,'revoked'),stale);
+  assert.equal((await root('select bookey_ops.platform_roster() value')).length,3);
+  for(const who of [finance,first,actors.owner]){
+   await assert.rejects(call(who,assign,args(who,1,'finance')),blocked);
+   await assert.rejects(call(who,'select bookey_ops.platform_roster() value'),blocked);
+   await assert.rejects(call(who,"select bookey_ops.lifecycle($1,'suspended','DEMO') value",[a]),blocked);
+   await assert.rejects(reserve(f,who),blocked);
+   await assert.rejects(call(who,"select bookey_ops.media_scope($1,true,false) value",[id(2,2)]),blocked);
+   await assert.rejects(call(who,'select bookey_ops.open_view($1,$2,$3) value',[a,why,randomUUID()]),blocked);
+   await f.as(who,async db=>assert.equal((await db.query("select bookey_private.is_admin() ok")).rows[0].ok,false));
+  }
+  for(const who of [first,finance])await assert.rejects(call(who,"select bookey_ops.record_payment($1,$2,$3,'collection',10,'cash','DEMO') value",[v,north.booking,randomUUID()]),blocked);
+  for(const table of ['platform_roles','platform_views','platform_events'])for(const role of ['anon','authenticated','bookey_portal','bookey_gateway'])
+   assert.equal((await f.admin.query("select has_table_privilege($1,$2,'select,insert,update,delete') ok",[role,'bookey_ops.'+table])).rows[0].ok,false);
+ });
+ await t.test('only the current assignee can open the case or close its current revision',async()=>{
+  const initial=[one,0,first,why,randomUUID()];
+  await root(change,initial);await root(change,initial);
+  await assigned(two,0,second);
+  await assert.rejects(assigned(one,0,second),stale);
+  for(const who of [finance,actors.owner])await assert.rejects(queue(who),blocked);
+  assert.equal((await queue(first)).length,1);
+  assert.ok((await detail(first,one)).contact);
+  for(const who of [second,finance,actors.owner])await assert.rejects(detail(who,one),blocked);
+  await assert.rejects(call(first,change,[one,1,second,why,randomUUID()]),blocked);
+  await assigned(one,1,second);
+  await assert.rejects(detail(first,one),blocked);
+  await assert.rejects(call(first,change,[one,1,null,why,randomUUID()]),blocked);
+  assert.equal((await queue(second)).length,2);
+  await assert.rejects(root(change,initial),stale);
+  const closure=[one,2,null,'DEMO done',randomUUID()];
+  await call(second,change,closure);await call(second,change,closure);
+  assert.equal((await f.admin.query("select count(*)::int n from bookey_ops.audit where event='dispute resolved'")).rows[0].n,1);
+  await assert.rejects(detail(second,one),blocked);
+  await role(second,1,'revoked');await assert.rejects(detail(second,two),blocked);
+  await role(second,2,'support');assert.equal((await queue(second)).length,0);
+  await root(dispute,[north.booking,'DEMO intake']);
+  const intake=(await queue(actors.admin)).find(c=>c.id!==two);
+  await root('select bookey_ops.dispute($1,$2,$3) value',[north.booking,why,intake.id]);
+  const audit=await f.admin.query('select action from bookey_ops.platform_events where actor=$1 and case_id=$2 order by revision',[actors.admin,intake.id]);
+  assert.deepEqual(audit.rows.map(r=>r.action),['case opened','case closed']);
+ });
+ const owner=await registeredBillingOwner(f,'Ledger'),bid=owner.business,plan=randomUUID(),month='2030-12-01';
+ const bill=(key,values,uid=finance)=>billingCall(f,key,values,{id:uid});
+ const planValues=[plan,0,month,'DEMO',350000,7,3,randomUUID()];
+ await billingCall(f,'plan',planValues);
+ const terms=[bid,plan,month,'full_month'];
+ const review=await billingCall(f,'assignmentReview',terms);
+ await billingCall(f,'assign',[...terms,review.review,randomUUID()]);
+ const draft=await bill('draft',[bid,month]);
+ const issue=[bid,month,draft.review,issuer,randomUUID()];
+ const invoice=await bill('issue',issue);
+ const payment=[invoice.id,'payment',10000,invoice.issueOn,'cash','DEMO',null,null,randomUUID()];
+ await t.test('finance ledger scope, owner terms and idempotency',async()=>{
+  assert.equal((await bill('issue',issue)).id,invoice.id);
+  assert.equal((await bill('statement',[bid])).invoices.length,1);
+  assert.equal((await bill('invoice',[invoice.id])).id,invoice.id);
+  assert.ok((await call(finance,'select bookey_ops.finance_businesses() value')).length);
+  await assert.rejects(call(first,'select bookey_ops.finance_businesses() value'),blocked);
+  await assert.rejects(bill('plan',planValues),blocked);
+  await assert.rejects(bill('policy',[bid,true,true,why,randomUUID()]),blocked);
+  for(const [method,values] of [['draft',[bid,month]],['invoice',[invoice.id]],['statement',[bid]],['issue',issue],['settle',payment]])
+   await assert.rejects(bill(method,values,first),blocked);
+ });
+ await t.test('settlement before role change commits once, role change first rejects the waiting settlement',async t=>{
+  async function race(writeFirst,rev,values){
+   const worker=await actorTransaction(f,finance),admin=await actorTransaction(f,actors.admin);
+   const start=performance.now(),elapsed=()=>Math.round(performance.now()-start);
+   try{
+    const pay=()=>worker.query(billingSql.settle,values);
+    const remove=()=>admin.query(assign,args(finance,rev,'support'));
+    await (writeFirst?pay():remove());
+    const pending=writeFirst?remove():assert.rejects(pay(),blocked);
+    await waitForBlocked(f,writeFirst?admin.processID:worker.processID);
+    await (writeFirst?worker:admin).query('commit');const before=elapsed();
+    await pending;
+    await (writeFirst?admin:worker).query(writeFirst?'commit':'rollback');
+    t.diagnostic((writeFirst?'Payment commit / role commit':'Role commit / waiting payment denial')+' ms '+before+' / '+elapsed());
+   }finally{await admin.end();await worker.end();}
+  }
+  await race(true,1,payment);
+  await assert.rejects(bill('settle',payment),blocked);
+  assert.equal(await state(finance),'support');
+  await role(finance,2,'finance');
+  const original=await bill('settle',payment);
+  assert.equal(original.history.length,1);
+  const reversal=[invoice.id,'reversal',10000,invoice.issueOn,'cash','DEMO',null,original.history[0].id,randomUUID()];
+  await race(false,3,reversal);
+  assert.equal((await billingCall(f,'invoice',[invoice.id])).history.length,1);
+  await role(finance,4,'finance');assert.equal((await bill('settle',reversal)).history.length,2);
+  const entries=(await f.admin.query('select actor from bookey_ops.subscription_entries where invoice_id=$1',[invoice.id])).rows;
+  assert.ok(entries.length===2&&entries.every(e=>e.actor===finance));
+  const cancel=[invoice.id,'void',0,invoice.issueOn,null,'DEMO void',null,null,randomUUID()];
+  await assert.rejects(bill('settle',cancel,first),blocked);
+  assert.equal((await bill('settle',cancel)).status,'void');
+  assert.equal((await bill('settle',cancel)).history.length,3);
+ });
+ await t.test('view restriction follows the authenticated admin, including ordinary direct grants and invoice RPCs',async()=>{
+  const entry=randomUUID(),exit=randomUUID();
+  await root('select bookey_ops.open_view($1,$2,$3) value',[a,why,entry]);
+  assert.equal(await state(actors.admin),'view');
+  const view="select bookey_ops.business_view('2030-01-07') value";
+  const data=await root(view);
+  assert.ok(data.venues.some(v=>v.bookings.length));assert.equal(JSON.stringify(data).includes('DEMO guest'),false);
+  await assert.rejects(call(finance,view),blocked);
+  await assert.rejects(role(first,1,'revoked'),blocked);
+  await assert.rejects(reserve(f,actors.admin),blocked);
+  await assert.rejects(root("select bookey_ops.lifecycle($1,'suspended','DEMO') value",[a]),blocked);
+  await assert.rejects(billingCall(f,'settle',payment),blocked);
+  await assert.rejects(billingCall(f,'issue',issue),blocked);
+  await assert.rejects(assigned(two,2,first),blocked);
+  await assert.rejects(root(dispute,[north.booking,why]),blocked);
+  await f.as(actors.admin,async db=>assert.equal((await db.query("update public.businesses set approval='suspended' where id=$1",[a])).rowCount,0));
+  const leave='select bookey_ops.exit_view($1,$2) value';
+  await assert.rejects(call(first,leave,[entry,exit]),blocked);
+  await assert.rejects(root(leave,[randomUUID(),exit]),blocked);
+  await root(leave,[entry,exit]);assert.equal(await state(actors.admin),'admin');
+  await assert.rejects(root(view),blocked);
+  const events=(await f.admin.query('select * from bookey_ops.platform_events')).rows;
+  assert.ok(events.every(e=>e.reason&&e.operation&&e.target));
+  assert.ok(events.some(e=>e.case_id===one&&e.actor===second&&e.action==='case closed'));
+  for(const op of [entry,exit])assert.ok(events.some(e=>e.operation===op&&e.actor===actors.admin&&e.target===a));
+ });
+}));

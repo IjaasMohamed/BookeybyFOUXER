@@ -67,7 +67,7 @@ async function withDatabase(server, run) {
     admin = new pg.Client(base);
     await admin.connect();
     await admin.query(`create schema auth;
-      create table auth.users (id uuid primary key, raw_app_meta_data jsonb);
+      create table auth.users (id uuid primary key, raw_app_meta_data jsonb, email text, email_confirmed_at timestamptz);
       create function auth.uid() returns uuid language sql stable as $$
         select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
       $$;

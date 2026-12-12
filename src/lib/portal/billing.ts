@@ -49,7 +49,9 @@ export const billingActions: readonly string[] = ["recordSubscription","reverseS
 
 export async function billingAction(actor: Actor, access: string, input: unknown) {
   const data = inputs.parse(input);
-  if (access !== "admin" && !(access === "business" && (data.action === "billingStatement" || data.action === "billingInvoice"))) {
+  const finance=access==="finance" && ["billingDraft","issueBillingInvoice","recordSubscription",
+    "reverseSubscription","voidSubscription","billingStatement","billingInvoice"].includes(data.action);
+  if (access !== "admin" && !finance && !(access === "business" && (data.action === "billingStatement" || data.action === "billingInvoice"))) {
     throw new PortalError(403, "Access denied");
   }
   return transaction(actor, async db => {
