@@ -205,6 +205,31 @@ test('WO06B-3 production portal and guest routes', {timeout:180000},async t=>wit
    await call({action:'exportAudit',...audit},admin,403);
    const active=(await call({action:'session'},peer)).view;
    await call({action:'exitView',entry:active.entry,operation:randomUUID()},peer);
+   await t.test('a temporary 503 clears stale content and the open scheduling workspace recovers',async()=>{
+    const staff=await login('/business','staff@example.invalid');
+    await select(staff,'Selected venue').selectOption(id(2,6));
+    await expect(staff.locator('.access-role')).toContainText('Scheduling Staff');
+    const replacement='DEMO · Revised staffing schedule';
+    await call(command('notice','draft',3,{body:notice}));await call(command('notice','publish',4));
+    await expect(staff.getByText(notice)).toBeVisible({timeout:10000});
+    let polls=0,failedAt=0;
+    await staff.route('**/api/portal',route=>{
+     if(route.request().postDataJSON().action==='businessUpdates'&&++polls===1){
+      failedAt=performance.now();
+      return route.fulfill({status:503,json:{error:'Temporary outage'}});
+     }
+     return route.continue();
+    });
+    await expect(staff.locator('.business-updates')).toHaveCount(0,{timeout:10000});
+    assert.ok(failedAt>0);
+    await expect(staff.locator('.calendar')).toBeVisible();
+    await call(command('notice','draft',5,{body:replacement}));await call(command('notice','publish',6));
+    await expect(staff.getByText(replacement)).toBeVisible({timeout:10000});
+    assert.ok(polls>=2);
+    await expect(staff.getByText(notice)).toHaveCount(0);
+    await expect(outside.locator('.business-updates')).toHaveCount(0);
+    t.diagnostic('Replacement visible without reload '+Math.round(performance.now()-failedAt)+' ms after one 503.');
+   });
    assert.deepEqual(errors,[]);
    t.diagnostic('Downloaded CSV matched ten ordered entries. No free text, contact, credentials, registration data or foreign identifiers.');
   }finally{await browser.close();}

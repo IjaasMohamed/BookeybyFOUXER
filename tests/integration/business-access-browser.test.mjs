@@ -263,7 +263,7 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
    await expect(button(page,'Add booking')).toBeVisible();
    const paused=async()=>{
     await expect(page.locator('.access-paused')).toBeVisible({timeout:10000});
-    await expect(page.locator('.calendar,.access-role')).toHaveCount(0);
+    await expect(page.locator('.calendar,.access-role,.business-updates')).toHaveCount(0);
    };
    const recover=async()=>{
     await button(page,'Check access').press('Enter');
@@ -283,13 +283,27 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
    assert.equal((await request(detail,manager.cookie)).customer,null);
    await request(note(),manager.cookie,403);await request(calendar(other),manager.cookie,403);
    await recover();
+   async function publish(revision,body){
+    const command={action:'controlChange',kind:'notice',business,target:business,reason};
+    await request({...command,decision:'draft',revision,body,operation:randomUUID()},admin);
+    await request({...command,decision:'publish',revision:revision+1,operation:randomUUID()},admin);
+   }
+   const previous='DEMO first notice',current='DEMO current notice';
+   await publish(0,previous);
+   await expect(page.getByText(previous)).toBeVisible({timeout:10000});
    for(const label of ['Disable staff','Enable staff']){
     await team.getByLabel('Reason for change').fill(reason);
     await button(team,label).press('Enter');
     await expect(button(team,label==='Disable staff'?'Enable staff':'Disable staff')).toBeVisible();
     if(label==='Disable staff'){
      await paused();await request(calendar(venue),manager.cookie,403);await request(note(),manager.cookie,403);
-    }else await recover();
+     await request({action:'businessUpdates',business},manager.cookie,403);
+     await publish(2,current);
+    }else{
+     await recover();
+     await expect(page.getByText(current)).toBeVisible();
+     await expect(page.getByText(previous)).toHaveCount(0);
+    }
    }
    const start=performance.now();
    assert.equal((await request(lifecycle('suspended'),admin)).failed,0);

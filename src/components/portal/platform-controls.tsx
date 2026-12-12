@@ -165,7 +165,7 @@ export function BusinessUpdates({business,calendar,onAccess}:{business:string;ca
     if(!active)return;
     set(undefined);
     if(error instanceof PortalRequestError&&[401,403].includes(error.status)){onAccess();return;}
-    if(error instanceof PortalRequestError&&error.status===503)return;
+    // Transient failures clear stale content but keep the next refresh scheduled.
    }
    if(active)timer=setTimeout(load,4000);
   }
