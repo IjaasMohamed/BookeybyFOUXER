@@ -109,6 +109,12 @@ The server commits pending issuance before calling Auth, then locks the target, 
 
 Calendar, month and drawer polls carry the membership revision. A changed revision, lost assignment or inactive account unmounts the workspace and stops polling. Check access reads the session and loads a fresh workspace. Each data operation rechecks authorization independently. [Migration 028](../supabase/migrations/20261212002800_access_recovery.sql) sends one resource-only invalidation per active recipient. A topic combines the venue, a membership key and, for staff, an assignment key. Assignment removal retires its destination. Disable, lifecycle blocking and credential rotation change the membership key. A cached subscription can no longer receive new events through the old destination. Clients must resolve the new topic after recovery. Hosted token refresh, Storage and live Broadcast remain unverified. [Disposable service results](../ops/evidence/S-05-business-access/revocation.md)
 
+### Platform access
+
+[Migration 029](../supabase/migrations/20261212002900_platform_access.sql) adds private platform roles, events and read-only targets. The original administrator allowlist remains the only bootstrap. The session lookup routes the workspace. Each protected operation checks current authority in PostgreSQL. Finance writes hold a shared lock on the role until commit. Assignment changes take the conflicting lock and detach open cases. The current assignee and case revision gate closure.
+
+The administrator's read-only view is bound to the actual principal across sessions. Its calendar query derives the business from the active entry. Entry and exit lock the administrator row and preserve the authenticated actor in the audit history. [Operation and test map](PLATFORM_ACCESS.md)
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.
