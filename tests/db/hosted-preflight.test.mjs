@@ -16,7 +16,6 @@ test('read-only hosted preflight and Auth hook contracts on disposable PostgreSQ
   const complete=await inspect(f.admin,expected);assert.equal(complete.aligned,true);assert.deepEqual(complete.recordedVersions,expected);
   await f.admin.query("insert into supabase_migrations.schema_migrations values('20990101000000')");
   assert.equal((await inspect(f.admin,expected)).aligned,false);
-  await f.admin.query('create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz)');
   const {bid,op}=await reserve(f,actors.admin);
   const a=await portalAs(f,actors.admin,db=>result(db,'select bookey_ops.issue_target($1,$2) as value',[bid,op]));
   const sid=randomUUID(),claims={sub:a.user,session_id:sid,app_metadata:{bookey_epoch:a.epoch}};
@@ -25,7 +24,7 @@ test('read-only hosted preflight and Auth hook contracts on disposable PostgreSQ
   await f.admin.query('insert into auth.users(id) values($1)',[a.user]);
   await portalAs(f,actors.admin,db=>db.query('select bookey_ops.finish_issue($1,$2)',[bid,op]));
   assert.deepEqual((await hook()).claims,claims);
-  await f.admin.query("insert into auth.sessions values($1,$2,now()-interval '8 days')",[sid,a.user]);
+  await f.admin.query("insert into auth.sessions(id,user_id,created_at) values($1,$2,now()-interval '8 days')",[sid,a.user]);
   assert.equal((await hook('token_refresh')).error.message,'Sign in again');
   await f.admin.query("update auth.sessions set created_at=clock_timestamp() where id=$1",[sid]);
   assert.deepEqual((await hook('token_refresh')).claims,claims);
