@@ -1,6 +1,6 @@
 # Bookey development progress
 
-[PR #34](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34) adds the owner grace notice and reconciles two businesses across two Colombo months at `31531c43a2470deb84c6059a8a18bc03ff059e92`. [Parent report](../ops/reports/V2-WO-06A.report.md) · [Masked captures](../ops/evidence/S-05-accounting-closeout/README.md)
+[PR #34](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34) retains the overdue amount alongside a manual flag, exposes a failed-read retry and carries measured December balances into January at `35862789cba1ee1e15a304fc419873ca5cad7b2b`. [Parent report](../ops/reports/V2-WO-06A.report.md) · [Masked captures](../ops/evidence/S-05-accounting-closeout/README.md)
 
 Next is Tech Lead review of the submitted head. The Tech Lead tracks protected runtime and source backup separately. Resume with `git fetch origin sprint/S-05-accounting-closeout && git switch sprint/S-05-accounting-closeout && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 34` and run `pnpm build && node --test tests/db/accounting-closeout.test.mjs tests/integration/accounting-closeout-browser.test.mjs`.
 

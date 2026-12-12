@@ -2,13 +2,15 @@ STATE: READY_FOR_REVIEW
 
 # WO-06A · Owner notice and subscription reconciliation
 
-[PR #34](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34) · [Application `31531c43a2470deb84c6059a8a18bc03ff059e92`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/31531c43a2470deb84c6059a8a18bc03ff059e92) · [Submitted head checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34/checks) · [Work order](../sprints/V2-WO-06A-CLOSEOUT.md)
+[PR #34](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34) · [Application `35862789cba1ee1e15a304fc419873ca5cad7b2b`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/35862789cba1ee1e15a304fc419873ca5cad7b2b) · [Submitted head checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34/checks) · [Work order](../sprints/V2-WO-06A-CLOSEOUT.md)
 
 ## Done
 
 - Owners see the overdue portion of their selected business's statement before expanding it. The notice lists the affected month and due date. It uses the configured support links and the existing authorized statement read.
-- Payment and valid void cleared only the corresponding notice on refresh. Manual past-due contact remained visible. Staff had no subscription panel or ledger notice. Both owners received HTTP 403 for the other business's statement.
-- Both businesses stayed active during grace. The public API returned free inventory and PostgreSQL accepted a new hold. The original LKR 100 venue receipt was unchanged. No schema, role, suspension, collection or pricing change.
+- [Review corrections](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34#issuecomment-7652681184) keep the LKR 500 amount, December period and 2 January due date visible alongside a manual flag. One set of support links remains. Payment clears the ledger notice and preserves the manual message. A valid void independently clears South's ledger notice.
+- Two synthetic HTTP 503 responses exercised an initial collapsed read and a refresh after success. Both exposed a visible alert and keyboard retry, removed any previous balance and recovered the LKR 500 notice through a new authenticated read.
+- Staff had no subscription panel or ledger notice. Both owners received HTTP 403 for the other business's statement.
+- Both businesses stayed active during the grace check before the separate manual override. The public API returned free inventory and PostgreSQL accepted a new hold. The original LKR 100 venue receipt was unchanged. No schema, role, suspension, collection or pricing change.
 
 ## Accepted sources
 
@@ -23,9 +25,13 @@ Each linked run passed seven jobs. The submitted columns include documentation w
 
 ## Two synthetic statements
 
-All values are LKR. Each Colombo period begins on the first and ends before the first of the next month. The [fixture](../../tests/db/accounting-fixture.mjs) issues both months in advance. Due dates follow issuance, with seven days for December and fourteen for January. The disposable billing clock moves to the day after December's due date, inside three days of grace. January is still current.
+All amounts are LKR. The [disposable fixture](../../tests/db/accounting-fixture.mjs) controls Colombo issue time, posting time and billing day in its own database. It substitutes only the timestamp expression in the installed issue function. Production migrations and invoice terms are unchanged.
 
-The [database test](../../tests/db/accounting-closeout.test.mjs) independently sums immutable quantity × unit price and checks every invoice, linked reversal, history and tenant total. Closing = opening + issued − gross payments + reversals − void. Each January opening carries December's closing balance.
+Both businesses were assigned on 1 December 2030 and invoiced on 26 December. The December payments and corrections occurred on 27–30 December. On 31 December both owners read their own statements through the database and, in the browser fixture, the authenticated portal API. Each had one invoice. Five ledger entries existed across both businesses. These observations preceded both January revisions and invoices.
+
+January invoices were issued on 1 January 2031, with payments and reversals on 2 January. The 3 January read falls after the December due date of 2 January, inside grace through 5 January. January invoices are due on 15 January.
+
+The [database test](../../tests/db/accounting-closeout.test.mjs) sums immutable quantity × unit price and checks each history, reversal, invoice and tenant total. January starts with each measured December closing balance. Closing = opening + issued − gross payments + reversals − void.
 
 | Business | Period | Opening | Issued | Gross payments | Reversals | Void | Closing |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -36,12 +42,12 @@ The [database test](../../tests/db/accounting-closeout.test.mjs) independently s
 
 North's December payments were 1,000 and 2,500. The 500 reversal references the second. The owner saw 500 overdue. South saw 2,100 overdue. After North paid another 500, South still showed 2,100. South's full reversal made the December void valid.
 
-| After clearing | Period | Opening | Issued | Gross payments | Reversals | Void | Closing |
+The next rows include the **3 January** clearing entries against December. December's measured closing stays fixed. North's January gross includes the 500 payment. South's January activity includes the 2,100 void.
+
+| Business | Through | Opening | Issued | Gross payments | Reversals | Void | Closing |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| North | Dec 2030 | 0 | 3,500 | 4,000 | 500 | 0 | 0 |
-| North | Jan 2031 | 0 | 4,000 | 1,000 | 200 | 0 | 3,200 |
-| South | Dec 2030 | 0 | 2,100 | 900 | 900 | 2,100 | 0 |
-| South | Jan 2031 | 0 | 2,400 | 1,500 | 100 | 0 | 1,000 |
+| North | 3 Jan 2031 | 500 | 4,000 | 1,500 | 200 | 0 | 3,200 |
+| South | 3 Jan 2031 | 2,100 | 2,400 | 1,500 | 100 | 2,100 | 1,000 |
 
 Net external payments total 4,300 for North and 1,400 for South. The remaining 3,200 and 1,000 are current balances. Subscription totals exclude venue collections, customer fees and commissions. No money moved.
 
@@ -53,12 +59,12 @@ Local production build on Node 24.22.3 and pnpm 11.25.0, disposable PostgreSQL 1
 | --- | --- |
 | Lint, typecheck, production build | PASS |
 | Vitest / PostgreSQL / booking HTTP | 75 / 1,252 / 50 passed, zero failures |
-| Owner notice | 1 passed. Keyboard, reduced motion, no horizontal overflow, zero focused axe violations across 360 × 800 and 1440 × 1000 in light and dark |
+| Owner notice | 1 passed. Keyboard, reduced motion, no horizontal overflow, zero focused axe violations for the initial failure at 360 px and the recovered notice across 360 × 800 and 1440 × 1000 in light and dark |
 | Subscription browser | 5 passed including four A4 journeys and plan recovery |
 | Activation and portal | 1 passed, including decoded ticket and matching check-in with the existing local zbarimg 0.23.93 |
-| Evidence | Four SHA-256 checks passed. Repository check passed with 511 internal links and 70,438 / 2,000,000 bytes for this closeout. |
+| Evidence | Four SHA-256 checks passed. Repository check passed with 511 internal links and 69,911 / 2,000,000 bytes for this closeout. |
 
-The first receipt assertion compared the PostgreSQL bigint string to a number. The corrected check compares the exact string. A parallel activation run toggled settings before the saved resource rendered. The test now waits for the schedule to exist before checking visibility. Both reruns passed. The PR checks above track the reporting head. Tech Lead review requires all seven jobs there.
+The first submission corrected a bigint assertion and a venue setup timing failure. The passing activation test waits for the saved schedule before toggling settings. Its QR proof is carried forward from [the first run](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48980701190). The PR checks above track the reporting head. Tech Lead review requires all seven jobs there.
 
 ## Risks, NOT RUN and Owner actions
 
