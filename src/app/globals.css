@@ -373,3 +373,12 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .platform-controls blockquote p,.business-updates p { white-space:pre-wrap; }
 .portal .audit-controls article { display:grid; gap:.35rem; }
 .audit-controls button { margin-block:.5rem; }
+
+.account-security summary { cursor:pointer; color:var(--accent-text); font-weight:600; padding-block:.7rem; }
+.portal .authenticator { max-width:34rem; overflow-wrap:anywhere; }
+.authenticator p,.authenticator form { margin-block:.85rem; }
+.authenticator button { margin:.65rem .5rem 0 0; }
+.authenticator svg { max-width:100%; height:auto; }
+.authenticator code { display:block; padding:.75rem; background:var(--canvas); letter-spacing:.08em; }
+.authenticator input { min-width:0; font-size:1.1rem; letter-spacing:.25em; }
+@media print { .authenticator { display:none; } }

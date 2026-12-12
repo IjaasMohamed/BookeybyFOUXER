@@ -13,22 +13,37 @@ import { lifecycle } from "@/lib/portal/lifecycle";
 import { z,ZodError } from "zod";
 import { changePassword, issue } from "@/lib/portal/accounts";
 import { type Actor, authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
+import {factorAction} from "@/lib/portal/authenticator";
 const cookie = "bookey_portal";
 function reply(data:unknown,status=200) {return NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});}
 async function session(actor:Actor,access:string){
-  if(access!=="view")return {state:access,actor:actor.id};
+  if(access==="challenge")return {state:"challenge"};
+  if(access!=="view")return {state:access,actor:actor.id,security:actor.verified?"on":actor.pending?"pending":"off"};
   // A concurrent exit may have committed. Read state and scope in one snapshot.
   const current=await transaction(actor,async db=>(await db.query(
     "select bookey_ops.session_state() as state, bookey_ops.view_scope() as view"
   )).rows[0]);
   return {actor:actor.id,...current};
 }
+async function enter(request:Request,token:string,expected?:string){
+  const actor=await identify(token);
+  if(expected&&(actor.id!==expected||actor.aal!=="aal2"||!actor.verified))throw new PortalError(403,"Verification incomplete");
+  const access=await state(actor);
+  const res=reply(await session(actor,access));
+  if(["business","admin","change","finance","support","view","challenge"].includes(access))
+    res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",secure:portalOrigin(request).startsWith("https://"),
+      path:"/",maxAge:actor.exp-Math.floor(Date.now()/1000)});
+  else res.cookies.delete(cookie);
+  return res;
+}
 export async function POST(request:Request) {
   try {
     if (!sameOrigin(request) || !request.headers.get("content-type")?.startsWith("application/json"))
       throw new PortalError(403,"Same-origin request required");
     const input=await request.json();
+    const token=(await cookies()).get(cookie)?.value;
     if (input.action==="logout") {
+      if(token)await authClient().auth.admin.signOut(token,"local");
       const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
     if (input.action==="login") {
@@ -36,18 +51,20 @@ export async function POST(request:Request) {
       if (error?.code==="user_banned" || error?.message==="Account inactive") return reply({state:"inactive"});
       if (error?.message==="Issued credentials expired") return reply({state:"expired"});
       if (error || !data.session) throw new PortalError(401,"Sign-in unsuccessful. Contact account support if access has changed.");
-      const token=data.session.access_token;
-      const actor=await identify(token),access=await state(actor);
-      const res=reply(await session(actor,access));
-      if (["business","admin","change","finance","support","view"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
-        secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
-      return res;
+      return await enter(request,data.session.access_token);
     }
-    const token=(await cookies()).get(cookie)?.value;
     if(input.action==="session"&&!token)return reply({state:"login"});
     const actor=await identify(token);
     const access=await state(actor);
     if (input.action==="session") return reply(await session(actor,access));
+    if(input.action==="authenticator"&&token){
+      const result=await factorAction(actor,access,token,input);
+      if(result.session)return await enter(request,result.session,actor.id);
+      if("removed" in result){
+        const res=reply({state:"login"});res.cookies.delete(cookie);return res;
+      }
+      return reply(result);
+    }
     if(input.action==="businessUpdates"&&input.observe===true){
       if(access!=="business")return reply({accessChanged:true});
       try{return reply(await platformAction(actor,access,input));}
