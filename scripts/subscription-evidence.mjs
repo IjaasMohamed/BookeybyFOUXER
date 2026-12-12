@@ -4,10 +4,14 @@ import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {jpegDimensions} from './jpeg-dimensions.mjs';
 
-const directory='artifacts/subscription-invoices';
+const settlement=process.argv.includes('--settlement');
+const directory=settlement?'artifacts/subscription-settlement':'artifacts/subscription-invoices';
+const label=settlement?'Settlement':'Invoice';
 const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const complete=process.env.BOOKEY_INVOICE_OUTCOME==='success';
-const screens=['plan','partial-month','assignment','draft','issued','statement','owner-invoice','print'];
+const screens=settlement
+  ? ['entry','partial','paid','reversed','statement','print','grace','suspended','reinstated']
+  : ['plan','partial-month','assignment','draft','issued','statement','owner-invoice','print'];
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const load=async file=>readFile(join(directory,file));
 const json=async file=>JSON.parse(await load(file));
@@ -45,10 +49,10 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]]) {
       bytes:data.length,sha256:hash(data),originalBytes:meta.originalBytes,originalSha256:meta.originalSha256});
     // Expose the fingerprints to reviewers through the Checks API as well as the job log.
     if(complete && process.env.GITHUB_ACTIONS==='true') {
-      console.log('::notice title=Invoice evidence '+layout+' '+theme+'::'+JSON.stringify(records).replaceAll('%','%25'));
+      console.log('::notice title='+label+' evidence '+layout+' '+theme+'::'+JSON.stringify(records).replaceAll('%','%25'));
     }
   }
 }
-if(complete&&(images!==32||pdfs!==4))throw Error('Expected 32 invoice screenshots and four redacted PDF review copies');
+if(complete&&(images!==4*screens.length||pdfs!==4))throw Error('Expected all subscription screenshots and four redacted PDF review copies');
 if(bytes>1900000)throw Error('Insufficient room for the sprint text index');
 console.log('Subscription evidence: '+images+' screenshots, '+pdfs+' redacted PDFs, '+bytes+' total archive bytes');

@@ -21,7 +21,7 @@ export function Oversight({actor,rows,fail,refresh}:{actor:string;rows:Business[
     try{const updated=await portal<ReviewVenue[]>("reviewVenues");setVenues(updated);setVenueListError(false);return updated;}
     catch(error){setVenueListError(true);throw error;}
   };
-  return <section><h2>Operations</h2><VenueServiceFee actor={actor} businesses={rows} venues={venues} listError={venueListError} refresh={refreshVenues}/><Form button="Update status" fail={fail} submit={async f=>{
+  return <section><h2>Operations</h2><VenueServiceFee actor={actor} businesses={rows} venues={venues} listError={venueListError} refresh={refreshVenues}/><p>Manual status changes override automatic subscription suspension until an administrator enables it again.</p><Form button="Update status" fail={fail} submit={async f=>{
     const r=await portal<{failed:number}>("lifecycle",f);await refresh();fail(r.failed?"Status saved. Auth synchronization needs retry.":"Status saved.");
   }}><label>Business<select aria-label="Business" name="business" required>{rows.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
   <label>Status<select aria-label="Status" name="target">{["active","past_due","suspended","revoked"].map(s=><option key={s} value={s}>{s.replace("_"," ")}</option>)}</select></label><Field name="reason" label="Reason"/></Form>

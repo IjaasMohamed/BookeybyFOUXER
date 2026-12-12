@@ -124,6 +124,109 @@ function AssignmentEditor({actor, business, plans, refresh}: {actor: string; bus
   </section>;
 }
 
+function Settlement({actor,invoice,updated}: {actor:string;invoice:IssuedInvoice;updated:(value:IssuedInvoice)=>void}) {
+  const [action,setAction] = useState("recordSubscription");
+  const [message,setMessage] = useState("");
+  const available = invoice.history.filter(entry=>entry.kind==="payment").map(entry=>({
+    ...entry, remaining:entry.amountMinor-invoice.history.filter(item=>item.original===entry.id).reduce((sum,item)=>sum+item.amountMinor,0)
+  })).filter(entry=>entry.remaining>0);
+  const [selected,setSelected] = useState("");
+  const original = available.find(entry=>entry.id===selected) ?? available[0];
+  const reverse = action==="reverseSubscription";
+  const voiding = action==="voidSubscription";
+  if (invoice.status==="void") return <p>Voided invoices are closed to further entries.</p>;
+  return <section className="settlement" aria-label="Offline settlement">
+    <h4>Offline settlement</h4>
+    <p>Record an external payment or correction. No funds move through Bookey.</p>
+    <label>Entry type<select value={action} onChange={event=>{setAction(event.target.value);setMessage("");}}>
+      <option value="recordSubscription">Payment</option>
+      {available.length>0 && <option value="reverseSubscription">Reversal</option>}
+      {invoice.recordedMinor===0 && <option value="voidSubscription">Void invoice</option>}
+    </select></label>
+    <Form key={action+invoice.history.length} button={voiding?"Void invoice":reverse?"Record reversal":"Record payment"} fail={setMessage} submit={async fields=>{
+      const input = {invoice:invoice.id,...fields,...(reverse?{original:original.id,method:original.method}:{})};
+      const saved = await billingWrite<IssuedInvoice>(actor,invoice.id,action,input);
+      updated(saved);
+      setAction("recordSubscription");
+      try {
+        updated(await portal<IssuedInvoice>("billingInvoice",{invoice:invoice.id}));
+        setMessage("Entry saved.");
+      } catch {
+        setMessage("Entry saved. Refresh the invoice to check the latest balance.");
+      }
+    }}>
+      {reverse && original && <label>Original payment<select value={original.id} onChange={event=>setSelected(event.target.value)}>
+        {available.map(item=><option key={item.id} value={item.id}>{item.reference} · {formatLkrMinor(item.remaining)} available</option>)}
+      </select></label>}
+      {!voiding && <Field name="amount" label="Amount (LKR)" inputMode="decimal"/>}
+      <Field name="occurredOn" type="date" label="Occurred on" min={invoice.issueOn} max={currentColomboDate()} defaultValue={currentColomboDate()}/>
+      {!reverse && !voiding && <label>Payment method<select name="method">
+        <option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option>
+        <option value="cheque">Cheque</option><option value="other">Other</option>
+      </select></label>}
+      <Field name="reference" label={voiding?"Void reason":"Payment reference"}/>
+      <Field name="note" label="Internal note (optional)" required={false}/>
+      {voiding && <label><input type="checkbox" required/> Close this invoice permanently</label>}
+    </Form>
+    <p role="status">{message}</p>
+  </section>;
+}
+
+type Policy = {enabled:boolean;autoSuspend:boolean;status:string;sync:string;
+  reminders:{number:string;stage:string;phase:string}[]};
+function OverduePolicy({business,actor}:{business:string;actor:string}) {
+  const [policy,setPolicy] = useState<Policy>();
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState("");
+  async function refreshPolicy(change?: {enabled:boolean;autoSuspend:boolean;reason:string}) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (change) {
+        const saved = await billingWrite<Policy>(actor,business,"saveBillingPolicy",{business,...change});
+        setPolicy(saved);
+        setMessage("Policy saved.");
+      }
+      try {
+        setPolicy(await portal<Policy>("billingPolicy",{business}));
+        setMessage(change?"Policy saved.":"");
+      } catch {
+        setMessage(change?"Policy saved. Refresh policy to check for later changes.":"Could not refresh policy. Try again.");
+      }
+    } finally { setBusy(false); }
+  }
+  useEffect(()=>{
+    let active=true;
+    portal<Policy>("billingPolicy",{business}).then(data=>{if(active)setPolicy(data);})
+      .catch(error=>{if(active)setMessage(error.message);});
+    return ()=>{active=false;};
+  },[business]);
+  return <section className="settlement" aria-label="Overdue policy">
+    <h4>Overdue policy · DEMO</h4>
+    <p>The synthetic job queues reminders on the due date, during grace and after grace in Colombo. Mail delivery is off. Automatic suspension starts only after the last grace day. A manual status decision turns it off.</p>
+    {policy && <>
+      <p><strong>Business {policy.status.replace("_"," ")}</strong> · {policy.sync==="none"?"No Auth changes":"Auth "+policy.sync}</p>
+      <p>{policy.autoSuspend?"Automatic suspension enabled":policy.enabled?"Reminders only":"Scheduling off"}</p>
+      <Form key={String(policy.enabled)+policy.autoSuspend} button="Save overdue policy" fail={setMessage} submit={async fields=>{
+        const enabled=fields.mode!=="off", autoSuspend=fields.mode==="suspend";
+        await refreshPolicy({enabled,autoSuspend,reason:fields.reason});
+      }}>
+        <label>After grace<select name="mode" defaultValue={policy.autoSuspend?"suspend":policy.enabled?"remind":"off"}>
+          <option value="off">Off</option><option value="remind">Queue reminders only</option>
+          <option value="suspend">Queue reminders and suspend</option>
+        </select></label>
+        <Field name="reason" label="Policy reason"/>
+      </Form>
+      <button disabled={busy} onClick={()=>refreshPolicy()}>Refresh policy</button>
+      <h5>Reminder queue</h5>
+      {policy.reminders.length===0?<p>No reminders queued.</p>:<ul>{policy.reminders.map(item=>
+        <li key={item.number+item.stage}>{item.number} · {item.stage} · {item.phase}</li>)}</ul>}
+    </>}
+    <p role="status">{message}</p>
+  </section>;
+}
+
+
 function InvoiceEditor({actor, business, refresh}: {actor: string; business: string; refresh: () => void}) {
   const [period, setPeriod] = useState(() => currentColomboDate().slice(0, 7));
   const [result, setResult] = useState<DraftResult | null>(null);
@@ -151,6 +254,7 @@ function InvoiceEditor({actor, business, refresh}: {actor: string; business: str
     <button type="button" disabled={!period || busy} onClick={review}>Review invoice draft</button>
     {result?.state === "unconfigured" && <p>No subscription applies to this billing month.</p>}
     {(result?.state === "draft" || result?.state === "issued") && <InvoiceView invoice={result}/>}
+    {result?.state === "issued" && <Settlement key={result.id} invoice={result} actor={actor} updated={value=>{setResult(current=>current?.state==="issued" && current.id===value.id?value:current);refresh();}}/>}
     {result?.state === "draft" && <button type="button" disabled={busy} onClick={issue}>Issue subscription invoice</button>}
     <p role="status">{message}</p>
   </section>;
@@ -185,7 +289,8 @@ function BillingWorkspace({actor, businesses}: {actor: string; businesses: Busin
     {business && catalog && <div key={business}>
       <AssignmentEditor actor={actor} business={business} plans={plans} refresh={refreshStatement}/>
       <InvoiceEditor actor={actor} business={business} refresh={refreshStatement}/>
-      <Statement business={business} revision={revision}/>
+      {businesses.find(item=>item.id===business)?.demo && <OverduePolicy key={businesses.find(item=>item.id===business)?.status} actor={actor} business={business}/>}
+      <Statement key={revision} business={business} revision={revision}/>
     </div>}
   </>;
 }

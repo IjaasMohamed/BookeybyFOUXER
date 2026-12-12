@@ -12,6 +12,9 @@ export const billingSql = {
   issue: 'select bookey_ops.issue_subscription_invoice($1,$2,$3,$4,$5) as value',
   invoice: 'select bookey_ops.subscription_invoice($1) as value',
   statement: 'select bookey_ops.subscription_statement($1) as value',
+  settle:'select bookey_ops.settle_subscription($1,$2,$3,$4,$5,$6,$7,$8,$9) as value',
+  policy:'select bookey_ops.set_subscription_policy($1,$2,$3,$4,$5) as value',
+  policyState:'select bookey_ops.subscription_policy_state($1) as value',
   catalog: 'select bookey_ops.subscription_catalog() as value'
 };
 

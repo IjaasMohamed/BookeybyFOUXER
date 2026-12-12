@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createHash} from 'node:crypto';
+import {evaluateSubscriptions} from '../../scripts/evaluate-subscriptions.mjs';
+import {createHash,randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -9,7 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 import {chromiumPath} from '../../scripts/chromium.mjs';
 import {company} from '../../src/config/company.ts';
 import {migrateAndSeed,withTestDatabase} from '../db/fixture.mjs';
-import {installClock} from '../db/booking-helpers.mjs';
+import {installClock,hold,holdArgs} from '../db/booking-helpers.mjs';
 import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 import {createInvoiceBookingFixture,invoicePortal} from './subscription-portal.mjs';
@@ -25,6 +26,12 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
   test('subscription admin, owner and printed statement at '+layout+' in '+theme, {timeout:150000},async t=>withTestDatabase(async f=>{
     await migrateAndSeed(f.admin); await installClock(f.admin); await f.admin.query('grant bookey_portal to '+f.login);
     await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
+      const jobLogin='billing_'+randomUUID().replaceAll('-','');
+      const jobPassword=randomUUID();
+      const uri=new URL('postgresql://127.0.0.1');
+      uri.hostname=f.apiConfig.host;uri.port=String(f.apiConfig.port);uri.pathname='/'+f.apiConfig.database;
+      uri.username=jobLogin;uri.password=jobPassword;
+      const job={...auth.bindings,BOOKEY_BILLING_SCHEDULE:'enabled',BOOKEY_BILLING_JOB_URL:uri.href};
       const api=invoicePortal(url), adminSession=await api.signIn(auth.email,auth.password);
       const owner=await api.register(adminSession.cookie,'Invoice Club','paper@example.invalid');
       const prior=await createInvoiceBookingFixture(api.call,owner,adminSession.cookie);
@@ -36,6 +43,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
       const planName='DEMO Monthly Indoor Sports and Recreation Membership';
       const errors=[];
       const directory=process.env.BOOKEY_INVOICE_CAPTURE;
+      const settlementDir=process.env.BOOKEY_SETTLEMENT_CAPTURE;
       const prefix=layout+'-'+theme+'-';
       const button=(screen,name)=>screen.getByRole('button',{name,exact:true});
       function stage(value){phase=value;t.diagnostic(prefix+value);}
@@ -100,7 +108,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
           assert.ok(!rendered.includes(normalize(value)),'Review surface contains no contact details');
         }
       }
-      async function capture(key,subject,page,region) {
+      async function capture(key,subject,page,region,destination=directory) {
         stage('capture '+key);
         await expect(subject).toBeVisible(); await subject.scrollIntoViewIfNeeded();
         await expect(page.locator('html')).toHaveCSS('color-scheme',theme);
@@ -125,14 +133,15 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         }
         const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
         assert.deepEqual(axe.violations.map(item=>({id:item.id,targets:item.nodes.map(n=>n.target)})),[]);
-        if(!directory)return;
+        if(!destination)return;
         await redactContacts(subject);
-        await mkdir(directory,{recursive:true});
-        await subject.screenshot({path:join(directory,prefix+key+'.jpg'),type:'jpeg',quality:53,animations:'disabled',
+        await mkdir(destination,{recursive:true});
+        await subject.screenshot({path:join(destination,prefix+key+'.jpg'),type:'jpeg',quality:53,animations:'disabled',
           mask:[page.locator('input[type=email],input[type=password]')],maskColor:'#647182',timeout:10000});
-        await writeFile(join(directory,prefix+key+'.json'),JSON.stringify({viewport:{width,height},theme,region}));
+        await writeFile(join(destination,prefix+key+'.json'),JSON.stringify({viewport:{width,height},theme,region}));
       }
       try {
+        await f.admin.query("create role "+jobLogin+" login password '"+jobPassword+"' in role bookey_billing_job");
         stage('admin sign-in');
         const {page:admin}=await session();
         await login(admin,'/admin',auth.email,auth.password);
@@ -241,9 +250,172 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
           await writeFile(join(directory,prefix+'pdf.json'),JSON.stringify({viewport:{width,height},theme,region:'Redacted A4 invoice review copy',
             originalBytes:pdf.length,originalSha256:digest(pdf),redactedBytes:redacted.length,redactedSha256:digest(redacted)}));
         }
+        stage('record external payments and reverse');
+        const settlement=existing.getByRole('region',{name:'Offline settlement'});
+        const readback=existing.getByRole('article',{name:'Issued subscription invoice'});
+        const saveEntry=async (amount,reference,status,recorded,balance,key)=>{
+          if(key==='reversed'){
+            await settlement.getByLabel('Entry type').selectOption('reverseSubscription');
+            await settlement.getByLabel('Original payment').selectOption({label:'DEMO balance · LKR 2,500.00 available'});
+          }
+          await settlement.getByLabel('Amount (LKR)').fill(amount);
+          await settlement.getByLabel('Payment reference').fill(reference);
+          if(key==='partial')await capture('entry',settlement,admin,'External payment entry',settlementDir);
+          const submit=button(settlement,key==='reversed'?'Record reversal':'Record payment');
+          await submit.focus();await submit.press('Enter');
+          await expect(readback.getByText(status,{exact:true})).toBeVisible();
+          await expect(readback).toContainText(reference);
+          for(const [label,value] of [['Recorded payments',recorded],['Balance due',balance]]){
+            await expect(readback.locator('dt').filter({hasText:label}).locator('..').locator('dd')).toHaveText('LKR '+value);
+          }
+          await capture(key,readback,admin,status+' · recorded LKR '+recorded+' · balance LKR '+balance,settlementDir);
+        };
+        await saveEntry('1000.00','DEMO deposit','Partially paid','1,000.00','2,500.00','partial');
+        await saveEntry('2500.00','DEMO balance','Paid','3,500.00','0.00','paid');
+        const entries=async()=> (await f.admin.query(
+          'select id,kind,reference,amount_minor,original from bookey_ops.subscription_entries where invoice_id=$1 order by sequence',
+          [invoice.id])).rows;
+        const paid=await entries();
+        assert.deepEqual(paid.map(row=>[row.reference,row.amount_minor]),[['DEMO deposit',100000],['DEMO balance',250000]]);
+        await saveEntry('500.00','DEMO correction','Partially paid','3,000.00','500.00','reversed');
+        const corrected=await entries();
+        assert.deepEqual(corrected.slice(0,2),paid);
+        assert.equal(corrected[2].kind,'reversal');
+        assert.equal(corrected[2].amount_minor,50000);
+        assert.equal(corrected[2].original,paid[1].id);
+        await business.reload();await themePage(business);
+        await disclosure(business,'.business-subscription');
+        await expect(statement.locator('dt').filter({hasText:'Subscription balance'}).locator('..').locator('dd')).toHaveText('LKR 500.00');
+        await button(statement,'Open invoice '+invoice.number).click();
+        const historyRows=details.getByRole('region',{name:'Payment history'}).locator('li');
+        await expect(historyRows).toHaveCount(3);
+        await expect(historyRows.filter({hasText:'DEMO correction'})).toContainText('reverses DEMO balance');
+        await capture('statement',statement,business,'Reloaded owner statement and payment history',settlementDir);
+        await paper.emulateMedia({media:'screen'});await paper.reload();await themePage(paper);
+        await capture('print',paper.getByRole('main'),paper,'Reopened invoice with redacted identities',settlementDir);
+        await paper.reload();
+        await paper.emulateMedia({media:'print'});
+        await expect(printButton).toBeHidden();
+        const settledPdf=await paper.pdf({format:'A4',printBackground:true});
+        const summary=normalize(pdfText(settledPdf));
+        assert.doesNotMatch(summary,/Print invoice|Light theme/);
+        for (const field of [invoice.number,company.phone,owner.email,'DEMO deposit','DEMO balance','DEMO correction','reverses DEMO balance',
+          'Invoice total LKR 3,500.00','Recorded payments LKR 3,000.00','Balance due LKR 500.00'])
+          assert.ok(summary.includes(normalize(field)),'Paper reconciles the reopened invoice');
+        if(settlementDir){
+          await redactContacts(paper.getByRole('main'));
+          const copy=await paper.pdf({format:'A4',printBackground:true});
+          const safe=normalize(pdfText(copy));
+          for(const value of [company.email,company.phone,company.website,owner.email,'Fixture billing contact'])
+            assert.ok(!safe.includes(normalize(value)),'Contact removed from settlement PDF');
+          assert.ok(safe.includes('Balance due LKR 500.00'));
+          assert.ok(safe.includes('reverses DEMO balance'));
+          assert.doesNotMatch(safe,/Print invoice|Light theme/);
+          assert.equal(pdfText(copy).split('\f').filter(page=>page.trim()).length,1,'DEMO settlement fits one A4 page');
+          await writeFile(join(settlementDir,prefix+'print-review.pdf'),copy);
+          await writeFile(join(settlementDir,prefix+'pdf.json'),JSON.stringify({viewport:{width,height},theme,region:'A4 settlement review',
+            originalBytes:settledPdf.length,originalSha256:digest(settledPdf),redactedBytes:copy.length,redactedSha256:digest(copy)}));
+        }
+        // Leave the polling calendar while retaining the owner's actual browser session.
+        // Reopen the workspace with that cookie at both lifecycle boundaries.
+        await business.close();
+        stage('synthetic due and grace boundaries');
+        const policy=reloaded.getByRole('region',{name:'Overdue policy'});
+        await expect(policy.getByText('Scheduling off')).toBeVisible();
+        const policyActions=[];
+        const auditCount=async()=> (await f.admin.query(
+          "select from bookey_ops.audit where business_id=$1 and event='automatic suspension enabled'",[owner.business])).rowCount;
+        assert.equal(await auditCount(),0);
+        const failRead=Promise.withResolvers();
+        const interceptPolicy=async route=>{
+          const {action}=route.request().postDataJSON();
+          if(action==='saveBillingPolicy'||action==='billingPolicy')policyActions.push(action);
+          if(action==='billingPolicy' && policyActions.length===2){
+            // Hold the first read until the write receipt is visible, then truncate the JSON response.
+            await failRead.promise;
+            return route.fulfill({contentType:'application/json',body:'{'});
+          }
+          return route.continue();
+        };
+        await admin.route('**/api/portal',interceptPolicy);
+        await policy.getByLabel('After grace').selectOption('suspend');
+        await policy.getByLabel('Policy reason').fill('DEMO grace policy');
+        await button(policy,'Save overdue policy').click();
+        const armed=policy.getByText('Automatic suspension enabled');
+        try {
+          await expect(armed).toBeVisible({timeout:5000});
+          await expect(policy.getByLabel('After grace')).toHaveValue('suspend');
+        } finally { failRead.resolve(); }
+        await expect(policy.getByRole('status')).toHaveText('Policy saved. Refresh policy to check for later changes.');
+        await expect(armed).toBeVisible();
+        assert.equal(await auditCount(),1);
+        await button(policy,'Refresh policy').click();
+        await expect(policy.getByRole('status',{includeHidden:true})).toBeEmpty();
+        await expect(armed).toBeVisible();
+        await expect(policy.getByLabel('After grace')).toHaveValue('suspend');
+        assert.deepEqual(policyActions,['saveBillingPolicy','billingPolicy','billingPolicy']);
+        assert.equal(await auditCount(),1);
+        await admin.unroute('**/api/portal',interceptPolicy);
+        const tick=async days=>{
+          await f.admin.query('update bookey_test_meta.billing_clock set day=(select due_on+$1::integer from bookey_ops.subscription_invoices)',[days]);
+          return evaluateSubscriptions(job);
+        };
+        await f.admin.query(`create table bookey_test_meta.billing_clock(day date);
+          insert into bookey_test_meta.billing_clock values (null);
+          create or replace function bookey_private.billing_today() returns date language sql stable set search_path=''
+            as $$ select day from bookey_test_meta.billing_clock $$`);
+        assert.deepEqual(await evaluateSubscriptions({}),{disabled:true});
+        await tick(-1);
+        const state=async()=> (await api.call({action:'billingPolicy',business:owner.business},adminSession.cookie)).data;
+        assert.deepEqual((await state()).reminders,[]);
+        await tick(0);await tick(0);
+        assert.equal((await state()).reminders.length,1);
+        const readInvoice=async()=> (await api.call({action:'billingInvoice',invoice:invoice.id},adminSession.cookie)).data;
+        assert.equal((await readInvoice()).status,'partial');
+        await tick(1);assert.equal((await readInvoice()).status,'overdue');
+        await tick(3);
+        await button(policy,'Refresh policy').click();await expect(policy).toContainText('grace · pending');
+        await expect(policy).toContainText('Business active');
+        await capture('grace',policy,admin,'Last grace day with pending reminders',settlementDir);
+        const visible=()=>f.as('guest',async db=>(await db.query('select id from public.venues where id=$1',[prior.venue])).rowCount);
+        assert.equal(await visible(),1);
+        stage('suspend, fail provider, retry and reinstate');
+        auth.server.failUpdateOnce=true;
+        assert.equal((await tick(4)).failed,1);
+        await button(policy,'Refresh policy').click();await expect(policy).toContainText('Business suspended · Auth failed');
+        await capture('suspended',policy,admin,'Suspended after grace with retryable provider error',settlementDir);
+        assert.equal(await visible(),0);
+        const priorSession=await ownerContext.newPage();
+        await priorSession.goto(url+'/business');
+        await expect(priorSession.getByRole('heading',{name:'Account access unavailable'})).toBeVisible();
+        await expect(priorSession.locator('.business-subscription')).toHaveCount(0);
+        assert.equal((await api.call({action:'recordPayment',venue:prior.venue,booking:prior.booking,operation:randomUUID(),
+          kind:'collection',amount:'1.00',method:'cash',reference:'DEMO denied'},owner.cookie)).status,403);
+        assert.equal((await api.call({action:'billingInvoice',invoice:invoice.id},owner.cookie)).status,403);
+        await assert.rejects(hold(f.admin,holdArgs({resource:prior.resource,start:'2030-01-07T06:30Z'})),{code:'BK404'});
+        assert.equal((await tick(4)).synced,1);
+        assert.equal((await tick(4)).synced,0);
+        assert.equal((await state()).sync,'synced');
+        assert.equal((await api.call({action:'login',email:owner.email,password:owner.password})).status,401);
+        const manual=admin.locator('form').filter({has:button(admin,'Update status')});
+        await manual.getByLabel('Business',{exact:true}).selectOption(owner.business);
+        await manual.getByLabel('Status',{exact:true}).selectOption('active');
+        await manual.getByLabel('Reason',{exact:true}).fill('DEMO reviewed exception');
+        await button(manual,'Update status').click();
+        await expect(admin.getByText('Status saved.',{exact:true})).toBeVisible();
+        await tick(5);
+        await button(policy,'Refresh policy').click();await expect(policy).toContainText('Business active · Auth synced');
+        await expect(policy).toContainText('Reminders only');
+        assert.equal((await state()).reminders.length,3);assert.equal(await visible(),1);
+        await capture('reinstated',policy,admin,'Manual reinstatement survives the next evaluation',settlementDir);
+        await priorSession.reload();
+        await expect(priorSession.locator('.business-subscription')).toBeVisible();
+        assert.equal((await api.signIn(owner.email,owner.password)).state,'business');
+        assert.equal((await readInvoice()).balanceMinor,50000);
+        assert.equal((await readInvoice()).history.length,3);
         assert.deepEqual(await history(),original);
         assert.equal((await f.admin.query('select from bookey_ops.subscription_invoices where business_id=$1',[owner.business])).rowCount,1);
-        assert.deepEqual(errors,[]);t.diagnostic('Same issued number and LKR 3,500 total / zero recorded / LKR 3,500 outstanding verified in the PDF; prior venue receipt unchanged.');
+        assert.deepEqual(errors,[]);t.diagnostic('Issued and reopened A4s reconciled. LKR 3,000 recorded, 500 outstanding. Auth retry and manual reinstatement verified. Prior venue receipt unchanged.');
       } catch(error) {
         if(process.env.GITHUB_ACTIONS==='true'){
           const location=error.stack?.match(/subscription-browser\.test\.mjs:(\d+):/);
@@ -252,7 +424,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
             ',title=Invoice '+layout+' '+theme+'::'+phase+(reasons.length?' — '+reasons.join(', '):''));
         }
         throw error;
-      } finally { clearTimeout(deadline); await browser.close(); }
+      } finally { clearTimeout(deadline); await browser.close(); await f.admin.query('drop role if exists '+jobLogin); }
     },auth.bindings));
   }));
 }

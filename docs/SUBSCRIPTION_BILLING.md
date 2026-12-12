@@ -12,7 +12,7 @@ The administrator selects a registered business, an effective date and the treat
 
 The administrator selects a Colombo calendar month and reviews the subscription line, customer, due and grace dates and total. Each period runs from local midnight on the first to local midnight on the first of the following month. December 2030 runs from 30 November 18:30 UTC to 31 December 18:30 UTC. Leap February 2028 ends on 29 February at 18:30 UTC. The human-facing document shows the inclusive dates in Colombo.
 
-The due date is the issue date plus the plan's due days. A positive balance becomes overdue on the Colombo day after the due date. A positive grace period extends through the displayed grace date. A zero invoice has no balance due. This slice records zero subscription payments. Its synthetic LKR 3,500.00 invoice has LKR 3,500.00 outstanding. A prior LKR 100.00 venue collection belongs to the separate booking ledger. WO06A-3 adds authorized settlements, reversals, reminders and enforcement.
+The due date is the issue date plus the plan's due days. A positive balance becomes overdue on the Colombo day after the due date. A positive grace period extends through the displayed grace date. A zero invoice has no balance due. An invoice issued before migration 026 starts with its original total outstanding. Booking receipts and fee snapshots stay in the separate booking ledger.
 
 ## Identity, concurrency and access
 
@@ -23,3 +23,19 @@ The database takes the billing terms gate, retains the administrator's registry 
 ## Statements and printing
 
 A business owner opens **Subscription statement and invoices** in the selected business workspace. The statement shows this month's effective plan, assignments, issued invoices and their balances. Opening a number retrieves the immutable itemized issue. **Open printable invoice** opens an authenticated, private, uncached document. **Print invoice** opens the browser's print dialog. The paper includes the frozen issuer and customer, billing period, dates, itemized prices, recorded payments and outstanding amount. Each read verifies the current owner or administrator. Venue scheduling access does not grant statement or print access. [Portal route](../src/app/api/portal/route.ts) · [Print route](../src/app/business/invoices/%5Binvoice%5D/print/route.ts)
+
+## Record an external payment
+
+Select the business and invoice month, then choose **Review invoice draft** to open the issued invoice. Enter the external payment amount in LKR, occurrence date, method and reference. The optional internal note stays private. The owner sees dates, methods, references and corrections on the numbered invoice and in its private printout.
+
+An amount must be positive, within the outstanding balance, and exact to two decimal places or fewer. Choose **Reversal** and the original payment to correct it. The method carries over and the remaining reversible amount limits the correction. The issued lines and number survive every entry. Voiding requires zero net payments, a reason and explicit confirmation. A void invoice has zero balance and accepts no further entries.
+
+## Synthetic due and grace policy
+
+Both scheduling and automatic suspension start off. Only DEMO businesses can opt in. The job uses the current Colombo date. A balance becomes overdue on the day after the due date, including a partially paid balance. The grace date is inclusive. The first later evaluation can suspend an active or past-due business with an unpaid balance and explicit permission. One pending reminder can exist per invoice for each of due, grace and expired. Delivery requires a separate transport and recorded delivery time. No transport runs here.
+
+Saving a policy displays the committed mode immediately. If the next read fails, use **Refresh policy** to reconcile without a second write or audit entry.
+
+The isolated entry point is `node scripts/evaluate-subscriptions.mjs`. It requires `BOOKEY_BILLING_SCHEDULE=enabled` and `BOOKEY_BILLING_JOB_URL` for a separate login granted only `bookey_billing_job`. The synthetic journeys supply loopback Auth bindings. The job reads eligible businesses itself. Its audit principal is `bookey_billing_job` and the actor records the authorizing administrator. The browser cannot supply the job identity or date.
+
+The suspension transaction blocks existing sessions before provider synchronization. An unsuccessful provider call leaves a failed queue row for a subsequent run or **Retry Auth sync** in Operations. To override, revoke or reinstate, choose a business and status in Operations, enter a reason and select **Update status**. Manual decisions disarm automatic suspension. Restoring access requires explicit review even after payment.
