@@ -48,6 +48,8 @@ export async function POST(request:Request) {
     const actor=await identify(token);
     const access=await state(actor);
     if (input.action==="session") return reply(await session(actor,access));
+    if(input.action==="businessUpdates"&&input.observe===true&&["inactive","denied","change","expired"].includes(access))
+      return reply({accessChanged:true});
     if(input.observe===true && ["calendar","calendarMonth","bookingDetail"].includes(input.action)){
       if(access!=="business")return reply({accessChanged:true});
       const venue=z.uuid().parse(input.venue);

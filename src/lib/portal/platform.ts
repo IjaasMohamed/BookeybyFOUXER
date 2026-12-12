@@ -17,7 +17,7 @@ const scoped={...change,caseId:z.uuid(),revision};
 const filters={business:z.uuid(),days:z.number().int().min(1).max(30),limit:z.number().int().min(1).max(100)};
 const schema=z.discriminatedUnion("action",[
   z.strictObject({action:z.literal("controlRoom"),business:z.uuid()}),
-  z.strictObject({action:z.literal("businessUpdates"),business:z.uuid()}),
+  z.strictObject({action:z.literal("businessUpdates"),business:z.uuid(),observe:z.literal(true).optional()}),
   z.strictObject({action:z.literal("controlChange"),business:z.uuid(),target:z.uuid(),...change,revision,
     kind:z.enum(["listing","calendar_link","notice"]),decision:z.enum(["hold","release","enable","disable","draft","publish","archive"]),
     body:z.string().trim().min(1).max(800).optional()}),

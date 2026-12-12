@@ -249,7 +249,8 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
     await page.context().close();
    }
    const page=await login(manager);
-   let polls=0;
+   let polls=0,updatePolls=0;
+   page.on('request',r=>{if(r.url().endsWith('/api/portal')&&r.postDataJSON().action==='businessUpdates')updatePolls++;});
    page.on('request',r=>{if(r.url().endsWith('/api/portal')&&r.postDataJSON().action==='calendar')polls++;});
    const selected=page.getByLabel('Selected venue');
    await expect(page.locator('.access-role')).toContainText('Manager');
@@ -292,11 +293,15 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
    }
    const start=performance.now();
    assert.equal((await request(lifecycle('suspended'),admin)).failed,0);
-   await paused();const time=performance.now(),before=polls;
+   await paused();const time=performance.now(),before=polls,updatesBefore=updatePolls;
+   assert.ok(updatesBefore>0);
+   const updates={action:'businessUpdates',business};
+   assert.deepEqual(await request({...updates,observe:true},manager.cookie),{accessChanged:true});
+   await request(updates,manager.cookie,403);
    await expect(owner.locator('.access-paused')).toBeVisible({timeout:10000});
    await capture(page,'.access-paused','paused');
    await page.waitForTimeout(4500);const quiet=Math.round(performance.now()-time);
-   assert.equal(polls,before);
+   assert.equal(polls,before);assert.equal(updatePolls,updatesBefore);
    await request(detail,manager.cookie,403);
    assert.equal((await request(lifecycle('active'),admin)).failed,0);
    await recover();
@@ -304,7 +309,7 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
    await expect(owner.getByLabel('Selected venue').locator('option')).toHaveCount(3);
    await expect(page.getByRole('heading',{name:/Resource timetable/})).toBeVisible();
    assert.deepEqual(errors,[]);
-   t.diagnostic('Suspension to pause '+Math.round(time-start)+' ms, 0 calendar polls during '+quiet+' ms before recovery. Current venue subset restored.');
+   t.diagnostic('Suspension to pause '+Math.round(time-start)+' ms, 0 calendar or announcement polls during '+quiet+' ms before recovery. Current venue subset restored.');
   }finally{await browser.close();}
  },auth.bindings));
 }));

@@ -153,22 +153,24 @@ export function PlatformControls({rows}:{rows:Business[]}){
  </section>;
 }
 
-export function BusinessUpdates({business,calendar}:{business:string;calendar:boolean}){
+export function BusinessUpdates({business,calendar,onAccess}:{business:string;calendar:boolean;onAccess:()=>void}){
  const [updates,set]=useState<{notice:string|null;calendarLink:boolean}>();
  useEffect(()=>{
   let active=true,timer:ReturnType<typeof setTimeout>;
   async function load(){
    try{
-    const next=await portal<{notice:string|null;calendarLink:boolean}>("businessUpdates",{business});
+    const next=await portal<{notice:string|null;calendarLink:boolean}>("businessUpdates",{business,observe:true});
     if(active)set(next);
    }catch(error){
-    if(active)set(undefined);
-    if(error instanceof PortalRequestError&&[401,403,503].includes(error.status))return;
+    if(!active)return;
+    set(undefined);
+    if(error instanceof PortalRequestError&&[401,403].includes(error.status)){onAccess();return;}
+    if(error instanceof PortalRequestError&&error.status===503)return;
    }
    if(active)timer=setTimeout(load,4000);
   }
   void load();return ()=>{active=false;clearTimeout(timer);};
- },[business]);
+ },[business,onAccess]);
  if(!updates?.notice&&!(updates?.calendarLink&&calendar))return null;
  return <aside className="business-updates" aria-label="Business updates">
   {updates.notice&&<><h3>Private announcement</h3><p>{updates.notice}</p></>}
