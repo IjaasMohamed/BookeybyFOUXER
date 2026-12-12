@@ -65,6 +65,10 @@ begin
   perform bookey_private.lock_billing_admin();
   receipt := bookey_private.billing_replay('settle',op,payload);
   if receipt is not null then return receipt; end if;
+  -- Audit insertion references the business. Acquire that lock before the invoice,
+  -- matching the evaluator even when both transactions reach the rows simultaneously.
+  perform 1 from public.businesses b join bookey_ops.subscription_invoices i on i.business_id=b.id
+    where i.id=iid for share of b;
   select * into strict invoice from bookey_ops.subscription_invoices where id=iid for update;
   totals := bookey_private.settlement(invoice,today);
   if totals->>'status'='void' then raise exception using errcode='BK409',message='invoice_void'; end if;
@@ -260,7 +264,7 @@ begin
   if not found then return; end if;
   select * into rule from bookey_ops.subscription_policy where business_id=bid;
   if not found then return; end if;
-  if rule.enabled and exists(select from public.platform_admins where user_id=rule.authorized_by) then
+  if rule.enabled and exists(select from public.platform_admins where user_id=rule.authorized_by for share) then
     for invoice in select * from bookey_ops.subscription_invoices
       where business_id=bid and due_on<=today order by id for update loop
       if (bookey_private.settlement(invoice,today)->>'balanceMinor')::integer=0 then continue; end if;

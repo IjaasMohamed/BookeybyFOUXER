@@ -90,7 +90,13 @@ test('upgrade, serialized subscription ledger and scheduled authority',async t=>
     await assert.rejects(f.admin.query('update bookey_ops.subscription_entries set amount_minor=1'),{code:'BK409'});
   });
   await t.test('evaluation waits for payment, simultaneous jobs deduplicate and manual override wins',async()=>{
-    await billingCall(f,'policy',policy);
+    const disabled=await billingCall(f,'policyState',[bid]);
+    assert.equal(disabled.autoSuspend,false);
+    assert.equal(disabled.enabled,false);
+    assert.equal((await f.admin.query('select bookey_ops.scheduled_businesses()')).rowCount,0);
+    const saved=await billingCall(f,'policy',policy);
+    assert.deepEqual(await billingCall(f,'policy',policy),saved);
+    await assert.rejects(billingCall(f,'policy',[bid,true,false,policy[3],policy[4]]),{code:'BK409'});
     await f.admin.query("create or replace function bookey_private.billing_today() returns date language sql stable set search_path='' as $$ select date '2031-02-01' $$");
     const settled=await ordered(sql,command('payment',50000),evaluate,[bid],false,true);
     assert.equal(settled.error,undefined);
@@ -107,6 +113,14 @@ test('upgrade, serialized subscription ledger and scheduled authority',async t=>
     assert.equal(current.status,'active');assert.equal(current.autoSuspend,false);
     assert.equal((await f.admin.query("select from bookey_ops.audit where principal='bookey_billing_job'")).rowCount,1);
     assert.equal(await result(f.admin,'select bookey_ops.scheduled_sync_target($1,$2) value',[bid,owner.id]),null);
+    await billingCall(f,'policy',policy);
+    const manual=await ordered("select bookey_ops.lifecycle($1,'revoked','DEMO revoke')",[bid],evaluate,[bid],false,true);
+    assert.equal(manual.error,undefined);
+    const revoked=await billingCall(f,'policyState',[bid]);
+    assert.equal(revoked.status,'revoked');assert.equal(revoked.autoSuspend,false);
+    await portalAs(f,actors.admin,db=>db.query("select bookey_ops.lifecycle($1,'active','DEMO restore')",[bid]));
+    const audit=await f.admin.query("select actor,reason from bookey_ops.audit where event like 'manual %' and business_id=$1",[bid]);
+    assert.equal(audit.rowCount,3);assert.ok(audit.rows.every(row=>row.actor===actors.admin && row.reason));
   });
   await t.test('fully reverse before void and serialize void against payment',async()=>{
     const {history}=await read();
@@ -114,6 +128,7 @@ test('upgrade, serialized subscription ledger and scheduled authority',async t=>
       const remaining=item.amountMinor-history.filter(entry=>entry.original===item.id).reduce((sum,entry)=>sum+entry.amountMinor,0);
       if(remaining)await post(command('reversal',remaining,item.id));
     }
+    assert.equal((await read()).recordedMinor,0);
     const cancel=command('void',0);
     const closed=await ordered(sql,cancel,sql,command('payment',100));
     assert.equal(closed.error.message,'invoice_void');
