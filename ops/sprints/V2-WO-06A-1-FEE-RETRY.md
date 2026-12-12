@@ -1,0 +1,15 @@
+# WO-06A-1 follow-up · Recover a committed venue fee save
+
+READY for the existing Developer on `sprint/S-05-fee-recovery` from accepted settlement main `15b4a34`. The Tech Lead reproduced the defect in the production build at `97be160`. The relevant UI and SQL blobs exactly match the pinned onboarding baseline. [Counts and conditions](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/29#issuecomment-7649285260) · [First-business issue](https://linear.app/fouxer/issue/FOU-13/bookey-first-real-venue-and-customer-booking-pilot#comment-bcc23b82-bffa-42e4-88e0-b2dbb839b84d)
+
+## Outcome
+
+When FOUXER Admin saves a customer service fee at `/admin`, a lost response can be reconciled to its original operation. The displayed current fee agrees with the database after retry and reload. Each genuine change has exactly one receipt and change audit.
+
+## Ordered work
+
+1. Use the actual admin form, portal and disposable PostgreSQL to exercise the observed failure. Submit a synthetic LKR 37.50 for a previously unconfigured venue. Let the server and database commit and confirm one receipt and one audit before dropping the browser reply. Allow the application's automatic refresh, reload and reselect the same business/venue. Exercise ordinary recovery from the form. Also cover an interruption before the write reaches the server.
+2. Preserve the original operation and its original expected fee until the committed result is recovered or an explicitly different edit is made. Surface a clear confirmation or a recoverable status and show the current fee accurately. For an unaltered retry, keep the original receipt and audit. A second signed-in tab can intentionally change the amount to LKR 55.00 between attempts. The first tab must preserve that change and show which amount is current. Preserve explicit zero, unconfigured venues, role/venue scoping, previous booking snapshots and the independent pay-at-venue mode.
+3. Record both cases through the normal `/admin` UI. Check on reload, inspect operation identity and receipt/audit counts in the fixture, and confirm that a stale retry creates no extra record and moves no money. Use synthetic data and safe evidence. Update the original venue-activation report with exact source, executed results and the remaining protected hosted gates. Continue on the single fee-recovery PR. Finish `ops/reports/V2-WO-06A-1-FEE-RETRY.report.md` with executed coverage and leave review and merge to the Tech Lead.
+
+Verify the fix on the disposable 024 database used by the pinned pilot, through the administrator’s fee form. Record which client and server files the fix needs. The currently deployed protected Preview remains on `5c3fae2` and still contains the observed defect. A candidate with the accepted correction needs its own source and schema parity review before it can replace that pilot baseline. The current hosted suffix is 015–024. The release decision for a real venue stays with the Owner.

@@ -45,3 +45,9 @@ Node 24.22.3, pnpm 11.25.0, Chromium 156.0.8078.79, disposable PostgreSQL 17.12 
 ### WO04 execution environment · 11 December 2026
 
 Local process launch is unavailable because the managed Windows sandbox rejects an invalid `file:///workspace` configuration before executing commands. Local Node/package-manager/DB/browser checks are therefore NOT RUN for this work order; the previously reported installed tools do not establish execution. No escalation, hosted database access or repeated install attempt is used. Source is read and committed through the approved GitHub connection; GitHub Actions runs the frozen lock, production build, disposable PostgreSQL and browser suites. Bounded redacted calendar captures are also emitted with source SHA and SHA256 in CI logs for independent inspection without a local materialization requirement.
+
+### Admin fee recovery · 12 December 2026
+
+`node -v` and `pnpm --version` returned 24.22.3 and 11.25.0. Local Playwright launched Chromium 156.0.8078.79. The disposable database fixture used PostgreSQL 17.12. The rootless Docker daemon reported 29.9.2. The main checkout used `pnpm build`. In the temporary 024 archive pnpm attempted to create a missing store directory. Running the copied locked Next binary with `node node_modules/next/dist/bin/next build` succeeded. [Pilot verification](../ops/reports/V2-WO-06A-1-FEE-RETRY.report.md)
+
+The local portal test initially stopped at QR decoding because `zbarimg` was missing. The package helper was unavailable and the local apt index had no candidate. I unpacked Debian’s [zbar-tools 0.23.93-8](https://deb.debian.org/debian/pool/main/z/zbar/zbar-tools_0.23.93-8_amd64.deb) into a temporary directory and added its `usr/bin` to PATH for that command only. CI installs zbar-tools in the browser job.

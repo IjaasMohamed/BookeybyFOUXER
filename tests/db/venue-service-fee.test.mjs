@@ -15,6 +15,34 @@ const review=(f,actor=actors.admin)=>portalAs(f,actor,db=>result(db,'select book
 const setup=(f,kind,venue,resource,fields)=>portalAs(f,actors.owner,db=>
  result(db,'select bookey_ops.setup($1,$2,$3,$4,$5) as value',[kind,business,venue,resource,fields]));
 
+test('pilot 024 replays the original fee receipt across a later edit',async t=>withTestDatabase(async f=>{
+ const applied=await migrateAndSeed(f.admin,{through:'20261211002400'});
+ assert.equal(applied.at(-1),'20261211002400_venue_service_fee.sql');
+ const venue=await setup(f,'venue',null,null,{name:'DEMO pilot',slug:'demo-pilot',city:'Kandy',kind:'gaming',
+  rules:'Synthetic venue',published:true,approval:false,slot:30,min:1,max:4,buffer:0});
+ const op=randomUUID(),save=()=>setFee(f,venue,3750,null,op);
+ const state=async(fee,count)=>{
+  const row=(await f.admin.query(`select
+   (select fee_minor from bookey_private.venue_fees where venue_id=$1) fee,
+   (select count(*)::int from bookey_ops.venue_fee_changes where venue_id=$1) receipts,
+   (select count(*)::int from bookey_ops.audit where business_id=$2 and event='venue_service_fee_changed') audits`,
+   [venue,business])).rows[0];
+  assert.deepEqual(row,{fee,receipts:count,audits:count});
+ };
+ await state(null,0);
+ const first=await save();
+ assert.ok(first.operation===op && first.previousFeeMinor===null && first.serviceFeeMinor===3750);
+ await state(3750,1);
+ assert.ok(JSON.stringify(await save())===JSON.stringify(first),'identical receipt on retry');
+ await state(3750,1);
+ await assert.rejects(setFee(f,venue,3750,3750,op),{code:'BK409',message:'key_reused'});
+ await setFee(f,venue,5500,3750);
+ assert.ok(JSON.stringify(await save())===JSON.stringify(first),'original receipt after a later change');
+ await state(5500,2);
+ assert.equal((await f.admin.query('select from bookey_private.payment_entries')).rowCount,0);
+ t.diagnostic('024 direct replay: 3750 minor, 1 receipt / 1 audit. After later edit: 5500 minor, 2 receipts / 2 audits.');
+}));
+
 test('new venue fee, migration continuity, scoped authority and durable replay',async()=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin,{through:'20261211002300'});await installClock(f.admin);
  const seededArgs=holdArgs(),old=await hold(f.admin,seededArgs);await manage(f.admin,old,seededArgs,'confirm');
