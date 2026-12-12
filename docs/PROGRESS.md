@@ -1,8 +1,8 @@
 # Bookey development progress
 
-[PR #37](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/37) implements WO06B-3 at `ac8537232afcffbf181bcb606a5b0edc5a957762`. [Platform controls](PLATFORM_CONTROLS.md) · [Results](../ops/reports/V2-WO-06B-3.report.md) · [Evidence](../ops/evidence/S-05-platform-controls/README.md)
+[PR #37](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/37) implements WO06B-3 at `18a919d44615618475069d571a2035006a243f47`. [Platform controls](PLATFORM_CONTROLS.md) · [Results](../ops/reports/V2-WO-06B-3.report.md) · [Evidence](../ops/evidence/S-05-platform-controls/README.md)
 
-Listing moderation, private announcements, calendar shortcuts, bounded downloads and replay passed locally. Next is independent Tech Lead review. Keep the protected rehearsal at 024. Resume with `git fetch origin sprint/S-05-platform-controls && git switch sprint/S-05-platform-controls && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 37` and run `pnpm build && node --test tests/db/platform-controls.test.mjs tests/integration/platform-controls-browser.test.mjs`.
+Listing moderation, private announcements, bounded downloads and replay passed locally, including access loss, transient outages and recovery after a rejected guest hold. Next is independent Tech Lead review. Keep the protected rehearsal at 024. Resume with `git fetch origin sprint/S-05-platform-controls && git switch sprint/S-05-platform-controls && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 37` and run `pnpm build && node --test tests/db/platform-controls.test.mjs tests/integration/platform-controls-browser.test.mjs tests/integration/business-access-browser.test.mjs tests/integration/guest-hold-browser.test.mjs`.
 
 [PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36) merged as `0c21777331d7cc9783160e5f77754ffcab6bcd34`. [Platform access](PLATFORM_ACCESS.md) · [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49007746177)
 
