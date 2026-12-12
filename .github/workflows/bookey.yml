@@ -181,6 +181,9 @@ jobs:
       - name: Verify Finance, assigned Support and audited read-only access
         timeout-minutes: 5
         run: node --test tests/integration/platform-access-browser.test.mjs
+      - name: Verify listing moderation, private updates and scoped CSV
+        timeout-minutes: 5
+        run: node --test tests/integration/platform-controls-browser.test.mjs
       - name: Verify staff access and calendar recovery
         timeout-minutes: 5
         run: node --test tests/integration/business-access-browser.test.mjs

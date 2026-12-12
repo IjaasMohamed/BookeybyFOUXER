@@ -1,8 +1,11 @@
 import "server-only";
+import {auditCsv,type AuditPage} from "./audit-csv";
 import {z} from "zod";
 import {type Actor,PortalError,transaction} from "./server";
 
 const gates:Record<string,string[]>={
+  controlRoom:["admin"], controlChange:["admin"], businessUpdates:["business"],
+  scopedAudit:["admin"], exportAudit:["admin"],
   platformRoster:["admin"], assignPlatform:["admin"], financeBusinesses:["finance"],
   caseQueue:["admin","support"], caseDetail:["support"], assignCase:["admin"],
   closeCase:["admin","support"], openView:["admin"], businessView:["view"], exitView:["view"]
@@ -11,7 +14,15 @@ export const platformActions=Object.keys(gates);
 const revision=z.number().int().nonnegative();
 const change={operation:z.uuid(),reason:z.string().trim().min(1).max(500)};
 const scoped={...change,caseId:z.uuid(),revision};
+const filters={business:z.uuid(),days:z.number().int().min(1).max(30),limit:z.number().int().min(1).max(100)};
 const schema=z.discriminatedUnion("action",[
+  z.strictObject({action:z.literal("controlRoom"),business:z.uuid()}),
+  z.strictObject({action:z.literal("businessUpdates"),business:z.uuid()}),
+  z.strictObject({action:z.literal("controlChange"),business:z.uuid(),target:z.uuid(),...change,revision,
+    kind:z.enum(["listing","calendar_link","notice"]),decision:z.enum(["hold","release","enable","disable","draft","publish","archive"]),
+    body:z.string().trim().min(1).max(800).optional()}),
+  z.strictObject({action:z.literal("scopedAudit"),...filters}),
+  z.strictObject({action:z.literal("exportAudit"),...filters}),
   z.strictObject({action:z.literal("platformRoster")}),
   z.strictObject({action:z.literal("assignPlatform"),...change,user:z.uuid(),email:z.email(),revision,
     role:z.enum(["finance","support","revoked"])}),
@@ -31,6 +42,14 @@ export async function platformAction(actor:Actor,access:string,input:{action:str
   return transaction(actor,async db=>{
     const read=async(sql:string,args:unknown[]=[]) => (await db.query(sql,args)).rows[0].result;
     switch(data.action){
+      case "controlRoom":return read("select bookey_ops.control_room($1) result",[data.business]);
+      case "businessUpdates":return read("select bookey_ops.business_updates($1) result",[data.business]);
+      case "controlChange":return read("select bookey_ops.control_change($1,$2,$3,$4,$5,$6,$7,$8) result",
+        [data.business,data.target,data.kind,data.decision,data.revision,data.reason,data.operation,data.body??null]);
+      case "scopedAudit":case "exportAudit":{
+        const page:AuditPage=await read("select bookey_ops.scoped_audit($1,$2,$3) result",[data.business,data.days,data.limit]);
+        return data.action==="scopedAudit"?page:{csv:auditCsv(page),truncated:page.truncated,count:page.rows.length};
+      }
       case "platformRoster":return read("select bookey_ops.platform_roster() result");
       case "financeBusinesses":return read("select bookey_ops.finance_businesses() result");
       case "caseQueue":return read("select bookey_ops.case_queue() result");

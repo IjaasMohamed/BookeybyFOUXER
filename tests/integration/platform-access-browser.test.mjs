@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdir} from 'node:fs/promises';
-import {join} from 'node:path';
+import {capture} from './platform-capture.mjs';
 import {chromium,expect} from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import {createClient} from '@supabase/supabase-js';
 import {chromiumPath} from '../../scripts/chromium.mjs';
 import {withTestDatabase,migrateAndSeed} from '../db/fixture.mjs';
@@ -17,30 +15,6 @@ const button=(page,name)=>page.getByRole('button',{name,exact:true});
 const enter=(page,name)=>button(page,name).press('Enter');
 const reason='DEMO coverage',day='2030-01-07',period='2030-12';
 const role=(person,role,revision=0)=>({action:'assignPlatform',user:person.id,email:person.email,role,revision,reason,operation:randomUUID()});
-async function capture(page,selector,name){
- const region=page.locator(selector);
- await expect(region).toBeVisible();
- assert.ok(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches));
- for(const [size,width,height] of [['mobile',360,800],['desktop',1440,1000]]){
-  await page.setViewportSize({width,height});
-  for(const theme of ['dark','light']){
-   await page.getByLabel('Light theme',{exact:true}).setChecked(theme==='light');
-   await expect(page.locator('html')).toHaveCSS('color-scheme',theme);
-   await region.scrollIntoViewIfNeeded();
-   assert.ok(await region.evaluate(el=>el.scrollWidth<=el.clientWidth&&document.documentElement.scrollWidth<=innerWidth),name+' fits '+size);
-   const audit=await new AxeBuilder({page}).include(selector)
-    .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-   assert.deepEqual(audit.violations.map(issue=>issue.id),[]);
-   const dir=process.env.BOOKEY_PLATFORM_CAPTURE;
-   if(dir){
-    await mkdir(dir,{recursive:true});
-    await region.screenshot({path:join(dir,[name,size,theme].join('-')+'.jpg'),quality:80,animations:'disabled',
-     mask:[region.locator('[data-sensitive]')],maskColor:'#637387'});
-   }
-  }
- }
-}
-
 test('WO06B-2 private onboarding, platform portal and live role boundaries',{timeout:180000},async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin);await installClock(f.admin);
  await f.admin.query('grant bookey_portal,bookey_gateway to '+f.login);

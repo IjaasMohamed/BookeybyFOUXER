@@ -365,3 +365,11 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .portal .business-view section section { padding:1rem; background:var(--canvas); }
 .portal .support-case { background:var(--raised); padding:1rem; }
 .support-case p { margin-block:.6rem; }
+
+.platform-controls,.business-updates { min-width:0; overflow-wrap:anywhere; }
+.platform-controls :is(fieldset,input,select,textarea,label) { min-width:0; max-width:100%; }
+.platform-controls > section,.business-updates { background:var(--canvas); border:1px solid var(--line); border-radius:1rem; padding:1rem; margin-block:1rem; }
+.platform-controls blockquote { margin:1rem 0; padding-inline-start:1rem; border-inline-start:3px solid var(--accent-text); }
+.platform-controls blockquote p,.business-updates p { white-space:pre-wrap; }
+.portal .audit-controls article { display:grid; gap:.35rem; }
+.audit-controls button { margin-block:.5rem; }

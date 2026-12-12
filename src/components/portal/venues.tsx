@@ -7,6 +7,7 @@ import {VenueConfiguration,WeeklyHours,PriceEditor,type Configuration} from "./v
 import {formatLkrMinor} from "@/lib/pricing";
 import {Calendar} from "./calendar";
 import {StaffAccess} from "./staff-access";
+import {BusinessUpdates} from "./platform-controls";
 import {Statement} from "./invoice-view";
 export type Resource={id:string;name:string;kind:string;sportId:string|null;capacity:number;listed:boolean;hours:{day:number;opens:string;closes:string;sourceDay?:number|null}[];
   prices:{category:string;hourly:number;basis:"unit_hour"|"player_hour";start:string;end:string|null;from:string;until:string;holiday:string|null;startDate:string;throughDate:string|null}[]};
@@ -48,6 +49,7 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
   return <><section><h2>My venues</h2>{tenant&&<><label>Business<select aria-label="Selected business" value={tenant.id} onChange={e=>{setBusiness(e.target.value);setVenue("");setResource("");}}>{tenants.map(t=><option key={t.id} value={t.id}>{t.demo?"DEMO · ":""}{t.name}</option>)}</select></label>
     {tenant.status==="past_due"&&<><p>Account past due. Contact support.</p><CompanyLinks/></>}
     <label>Venue<select aria-label="Selected venue" value={venue?.id??"new"} onChange={e=>{setVenue(e.target.value);setResource("");}}>{tenant.venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}{owner&&<option value="new">New venue</option>}</select></label>
+    <BusinessUpdates key={"updates-"+tenant.id} business={tenant.id} calendar={!!venue}/>
     {owner&&<Statement key={tenant.id} business={tenant.id} ownerWorkspace={{manualPastDue:tenant.status==="past_due"}}/>}
     {owner&&<StaffAccess key={"team-"+tenant.id} business={tenant}/>}
     {!owner&&venue&&<p className="access-role">{venue.manager?"Manager":venue.canSchedule?"Scheduling Staff":"Restricted Staff"} · {venue.name}</p>}
