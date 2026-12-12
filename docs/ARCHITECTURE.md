@@ -113,7 +113,7 @@ Calendar, month and drawer polls carry the membership revision. A changed revisi
 
 [Migration 029](../supabase/migrations/20261212002900_platform_access.sql) adds private platform roles, events and read-only targets. The original administrator allowlist remains the only bootstrap. The session lookup routes the workspace. Each protected operation checks current authority in PostgreSQL. Finance writes hold a shared lock on the role until commit. Assignment changes take the conflicting lock and detach open cases. The current assignee and case revision gate closure.
 
-The administrator's read-only view is bound to the actual principal across sessions. Its calendar query derives the business from the active entry. Entry and exit lock the administrator row and preserve the authenticated actor in the audit history. [Operation and test map](PLATFORM_ACCESS.md)
+The administrator's read-only view is bound to the actual principal across sessions. [Migration 030](../supabase/migrations/20261212003000_view_scope.sql) reads the current entry and target name independently of calendar data. Login and session refresh use this scope for the banner and Exit. Each entry or date change replaces the calendar and discards late responses. Its query derives the business from the active entry. Entry and exit lock the administrator row and preserve the authenticated actor in the audit history. [Operation and test map](PLATFORM_ACCESS.md)
 
 ### Pending integrations
 
