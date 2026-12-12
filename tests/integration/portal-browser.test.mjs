@@ -155,15 +155,24 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
       await page.getByText('Scan or enter booking code',{exact:true}).click();
       await page.getByLabel('Booking code or QR scanner input').fill('bookey:booking:'+ref);
       await button('Check in by code').click();await expect(page.getByRole('button',{name:/DEMO Room.*In progress/})).toBeVisible();
-      const tenantSession=await context.storageState();
-      await button('Sign out').click();await page.goto(url+'/admin');await login(auth.email,auth.password);
+      // A local sign-out revokes this provider session. Keep an independent
+      // signed-in owner for the suspension check and verify both boundaries.
+      const prior=await browser.newContext();
+      const signed=await prior.request.post(url+'/api/portal',{headers:{origin:url},
+        data:{action:'login',email:fields.email,password:newPassword}});
+      assert.equal((await signed.json()).state,'business');
+      const copy=await browser.newContext({storageState:await context.storageState()});
+      await button('Sign out').click();await expect(button('Sign in')).toBeVisible();
+      const ended=await copy.request.post(url+'/api/portal',{headers:{origin:url},data:{action:'workspace'}});
+      assert.equal(ended.status(),401);await copy.close();
+      await page.goto(url+'/admin');await login(auth.email,auth.password);
       const businessId=inventory.business;
       await page.getByLabel('Business',{exact:true}).selectOption(businessId);
       await page.getByLabel('Status',{exact:true}).selectOption('suspended');await page.getByLabel('Reason',{exact:true}).fill('Demo lifecycle review');
       auth.server.failUpdateOnce=true;
       await button('Update status').click();await expect(button('Retry Auth sync')).toBeVisible();
       await button('Retry Auth sync').click();await expect(button('Retry Auth sync')).toHaveCount(0);
-      const prior=await browser.newContext({storageState:tenantSession});const stale=await prior.newPage();await stale.goto(url+'/business');
+      const stale=await prior.newPage();await stale.goto(url+'/business');
       await expect(stale.getByRole('heading',{name:'Account access unavailable'})).toBeVisible();await capture('inactive',stale);await prior.close();
       await page.getByLabel('Status',{exact:true}).selectOption('active');await button('Update status').click();
       await expect(page.getByText(/suspended -> active/)).toBeVisible();
