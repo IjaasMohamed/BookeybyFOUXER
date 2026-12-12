@@ -6,7 +6,7 @@ The [Owner's v2 master directive](../ops/owner/V2_MASTER_DIRECTIVE.md) supersede
 
 Bookey by FOUXER is a sport and gaming venue booking platform for Sri Lanka, with a public customer portal, isolated business workspaces and a FOUXER administration portal. Its catalogue covers Futsal, Snooker, 8-Ball, Swimming Pool, indoor games, indoor tennis, indoor badminton, indoor table tennis, PS5 gaming and gaming PCs. The model must remain extensible.
 
-The primary revenue model is **business subscriptions plus a configurable customer service fee**, both controlled by FOUXER. Commission is optional/configurable where approved; it is not a fixed default or the sole basis for invoices. Subscription billing and finance governance remain queued work, with no invented plan amounts.
+The primary revenue model is **business subscriptions plus a configurable customer service fee**, both controlled by FOUXER. Commission is optional/configurable where approved; it is not a fixed default or the sole basis for invoices. Monthly invoicing and offline settlement use configured prices. Finance role governance remains pending.
 
 ## Participants and delivered boundaries
 
@@ -34,7 +34,7 @@ A future gateway needs a separately reviewed adapter, current provider documenta
 
 The calendar provides Month, Day, Week and List, resource timetables, seven explicit display states, scoped details/history and recorded-money/occupancy figures. Its delivered refresh is four-second polling; the public/held booking views refresh every eight seconds. Supabase Realtime/reconnect and cross-tenant delivery proof remain queued. See [calendar contract](CALENDAR.md).
 
-Business account issuance, forced password change, expiry and suspension foundations are implemented with synthetic Auth/Storage verification. Hosted issuance/refresh, tenant/channel isolation and storage proof remain separate. FOUXER subscription billing, due dates, recorded invoice payments and suspension rules are scheduled work; no commission-only invoice contract or automatic suspension default is implied here.
+Business account issuance, forced password change, expiry and suspension foundations are implemented with synthetic Auth/Storage verification. Hosted issuance/refresh, tenant/channel isolation and storage proof remain separate. FOUXER can record offline subscription payments and reversals. Scheduled overdue enforcement is opt-in for DEMO businesses. [Finance contract](SUBSCRIPTION_BILLING.md)
 
 Customer account features, verified reviews, League, grounded AI insights, analytics, notifications, promotions, recurring/group bookings, richer discovery, PWA and localisation follow the delivery map. League tiers are Bronze, Silver, Gold, Platinum and Diamond; credit requires verified eligible completion and the future anti-abuse contract. AI must disclose a real data basis and remain unavailable when evidence is insufficient.
 

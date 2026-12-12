@@ -1,0 +1,540 @@
+{
+  "fixture": "Synthetic registered DEMO owner, immutable LKR 3,500 invoice, LKR 1,000 deposit and LKR 2,500 balance payments, LKR 500 reversal of the second payment and a separate LKR 100 venue receipt.",
+  "source_sha": "e2637121446574e14c23899007264c44da4ff8f5",
+  "run_id": 48960467719,
+  "browser_job_id": 150588409378,
+  "artifact_id": 16611520541,
+  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48960467719",
+  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48960467719/job/150588409378",
+  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48960467719/artifacts/16611520541",
+  "artifact_retention_days": 7,
+  "artifact_archive_bytes": 1275852,
+  "artifact_archive_sha256": "82104fadcb270a23bca61dbe7cbf48e6c4d0d8cd079611e9574e3aebc3e5d114",
+  "image_bytes": 1435791,
+  "pdf_bytes": 127324,
+  "archive_bytes": 1563115,
+  "captures": [
+    {
+      "file": "desktop-dark-entry.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "External payment entry",
+      "width": 796,
+      "height": 707,
+      "bytes": 30879,
+      "sha256": "94c3db1ae51d0825c3c51ac035cb4df6bca8275d4df696dd2d52ac3d2867789f"
+    },
+    {
+      "file": "desktop-dark-grace.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Last grace day with pending reminders",
+      "width": 862,
+      "height": 612,
+      "bytes": 32287,
+      "sha256": "003d0380b2eb735d7f6a97763108f57f7bdad224d14be560b23724cda5171042"
+    },
+    {
+      "file": "desktop-dark-paid.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Paid · recorded LKR 3,500.00 · balance LKR 0.00",
+      "width": 796,
+      "height": 795,
+      "bytes": 37931,
+      "sha256": "29e65d9b4eac4c5802e658e791d8b1f08bada245b3b3968c9e2b75337582dcff"
+    },
+    {
+      "file": "desktop-dark-partial.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Partially paid · recorded LKR 1,000.00 · balance LKR 2,500.00",
+      "width": 796,
+      "height": 737,
+      "bytes": 34355,
+      "sha256": "2c405c9d372f5cb5e38a3d6867ae9adb207926fc42d13104b23975cdeaf04a3d"
+    },
+    {
+      "file": "desktop-dark-print.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Reopened invoice with redacted identities",
+      "width": 768,
+      "height": 982,
+      "bytes": 50450,
+      "sha256": "33cf2df941374f0ee0ccc98d0f5e38eaff198974dec7d73db07299b3d0a295a9"
+    },
+    {
+      "file": "desktop-dark-reinstated.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Manual reinstatement survives the next evaluation",
+      "width": 862,
+      "height": 636,
+      "bytes": 32360,
+      "sha256": "e973cea5f2346d459ed1c1e5100905d0b4ddd1dc3c11beb24a4d1b0ad5ff2322"
+    },
+    {
+      "file": "desktop-dark-reversed.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Partially paid · recorded LKR 3,000.00 · balance LKR 500.00",
+      "width": 796,
+      "height": 911,
+      "bytes": 43766,
+      "sha256": "e796d33635f9d39200887dcd5e72dbde2e417332c053b3763f72055ce391508c"
+    },
+    {
+      "file": "desktop-dark-statement.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Reloaded owner statement and payment history",
+      "width": 1084,
+      "height": 1222,
+      "bytes": 72431,
+      "sha256": "a5e8b0d3115812b3ce7da93ffb37979a7c877139bbfd6c067166731c21b181b6"
+    },
+    {
+      "file": "desktop-dark-suspended.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "Suspended after grace with retryable provider error",
+      "width": 862,
+      "height": 636,
+      "bytes": 33713,
+      "sha256": "3920d02f9d86f808d5d0a3b60901451718b7a9cefee8ccf4e022c08bb445131c"
+    },
+    {
+      "file": "desktop-light-entry.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "External payment entry",
+      "width": 796,
+      "height": 707,
+      "bytes": 32048,
+      "sha256": "a4e3047f5a6ba78105a395233090d79eb380708cc108714e4a088fe1cd719c44"
+    },
+    {
+      "file": "desktop-light-grace.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Last grace day with pending reminders",
+      "width": 862,
+      "height": 612,
+      "bytes": 33471,
+      "sha256": "120ba029c6e3f7df8a86a7e55ccb8a79e8d96db5fb63d5e5fc5d58dbe5446595"
+    },
+    {
+      "file": "desktop-light-paid.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Paid · recorded LKR 3,500.00 · balance LKR 0.00",
+      "width": 796,
+      "height": 795,
+      "bytes": 39689,
+      "sha256": "1059deb51b447a0a76d20fba9289326679c6260ca57853942aeeaf7df243fb7f"
+    },
+    {
+      "file": "desktop-light-partial.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Partially paid · recorded LKR 1,000.00 · balance LKR 2,500.00",
+      "width": 796,
+      "height": 737,
+      "bytes": 35845,
+      "sha256": "50a89ad9b41328515f8df9db8138c83af9e38af689ed894eba807e4d68b12034"
+    },
+    {
+      "file": "desktop-light-print.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Reopened invoice with redacted identities",
+      "width": 768,
+      "height": 982,
+      "bytes": 51939,
+      "sha256": "921126d6a45f603b51d44dc0452cf92da31819975173ac57be8fa87f5d964c33"
+    },
+    {
+      "file": "desktop-light-reinstated.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Manual reinstatement survives the next evaluation",
+      "width": 862,
+      "height": 636,
+      "bytes": 33588,
+      "sha256": "daaf00fa48aaac38f4445dc525c47781ef09155b2458c622a2106f7c09bd0513"
+    },
+    {
+      "file": "desktop-light-reversed.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Partially paid · recorded LKR 3,000.00 · balance LKR 500.00",
+      "width": 796,
+      "height": 911,
+      "bytes": 45565,
+      "sha256": "475b1d85b0bdcd4444f0e26d913c2deb69ad3a581b125289b51b55ce080d164d"
+    },
+    {
+      "file": "desktop-light-statement.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Reloaded owner statement and payment history",
+      "width": 1084,
+      "height": 1222,
+      "bytes": 76051,
+      "sha256": "9ada27013e1bcd357088ba8b28cff2b8fc3ab951ae9c1afebe7925b6cec9b595"
+    },
+    {
+      "file": "desktop-light-suspended.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "Suspended after grace with retryable provider error",
+      "width": 862,
+      "height": 636,
+      "bytes": 34914,
+      "sha256": "8c327752dee89323330b4260b730c59200471b84d23d96d5fc980b32ea1f7a00"
+    },
+    {
+      "file": "mobile-dark-entry.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "External payment entry",
+      "width": 278,
+      "height": 719,
+      "bytes": 22901,
+      "sha256": "27ffd01bfe92fb7c5483b8d8b50563041161eaf228047bcf2e0690d2fb503201"
+    },
+    {
+      "file": "mobile-dark-grace.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Last grace day with pending reminders",
+      "width": 300,
+      "height": 721,
+      "bytes": 28582,
+      "sha256": "2f8ede93c02b9467470a8c935dd00e547a2168ce4ec86f07a3748f541b8cecbf"
+    },
+    {
+      "file": "mobile-dark-paid.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Paid · recorded LKR 3,500.00 · balance LKR 0.00",
+      "width": 278,
+      "height": 1250,
+      "bytes": 35423,
+      "sha256": "67def9b50858af88b1b8aeef7cc7536e5014c0e64db1768eef7adf0a4b754701"
+    },
+    {
+      "file": "mobile-dark-partial.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Partially paid · recorded LKR 1,000.00 · balance LKR 2,500.00",
+      "width": 278,
+      "height": 1143,
+      "bytes": 32275,
+      "sha256": "d4c572b8dcb18cd4f11c2bc044c2bf164c07a6a24df895a674bcc458b54ad8c2"
+    },
+    {
+      "file": "mobile-dark-print.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Reopened invoice with redacted identities",
+      "width": 332,
+      "height": 1415,
+      "bytes": 45328,
+      "sha256": "e83b3d05c5119c3feefd812ea461623e626fb12d6feef5bd5fe036dfa82a0766"
+    },
+    {
+      "file": "mobile-dark-reinstated.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Manual reinstatement survives the next evaluation",
+      "width": 300,
+      "height": 721,
+      "bytes": 28769,
+      "sha256": "6c79d0823bc8cb0082c98ea46daec67d97d03378a0b89ba35b3aaefee26d5bd4"
+    },
+    {
+      "file": "mobile-dark-reversed.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Partially paid · recorded LKR 3,000.00 · balance LKR 500.00",
+      "width": 278,
+      "height": 1380,
+      "bytes": 40799,
+      "sha256": "603203e443d4ee161af61c796958ce9ff52e9e9fa52a9685456333cf1d5ec0b4"
+    },
+    {
+      "file": "mobile-dark-statement.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Reloaded owner statement and payment history",
+      "width": 266,
+      "height": 2190,
+      "bytes": 72530,
+      "sha256": "a8e1cf6d635f8979bef270e72a002f21442399b601f1cd3d5aa40b7216858d0a"
+    },
+    {
+      "file": "mobile-dark-suspended.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "Suspended after grace with retryable provider error",
+      "width": 300,
+      "height": 745,
+      "bytes": 29865,
+      "sha256": "af44218a23a1ccc76018c29751e0ddddab5dae3cd0b18a544df39e2c0060dc80"
+    },
+    {
+      "file": "mobile-light-entry.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "External payment entry",
+      "width": 278,
+      "height": 719,
+      "bytes": 23658,
+      "sha256": "8f852fba8a0372a053fbca5808201606b5a22d3056cdd34ac7cdf1149ce2e434"
+    },
+    {
+      "file": "mobile-light-grace.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Last grace day with pending reminders",
+      "width": 300,
+      "height": 721,
+      "bytes": 29300,
+      "sha256": "389566840fd5cc5b2ceb1bec106a4f862502b417f89cea78954485f7a4be03c6"
+    },
+    {
+      "file": "mobile-light-paid.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Paid · recorded LKR 3,500.00 · balance LKR 0.00",
+      "width": 278,
+      "height": 1250,
+      "bytes": 36848,
+      "sha256": "a4eb98835a7b1618f12154986f5fba32bac7312883a84a272661499b2fde98e8"
+    },
+    {
+      "file": "mobile-light-partial.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Partially paid · recorded LKR 1,000.00 · balance LKR 2,500.00",
+      "width": 278,
+      "height": 1143,
+      "bytes": 33667,
+      "sha256": "3e5d9d7ea4bb3e1f99d4c5b341987bddfa8be046322d6ca168cf6a8a1b5e84ae"
+    },
+    {
+      "file": "mobile-light-print.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Reopened invoice with redacted identities",
+      "width": 332,
+      "height": 1415,
+      "bytes": 46625,
+      "sha256": "785c7c354bf3b3a04da7b98a088cfd4dff575e7afe55dd10adb7b18be6ec281a"
+    },
+    {
+      "file": "mobile-light-reinstated.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Manual reinstatement survives the next evaluation",
+      "width": 300,
+      "height": 721,
+      "bytes": 29500,
+      "sha256": "6b01ca43f6abb3db1ea0ab16b36b7822bb1b3666a4df377295a9736d50b737db"
+    },
+    {
+      "file": "mobile-light-reversed.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Partially paid · recorded LKR 3,000.00 · balance LKR 500.00",
+      "width": 278,
+      "height": 1380,
+      "bytes": 42446,
+      "sha256": "9637e5a37a88ecdec597cb90f68b8f8007985f6ae284fdb53b827378389611b5"
+    },
+    {
+      "file": "mobile-light-statement.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Reloaded owner statement and payment history",
+      "width": 266,
+      "height": 2190,
+      "bytes": 75303,
+      "sha256": "27ed1ece178ca846222d8c1362662c4b2d7b442f822683b2a63d2f7d541bff42"
+    },
+    {
+      "file": "mobile-light-suspended.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "Suspended after grace with retryable provider error",
+      "width": 300,
+      "height": 745,
+      "bytes": 30690,
+      "sha256": "4fc4cf16ed52ac2a0127a64f60a53dc15073c3b2114fa379c153888bcdc686f0"
+    }
+  ],
+  "pdfs": [
+    {
+      "file": "desktop-dark-print-review.pdf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "A4 settlement review",
+      "bytes": 31831,
+      "sha256": "1d10220fcd7d931babd3fe883d543c19afa3be7dcb669a200531ba14bdeaec93",
+      "originalBytes": 33634,
+      "originalSha256": "54574efe147bc5e15fa7569e886e5adb92008b7772aa1e17e3daef5a0478753f"
+    },
+    {
+      "file": "desktop-light-print-review.pdf",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "A4 settlement review",
+      "bytes": 31831,
+      "sha256": "45247c1e523d1b20883b7125b1ee7247c560ac1e4c425eda8afd75384e431db8",
+      "originalBytes": 33634,
+      "originalSha256": "5fae96cbdc274b951c78cf8fb5307fc28b8f58d908ea9bdaae051801be3dd794"
+    },
+    {
+      "file": "mobile-dark-print-review.pdf",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "A4 settlement review",
+      "bytes": 31831,
+      "sha256": "318008a0cb946971052cdf0605f6cc8555a91d55b87b7b26b22fdfb41c832b57",
+      "originalBytes": 33634,
+      "originalSha256": "47a869ec2dc7a0a463618e238f83f8b50e9d9aff56f9fa3913cbfbff112090fc"
+    },
+    {
+      "file": "mobile-light-print-review.pdf",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "A4 settlement review",
+      "bytes": 31831,
+      "sha256": "cf6baf9789897217895bfc6a753b48c12cce463de86586f6bf2e868dbbcb5e21",
+      "originalBytes": 33634,
+      "originalSha256": "1909d9b7e89ca089144c652f0e809a9b855f8857e99efa32abdb9f8742577c9e"
+    }
+  ]
+}

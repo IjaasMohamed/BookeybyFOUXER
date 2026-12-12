@@ -6,7 +6,8 @@ The [Owner v2 directive](../ops/owner/V2_MASTER_DIRECTIVE.md), [delivery map](..
 | --- | --- |
 | WO06A-1 first booking | A FOUXER administrator configures the fee for a newly registered venue. The fixture journey covers issuance, forced owner password change, published inventory, discovery, held quote, reloaded ticket and same-booking check-in. Track execution in the [WO06A-1 report](../ops/reports/V2-WO-06A-1.report.md). |
 | WO06A-2 | Versioned monthly plans, business assignments, immutable issuance, scoped statements and printable invoices on PR30. [Finance contract](SUBSCRIPTION_BILLING.md) · [Execution status](../ops/reports/V2-WO-06A-2.report.md) |
-| WO06A-3 / WO06B | Offline subscription settlement and reversals, overdue enforcement and explicit business/platform permission governance, with database authorization and audit proof. |
+| WO06A-3 | The [ledger tests](../tests/db/settlement.test.mjs) cover concurrency, upgrade, void and grants. The [portal journeys](../tests/integration/subscription-browser.test.mjs) reconcile the statement and paper, then exercise DEMO suspension and Auth retry. [Execution record](../ops/reports/V2-WO-06A-3.report.md) |
+| WO06B | Manager, Finance and Support permissions and optional MFA remain pending. |
 | WO07 / WO08 / WO09 | Customer account/engagement, business operations and platform services assigned by their dispatched scopes. Do not count future placeholders as delivered. |
 | WO10-A guest details/discovery | Persist approved guest name/contact and durable verification provenance in the existing private booking-details contract; complete richer discovery and booking details. Phone hashes and ephemeral challenges alone are not proof of a verified customer label. |
 | WO10-B remaining booking features | Promotions, recurring/groups/waitlists and other explicitly assigned booking capabilities, without client-authored money or weakened exclusion. |

@@ -229,6 +229,10 @@ if __name__ == "__main__":
         "plan", "partial-month", "assignment", "draft", "issued", "statement", "owner-invoice", "print",
     ), invoice_pdfs=True)
 
+    check_text_index("S-05-settlement", "WO06A-3", (
+        "entry", "partial", "paid", "reversed", "statement", "print", "grace", "suspended", "reinstated",
+    ), invoice_pdfs=True)
+
     total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
     print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} bytes")
     # PROTOCOL.md step 5 places evidence in each sprint's directory and caps that directory.
