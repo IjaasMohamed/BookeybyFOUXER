@@ -11,6 +11,10 @@
 
 These decisions implement the [locked product stack](../ops/PROJECT_BRIEF.md). Business defaults and release approval are recorded in [Owner decisions](../ops/owner/OWNER_DECISIONS.md).
 
+## WO06B-4
+
+Keep the access token in the existing HTTP-only cookie and use the verified principal for every factor operation. Recheck the current factor and session in PostgreSQL so previously issued password tokens cannot retain private access. Rotate assigned occupancy destinations on enrollment. The protected rehearsal remains at 024. [Implementation and limits](../ops/reports/V2-WO-06B-4.report.md)
+
 ## WO06B-3
 
 Keep moderation independent of the owner publication setting. A release removes only the moderation restriction and reads current eligibility again. Store decisions as versioned receipts to preserve actor attribution across retries. An allowlisted projection keeps free text out of the audit CSV. [Trace](PLATFORM_CONTROLS.md)

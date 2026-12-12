@@ -119,6 +119,14 @@ The administrator's read-only view is bound to the actual principal across sessi
 
 [Migration 031](../supabase/migrations/20261212003100_platform_controls.sql) stores one decision per operation and revision in a private, RLS-protected history. The venue lock orders moderation and guest claims. Private schedule reads retain the owner publication and lifecycle rules. Announcements and calendar shortcuts use the selected business as their audience. The portal checks membership at each read and administrator authority at each decision and export. [Operations, projections and verification](PLATFORM_CONTROLS.md)
 
+### Optional authenticator
+
+[Account security](../src/components/portal/authenticator.tsx) appears in the business and administration workspaces. The [SDK adapter](../src/lib/portal/authenticator.ts) operates with the signed-in user's token. Only the private enrollment response carries a setup URI and manual key. Code verification requires the same principal, verified TOTP and AAL2 before the server replaces its HTTP-only cookie. Sign-in reloads preserve the challenge. Cancellation leaves password access available. Removal requires AAL2 and signs out locally. A read-only administrative view remains bound to the real actor and cannot manage factors.
+
+[Migration 032](../supabase/migrations/20261213003200_authenticator.sql) reads Auth sessions and verified factors inside restricted functions. The [portal](../src/lib/portal/server.ts) forwards only verified subject, session ID, expiry, assurance and credential epoch. Sensitive SQL also checks the session owner, expiration, factor association and current role. A changed verified factor set changes the member's private occupancy topic. Direct writes to Auth tables are outside the app. An issued account stages its new epoch and audit under lock before Auth invalidates old sessions on password rotation. Provider failure rolls back both local writes.
+
+[Provider execution](../ops/evidence/S-05-authenticator/service.txt) and [governance trace](../ops/reports/V2-WO-06B.report.md) separate the disposable service, browser fixture and remaining hosted gates.
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.
