@@ -126,6 +126,13 @@ jobs:
         run: node scripts/subscription-evidence.mjs
         env:
           BOOKEY_INVOICE_OUTCOME: ${{ steps.subscription.outcome }}
+      - name: Upload safe invoice review copies
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: subscription-invoices-review
+          path: artifacts/subscription-invoices/
+          retention-days: 7
+          if-no-files-found: error
       - name: Run all configuration browser cases with bounded workers
         timeout-minutes: 18
         run: |
@@ -187,7 +194,6 @@ jobs:
             artifacts/owner-operations/
             artifacts/configuration/
             artifacts/venue-activation/
-            artifacts/subscription-invoices/
             playwright-report/
             test-results/
           retention-days: 7

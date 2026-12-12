@@ -27,7 +27,9 @@ const styles = [
   ".parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}address{font-style:normal}",
   "dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.3rem 0}dd{margin:0;text-align:right}",
   "table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:700}th,td{text-align:left;padding:.5rem .15rem;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}",
+  ".amounts dd,th:not(:first-child),tbody td:not(:first-child){white-space:nowrap}",
   ".amounts{margin:1rem 0 0}.amounts div:last-child{font-weight:750;border-top:2px solid var(--line)}:focus-visible{outline:3px solid currentColor;outline-offset:3px}",
+  "@media screen and (max-width:600px){dl>div{display:block}dd{text-align:left}table{font-size:.875rem}th,td{padding-inline:0}th+th,td+td{padding-left:.4rem}}",
   "@page{size:A4;margin:16mm}@media print{:root,:root:has(#light-theme:checked){color-scheme:light;--paper:white;--back:white;--ink:#111;--line:#777}body{padding:0;font:11pt/1.4 sans-serif}nav{display:none}main{max-width:none;border:0;padding:0}header,section,table,.amounts{break-inside:avoid}}"
 ].join("\n");
 
@@ -42,9 +44,9 @@ export function invoicePrintHtml(invoice: IssuedInvoice) {
     '<label><input id="light-theme" type="checkbox" aria-label="Light theme"> Light theme</label></nav>',
     '<main><header><p>Subscription invoice</p><h1>', escape(invoice.number), "</h1><p>", escape(billingStatus(invoice.status)), "</p></header>",
     '<section class="parties" aria-label="Invoice parties"><div><h2>Issued by</h2><address><strong>', escape(issuer.name), '</strong><br><span data-contact>',
-    escape(issuer.phone), "<br>", escape(issuer.email), "</span><br>", escape(issuer.website), "</address></div>",
+    escape(issuer.phone), "<br>", escape(issuer.email), "<br>", escape(issuer.website), "</span>", "</address></div>",
     "<div><h2>Billed to</h2><address><strong>", escape(customer.name), '</strong><br><span data-contact>', escape(customer.contact), "<br>",
-    escape(customer.email), "</span><br>", escape(customer.city), ", ", escape(customer.district), "</address></div></section>",
+    escape(customer.email), "<br>", escape(customer.city), ", ", escape(customer.district), "</span>", "</address></div></section>",
     '<section aria-label="Billing dates"><dl>', line("Billing period · Colombo", invoicePeriod(invoice.periodStart, invoice.periodEnd)),
     line("Issued", billingDate(invoice.issueOn)), line("Due date", billingDate(invoice.dueOn)), line("Grace through", billingDate(invoice.graceThrough)),
     '</dl></section><table><caption>Subscription charges</caption><thead><tr><th scope="col">Description</th><th scope="col">Qty</th>',
