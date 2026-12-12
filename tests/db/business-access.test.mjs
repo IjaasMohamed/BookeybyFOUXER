@@ -16,7 +16,7 @@ const change=(kind,revision,role)=>({kind,user:scheduler,revision,reason,...(rol
 test('WO06B-1 staff access on populated schema',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin,{through:'20261212002600'});await installClock(f.admin);await ownerFixture(f);
  const {booking}=await createOwner(f,{},scheduler);
- assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,1);
+ assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,2);
  const run=(d,op=randomUUID(),actor)=>ownerCall(f,command,[business,op,d],actor);
  const roster=()=>ownerCall(f,'select bookey_ops.staff_list($1) value',[business]);
  const read=(actor,vid=venue)=>ownerCall(f,'select bookey_ops.booking_detail($1,$2) value',[vid,booking],actor);
@@ -90,7 +90,7 @@ test('WO06B-1 staff access on populated schema',async t=>withTestDatabase(async 
  });
  await t.test('current private channel and Storage rights, cancellation history has no free text after reassignment',async()=>{
   const privateScope=vid=>f.as(scheduler,async db=>(await db.query(
-   "select bookey_private.can_receive('bookey:venue:'||$1) as subscription,bookey_ops.read_object('bookey-venue-media',$1||'/photo') as media,bookey_ops.read_object('bookey-registration',$1||'/file') as registration",[vid])).rows[0]);
+   "select bookey_private.can_receive(bookey_private.current_topic($1::uuid)) as subscription,bookey_ops.read_object('bookey-venue-media',$1::text||'/photo') as media,bookey_ops.read_object('bookey-registration',$1::text||'/file') as registration",[vid])).rows[0]);
   const allowed={subscription:true,media:true,registration:false},blocked={subscription:false,media:false,registration:false};
   assert.deepEqual(await privateScope(venue),allowed);
   assert.deepEqual(await privateScope(foreign),blocked);

@@ -72,13 +72,16 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
    return {cookie:session.cookie,email,password:next};
   }
   const browser=await chromium.launch({executablePath:chromiumPath()});
-  const errors=[];
+  const errors=[];let expectedConflict=false;
   async function login(user){
    const context=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});
    const page=await context.newPage();
    page.setDefaultTimeout(10000);
    page.on('pageerror',e=>errors.push(e.name));
    page.on('response',r=>{
+    if(expectedConflict&&r.url().endsWith('/api/portal')&&r.status()===409&&r.request().postDataJSON().action==='staffChange'){
+     expectedConflict=false;return;
+    }
     if(r.url().endsWith('/api/portal')&&r.status()>=400&&!(r.status()===503&&r.request().postDataJSON().action==='staffChange'))errors.push(r.status());
    });
    await page.goto(url+'/business/login');
@@ -122,6 +125,55 @@ test('WO06B-1 real portal with disposable PostgreSQL and Mock Auth', {timeout:18
    const reissued=await request(change({kind:'reissue',user:shift.user,revision:shift.revision}));
    const scheduler=await activate(reissued.credentials);
    const restricted=await activate((await request(change({kind:'invite',email:'limited@example.invalid',assignments:[{venue,role:'restricted'}]}))).credentials);
+   // Submit a real portal form with an occupied synthetic address, then correct it.
+   await owner.setViewportSize({width:360,height:800});
+   await team.getByLabel('Staff member').selectOption('');
+   await team.getByLabel('Staff email').fill(south.email);
+   await team.locator('select[name="'+venue+'"]').selectOption('restricted');
+   await team.getByLabel('Reason for change').fill(reason);
+   expectedConflict=true;
+   const sent=owner.waitForRequest(r=>r.url().endsWith('/api/portal')&&r.postDataJSON().action==='staffChange');
+   await button(team,'Issue staff credentials').press('Enter');
+   const conflict=(await sent).postDataJSON();
+   await expect(team.getByRole('status')).toContainText('Invitation withdrawn');
+   assert.equal(expectedConflict,false);
+   assert.ok(!(await roster()).some(m=>m.email===south.email));
+   for(const body of [conflict,{action:'staffRetry',business,operation:conflict.operation}]){
+    const response=await request(body,north.cookie,409);
+    assert.equal(response.error,'Invitation withdrawn. Check the email and invite again with a different address.');
+   }
+   assert.equal((await api.signIn(south.email,south.password)).state,'business');
+   const corrected='corrected@example.invalid';
+   await team.getByLabel('Staff email').fill(corrected);
+   const committed=Promise.withResolvers(),release=Promise.withResolvers();
+   const intercept=async route=>{
+    if(route.request().postDataJSON().action!=='staffChange')return route.continue();
+    const response=await route.fetch();
+    committed.resolve(response.status());
+    await release.promise;
+    await route.fulfill({response});
+   };
+   await owner.route('**/api/portal',intercept);
+   try{
+    await button(team,'Issue staff credentials').press('Enter');
+    assert.equal(await committed.promise,200);
+    await team.locator('summary').press('Enter');
+    await expect(team.locator('form')).toBeHidden();
+   }finally{release.resolve();}
+   await expect(team.locator('.staff-card')).toHaveCount(0);
+   await expect(team.getByRole('status',{includeHidden:true})).toContainText('Handover closed');
+   await owner.unroute('**/api/portal',intercept);
+   await team.locator('summary').press('Enter');
+   await expect(team.locator('.staff-card')).toHaveCount(0);
+   const late=(await roster()).find(m=>m.email===corrected);
+   assert.equal(late.phase,'issued');
+   await team.getByLabel('Staff member').selectOption(late.user);
+   await team.getByLabel('Reason for change').fill(reason);
+   await button(team,'Reissue staff credentials').press('Enter');
+   await expect(team.locator('.staff-card')).toBeVisible();
+   await button(team,'Hide credentials').press('Enter');
+   await expect(team.locator('.staff-card')).toHaveCount(0);
+   t.diagnostic('Permanent invitation conflict withdrawn, same-key replay refused, previous identity intact. At 360px a late success stayed hidden through reopen. Explicit reissue worked.');
    const ownerId=(await request({action:'session'})).actor;
    await request(change({kind:'disable',user:ownerId,revision:0}),north.cookie,403);
    await request(change({kind:'edit',user,revision:1,assignments:[{venue,role:'owner'}]}),north.cookie,400);

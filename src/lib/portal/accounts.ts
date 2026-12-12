@@ -38,6 +38,7 @@ export async function changePassword(actor:Actor, input:unknown) {
   });
 }
 
+export class InvitationConflict extends Error {}
 type Target={user:string;email:string;epoch:string;exists:boolean};
 export async function provision(target:Target,business:string,role:"business_owner"|"business_staff"){
     const password = randomBytes(24).toString("base64url");
@@ -53,6 +54,8 @@ export async function provision(target:Target,business:string,role:"business_own
     const attributes = {password,app_metadata:{role,business_id:business,bookey_epoch:target.epoch}};
     const result = target.exists ? await admin.updateUserById(target.user,attributes) :
       await admin.createUser({...attributes,id:target.user,email:target.email,email_confirm:true});
+    if(role==="business_staff"&&!target.exists&&
+       (result.error?.code==="email_exists"||result.error?.code==="user_already_exists"))throw new InvitationConflict();
     if (result.error || result.data.user?.id!==target.user) throw new PortalError(503,"Credential issuance pending. Retry the same request.");
     return {email:target.email,password};
 }

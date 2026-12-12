@@ -1,7 +1,7 @@
 "use client";
 import {useRef,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
-import {portal} from "./forms";
+import {portal,PortalRequestError} from "./forms";
 
 type Assignment={venue:string;role:string};
 type Member={user:string;email:string|null;phase:string;pending:string|null;revision:number;enabled:boolean;assignments:Assignment[]};
@@ -14,6 +14,7 @@ export function StaffAccess({business}:{business:Team}){
  const [people,setPeople]=useState<Member[]|null>(null),[busy,setBusy]=useState(false);
  const [selected,select]=useState(""),[message,setMessage]=useState("");
  const [card,setCard]=useState<Credentials|null>(null);
+ const disclosure=useRef<HTMLDetailsElement>(null),dismissals=useRef(0);
  const attempt=useRef<{payload:string;operation:string}|null>(null);
  const member=people?.find(item=>item.user===selected);
  async function load(){
@@ -26,6 +27,7 @@ export function StaffAccess({business}:{business:Team}){
  }
  async function save(form:HTMLFormElement,kind:string){
   if(busy)return;
+  const interaction=dismissals.current;
   const fields=new FormData(form);
   const assignments=business.venues.flatMap(v=>{
    const role=fields.get(v.id);
@@ -41,19 +43,24 @@ export function StaffAccess({business}:{business:Team}){
    const response=await portal<{credentials?:Credentials}>(member?.pending?"staffRetry":"staffChange",
     {business:business.id,operation:member?.pending??attempt.current.operation,...(member?.pending?{}:{command})});
    attempt.current=null;
-   setCard(response.credentials??null);
-   setMessage(response.credentials?"Copy these credentials now. They are shown once.":(["invite","reissue","retry"].includes(kind)?
+   const dismissed=interaction!==dismissals.current||!disclosure.current?.open;
+   if(!dismissed)setCard(response.credentials??null);
+   setMessage(response.credentials&&dismissed?"Handover closed. Select the staff member and reissue if needed.":response.credentials?"Copy these credentials now. They are shown once.":(["invite","reissue","retry"].includes(kind)?
      "Already issued. Reissue if the password was lost.":"Staff access saved."));
    if(!member)form.reset();
   }catch(error){
-   setMessage((error instanceof Error?error.message:"Request interrupted.")+" Check the roster before retrying.");
+   if(error instanceof PortalRequestError&&error.status===409){
+    attempt.current=null;
+    if(member?.pending)select("");
+    setMessage(error.message);
+   }else setMessage((error instanceof Error?error.message:"Request interrupted.")+" Check the roster before retrying.");
   }finally{
    try{await load();}catch{setMessage(previous=>previous+" Staff list unavailable. Retry refresh.");}
    setBusy(false);
   }
  }
- return <details className="staff-access" onToggle={event=>{
-  if(event.currentTarget.open){if(!people&&!busy)void refresh();}else setCard(null);
+ return <details ref={disclosure} className="staff-access" onToggle={event=>{
+  if(event.currentTarget.open){if(!people&&!busy)void refresh();}else{dismissals.current++;setCard(null);}
  }}>
   <summary>Staff access</summary>
   <p>Managers can change venue settings. Scheduling Staff can run bookings and hours. Restricted Staff have a limited calendar. Only owners handle money and staff access.</p>

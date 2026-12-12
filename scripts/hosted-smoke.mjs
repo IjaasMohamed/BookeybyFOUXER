@@ -41,18 +41,22 @@ async function main(){
       const verified=await client.auth.getUser(login.data.session.access_token);
       if(verified.error||verified.data.user?.id!==found.rows[0].user_id)throw Error();
       await client.realtime.setAuth(login.data.session.access_token);
-      sessions.push({...found.rows[0],client});
+      const row=found.rows[0];
+      const versioned=(await db.query("select to_regprocedure('bookey_private.inventory_topics(uuid)') is not null as enabled")).rows[0].enabled;
+      const topic=versioned?(await db.query('select topic from bookey_private.inventory_topics($1) where recipient=$2',[row.venue,row.user_id])).rows[0]?.topic:'bookey:venue:'+row.venue;
+      if(!topic)throw Error();
+      sessions.push({...row,client,topic});
     }
     const [a,b]=sessions;
     if(a.user_id===b.user_id||a.venue===b.venue||a.business_id===b.business_id)throw Error();
     console.log('Hosted Auth verified for two distinct synthetic owners');
     step='private Broadcast';
     const event='bookey-smoke-'+randomUUID(),received=[];
-    function listen(client,venue,label,expectDenial=false){
+    function listen(client,topic,label,expectDenial=false){
       return new Promise((resolve,reject)=>{
         const timer=setTimeout(()=>reject(Error()),12000);
         const done=(fn,value)=>{clearTimeout(timer);fn(value);};
-        client.channel('bookey:venue:'+venue,{config:{private:true}})
+        client.channel(topic,{config:{private:true}})
           .on('broadcast',{event},m=>received.push([label,m.payload?.resource]))
           .subscribe((status,error)=>{
             try {
@@ -64,9 +68,9 @@ async function main(){
           });
       });
     }
-    await Promise.all([listen(a.client,a.venue,'A'),listen(b.client,b.venue,'B')]);
-    await listen(b.client,a.venue,'foreign',true);
-    for(const s of sessions)await db.query("select realtime.send(jsonb_build_object('resource',$1::uuid),$2,$3,true)",[s.resource,event,'bookey:venue:'+s.venue]);
+    await Promise.all([listen(a.client,a.topic,'A'),listen(b.client,b.topic,'B')]);
+    await listen(b.client,a.topic,'foreign',true);
+    for(const s of sessions)await db.query("select realtime.send(jsonb_build_object('resource',$1::uuid),$2,$3,true)",[s.resource,event,s.topic]);
     for(let n=0;n<30&&received.length<2;n++)await delay(200);
     await delay(800);
     if(received.some(([name])=>name==='foreign')||!received.some(([name,id])=>name==='A'&&id===a.resource)||
