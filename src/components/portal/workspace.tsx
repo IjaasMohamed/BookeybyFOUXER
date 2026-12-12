@@ -1,5 +1,5 @@
 "use client";
-import { useCallback,useEffect,useState } from "react";
+import { useCallback,useEffect,useRef,useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
 import { company } from "@/config/company";
@@ -12,6 +12,8 @@ import { Form,Field,portal,PortalRequestError } from "./forms";
 type Session={version?:string;state:string;security?:Security;actor?:string;view?:ViewScope};
 export function Workspace({area}:{area:"admin"|"business"}) {
   const [{state,actor="",view,version,security="off"},setSession]=useState<Session>({state:"loading"});
+  // A session refresh started before sign-out must never reopen the workspace.
+  const revision=useRef(0);
   const [message,setMessage]=useState("");
   const [email,setEmail]=useState("");
   useEffect(()=>{portal<Session>("session").then(setSession).catch(()=>setSession({state:"login"}));},[]);
@@ -20,13 +22,14 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     if(!platform)return;
     let active=true,timer:ReturnType<typeof setTimeout>;
     async function verify(){
+      const pending=revision.current;
       try{
         const next=await portal<Session>("session");
-        if(active&&(next.state!==state||next.actor!==actor||
+        if(active&&pending===revision.current&&(next.state!==state||next.actor!==actor||
           next.view?.entry!==view?.entry||next.view?.name!==view?.name)){
           setSession(next);setMessage("Workspace permissions changed.");
         }
-      }catch{if(active)setSession({state:"paused"});}
+      }catch{if(active&&pending===revision.current)setSession({state:"paused"});}
       if(active)timer=setTimeout(verify,4000);
     }
     timer=setTimeout(verify,4000);
@@ -34,10 +37,13 @@ export function Workspace({area}:{area:"admin"|"business"}) {
   },[platform,state,actor,view,version]);
   const accessChanged=useCallback(()=>{setSession({state:"paused"});setMessage("");},[]);
   async function checkAccess(){
+    const pending=++revision.current;
     try{
       const result=await portal<Session>("session");
+      if(pending!==revision.current)return;
       setSession(result.state==="inactive"?{state:"paused"}:result);setMessage("");
     }catch(e){
+      if(pending!==revision.current)return;
       if(e instanceof PortalRequestError&&e.status===401)setSession({state:"login"});
       else setSession({state:"paused"});
       setMessage("Access check failed. Try again or sign in.");
@@ -46,7 +52,11 @@ export function Workspace({area}:{area:"admin"|"business"}) {
   const heading=area==="admin"?company.name+" administration":"Business workspace";
   const incomplete=(msg:string)=>{setSession({state:"signout"});setMessage(msg);};
   const workspaceKey=actor+(security==="on"?version:"password");
-  const logout=async()=>{await portal("logout");setSession({state:"login"});setMessage("");};
+  const logout=async()=>{
+    revision.current++;
+    setSession({state:"signingOut"});setMessage("Signing out…");
+    await portal("logout");setSession({state:"login"});setMessage("");
+  };
   return <main id="main" className="frame portal" tabIndex={-1}><header><h1>{heading}</h1>
     {(platform||["business","change","paused","challenge","signout"].includes(state))&&<button onClick={()=>logout().catch(()=>incomplete("Sign-out incomplete. Retry Sign out before leaving."))}>Sign out</button>}</header>
     <p role="status" aria-live="polite">{message}</p>

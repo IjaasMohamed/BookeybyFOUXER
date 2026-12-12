@@ -27,8 +27,8 @@ export function Authenticator({status,refresh,version,incomplete}:{status:Securi
    const data=await portal<Setup>("authenticator",{step,code:value,version:setup?.version??version});
    if(step==="start"){setSetup(data);return;}
    setSetup(undefined);setConfirm(false);
-   await refresh();
    heading.current?.focus();
+   await refresh();
   }catch(e){
    if(e instanceof PortalRequestError&&e.removed){incomplete(e.message);return;}
    if(e instanceof PortalRequestError&&e.status===409){

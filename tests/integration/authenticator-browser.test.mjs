@@ -99,8 +99,21 @@ test('WO06B-4 production portal with disposable PostgreSQL and MockAuth',{timeou
      await expect(page.locator('[data-sensitive] code')).toHaveCount(0);
      await expect(page.locator('.authenticator')).toContainText('Setup in progress');
      assert.ok((await call(user,{action:'session'})).data.version===replacement);
+     // Hold the pre-logout session response until after the cookie is cleared.
+     const late=Promise.withResolvers();
+     await other.route('**/api/portal',async route=>{
+      if(route.request().postDataJSON().action!=='session')return route.continue();
+      late.resolve({route,response:await route.fetch()});
+     });
      await press(other,'Cancel setup');await expect(other.locator('.authenticator')).toContainText('Off ·');
+     const {route,response}=await Promise.race([late.promise,new Promise((_,reject)=>
+      setTimeout(()=>reject(Error('Missing session refresh')),8000).unref())]);
+     assert.equal(response.status(),200);
      await press(other,'Sign out');await expect(other.getByRole('button',{name:'Sign in'})).toBeVisible();
+     await route.fulfill({response});
+     await other.waitForLoadState('networkidle');
+     await expect(other.getByRole('button',{name:'Sign in'})).toBeVisible();
+     await expect(other.getByLabel('Selected venue')).toHaveCount(0);
     }finally{await other.close();}
    });
    await t.test('optional business setup, current assurance, reload and deliberate removal',async()=>{
