@@ -29,13 +29,13 @@ export function invoicePortal(url) {
   return {call, signIn, register};
 }
 
-export async function createInvoiceBookingFixture(call, owner, adminCookie) {
+export async function createInvoiceBookingFixture(call, owner, adminCookie, venueName = 'DEMO Invoice Courts') {
   const setup = async (kind, venue, resource, values) => {
     const response = await call({action:'setup',kind,business:owner.business,venue,resource,fields:values},owner.cookie);
     assert.equal(response.status,200,'authorized fixture '+kind);
     return response.data.id;
   };
-  const venue = await setup('venue',null,null,{name:'DEMO Invoice Courts',slug:'demo-invoice-'+owner.business,
+  const venue = await setup('venue',null,null,{name:venueName,slug:'demo-invoice-'+owner.business,
     city:'Kandy',kind:'sports',rules:'Synthetic fixture',published:'on',approval:'off',slot:'30',min:'1',max:'4',buffer:'0'});
   const resource = await setup('resource',venue,null,{name:'DEMO Court',kind:'court',sportId:'indoor-tennis',capacity:'4',listed:'on'});
   await setup('hours',venue,resource,{day:'1',opens:'08:00',closes:'18:00'});

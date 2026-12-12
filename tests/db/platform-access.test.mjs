@@ -21,7 +21,7 @@ test('WO06B-2 current platform authorization with a populated upgrade',async t=>
  const dispute='select bookey_ops.dispute($1,$2) value';
  await call(actors.owner,dispute,[north.booking,'DEMO North']);
  await call(actors.foreignOwner,dispute,[south.id,'DEMO South']);
- assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,1);
+ assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,2);
  const [finance,first,second]=[randomUUID(),randomUUID(),randomUUID()];
  for(const uid of [finance,first,second])await f.admin.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[uid,uid+'@example.invalid']);
  const queue=who=>call(who,'select bookey_ops.case_queue() value');
@@ -141,6 +141,9 @@ test('WO06B-2 current platform authorization with a populated upgrade',async t=>
   assert.equal(await state(actors.admin),'view');
   const view="select bookey_ops.business_view('2030-01-07') value";
   const data=await root(view);
+  const scope='select bookey_ops.view_scope() value';
+  assert.deepEqual(await root(scope),{entry,name:data.name});
+  for(const who of [finance,first,actors.owner])assert.equal(await call(who,scope),null);
   assert.ok(data.venues.some(v=>v.bookings.length));assert.equal(JSON.stringify(data).includes('DEMO guest'),false);
   await assert.rejects(call(finance,view),blocked);
   await assert.rejects(role(first,1,'revoked'),blocked);
@@ -156,6 +159,7 @@ test('WO06B-2 current platform authorization with a populated upgrade',async t=>
   await assert.rejects(root(leave,[randomUUID(),exit]),blocked);
   await root(leave,[entry,exit]);assert.equal(await state(actors.admin),'admin');
   await assert.rejects(root(view),blocked);
+  assert.equal(await root(scope),null);
   const events=(await f.admin.query('select * from bookey_ops.platform_events')).rows;
   assert.ok(events.every(e=>e.reason&&e.operation&&e.target));
   assert.ok(events.some(e=>e.case_id===one&&e.actor===second&&e.action==='case closed'));

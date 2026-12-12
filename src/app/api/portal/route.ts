@@ -12,9 +12,17 @@ import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
 import { z,ZodError } from "zod";
 import { changePassword, issue } from "@/lib/portal/accounts";
-import { authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
+import { type Actor, authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
 const cookie = "bookey_portal";
 function reply(data:unknown,status=200) {return NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});}
+async function session(actor:Actor,access:string){
+  if(access!=="view")return {state:access,actor:actor.id};
+  // A concurrent exit may have committed. Read state and scope in one snapshot.
+  const current=await transaction(actor,async db=>(await db.query(
+    "select bookey_ops.session_state() as state, bookey_ops.view_scope() as view"
+  )).rows[0]);
+  return {actor:actor.id,...current};
+}
 export async function POST(request:Request) {
   try {
     if (!sameOrigin(request) || !request.headers.get("content-type")?.startsWith("application/json"))
@@ -30,7 +38,7 @@ export async function POST(request:Request) {
       if (error || !data.session) throw new PortalError(401,"Sign-in unsuccessful. Contact account support if access has changed.");
       const token=data.session.access_token;
       const actor=await identify(token),access=await state(actor);
-      const res=reply({state:access,actor:actor.id});
+      const res=reply(await session(actor,access));
       if (["business","admin","change","finance","support","view"].includes(access)) res.cookies.set(cookie,token,{httpOnly:true,sameSite:"strict",
         secure:portalOrigin(request).startsWith("https://"),path:"/",maxAge:data.session.expires_in});
       return res;
@@ -39,7 +47,7 @@ export async function POST(request:Request) {
     if(input.action==="session"&&!token)return reply({state:"login"});
     const actor=await identify(token);
     const access=await state(actor);
-    if (input.action==="session") return reply({state:access,actor:actor.id});
+    if (input.action==="session") return reply(await session(actor,access));
     if(input.observe===true && ["calendar","calendarMonth","bookingDetail"].includes(input.action)){
       if(access!=="business")return reply({accessChanged:true});
       const venue=z.uuid().parse(input.venue);

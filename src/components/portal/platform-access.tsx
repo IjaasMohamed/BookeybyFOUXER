@@ -8,7 +8,8 @@ import {clock,dayFormat,timestamp} from "./calendar-types";
 export type Officer={user:string;email:string;role:"finance"|"support"|"revoked";revision:number};
 export type CaseRow={id:string;business:string;opened:string;revision:number;assignee:string|null};
 type CaseDetail={id:string;revision:number;business:string;venue:string;reason:string;contact:string|null;state:string;start:string;invoiceStatus:string};
-type ReadView={entry:string;name:string;status:string;venues:{name:string;city:string;published:boolean;
+export type ViewScope={entry:string;name:string};
+type ReadView=ViewScope&{status:string;venues:{name:string;city:string;published:boolean;
  bookings:{resource:string;state:string;start:string;end:string}[]}[]};
 const operation=()=>crypto.randomUUID();
 
@@ -114,23 +115,39 @@ export function Support(){
  </section>;
 }
 
-export function BusinessView({exit}:{exit:()=>void}){
- const [day,setDay]=useState(()=>dayFormat.format(new Date())),[data,show]=useState<ReadView>();
+export function BusinessView({scope,exit}:{scope:ViewScope;exit:()=>void}){
+ const [day,setDay]=useState(()=>dayFormat.format(new Date()));
+ return <div className="business-view">
+  <ViewBanner key={scope.entry} scope={scope} exit={exit}/>
+  <label>Calendar date (Colombo)<input type="date" value={day} onChange={e=>{if(e.target.value)setDay(e.target.value);}}/></label>
+  <ViewCalendar key={scope.entry+day} entry={scope.entry} day={day}/>
+ </div>;
+}
+
+function ViewBanner({scope,exit}:{scope:ViewScope;exit:()=>void}){
+ const [error,notify]=useState("");
+ return <div className="view-banner" role="region" aria-label="Read-only business view">
+  <div><strong>Read-only · {scope.name}</strong><p>{company.name} administrator · activity logged</p></div>
+  <button onClick={()=>portal("exitView",{entry:scope.entry,operation:operation()}).then(exit).catch(e=>notify(e.message))}>Exit view</button>
+  {error&&<p role="alert">{error}</p>}
+ </div>;
+}
+
+function ViewCalendar({entry,day}:{entry:string;day:string}){
+ const [data,show]=useState<ReadView>();
  const [message,notify]=useState(""),[revision,retry]=useState(0);
  useEffect(()=>{
   let active=true;
-  portal<ReadView>("businessView",{day}).then(view=>{if(active)show(view);})
-   .catch(()=>{if(active)notify("Could not load this view. Retry to check access.");});
+  portal<ReadView>("businessView",{day}).then(view=>{
+   if(!active)return;
+   if(view.entry===entry)show(view);
+   else notify("The view changed. Checking the current business.");
+  }).catch(()=>{if(active)notify("Could not load the calendar.");});
   return ()=>{active=false;};
- },[day,revision]);
- return <div className="business-view">
-  <div className="view-banner" role="region" aria-label="Read-only business view">
-   <div><strong>Read-only · {data?.name??"Checking business…"}</strong><p>{company.name} administrator · activity logged</p></div>
-   {data&&<button onClick={()=>portal("exitView",{entry:data.entry,operation:operation()}).then(exit).catch(e=>notify(e.message))}>Exit view</button>}
-  </div>
-  {message&&<p role="alert">{message} <button onClick={()=>{notify("");retry(x=>x+1);}}>Retry</button></p>}
-  {data&&<section><h2>Booking calendar</h2><p>Account · {data.status.replaceAll("_"," ")}</p>
-   <label>Calendar date (Colombo)<input type="date" value={day} onChange={e=>{if(e.target.value){show(undefined);setDay(e.target.value);}}}/></label>
+ },[entry,day,revision]);
+ if(message)return <p role="alert">{message} <button onClick={()=>{notify("");retry(x=>x+1);}}>Retry</button></p>;
+ if(!data)return <p role="status">Loading calendar…</p>;
+ return <section><h2>Booking calendar</h2><p>Account · {data.status.replaceAll("_"," ")}</p>
    {!data.venues.length&&<p>No venues yet.</p>}
    {data.venues.map((venue,i)=><section key={i}><h3>{venue.name}</h3><p>{venue.city} · {venue.published?"Published":"Unpublished"}</p>
     {!venue.bookings.length&&<p>No bookings on this date.</p>}
@@ -138,6 +155,5 @@ export function BusinessView({exit}:{exit:()=>void}){
      <span>{clock.format(new Date(booking.start))}–{clock.format(new Date(booking.end))} · {booking.state.replaceAll("_"," ")}</span>
     </article>)}
    </section>)}
-  </section>}
- </div>;
+ </section>;
 }

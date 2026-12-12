@@ -63,7 +63,7 @@ test('WO06B-2 private onboarding, platform portal and live role boundaries',{tim
   };
   const north=await api.register(admin,'North'),south=await api.register(admin,'South');
   const {venue,booking}=await createInvoiceBookingFixture(api.call,north,admin);
-  const foreign=await createInvoiceBookingFixture(api.call,south,admin);
+  const foreign=await createInvoiceBookingFixture(api.call,south,admin,'DEMO South Courts');
   const business=north.business,plan=randomUUID();
   const terms={action:'saveBillingPlan',plan,operation:randomUUID(),expectedRevision:0,effectiveMonth:'2028-01',
    name:'DEMO Monthly',monthlyAmount:'3500.00',dueDays:7,graceDays:3};
@@ -229,20 +229,97 @@ test('WO06B-2 private onboarding, platform portal and live role boundaries',{tim
    const leave={action:'exitView',entry:view.entry,operation:randomUUID()};
    for(const who of [agent,money,north.cookie])await request(leave,who,403);
    await request({...leave,entry:randomUUID()},admin,403);
-   await enter(owner,'Exit view');
-   await expect(panel).toBeVisible();await expect(banner).toHaveCount(0);
+   const peer=await login(auth);
+   await expect(peer.locator('.view-banner')).toContainText('DEMO North');
+   await enter(peer,'Sign out');
+   await peer.getByLabel('Email',{exact:true}).fill(auth.email);
+   await peer.getByLabel('Password',{exact:true}).fill(auth.password);
+   await enter(peer,'Sign in');
+   await expect(peer.locator('.view-banner')).toContainText('DEMO North');
+   await request(roster,admin,403);await request(protectedWrites[0],admin,403);
+
+   const calendar=owner.locator('.business-view');
+   const northVenue=calendar.getByText('DEMO Invoice Courts',{exact:true});
+   await expect(northVenue).toBeVisible();
+   // Make the switch between checks so the first tab observes view -> view.
+   const refreshed=()=>owner.waitForResponse(r=>r.url().endsWith('/api/portal')&&
+    r.request().postDataJSON()?.action==='session'&&r.ok());
+   await refreshed();
+   const switching=performance.now();
+   await enter(peer,'Exit view');
+   const controls=peer.locator('.platform-access');
+   await controls.getByText('Read-only business view',{exact:true}).press('Enter');
+   await controls.getByLabel('Business to view').selectOption(south.business);
+   await controls.getByLabel('Reason for viewing').fill(reason);
+   await enter(controls,'Start read-only view');
+   await expect(peer.locator('.view-banner')).toContainText('DEMO South');
+   const elapsed=Math.round(performance.now()-switching);
+   await request(leave,admin,403);
+   const current=await request({action:'session'});
+   assert.ok(current.actor===root&&current.state==='view');
+   assert.ok(current.view.name==='DEMO South'&&current.view.entry!==view.entry);
+
+   await t.test('an open workspace drops North and loads South on the next view refresh',async()=>{
+    const release=Promise.withResolvers();
+    const delay=async route=>{
+     if(route.request().postDataJSON().action==='businessView')await release.promise;
+     await route.continue();
+    };
+    await owner.route('**/api/portal',delay);
+    try{
+     await refreshed();
+     await expect(banner).toContainText('DEMO South');
+     await expect(northVenue).toHaveCount(0);
+     await expect(calendar.locator('article')).toHaveCount(0);
+     await expect(calendar.getByRole('status')).toHaveText('Loading calendar…');
+    }finally{release.resolve();}
+    await expect(calendar.getByText('DEMO South Courts',{exact:true})).toBeVisible();
+    await owner.unroute('**/api/portal',delay);
+    await expect(calendar.locator('article')).toHaveCount(1);
+    await expect(northVenue).toHaveCount(0);
+    t.diagnostic('Second session switched in '+elapsed+' ms. Previous exit denied. Old calendar cleared before the new response.');
+    await capture(owner,'.business-view','switched');
+   });
+   await t.test('calendar outage leaves the target and audited keyboard exit available',async()=>{
+    let unavailable=0;
+    await owner.route('**/api/portal',route=>{
+     if(route.request().postDataJSON().action!=='businessView')return route.continue();
+     unavailable++;
+     return route.fulfill({status:503,json:{error:'Calendar unavailable'}});
+    });
+    await owner.reload();
+    await expect(calendar.getByRole('alert')).toBeVisible();
+    await expect(banner).toContainText('DEMO South');
+    await expect(button(owner,'Exit view')).toBeEnabled();
+    await expect(calendar.locator('article')).toHaveCount(0);
+    assert.ok(unavailable>0);
+    await request(roster,admin,403);
+    await capture(owner,'.business-view','unavailable');
+    await enter(owner,'Exit view');
+    await expect(panel).toBeVisible();await expect(banner).toHaveCount(0);
+   });
    const restored=await request({action:'session'});
    assert.ok(restored.actor===root&&restored.state==='admin');
    await request({action:'businessView',day},admin,403);
    await request(roster);
    const events=(await f.admin.query('select * from bookey_ops.platform_events')).rows;
    assert.ok(events.every(e=>e.target&&e.reason&&e.operation));
-   assert.equal(events.filter(e=>e.action.startsWith('view ')&&e.target===business&&e.actor===root).length,2);
+   const history=events.filter(e=>e.action.startsWith('view '));
+   assert.equal(history.length,4);
+   const audit=await f.admin.query("select actor,business_id,event from bookey_ops.audit where event like 'view %'");
+   assert.equal(audit.rowCount,4);
+   for(const event of history)assert.ok(audit.rows.some(row=>row.actor===root&&row.business_id===event.target&&
+    row.event===event.action+' '+event.operation));
+   for(const [target,entry] of [[business,view.entry],[south.business,current.view.entry]]){
+    const pair=history.filter(e=>e.target===target&&e.business_id===target&&e.actor===root);
+    assert.ok(pair.some(e=>e.action==='view entered'&&e.operation===entry));
+    assert.ok(pair.some(e=>e.action==='view exited'&&e.reason==='End view '+entry));
+   }
    assert.ok(events.some(e=>e.action==='case closed'&&e.actor===second.id&&e.case_id===one.id));
    const authors=await f.admin.query('select actor from bookey_ops.subscription_entries where invoice_id=$1',[invoice]);
    assert.ok(authors.rowCount===3&&authors.rows.every(r=>r.actor===finance.id));
    assert.deepEqual(errors,[]);
-   t.diagnostic('Read-only mode persisted across reload and a separate signed session. Exit restored the original administrator and both events retained the actual actor and business.');
+   t.diagnostic('Read-only mode persisted across reload and a separate signed session. Sign-in retained North. Keyboard exit restored the original administrator. All four events retained the actual actor and business.');
   }finally{await browser.close();}
  },auth.bindings));
 }));
