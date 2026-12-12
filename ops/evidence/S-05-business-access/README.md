@@ -9,3 +9,5 @@
 | Paused workspace | [mobile-light](paused-mobile-light.jpg) | [mobile-dark](paused-mobile-dark.jpg) | [desktop-light](paused-desktop-light.jpg) | [desktop-dark](paused-desktop-dark.jpg) |
 
 Run `pnpm build && BOOKEY_ACCESS_CAPTURE=/tmp/biz-screens node --test tests/integration/business-access-browser.test.mjs` from the repo root. The production build runs on loopback with disposable PostgreSQL and Mock Auth. Each image shows only the named region. The form is empty before invitation. Support links are masked on the paused view. No credentials or private files were captured. Reduced motion was enabled. Each region passed tagged axe checks in both layouts and themes before masking.
+
+[Review corrections and disposable Realtime results](revocation.md) carry the twelve reviewed captures forward.

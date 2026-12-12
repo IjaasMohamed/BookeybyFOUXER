@@ -1,6 +1,6 @@
 # Bookey development progress
 
-[PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35) implements business access at `78d9e485ba79a32446af0b17ac6d74111ee1f4cb`. [Role trace](BUSINESS_ACCESS.md) · [Report](../ops/reports/V2-WO-06B-1.report.md) · [Evidence](../ops/evidence/S-05-business-access/README.md)
+[PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35) implements business access with review corrections at `d8848d646299b06ebb432655dce4438a1aea0f12`. [Role trace](BUSINESS_ACCESS.md) · [Report](../ops/reports/V2-WO-06B-1.report.md) · [Evidence](../ops/evidence/S-05-business-access/README.md)
 
 Next is Tech Lead review. The protected pilot remains through 024. Resume with `git fetch origin sprint/S-05-business-access && git switch sprint/S-05-business-access && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 35` and run `pnpm build && node --test tests/db/business-access.test.mjs tests/integration/business-access-browser.test.mjs`.
 
