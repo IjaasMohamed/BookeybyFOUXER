@@ -1,18 +1,18 @@
 {
-  "source_sha": "b08b6e134500d3762afedb17055634645dfedb1e",
-  "run_id": 48910578910,
-  "browser_job_id": 150424839363,
-  "artifact_id": 16589081365,
-  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48910578910",
-  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48910578910/job/150424839363",
-  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48910578910/artifacts/16589081365",
+  "source_sha": "ed8938975de9198a71a558d67caf9e52fd31ff5c",
+  "run_id": 48950862014,
+  "browser_job_id": 150557624732,
+  "artifact_id": 16607280343,
+  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48950862014",
+  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48950862014/job/150557624732",
+  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48950862014/artifacts/16607280343",
   "artifact_retention_days": 7,
-  "artifact_archive_bytes": 5047400,
-  "artifact_archive_sha256": "29f8fd0cf7893d1138c6b72eb523a95e3da03eb21630341e7afc77aace111873",
+  "artifact_archive_bytes": 830335,
+  "artifact_archive_sha256": "b8acaefcc872bfaf8589817bd27dbbc875de47f4afb88c233e095ed23b1d37db",
   "fixture": "Registered synthetic business with a confirmed booking, an existing LKR 100.00 venue collection and a separate LKR 3,500.00 subscription invoice.",
-  "image_bytes": 830813,
-  "pdf_bytes": 126180,
-  "archive_bytes": 956993,
+  "image_bytes": 875504,
+  "pdf_bytes": 122684,
+  "archive_bytes": 998188,
   "captures": [
     {
       "file": "desktop-dark-assignment.jpg",
@@ -23,9 +23,9 @@
       "theme": "dark",
       "region": "Full starting-month review before confirmation",
       "width": 796,
-      "height": 287,
-      "bytes": 18835,
-      "sha256": "698b4072fe6bcfeda106d5d668e2be5f5c5ac8c54b9170872b9cb8ff7d52fef8"
+      "height": 324,
+      "bytes": 21856,
+      "sha256": "bcc2a462acf4d8810a44abb7c78b31c5c3478a3b71b0a45f6c125297acbfd87c"
     },
     {
       "file": "desktop-dark-draft.jpg",
@@ -37,8 +37,8 @@
       "region": "Subscription draft and separate zero recorded amount",
       "width": 796,
       "height": 462,
-      "bytes": 23216,
-      "sha256": "ccbcab610857ea1cf7a0d6096f79240983b79f8050a5c4bf658f78815f6d1d47"
+      "bytes": 25165,
+      "sha256": "923a15c67b0ef3bd623fc7d218876339212f563117b0ac0894710f153c4c6b73"
     },
     {
       "file": "desktop-dark-issued.jpg",
@@ -50,8 +50,8 @@
       "region": "Issued invoice number, dates, charges and balance",
       "width": 796,
       "height": 534,
-      "bytes": 25140,
-      "sha256": "e4c3c2a1d79b1dc829e29750e83fa509bcfb6f78d0c19cb29c0bc2280a5435c6"
+      "bytes": 27377,
+      "sha256": "d4ff0d4ce30168f4f6170e69c6f3b1afc34d182a7df0d99b221184128448c067"
     },
     {
       "file": "desktop-dark-owner-invoice.jpg",
@@ -62,9 +62,9 @@
       "theme": "dark",
       "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
       "width": 1018,
-      "height": 726,
-      "bytes": 35627,
-      "sha256": "0c4636088153acd2960b9aacd79d5b68a5108bcf800de533fbfe6af117af69bd"
+      "height": 502,
+      "bytes": 33076,
+      "sha256": "d1c48f212dd1dd1a6be508cde0cff7b5c3f6a3a0a0e7cfd6715c87334095e5c3"
     },
     {
       "file": "desktop-dark-partial-month.jpg",
@@ -75,9 +75,9 @@
       "theme": "dark",
       "region": "Deferred assignment with zero new-plan charge in the starting month",
       "width": 796,
-      "height": 287,
-      "bytes": 18343,
-      "sha256": "9b1ef9eb1e3b18ba828aea1032270956f76ff73158d533064c0bf683e309e2b0"
+      "height": 324,
+      "bytes": 21282,
+      "sha256": "9a636f0f05041eca87c8abcfce9642ce5a7a80076f1a018fd04e918bc2b5006b"
     },
     {
       "file": "desktop-dark-plan.jpg",
@@ -89,8 +89,8 @@
       "region": "Monthly LKR plan, due and grace terms",
       "width": 862,
       "height": 694,
-      "bytes": 31194,
-      "sha256": "aef5d21bdc5c1b11aad0853e4749f18802c543457d963c595632b6e93b37d4ee"
+      "bytes": 33287,
+      "sha256": "d72ab94fad16d517f7056f86466a603bdbc2bee469fecb16d31eda13872cd2a3"
     },
     {
       "file": "desktop-dark-print.jpg",
@@ -101,9 +101,9 @@
       "theme": "dark",
       "region": "Printable invoice with private contact fields masked for the archive",
       "width": 768,
-      "height": 764,
-      "bytes": 35585,
-      "sha256": "72402c1b55b7daa1bf4eace0ac19685fc891082afc4b4e903ecd0425527c2ba6"
+      "height": 740,
+      "bytes": 35782,
+      "sha256": "ebfecb8363339561f33d5e918a0abc1db00269b432c4699366d796c37d820ec3"
     },
     {
       "file": "desktop-dark-statement.jpg",
@@ -114,9 +114,9 @@
       "theme": "dark",
       "region": "Owner subscription statement showing the one issued obligation",
       "width": 1084,
-      "height": 470,
-      "bytes": 25844,
-      "sha256": "b140e66bb87838f1dec69dac4ce4d140e415a9c6a14d8360efc3cff1af6e75e6"
+      "height": 494,
+      "bytes": 27472,
+      "sha256": "7f1282ffe399ac4ca97e72a1487195ee08a4a61da0ab66e74991927df540466b"
     },
     {
       "file": "desktop-light-assignment.jpg",
@@ -127,9 +127,9 @@
       "theme": "light",
       "region": "Full starting-month review before confirmation",
       "width": 796,
-      "height": 287,
-      "bytes": 19618,
-      "sha256": "e85b8e9fb0e014386fd84f0398bc2a16839c942faa7dbafadffd47d04c3684c3"
+      "height": 324,
+      "bytes": 22681,
+      "sha256": "74eaec2de09881be3248df013b40b38a99101b3e8b1722f251799b8c3db73bef"
     },
     {
       "file": "desktop-light-draft.jpg",
@@ -141,8 +141,8 @@
       "region": "Subscription draft and separate zero recorded amount",
       "width": 796,
       "height": 462,
-      "bytes": 24261,
-      "sha256": "73d8d8141bd357142ce4b064d7032d670f52f60367088345d60c9a6f038af87c"
+      "bytes": 26195,
+      "sha256": "e12b11a5bc2b279c6152c6ee8307d9f90d3e6a95e947b50538672be76645bbf4"
     },
     {
       "file": "desktop-light-issued.jpg",
@@ -154,8 +154,8 @@
       "region": "Issued invoice number, dates, charges and balance",
       "width": 796,
       "height": 534,
-      "bytes": 26578,
-      "sha256": "8f251f96c77b330deaa1ca72e6884eb72e278ff832ee9dbfbed1afcbde591e15"
+      "bytes": 28662,
+      "sha256": "734c51e62627f523bce61da4c41ac3268d60ec501514b7c0e37e91eb5dd81c2c"
     },
     {
       "file": "desktop-light-owner-invoice.jpg",
@@ -166,9 +166,9 @@
       "theme": "light",
       "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
       "width": 1018,
-      "height": 726,
-      "bytes": 37048,
-      "sha256": "5565744dd3e0875d9c9e401fde5a9a315f90df4e545121c2f114c5b91386d725"
+      "height": 502,
+      "bytes": 34392,
+      "sha256": "6629702a70d6130ccaf62984f72c3eeb73c876ae961b3a0332073f0341ecb614"
     },
     {
       "file": "desktop-light-partial-month.jpg",
@@ -179,9 +179,9 @@
       "theme": "light",
       "region": "Deferred assignment with zero new-plan charge in the starting month",
       "width": 796,
-      "height": 287,
-      "bytes": 19080,
-      "sha256": "709aabfa3c2b42ceee4089e718651405ee795279af4d55f5849b5f963da0bef3"
+      "height": 324,
+      "bytes": 22096,
+      "sha256": "f61572098faedc9674c2d56ecb18f5e452dd9399e8ede128ff2bd2cda5cdd4e9"
     },
     {
       "file": "desktop-light-plan.jpg",
@@ -193,8 +193,8 @@
       "region": "Monthly LKR plan, due and grace terms",
       "width": 862,
       "height": 694,
-      "bytes": 31677,
-      "sha256": "815875baf59d709428b592406e7eafb5b3dadcee65eeab48fe537f0096c8baeb"
+      "bytes": 33712,
+      "sha256": "db3d405f63bff405e9ba8bb08c59f9f8fe661f62252b21d890eb95ef7f341daa"
     },
     {
       "file": "desktop-light-print.jpg",
@@ -205,9 +205,9 @@
       "theme": "light",
       "region": "Printable invoice with private contact fields masked for the archive",
       "width": 768,
-      "height": 764,
-      "bytes": 36602,
-      "sha256": "1fcd42e954539b6a86ae691025fa4ab0e21008a221ec318412466a3c534c3e82"
+      "height": 740,
+      "bytes": 36716,
+      "sha256": "5c73463993b2dc5604c0a2c4a73b3b3f2a24f9b159e08e863867f7d2a3967c20"
     },
     {
       "file": "desktop-light-statement.jpg",
@@ -218,9 +218,9 @@
       "theme": "light",
       "region": "Owner subscription statement showing the one issued obligation",
       "width": 1084,
-      "height": 470,
-      "bytes": 27160,
-      "sha256": "e93f9c67859b23a9705b88652b064c38eb5700b51506e48dea6c4549f3b32241"
+      "height": 494,
+      "bytes": 28726,
+      "sha256": "87a20b0e6ada740d6cf5c93b42b90997c69d8757c6a2569a6359806b4f1cc098"
     },
     {
       "file": "mobile-dark-assignment.jpg",
@@ -230,10 +230,10 @@
       },
       "theme": "dark",
       "region": "Full starting-month review before confirmation",
-      "width": 252,
-      "height": 576,
-      "bytes": 20035,
-      "sha256": "b1bf9e24f9b4e31fe6060833e1c28efe4e45b08072da5f74f2780991cea83248"
+      "width": 278,
+      "height": 542,
+      "bytes": 21222,
+      "sha256": "0082a910efa3f95f77f2173416a0a9023da34171f6c544d361487d8b73493784"
     },
     {
       "file": "mobile-dark-draft.jpg",
@@ -243,10 +243,10 @@
       },
       "theme": "dark",
       "region": "Subscription draft and separate zero recorded amount",
-      "width": 252,
-      "height": 694,
-      "bytes": 21416,
-      "sha256": "a8b7360f0d0adee4ca70e03c98c3fa963cfa9ff25b0d73d5d62b8323b70f8f06"
+      "width": 278,
+      "height": 830,
+      "bytes": 23255,
+      "sha256": "edb43fb4a622fbe11191905821bfead7b0284829f64801ed0eb7c0c6b2d1578e"
     },
     {
       "file": "mobile-dark-issued.jpg",
@@ -256,10 +256,10 @@
       },
       "theme": "dark",
       "region": "Issued invoice number, dates, charges and balance",
-      "width": 252,
-      "height": 823,
-      "bytes": 20514,
-      "sha256": "374f250a8085c2d1bd9d0931ecf5f8e5565e731aa98f687217f9512a372358b6"
+      "width": 278,
+      "height": 948,
+      "bytes": 25626,
+      "sha256": "90f59986f5fc1df9ba47efc44cab52ebf862f7f2459911762ae3ef51a127b03b"
     },
     {
       "file": "mobile-dark-owner-invoice.jpg",
@@ -269,10 +269,10 @@
       },
       "theme": "dark",
       "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
-      "width": 218,
-      "height": 1147,
-      "bytes": 33970,
-      "sha256": "6863a9e6dd522ddcfc5b9bdc202e2afece82ccb48d67749258c5c804229ae955"
+      "width": 244,
+      "height": 1116,
+      "bytes": 31271,
+      "sha256": "01d11ac24bbf1832845591a237a92f2378a3a61915f6b91bb0ffe46f57e625f1"
     },
     {
       "file": "mobile-dark-partial-month.jpg",
@@ -282,10 +282,10 @@
       },
       "theme": "dark",
       "region": "Deferred assignment with zero new-plan charge in the starting month",
-      "width": 252,
-      "height": 552,
-      "bytes": 19416,
-      "sha256": "483db1eb8c9c184338d403fe69df51903b6493879644af709f0848574617562c"
+      "width": 278,
+      "height": 542,
+      "bytes": 20631,
+      "sha256": "92a5edc6f8ea658a47efc0217aa6455ca6316f0aadfe1279aba7daae15a17c92"
     },
     {
       "file": "mobile-dark-plan.jpg",
@@ -295,10 +295,10 @@
       },
       "theme": "dark",
       "region": "Monthly LKR plan, due and grace terms",
-      "width": 286,
+      "width": 300,
       "height": 683,
-      "bytes": 22295,
-      "sha256": "db76691814a65f3eff3cef7ed0a9e96cce9a06f1f7d32dd29aebf8101c7880ca"
+      "bytes": 23464,
+      "sha256": "e3c5dd8de8dcf96e2d003483784f9fb7ea689cf29b9a5dc551980b407b08db07"
     },
     {
       "file": "mobile-dark-print.jpg",
@@ -309,9 +309,9 @@
       "theme": "dark",
       "region": "Printable invoice with private contact fields masked for the archive",
       "width": 332,
-      "height": 922,
-      "bytes": 30671,
-      "sha256": "3519de83fa7c3674e4efb2d1c8129961cf8bad184c557a9c9f5a67849f5a7e52"
+      "height": 1102,
+      "bytes": 31002,
+      "sha256": "b04e35d869abdeb5a94940348ab63e543b14ba6897af95f56178b08ee64a09a5"
     },
     {
       "file": "mobile-dark-statement.jpg",
@@ -321,10 +321,10 @@
       },
       "theme": "dark",
       "region": "Owner subscription statement showing the one issued obligation",
-      "width": 252,
-      "height": 711,
-      "bytes": 25020,
-      "sha256": "7e02246fb89d4b4626a7a44d0b2668c92a2b4e1b193c7ab1a9d2b8518f23b990"
+      "width": 266,
+      "height": 731,
+      "bytes": 28437,
+      "sha256": "c24c90885149225090d32a85c5993e7a84c75ad870f5d8c251c0d816069245e2"
     },
     {
       "file": "mobile-light-assignment.jpg",
@@ -334,10 +334,10 @@
       },
       "theme": "light",
       "region": "Full starting-month review before confirmation",
-      "width": 252,
-      "height": 576,
-      "bytes": 20949,
-      "sha256": "b58f18311a078955aced7d4500690fbf8ba35c25629b7df82b110b7c593322ac"
+      "width": 278,
+      "height": 542,
+      "bytes": 22048,
+      "sha256": "fe1637da03c7531abaa9544bf94284b029c77098b0c3eba1fefce4eb84315e27"
     },
     {
       "file": "mobile-light-draft.jpg",
@@ -347,10 +347,10 @@
       },
       "theme": "light",
       "region": "Subscription draft and separate zero recorded amount",
-      "width": 252,
-      "height": 694,
-      "bytes": 22397,
-      "sha256": "4f35d2469d8ba15fefdedd356208698cccefef513a4ad100a6b78ea4ef3be617"
+      "width": 278,
+      "height": 830,
+      "bytes": 24198,
+      "sha256": "eb5c4cc45e286d1010bf67cc798673b8facab54dbd3ba6b636ec75b54fdf3156"
     },
     {
       "file": "mobile-light-issued.jpg",
@@ -360,10 +360,10 @@
       },
       "theme": "light",
       "region": "Issued invoice number, dates, charges and balance",
-      "width": 252,
-      "height": 823,
-      "bytes": 21631,
-      "sha256": "5f908dfb78313d29db342b6982b636363988210ee31a0a2366c1c0d493436fe9"
+      "width": 278,
+      "height": 948,
+      "bytes": 26622,
+      "sha256": "9cc0d3acc162c942969a5b145e73830e7633f00c6e21d425ce15c6451cd6efd5"
     },
     {
       "file": "mobile-light-owner-invoice.jpg",
@@ -373,10 +373,10 @@
       },
       "theme": "light",
       "region": "Owner readback of the immutable amount and masked billing identities after a price edit",
-      "width": 218,
-      "height": 1147,
-      "bytes": 35335,
-      "sha256": "bab8796392b60da639adb69f0ec91af7020736925d6d98a3166a0761b8dbfe1c"
+      "width": 244,
+      "height": 1116,
+      "bytes": 32197,
+      "sha256": "50b29dc42b661fc9c919f77dea98a89566c93f6e8a245bf11f441a0f5d00bbf7"
     },
     {
       "file": "mobile-light-partial-month.jpg",
@@ -386,10 +386,10 @@
       },
       "theme": "light",
       "region": "Deferred assignment with zero new-plan charge in the starting month",
-      "width": 252,
-      "height": 552,
-      "bytes": 20302,
-      "sha256": "1b01791a8aab5e6c467b5176b3882ffca8f6bf4e18cd3721842e3590073046bc"
+      "width": 278,
+      "height": 542,
+      "bytes": 21436,
+      "sha256": "6cdbbbf5fb9bbc2d9769f8ea272d38d882f3bf292a6e39765e3dd7af776c1a50"
     },
     {
       "file": "mobile-light-plan.jpg",
@@ -399,10 +399,10 @@
       },
       "theme": "light",
       "region": "Monthly LKR plan, due and grace terms",
-      "width": 286,
+      "width": 300,
       "height": 683,
-      "bytes": 23150,
-      "sha256": "28360422cd632ce5f7c861c1b984c5a230d1db883cf89397a1725ccbab34ad3b"
+      "bytes": 24306,
+      "sha256": "3115981b4944e356b5a1ee09acc5e4c28bfa769e945c41b42d77163932807f04"
     },
     {
       "file": "mobile-light-print.jpg",
@@ -413,9 +413,9 @@
       "theme": "light",
       "region": "Printable invoice with private contact fields masked for the archive",
       "width": 332,
-      "height": 922,
-      "bytes": 31803,
-      "sha256": "2d78a2b129787bc60fe43f8e96d522b99c9225c67a804a80388025e652435956"
+      "height": 1102,
+      "bytes": 31815,
+      "sha256": "6ac34a62ba39e59c99c175879bd704c1bb10b500d4949204bf1112a32416d5d3"
     },
     {
       "file": "mobile-light-statement.jpg",
@@ -425,10 +425,10 @@
       },
       "theme": "light",
       "region": "Owner subscription statement showing the one issued obligation",
-      "width": 252,
-      "height": 711,
-      "bytes": 26101,
-      "sha256": "080eb2b85471ab29cf82946aa9b8086e89e0ddad5a8a2d7de699c460fde9d931"
+      "width": 266,
+      "height": 731,
+      "bytes": 29497,
+      "sha256": "15c28273bdb802efefd92a958083072a0c429fb1cf7c23f54ad37358bfed5993"
     }
   ],
   "pdfs": [
@@ -440,10 +440,10 @@
       },
       "theme": "dark",
       "region": "Redacted A4 invoice review copy",
-      "bytes": 31545,
-      "sha256": "6315d1a7b4f7b16911c74c9661e07fdd2c44503580e64d292b157e97c59d7f2c",
-      "originalBytes": 32609,
-      "originalSha256": "0c6e8ed1073dd791383b52c049c1217e7aebb75c6313d7dc308a78a5c7ad53d7"
+      "bytes": 30671,
+      "sha256": "a66441074ab77806e572d6ab5767929b179b1426e24034310f44bab33a7abd31",
+      "originalBytes": 32719,
+      "originalSha256": "09a925ef7565ae5f96bf78072f6567bd65c4b1c75711282c8e77c45b42b9d5e2"
     },
     {
       "file": "desktop-light-print-review.pdf",
@@ -453,10 +453,10 @@
       },
       "theme": "light",
       "region": "Redacted A4 invoice review copy",
-      "bytes": 31545,
-      "sha256": "a6471dc5e412654513a3d25d0fa1720f603194ed528c978f0e60cc5a3a01328c",
-      "originalBytes": 32609,
-      "originalSha256": "cb830d84f0c7be30eca403359558fe1bdba1dc92eaad1c9bb104efe5b9a08947"
+      "bytes": 30671,
+      "sha256": "59944e03284274b291e0a80d110c4056a92888002cd821166208c57dcf1db474",
+      "originalBytes": 32719,
+      "originalSha256": "4f2950e86190dbc3e404b7d4ab1a580f1a1fbd52438cf6ccb5017dd02780635b"
     },
     {
       "file": "mobile-dark-print-review.pdf",
@@ -466,10 +466,10 @@
       },
       "theme": "dark",
       "region": "Redacted A4 invoice review copy",
-      "bytes": 31545,
-      "sha256": "1bf9b45dec67713a1d2001b53251b565b6b27e66287272e861044d9674d16d26",
-      "originalBytes": 32609,
-      "originalSha256": "b4f7b2f2d2cd4e19644a3734787f1e0c8744787abb074860cae83ad6fdc8fb30"
+      "bytes": 30671,
+      "sha256": "8055ab14320dc0d408bd261f00cce19d3f47ade502f8657ce925e005947b2a75",
+      "originalBytes": 32719,
+      "originalSha256": "a599bfab4895ebec60b8faed5dce9b2726f10655fa5e89036cfb3de280a82d00"
     },
     {
       "file": "mobile-light-print-review.pdf",
@@ -479,10 +479,10 @@
       },
       "theme": "light",
       "region": "Redacted A4 invoice review copy",
-      "bytes": 31545,
-      "sha256": "456cf7d10adb57c9868f1c9a4a50f0353b195082c329005b41f78562255b0f12",
-      "originalBytes": 32609,
-      "originalSha256": "67ba18c7e3154e3cc0c872b0ec28a4d56da20b59123478738acb2353a46cff5a"
+      "bytes": 30671,
+      "sha256": "a7cc19d6f87367506a0bb1aeec05a01dca7ddb9100da1610b696048f84ddc7ae",
+      "originalBytes": 32719,
+      "originalSha256": "d1561d385110b0628c3cef5039c0becb5bdc754deced4af70b599583b9916dae"
     }
   ]
 }
