@@ -184,6 +184,9 @@ jobs:
       - name: Verify listing moderation, private updates and scoped CSV
         timeout-minutes: 5
         run: node --test tests/integration/platform-controls-browser.test.mjs
+      - name: Verify optional authenticator and current business and platform access
+        timeout-minutes: 5
+        run: node --test tests/integration/authenticator-browser.test.mjs
       - name: Verify staff access and calendar recovery
         timeout-minutes: 5
         run: node --test tests/integration/business-access-browser.test.mjs

@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from "node:crypto";
 import {cookies} from "next/headers";
 import {z} from "zod";
-import {authClient,identify,PortalError,transaction} from "@/lib/portal/server";
+import {authClient,identify,PortalError,state,transaction} from "@/lib/portal/server";
 import {mediaLimit,mediaType} from "@/lib/portal/upload";
 import {sameOrigin} from "@/lib/portal/origin";
 
@@ -10,6 +10,7 @@ export async function POST(req:Request){
   try{
     if(!sameOrigin(req))return respond({error:"Same-origin request required"},403);
     const actor=await identify((await cookies()).get("bookey_portal")?.value);
+    if(await state(actor)==="challenge")return respond({error:"Authenticator verification required"},403);
     const size=Number(req.headers.get("content-length"));
     if(!size||size>mediaLimit+16384)return respond({error:"Maximum upload size is 5 MiB"},413);
     const form=await req.formData();

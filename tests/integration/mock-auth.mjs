@@ -1,16 +1,16 @@
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-import {randomBytes,randomUUID} from 'node:crypto';
+import {randomBytes,randomUUID,randomInt} from 'node:crypto';
 import {actors} from '../db/policy-matrix.mjs';
 
 // Loopback-only mock transport for the installed Supabase Auth client. Never write request bodies or tokens.
 export async function withMockAuth(db,run) {
-  const users=new Map(),sessions=new Map(),objects=new Map();
+  const users=new Map(),sessions=new Map(),objects=new Map(),challenges=new Map();
   const secret=randomBytes(32).toString('hex'),publishable=randomBytes(24).toString('hex');
   const password=randomBytes(18).toString('hex'),email='platform@example.invalid';
   const records=[{id:actors.staff,email:'staff@example.invalid',password,app_metadata:{}},{id:actors.foreignOwner,email:'foreign@example.invalid',password,app_metadata:{}},{id:actors.admin,email,password,app_metadata:{}},{id:actors.owner,email:'tenant@example.invalid',password,app_metadata:{}}];
   for(const user of records) users.set(user.id,user);
-  const visible=({id,email,app_metadata})=>({id,email,app_metadata,aud:'authenticated',role:'authenticated'});
+  const visible=({id,email,app_metadata,factors})=>({id,email,app_metadata,factors,aud:'authenticated',role:'authenticated'});
   const server=createServer(async(req,res)=>{
     const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));};
     try {
@@ -51,16 +51,56 @@ export async function withMockAuth(db,run) {
         return send(404,{message:'Unknown Storage operation'});
       }
       const body=JSON.parse(Buffer.concat(chunks).toString()||'{}');
+      async function issue(user,factor){
+        const sid=randomUUID(),aal=factor?'aal2':'aal1';
+        await db.query('insert into auth.sessions(id,user_id,aal,factor_id) values($1,$2,$3,$4)',[sid,user.id,aal,factor]);
+        const payload=Buffer.from(JSON.stringify({sub:user.id,app_metadata:user.app_metadata,exp:Math.floor(Date.now()/1000)+3600,session_id:sid,aal})).toString('base64url');
+        const token='eyJhbGciOiJIUzI1NiJ9.'+payload+'.'+randomBytes(24).toString('base64url');
+        sessions.set(token,{id:user.id,sid,aal});
+        return send(200,{access_token:token,refresh_token:randomUUID(),expires_in:3600,token_type:'bearer',user:visible(user)});
+      }
       if(path==='/auth/v1/token'){
         const user=[...users.values()].find(u=>u.email===body.email&&u.password===body.password&&!u.banned);
         if(!user)return send(400,{msg:'Invalid credentials'});
-        const payload=Buffer.from(JSON.stringify({sub:user.id,app_metadata:user.app_metadata,exp:Math.floor(Date.now()/1000)+3600,session_id:randomUUID()})).toString('base64url');
-        const token='eyJhbGciOiJIUzI1NiJ9.'+payload+'.'+randomBytes(24).toString('base64url');
-        sessions.set(token,user.id);return send(200,{access_token:token,refresh_token:randomUUID(),expires_in:3600,token_type:'bearer',user:visible(user)});
+        return await issue(user);
       }
-      if(path==='/auth/v1/user'){
-        const user=users.get(sessions.get(req.headers.authorization?.slice(7)));
-        return user?send(200,visible(user)):send(401,{msg:'Invalid token'});
+      const bearer=req.headers.authorization?.slice(7),session=sessions.get(bearer),current=users.get(session?.id);
+      if(path==='/auth/v1/user')return current?send(200,visible(current)):send(401,{msg:'Invalid token'});
+      if(path==='/auth/v1/logout'&&current){
+        sessions.delete(bearer);
+        await db.query('delete from auth.sessions where id=$1',[session.sid]);
+        return send(200,{});
+      }
+      if(path.startsWith('/auth/v1/factors')&&current){
+        const [, , , ,id,step]=path.split('/');
+        if(!id){
+          if(current.factors?.length||body.factor_type!=='totp')return send(409,{msg:'Already enrolled'});
+          const factor={id:randomUUID(),status:'unverified',factor_type:'totp'};
+          current.factors=[factor];
+          await db.query('insert into auth.mfa_factors(id,user_id,status) values($1,$2,$3)',[factor.id,current.id,factor.status]);
+          const secret=randomBytes(16).toString('hex');
+          return send(200,{id:factor.id,type:'totp',totp:{secret,uri:'otpauth://totp/DEMO?secret='+secret}});
+        }
+        const factor=current.factors?.find(f=>f.id===id);
+        if(!factor)return send(403,{msg:'Unavailable'});
+        if(req.method==='DELETE'){
+          if(factor.status==='verified'&&session.aal!=='aal2')return send(403,{msg:'Denied'});
+          await db.query('delete from auth.mfa_factors where id=$1',[id]);
+          current.factors=[];return send(200,{id});
+        }
+        if(step==='challenge'){
+          const challenge=randomUUID();
+          challenges.set(challenge,{id,bearer});return send(200,{id:challenge,type:'totp',expires_at:Math.floor(Date.now()/1000)+60});
+        }
+        if(step==='verify'){
+          const challenge=challenges.get(body.challenge_id);challenges.delete(body.challenge_id);
+          if(challenge?.id!==id||challenge.bearer!==bearer||body.code!==server.nextCode)return send(400,{msg:'Incorrect code'});
+          server.nextCode=undefined;
+          if(server.beforeVerified)await server.beforeVerified();
+          factor.status='verified';
+          await db.query("update auth.mfa_factors set status='verified' where id=$1",[id]);
+          return await issue(current,id);
+        }
       }
       if(!path.startsWith('/auth/v1/admin/users')||req.headers.apikey!==secret)return send(403,{msg:'Denied'});
       if(req.method==='POST'){
@@ -78,6 +118,7 @@ export async function withMockAuth(db,run) {
       return send(200,visible(user));
     } catch {return send(500,{msg:'Mock transport error'});}
   });
+  server.code=()=>server.nextCode=String(randomInt(100000,1000000));
   server.listen(0,'127.0.0.1');await once(server,'listening');
   try {return await run({email,password,server,bindings:{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+server.address().port,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:publishable,SUPABASE_SECRET_KEY:secret}});}

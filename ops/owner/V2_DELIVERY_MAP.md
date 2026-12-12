@@ -2,6 +2,10 @@
 
 Source of truth: [Owner v2 directive](V2_MASTER_DIRECTIVE.md), [8 December gap audit](V2_PHASE_0.md), [current Owner delivery order](../sprints/V2-WO-03.md#delivery-sequence-after-acceptance). This map schedules the complete requested scope; it does not declare implementation done. The recovery-state table below was audited against main `67745dda` on11December; it is a historical gap baseline. The accepted checkpoints below supersede those rows where evidence exists. Existing tests cover only delivered slices.
 
+## Delivery priority · 13 December 2026, Sri Lanka
+
+Ijaas directed completion of the full agreed product before any showcase. Follow the work-order sequence below with the existing Developer and independent acceptance for each revision. Treat the protected first-venue pilot as a release check. Work on its authenticated backup, disposable restore and rehearsal alongside the software when the private prerequisites are available. The external payment gateway remains deferred. [Owner direction in FOU-13](https://linear.app/fouxer/issue/FOU-13/bookey-first-real-venue-and-customer-booking-pilot#comment-9549c7cd-8d36-484e-af88-93a54c83057d)
+
 ## Working rules
 
 - One active implementation PR at a time. A work order may be split into labelled, independently reviewable slices; do not reduce its acceptance scope silently.
@@ -89,3 +93,5 @@ The accepted scope covers ten sports and units, opening ranges, capacities, rate
 [WO-06A](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34#issuecomment-7653102859) closed configuration, invoices, settlement and the reconciled owner notice. The [business-role review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35#issuecomment-7655330574) covered owner-issued staff credentials, venue rights, current sessions and revocation on a disposable Realtime service. The [platform-role review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36#issuecomment-7657060935) covered Finance, assigned Support and an audited read-only business view. The [merged-main run](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49007746177) passed all seven checks. [Listing moderation and controls](../sprints/V2-WO-06B-3.md) and optional MFA remain in governance. Verified customer reviews still belong to WO-07B, and wider CMS and notification delivery to WO-08B.
 
 The protected pilot is pinned to `20b0213` and schema 024. Its [synthetic managed-service restore](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/29#issuecomment-7654077135) is complete. Before hosted onboarding, restore an authenticated private backup on a separate disposable target and resolve the writer's effective Auth schema permission there. [Hosted execution plan](V2_HOSTED_EXECUTION_PLAN.md)
+
+[Platform controls and audit export](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/37#issuecomment-7658417145) passed on submitted `e060a77` and merged `6dc0c70`. The new booking restriction and continuing access to the existing ticket were exercised at the same moderated venue. The remaining governance work is [optional authenticator sign-in and the seven-role reconciliation](../sprints/V2-WO-06B-4.md). [Merged main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49016966824)

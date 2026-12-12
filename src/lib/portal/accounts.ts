@@ -32,9 +32,12 @@ export async function changePassword(actor:Actor, input:unknown) {
     const proof = await authClient().auth.signInWithPassword({email,password});
     if (proof.error || proof.data.user?.id!==actor.id || proof.data.user.app_metadata.bookey_epoch!==actor.epoch)
       throw new PortalError(403,"Current credentials required");
+    // Auth invalidates existing sessions on password rotation. Check the current
+    // session and stage the epoch under the account lock first. Provider failure
+    // rolls back both the staged change and its audit record.
+    await db.query("select bookey_ops.finish_change($1)",[rows[0].epoch]);
     const result = await authClient(true).auth.admin.updateUserById(actor.id,{password:next,app_metadata:{...proof.data.user.app_metadata,bookey_epoch:rows[0].epoch}});
     if (result.error) throw new PortalError(503,"Password update unavailable");
-    await db.query("select bookey_ops.finish_change($1)",[rows[0].epoch]);
   });
 }
 

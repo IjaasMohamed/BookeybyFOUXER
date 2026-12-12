@@ -68,6 +68,8 @@ async function withDatabase(server, run) {
     await admin.connect();
     await admin.query(`create schema auth;
       create table auth.users (id uuid primary key, raw_app_meta_data jsonb, email text, email_confirmed_at timestamptz);
+      create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now(),aal text,factor_id uuid,not_after timestamptz);
+      create table auth.mfa_factors(id uuid primary key,user_id uuid,status text,factor_type text default 'totp');
       create function auth.uid() returns uuid language sql stable as $$
         select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
       $$;

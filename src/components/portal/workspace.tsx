@@ -7,10 +7,11 @@ import { Venues } from "./venues";
 import {Support,BusinessView,type ViewScope} from "./platform-access";
 import {Finance} from "./subscription-admin";
 import { Admin } from "./admin";
-import { Form,Field,portal } from "./forms";
-type Session={state:string;actor?:string;view?:ViewScope};
+import {Authenticator,type Security} from "./authenticator";
+import { Form,Field,portal,PortalRequestError } from "./forms";
+type Session={state:string;security?:Security;actor?:string;view?:ViewScope};
 export function Workspace({area}:{area:"admin"|"business"}) {
-  const [{state,actor="",view},setSession]=useState<Session>({state:"loading"});
+  const [{state,actor="",view,security="off"},setSession]=useState<Session>({state:"loading"});
   const [message,setMessage]=useState("");
   const [email,setEmail]=useState("");
   useEffect(()=>{portal<Session>("session").then(setSession).catch(()=>setSession({state:"login"}));},[]);
@@ -36,18 +37,27 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     try{
       const result=await portal<Session>("session");
       setSession(result.state==="inactive"?{state:"paused"}:result);setMessage("");
-    }catch{setSession({state:"paused"});setMessage("Access check failed. Try again or sign in.");}
+    }catch(e){
+      if(e instanceof PortalRequestError&&e.status===401)setSession({state:"login"});
+      else setSession({state:"paused"});
+      setMessage("Access check failed. Try again or sign in.");
+    }
   }
   const heading=area==="admin"?company.name+" administration":"Business workspace";
   const logout=async()=>{await portal("logout");setSession({state:"login"});setMessage("");};
   return <main id="main" className="frame portal" tabIndex={-1}><header><h1>{heading}</h1>
-    {(platform||["business","change","paused"].includes(state))&&<button onClick={()=>logout().catch(()=>setMessage("Sign-out unavailable"))}>Sign out</button>}</header>
+    {(platform||["business","change","paused","challenge"].includes(state))&&<button onClick={()=>logout().catch(()=>setMessage("Sign-out unavailable"))}>Sign out</button>}</header>
     <p role="status" aria-live="polite">{message}</p>
     {state==="loading" && <p>Checking session…</p>}
     {state==="login" && <section><BrandLogo/><h2>Sign in</h2><Form button="Sign in" fail={setMessage} submit={async f=>{
       const result=await portal<Session>("login",f);setEmail(f.email);setSession(result);
     }}><Field name="email" label="Email" type="email" autoComplete="username"/><Field name="password" label="Password" type="password" autoComplete="current-password"/></Form>
     <p>Accounts are issued by {company.name}. Contact us to join.</p><CompanyLinks/></section>}
+    {state==="challenge"&&<Authenticator status="challenge" refresh={async()=>{
+      await checkAccess();document.getElementById("main")?.focus();
+    }}/>}
+    {((area==="business"&&state==="business")||(area==="admin"&&platform&&state!=="view"))&&
+     <Authenticator key={actor} status={security} refresh={checkAccess}/>}
     {state==="change" && <section><h2>Change your temporary password</h2><Form button="Save new password" fail={setMessage} submit={async f=>{
       await portal("change",f);setSession({state:"login"});setMessage("Password changed. Sign in again.");
     }}><Field name="email" label="Email" type="email" defaultValue={email} autoComplete="username"/>
@@ -56,7 +66,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     {state==="admin" && area==="admin" && <Admin actor={actor} fail={setMessage} enter={checkAccess}/>}
     {state==="finance"&&area==="admin"&&<Finance actor={actor}/>}
     {state==="support"&&area==="admin"&&<Support/>}
-    {state==="view"&&area==="admin"&&view&&<BusinessView scope={view} exit={()=>{setMessage("Read-only view ended.");setSession({state:"admin",actor});}}/>}
+    {state==="view"&&area==="admin"&&view&&<BusinessView scope={view} exit={()=>{void checkAccess();}}/>}
     {state==="business" && area==="business" && <Venues onAccess={accessChanged} actor={actor} fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(platform&&area==="business"))&&<p>Open your <a href={platform?"/admin":"/business"}>assigned workspace</a>.</p>}
     {state==="paused"&&<section className="access-paused"><h2>Workspace access changed</h2>
