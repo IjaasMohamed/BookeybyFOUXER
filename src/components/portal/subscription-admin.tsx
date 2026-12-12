@@ -187,7 +187,7 @@ function OverduePolicy({business,actor}:{business:string;actor:string}) {
     <h4>Overdue policy · DEMO</h4>
     <p>The synthetic job queues reminders on the due date, during grace and after grace in Colombo. Mail delivery is off. Automatic suspension starts only after the last grace day. A manual status decision turns it off.</p>
     {policy && <>
-      <p>Business {policy.status.replace("_"," ")} · Auth {policy.sync}</p>
+      <p><strong>Business {policy.status.replace("_"," ")}</strong> · {policy.sync==="none"?"No Auth changes":"Auth "+policy.sync}</p>
       <p>{policy.autoSuspend?"Automatic suspension enabled":policy.enabled?"Reminders only":"Scheduling off"}</p>
       <Form key={String(policy.enabled)+policy.autoSuspend} button="Save overdue policy" fail={setMessage} submit={async fields=>{
         const enabled=fields.mode!=="off", autoSuspend=fields.mode==="suspend";

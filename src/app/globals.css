@@ -315,6 +315,9 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .invoice-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem 0}
 
 .settlement,.settlement-history{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.settlement>p,.settlement>label,.settlement>button,.settlement>h5{margin-block:.65rem}
+.settlement h4,.settlement h5,.settlement-history h5{font-weight:650}
+.settlement ul{padding-inline-start:1.2rem}
 .settlement select{max-width:100%;min-width:0}
 .settlement-history ol{padding-inline-start:1.3rem}
 .settlement-history li{margin-block:.65rem}

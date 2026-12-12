@@ -279,8 +279,11 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await paper.emulateMedia({media:'screen'});await paper.reload();await themePage(paper);
         await capture('print',paper.getByRole('main'),paper,'Reopened invoice with redacted identities',settlementDir);
         await paper.reload();
+        await paper.emulateMedia({media:'print'});
+        await expect(printButton).toBeHidden();
         const settledPdf=await paper.pdf({format:'A4',printBackground:true});
         const summary=normalize(pdfText(settledPdf));
+        assert.doesNotMatch(summary,/Print invoice|Light theme/);
         for (const field of [invoice.number,company.phone,owner.email,'DEMO deposit','DEMO balance','DEMO correction',
           'Invoice total LKR 3,500.00','Recorded payments LKR 3,000.00','Balance due LKR 500.00'])
           assert.ok(summary.includes(normalize(field)),'Paper reconciles the reopened invoice');
@@ -291,10 +294,15 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
           for(const value of [company.email,company.phone,company.website,owner.email,'Fixture billing contact'])
             assert.ok(!safe.includes(normalize(value)),'Contact removed from settlement PDF');
           assert.ok(safe.includes('Balance due LKR 500.00'));
+          assert.doesNotMatch(safe,/Print invoice|Light theme/);
+          assert.equal(pdfText(copy).split('\f').filter(page=>page.trim()).length,1,'DEMO settlement fits one A4 page');
           await writeFile(join(settlementDir,prefix+'print-review.pdf'),copy);
           await writeFile(join(settlementDir,prefix+'pdf.json'),JSON.stringify({viewport:{width,height},theme,region:'A4 settlement review',
             originalBytes:settledPdf.length,originalSha256:digest(settledPdf),redactedBytes:copy.length,redactedSha256:digest(copy)}));
         }
+        // Leave the polling calendar while retaining the owner's actual browser session.
+        // Reopen the workspace with that cookie at both lifecycle boundaries.
+        await business.close();
         stage('synthetic due and grace boundaries');
         const policy=reloaded.getByRole('region',{name:'Overdue policy'});
         await expect(policy.getByText('Scheduling off')).toBeVisible();
@@ -331,6 +339,10 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await button(policy,'Refresh policy').click();await expect(policy).toContainText('Business suspended · Auth failed');
         await capture('suspended',policy,admin,'Suspended after grace with retryable provider error',settlementDir);
         assert.equal(await visible(),0);
+        const priorSession=await ownerContext.newPage();
+        await priorSession.goto(url+'/business');
+        await expect(priorSession.getByRole('heading',{name:'Account access unavailable'})).toBeVisible();
+        await expect(priorSession.locator('.business-subscription')).toHaveCount(0);
         assert.equal((await api.call({action:'recordPayment',venue:prior.venue,booking:prior.booking,operation:randomUUID(),
           kind:'collection',amount:'1.00',method:'cash',reference:'DEMO denied'},owner.cookie)).status,403);
         assert.equal((await api.call({action:'billingInvoice',invoice:invoice.id},owner.cookie)).status,403);
@@ -350,6 +362,8 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await expect(policy).toContainText('Reminders only');
         assert.equal((await state()).reminders.length,3);assert.equal(await visible(),1);
         await capture('reinstated',policy,admin,'Manual reinstatement survives the next evaluation',settlementDir);
+        await priorSession.reload();
+        await expect(priorSession.locator('.business-subscription')).toBeVisible();
         assert.equal((await api.signIn(owner.email,owner.password)).state,'business');
         assert.equal((await readInvoice()).balanceMinor,50000);
         assert.equal((await readInvoice()).history.length,3);
