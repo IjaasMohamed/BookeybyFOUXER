@@ -1,6 +1,6 @@
 import "server-only";
 import {createHash} from "node:crypto";
-import {billingDate, billingStatus, invoiceAmounts, invoicePeriod, type IssuedInvoice} from "@/lib/billing-view";
+import {billingDate, billingStatus, invoiceAmounts, invoicePeriod, settlementLabel, type IssuedInvoice} from "@/lib/billing-view";
 import {formatLkrMinor} from "@/lib/pricing";
 
 const printAction = 'document.querySelector("[data-print]").addEventListener("click",function(){window.print()});';
@@ -27,6 +27,7 @@ const styles = [
   ".parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}address{font-style:normal}",
   "dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.3rem 0}dd{margin:0;text-align:right}",
   "table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:700}th,td{text-align:left;padding:.5rem .15rem;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}",
+  "li{break-inside:avoid;margin-bottom:.5rem}li strong{display:block;white-space:nowrap}",
   ".amounts dd,th:not(:first-child),tbody td:not(:first-child){white-space:nowrap}",
   ".amounts{margin:1rem 0 0}.amounts div:last-child{font-weight:750;border-top:2px solid var(--line)}:focus-visible{outline:3px solid currentColor;outline-offset:3px}",
   "@media screen and (max-width:600px){dl>div{display:block}dd{text-align:left}table{font-size:.875rem}th,td{padding-inline:0}th+th,td+td{padding-left:.4rem}}",
@@ -37,6 +38,12 @@ export function invoicePrintHtml(invoice: IssuedInvoice) {
   const {issuer, customer} = invoice;
   const rows = invoice.lines.map(item => "<tr><td>" + escape(item.description) + "</td><td>" + escape(item.quantity) +
     "</td><td>" + escape(formatLkrMinor(item.unitMinor)) + "</td><td>" + escape(formatLkrMinor(item.amountMinor)) + "</td></tr>").join("");
+  const history = invoice.history.map(entry=>{
+    const original = invoice.history.find(payment=>payment.id===entry.original);
+    const label = settlementLabel(entry)+(original?" · reverses "+original.reference:"");
+    const value = entry.kind==="void"?"":"<strong>"+escape(formatLkrMinor(entry.amountMinor))+"</strong>";
+    return "<li>"+escape(label)+value+"</li>";
+  }).join("");
   return [
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
     "<title>", escape(invoice.number), " · Bookey subscription invoice</title><style>", styles, "</style></head><body>",
@@ -51,6 +58,7 @@ export function invoicePrintHtml(invoice: IssuedInvoice) {
     line("Issued", billingDate(invoice.issueOn)), line("Due date", billingDate(invoice.dueOn)), line("Grace through", billingDate(invoice.graceThrough)),
     '</dl></section><table><caption>Subscription charges</caption><thead><tr><th scope="col">Description</th><th scope="col">Qty</th>',
     '<th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead><tbody>', rows, '</tbody></table><dl class="amounts">',
-    invoiceAmounts(invoice).map(([label, value]) => line(label, value)).join(""), "</dl></main><script>", printAction, "</script></body></html>"
+    invoiceAmounts(invoice).map(([label, value]) => line(label, value)).join(""), "</dl>",
+    history ? "<h2>Payment history</h2><ol>"+history+"</ol>" : "", "</main><script>", printAction, "</script></body></html>"
   ].join("");
 }

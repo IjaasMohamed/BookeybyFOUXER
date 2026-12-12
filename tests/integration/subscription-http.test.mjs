@@ -84,6 +84,44 @@ test('monthly subscription HTTP contract with registered businesses and the actu
       }
       assert.equal((await fetch(url+'/business/invoices/invalid/print',{headers:{cookie:admin}})).status,404);
     });
+    await t.test('admin-only settlement, strict values, replay, owner history and private paper',async()=>{
+      const initial=(await write({action:'billingInvoice',invoice:id})).data;
+      const entry={action:'recordSubscription',invoice:id,operation:randomUUID(),amount:'1000.00',
+        method:'cash',reference:'DEMO <first>',occurredOn:initial.issueOn,note:'Internal fixture note'};
+      for(const change of [{amount:'0'},{amount:'1.005'},{amount:'21474836.48'},{amount:'-1'},{amount:1},
+        {method:'card'},{reference:' '},{occurredOn:'2030-02-30'},{operation:null},{actor:randomUUID()},{currency:'USD'}])
+        assert.equal((await write({...entry,...change})).status,400);
+      for(const occurredOn of ['2001-01-01','2099-01-01']) assert.equal((await write({...entry,occurredOn})).status,422);
+      for(const cookie of [admin,first.cookie,second.cookie,staff])
+        assert.equal((await write({action:'evaluateSubscription',business:first.business},cookie)).status,403);
+      for(const cookie of [first.cookie,second.cookie,staff])assert.equal((await write(entry,cookie)).status,403);
+      const firstReceipt=await write(entry);
+      assert.equal(firstReceipt.status,200);
+      assert.deepEqual((await write(entry)).data,firstReceipt.data);
+      assert.equal((await write({...entry,amount:'1.00'})).status,409);
+      const final=await write({...entry,amount:'2500',reference:'DEMO last',operation:randomUUID()});
+      assert.equal(final.data.status,'paid');
+      assert.equal((await write({...entry,amount:'0.01',operation:randomUUID()})).status,409);
+      const reverse={...entry,operation:randomUUID(),reference:'DEMO correction',action:'reverseSubscription',
+        original:firstReceipt.data.history[0].id,amount:'500'};
+      const correction=await write(reverse);
+      assert.equal(correction.data.balanceMinor,50000);
+      assert.deepEqual((await write(reverse)).data,correction.data);
+      assert.equal((await write({...reverse,operation:randomUUID(),amount:'500.01'})).status,409);
+      const receipt=(await write({action:'billingInvoice',invoice:id},first.cookie)).data;
+      assert.deepEqual(receipt.history,correction.data.history);
+      assert.equal(receipt.recordedMinor,300000);assert.equal(receipt.history.length,3);
+      assert.ok(!JSON.stringify(receipt).includes(entry.note));
+      const html=await (await fetch(url+'/business/invoices/'+id+'/print',{headers:{cookie:first.cookie}})).text();
+      assert.match(html,/DEMO &lt;first&gt;/);assert.match(html,/3,000\.00/);assert.match(html,/Reversal/);
+      assert.ok(!html.includes(entry.note));
+      const cancel={action:'voidSubscription',invoice:id,reference:'DEMO cancelled',occurredOn:entry.occurredOn,operation:randomUUID()};
+      assert.equal((await write(cancel)).status,409);
+      for(const [index,amount] of [[0,'500'],[1,'2500']])
+        assert.equal((await write({...reverse,original:receipt.history[index].id,amount,operation:randomUUID()})).status,200);
+      assert.equal((await write(cancel)).data.status,'void');
+      assert.equal((await write({...entry,operation:randomUUID()})).status,409);
+    });
     await t.test('an earlier effective date cannot replace a later assignment in the same invoice month',async()=>{
       const lower=randomUUID();
       assert.equal((await write({...amount,plan:lower,operation:randomUUID(),name:'DEMO Lower HTTP',monthlyAmount:'1050.00'})).status,200);

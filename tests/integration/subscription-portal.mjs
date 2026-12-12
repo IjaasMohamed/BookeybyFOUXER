@@ -50,5 +50,5 @@ export async function createInvoiceBookingFixture(call, owner, adminCookie) {
   const collected=await call({action:'recordPayment',venue,booking,operation:randomUUID(),kind:'collection',
     amount:'100.00',method:'cash',reference:'DEMO existing offline receipt'},owner.cookie);
   assert.equal(collected.status,200);
-  return {booking,venue};
+  return {booking,venue,resource};
 }

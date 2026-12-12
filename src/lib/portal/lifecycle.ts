@@ -1,4 +1,5 @@
 import "server-only";
+import {synchronizeAccess} from "./provider-sync";
 import {z} from "zod";
 import {authClient,transaction,type Actor} from "./server";
 export async function lifecycle(actor:Actor,input:Record<string,unknown>) {
@@ -14,8 +15,7 @@ export async function lifecycle(actor:Actor,input:Record<string,unknown>) {
     const ok=await transaction(actor,async db=>{
       const duration=(await db.query("select bookey_ops.sync_target($1) as duration",[uid])).rows[0].duration;
       if(!duration)return true;
-      let success=false;
-      try {success=!(await authClient(true).auth.admin.updateUserById(uid,{ban_duration:duration})).error;} catch { /* retry remains available */ }
+      const success=await synchronizeAccess(()=>authClient(true),uid,duration);
       await db.query("select bookey_ops.sync_result($1,$2)",[uid,success]);return success;
     });
     if(!ok)failed++;

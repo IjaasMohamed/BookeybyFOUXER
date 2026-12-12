@@ -1,6 +1,6 @@
 "use client";
 import {useEffect, useState} from "react";
-import {billingDate, billingMonth, billingStatus, invoiceAmounts, invoicePeriod, type InvoiceDraft, type IssuedInvoice, type SubscriptionStatement} from "@/lib/billing-view";
+import {billingDate, billingMonth, billingStatus, settlementLabel, invoiceAmounts, invoicePeriod, type InvoiceDraft, type IssuedInvoice, type SubscriptionStatement} from "@/lib/billing-view";
 import {formatLkrMinor} from "@/lib/pricing";
 import {portal} from "./forms";
 
@@ -33,6 +33,13 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
       <tbody>{invoice.lines.map((line, index) => <tr key={index}><td>{line.description}</td><td>{line.quantity}</td><td>{formatLkrMinor(line.unitMinor)}</td><td>{formatLkrMinor(line.amountMinor)}</td></tr>)}</tbody>
     </table>
     <dl className="invoice-amounts">{invoiceAmounts(invoice).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    {invoice.state === "issued" && invoice.history.length>0 && <section className="settlement-history" aria-label="Payment history">
+      <h5>Payment history</h5>
+      <ol>{invoice.history.map(entry=><li key={entry.id}>{settlementLabel(entry)}
+        {entry.original && <> · reverses {invoice.history.find(payment=>payment.id===entry.original)?.reference}</>}
+        {entry.kind!=="void" && <strong className="invoice-money">{formatLkrMinor(entry.amountMinor)}</strong>}
+      </li>)}</ol>
+    </section>}
     {invoice.state === "issued" && <a href={"/business/invoices/" + invoice.id + "/print"} target="_blank" rel="noreferrer">Open printable invoice</a>}
   </article>;
 }
@@ -75,7 +82,7 @@ export function Statement({business, revision = 0}: {business: string; revision?
         <li key={item.id}><span>{billingMonth(item.periodStart)} · {billingStatus(item.status)} · <span className="invoice-money">{formatLkrMinor(item.balanceMinor)}</span> due</span>
           <button type="button" disabled={opening} onClick={() => open(item.id)}>Open invoice {item.number}</button></li>)}</ul>}
     </>}
-    <button type="button" onClick={() => setReload(value => value + 1)}>Refresh statement</button>
+    <button type="button" disabled={opening} onClick={() => {setInvoice(null);setReload(value => value + 1);}}>Refresh statement</button>
     {invoice && <InvoiceView invoice={invoice}/>}
   </section>;
 }

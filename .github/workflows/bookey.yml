@@ -121,9 +121,12 @@ jobs:
           exit "$failed"
         env:
           BOOKEY_INVOICE_CAPTURE: artifacts/subscription-invoices
+          BOOKEY_SETTLEMENT_CAPTURE: artifacts/subscription-settlement
       - name: Index subscription screenshots and synthetic print evidence
         if: ${{ !cancelled() }}
-        run: node scripts/subscription-evidence.mjs
+        run: |
+          node scripts/subscription-evidence.mjs
+          node scripts/subscription-evidence.mjs --settlement
         env:
           BOOKEY_INVOICE_OUTCOME: ${{ steps.subscription.outcome }}
       - name: Upload safe invoice review copies
@@ -131,6 +134,13 @@ jobs:
         with:
           name: subscription-invoices-review
           path: artifacts/subscription-invoices/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Upload safe settlement review copies
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: subscription-settlement-review
+          path: artifacts/subscription-settlement/
           retention-days: 7
           if-no-files-found: error
       - name: Run all configuration browser cases with bounded workers

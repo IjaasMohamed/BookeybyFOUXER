@@ -14,7 +14,15 @@ type InvoiceTerms = {
   partialMonth: PartialMonth; plan: PlanVersion;
 };
 type InvoiceLine = {description: string; quantity: number; unitMinor: number; amountMinor: number};
-type InvoiceStatus = "unpaid" | "overdue" | "zero_balance";
+export type SettlementEntry = {
+  id: string; kind: "payment" | "reversal" | "void"; amountMinor: number; occurredOn: string;
+  method: string | null; reference: string; original: string | null;
+};
+export function settlementLabel(entry: SettlementEntry) {
+  return {payment:"Payment",reversal:"Reversal",void:"Void"}[entry.kind] + " · " + billingDate(entry.occurredOn)
+    + (entry.method ? " · " + entry.method.replaceAll("_"," ") : "") + " · " + entry.reference;
+}
+type InvoiceStatus = "paid" | "partial" | "void" | "unpaid" | "overdue" | "zero_balance";
 type Customer = {name: string; contact: string; email: string; city: string; district: string};
 type Issuer = {name: string; phone: string; email: string; website: string};
 type Amounts = {currency: "LKR"; totalMinor: number; recordedMinor: number; balanceMinor: number};
@@ -23,9 +31,9 @@ type Contents = Amounts & {
   issueOn: string; dueOn: string; graceThrough: string; lines: InvoiceLine[];
 };
 export type InvoiceDraft = Contents & {state: "draft"; review: string; periodStartAt: string; periodEndAt: string};
-export type IssuedInvoice = Contents & {state: "issued"; id: string; number: string; issuedAt: string; issuer: Issuer; status: InvoiceStatus};
+export type IssuedInvoice = Contents & {state: "issued"; id: string; number: string; issuedAt: string; issuer: Issuer; history: SettlementEntry[]; status: InvoiceStatus};
 export type DraftResult = InvoiceDraft | IssuedInvoice | {state: "unconfigured"; businessId: string; periodStart: string; periodEnd: string};
-type InvoiceSummary = Pick<IssuedInvoice, "id" | "number" | "periodStart" | "periodEnd" | "dueOn" | "totalMinor" | "recordedMinor" | "balanceMinor" | "status">;
+type InvoiceSummary = Pick<IssuedInvoice, "id" | "number" | "periodStart" | "periodEnd" | "dueOn" | "totalMinor" | "recordedMinor" | "balanceMinor" | "history" | "status">;
 export type SubscriptionStatement = {
   businessId: string; businessName: string; currency: "LKR"; asOf: string; recordedMinor: string; balanceMinor: string;
   periodPlan: {effectiveOn: string; firstMonth: string; plan: PlanVersion} | null;
@@ -47,7 +55,7 @@ export function invoicePeriod(start: string, endExclusive: string) {
   return billingDate(start) + " – " + dayLabel.format(lastDay);
 }
 export function billingStatus(status: InvoiceStatus) {
-  return {unpaid: "Unpaid", overdue: "Overdue", zero_balance: "No balance due"}[status];
+  return {paid: "Paid", partial: "Partially paid", void: "Void", unpaid: "Unpaid", overdue: "Overdue", zero_balance: "No balance due"}[status];
 }
 export function invoiceAmounts(record: Amounts) {
   return [
