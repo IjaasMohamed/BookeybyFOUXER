@@ -4,7 +4,7 @@ The [Owner v2 directive](../ops/owner/V2_MASTER_DIRECTIVE.md), [delivery map](..
 
 | Remaining contract | Required outcome |
 | --- | --- |
-| WO06A-1 first booking | A FOUXER administrator configures the fee for a newly registered venue. The fixture journey covers issuance, forced owner password change, published inventory, discovery, held quote, reloaded ticket and same-booking check-in. Track execution in the [WO06A-1 report](../ops/reports/V2-WO-06A-1.report.md). |
+| WO06A-1 first booking | A FOUXER administrator configures the fee for a newly registered venue. The fixture journey covers issuance, forced owner password change, published inventory, discovery, held quote, reloaded ticket and same-booking check-in. See the [WO06A-1 report](../ops/reports/V2-WO-06A-1.report.md) and [fee recovery checks](../ops/reports/V2-WO-06A-1-FEE-RETRY.report.md). |
 | WO06A-2 | Versioned monthly plans, business assignments, immutable issuance, scoped statements and printable invoices on PR30. [Finance contract](SUBSCRIPTION_BILLING.md) · [Execution status](../ops/reports/V2-WO-06A-2.report.md) |
 | WO06A-3 | The [ledger tests](../tests/db/settlement.test.mjs) cover concurrency, upgrade, void and grants. The [portal journeys](../tests/integration/subscription-browser.test.mjs) reconcile the statement and paper, then exercise DEMO suspension and Auth retry. [Execution record](../ops/reports/V2-WO-06A-3.report.md) |
 | WO06B | Manager, Finance and Support permissions and optional MFA remain pending. |

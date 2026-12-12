@@ -33,6 +33,7 @@ Manager is an operational delegation, not implicit ownership or financial author
 
 - Publish the final matrix with every operation mapped to code and real PostgreSQL allow/deny tests, including direct attempts and current/old-session behavior.
 - Two tenants with overlapping role names and different venue assignments; role changes and support reassignment must affect subsequent requests without trusting stale client state. Race privileged mutations with disabling a role.
+- Keep an authorized owner's calendar open through suspension and reinstatement. Verify that the open workspace shows the appropriate access state, stops repeated denied polling, and restores only currently allowed data. PR #32 proved denial and recovery after reopening the original session. Its earlier run observed errors from polling in an already-open tab. [Settlement report](https://github.com/IjaasMohamed/BookeybyFOUXER/blob/1989675de7204cb721f441b37e8f69b6ae896d49/ops/reports/V2-WO-06A-3.report.md)
 - Repeated staff/invitation and audit operations are idempotent; changing payload for a request key conflicts. Disabled staff cannot retain private channels or signed upload authority.
 - HTTP/browser role-by-role journeys: Manager daily operation, restricted staff denial, Finance invoice without credential access, Support assigned case without money/status mutation, view-as persistent banner and server-side mutation denial.
 - MFA mocked service tests clearly labelled; actual hosted adapter verification recorded separately. No authentication bypass to satisfy tests.

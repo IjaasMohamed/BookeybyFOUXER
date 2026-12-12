@@ -87,6 +87,8 @@ The FOUXER administration workspace lists each venue under its owning business. 
 
 Migration 024 stores an immutable receipt containing the operation, actor, venue, former amount, new amount and timestamp. The operation takes the exclusive configuration gate before the venue gate, while booking claims use the shared configuration gate. A claim therefore snapshots one committed fee. Exact retries read the stored receipt. A request based on a different current fee must refresh. The existing quote and ticket present the fee separately from the venue charge. Booking snapshots and recorded cash retain their original amounts.
 
+The admin tab retains the operation, expected fee and requested minor units in session storage scoped to the actor and venue. It validates the selected business and venue when restoring the pending amount. The current fee comes from the venue list. Retrying the same amount after refresh or reload sends the original expected value, including null. The server can return the old receipt even if another tab changed the venue. A fresh read then displays today's fee separately. A different submission uses the displayed fee as its expectation and a new operation. A definitive conflict clears the pending request and refreshes the venue. [Recovery tests](../tests/integration/venue-fee-recovery-browser.test.mjs)
+
 The fee editor has no authority to change publication, pay-at-venue activation, commission or future subscription terms. Positive fixture bookings use the new synthetic business's inherited DEMO provenance. A non-DEMO business still requires the separate trusted payment-mode decision described in [Pay at venue](PAY_AT_VENUE.md).
 
 ### Monthly subscriptions

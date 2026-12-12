@@ -178,6 +178,9 @@ jobs:
       - name: Record redacted ticket evidence for review
         if: ${{ !cancelled() }}
         run: node scripts/ticket-evidence.mjs
+      - name: Recover interrupted admin fee saves on pilot 024 and current schemas
+        timeout-minutes: 4
+        run: node --test tests/integration/venue-fee-recovery-browser.test.mjs
       - name: Register a venue and check in its first issued ticket
         id: activation
         timeout-minutes: 6
