@@ -1,10 +1,13 @@
 "use client";
 import type { FormEvent, ReactNode } from "react";
 export type Values = Record<string,string>;
+export class PortalRequestError extends Error {
+  constructor(message:string,readonly status:number){super(message);}
+}
 export async function portal<T>(action:string, values:object={}):Promise<T> {
   const response=await fetch("/api/portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...values,action}),cache:"no-store"});
   const result=await response.json();
-  if (!response.ok) throw new Error(result.error);
+  if (!response.ok) throw new PortalRequestError(result.error,response.status);
   return result;
 }
 export function Field({name,label,type="text",...props}:{name:string;label:string;type?:string;required?:boolean;min?:string;max?:string;step?:string;defaultValue?:string;autoComplete?:string;inputMode?:"decimal"|"numeric"|"text"|"email"|"tel"|"url"|"search"|"none"}) {
