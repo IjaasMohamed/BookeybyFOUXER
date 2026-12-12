@@ -33,6 +33,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
       const browser=await chromium.launch({executablePath:chromiumPath(),timeout:15000});
       let phase='launch';
       const deadline=setTimeout(()=>{console.error('Invoice worker deadline during '+phase);void browser.close().catch(()=>{});},130000);
+      const planName='DEMO Monthly Indoor Sports and Recreation Membership';
       const errors=[];
       const directory=process.env.BOOKEY_INVOICE_CAPTURE;
       const prefix=layout+'-'+theme+'-';
@@ -64,17 +65,63 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await expect(panel).toHaveAttribute('open','');
         return panel;
       }
+      async function checkLayout(subject,key) {
+        const problems=await subject.evaluate(root=>{
+          const issues=[];
+          const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+          while(walker.nextNode()) {
+            const node=walker.currentNode;
+            if(!node.textContent.trim() || node.parentElement.closest('select,option,script,style'))continue;
+            const range=document.createRange();
+            range.selectNodeContents(node);
+            const bounds=root.getBoundingClientRect();
+            for(const rect of range.getClientRects()){
+              if(!rect.width || !rect.height)continue;
+              let parent=node.parentElement;
+              while(parent && parent!==root && !parent.matches('td,th,dd,dt,button,a,p,summary'))parent=parent.parentElement;
+              const cell=(parent??root).getBoundingClientRect();
+              if(rect.left<Math.max(0,bounds.left,cell.left)-1 || rect.right>Math.min(innerWidth,bounds.right,cell.right)+1 ||
+                 rect.top<bounds.top-1 || rect.bottom>bounds.bottom+1)issues.push('text outside section or field');
+            }
+            for(const match of node.textContent.matchAll(/LKR[\s\u00a0]*[0-9,]+\.[0-9]{2}/g)){
+              range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+              const lines=[...range.getClientRects()].filter(r=>r.width);
+              if(new Set(lines.map(r=>Math.round(r.top))).size>1)issues.push('split currency');
+            }
+          }
+          return [...new Set(issues)];
+        });
+        assert.deepEqual(problems,[],key+' financial layout');
+      }
+      async function redactContacts(subject) {
+        await subject.locator('[data-contact]').evaluateAll(nodes=>nodes.forEach(node=>{node.textContent='Contact omitted';}));
+        const rendered=normalize(await subject.innerText());
+        for(const value of [company.phone,company.email,company.website,owner.email,'Fixture billing contact']) {
+          assert.ok(!rendered.includes(normalize(value)),'Review surface contains no contact details');
+        }
+      }
       async function capture(key,subject,page,region) {
         stage('capture '+key);
         await expect(subject).toBeVisible(); await subject.scrollIntoViewIfNeeded();
         await expect(page.locator('html')).toHaveCSS('color-scheme',theme);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits viewport');
+        if(key!=='plan')await checkLayout(subject,key);
+        if(['draft','issued','owner-invoice'].includes(key)){
+          const charges=subject.locator(layout==='mobile'?'.invoice-mobile-lines':'.invoice-lines');
+          await expect(charges).toBeVisible();
+          const cells=charges.locator(layout==='mobile'?'dd':'tbody td');
+          assert.equal(await cells.count(),4);
+          assert.ok((await cells.nth(0).innerText()).includes(planName));
+          assert.deepEqual((await cells.allInnerTexts()).slice(1).map(normalize),['1','LKR 3,500.00','LKR 3,500.00']);
+          if(key!=='draft')await expect(subject.getByRole('link',{name:'Open printable invoice'})).toBeVisible();
+        }
         const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
         assert.deepEqual(axe.violations.map(item=>({id:item.id,targets:item.nodes.map(n=>n.target)})),[]);
         if(!directory)return;
+        await redactContacts(subject);
         await mkdir(directory,{recursive:true});
         await subject.screenshot({path:join(directory,prefix+key+'.jpg'),type:'jpeg',quality:53,animations:'disabled',
-          mask:[page.locator('[data-contact],input[type=email],input[type=password]')],maskColor:'#647182',timeout:10000});
+          mask:[page.locator('input[type=email],input[type=password]')],maskColor:'#647182',timeout:10000});
         await writeFile(join(directory,prefix+key+'.json'),JSON.stringify({viewport:{width,height},theme,region}));
       }
       try {
@@ -84,7 +131,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         const adminPanel=await disclosure(admin,'.subscription-admin');
         const plan=adminPanel.getByRole('region',{name:'Monthly plan editor'});
         await expect(plan.getByText('No monthly plans have been configured.')).toBeVisible();
-        await plan.getByLabel('Plan name',{exact:true}).fill('DEMO Monthly');
+        await plan.getByLabel('Plan name',{exact:true}).fill(planName);
         await plan.getByLabel('Effective month',{exact:true}).fill('2030-01');
         await plan.getByLabel('Monthly price (LKR)',{exact:true}).fill('3500.00');
         await plan.getByLabel('Days from issue to due date').fill('7'); await plan.getByLabel('Grace days after due date').fill('3');
@@ -93,7 +140,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await expect(plan.getByText('Plan version 1 saved.')).toBeVisible();
         await adminPanel.getByLabel('Billing business',{exact:true}).selectOption(owner.business);
         const assign=adminPanel.getByRole('region',{name:'Subscription assignment'});
-        await assign.getByLabel('Subscription plan',{exact:true}).selectOption({label:'DEMO Monthly'});
+        await assign.getByLabel('Subscription plan',{exact:true}).selectOption({label:planName});
         await assign.getByLabel('Assignment effective date').fill('2030-12-15');
         await assign.getByLabel('First-month charge').selectOption('next_month');
         await button(assign,'Review assignment').click();
@@ -104,6 +151,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await assign.getByLabel('First-month charge').selectOption('full_month');
         await expect(proposal).toHaveCount(0); await button(assign,'Review assignment').click();
         await expect(proposal).toContainText('December 2030'); await expect(proposal).toContainText(/LKR\s*3,500\.00/);
+        await expect(proposal.getByText('Total subscription charge in the starting month')).toBeVisible();
         await capture('assignment',proposal,admin,'Full starting-month review before confirmation');
         await button(proposal,'Confirm assignment').click(); await expect(assign.getByText('Subscription assignment saved.')).toBeVisible();
         const issue=adminPanel.getByRole('region',{name:'Monthly invoice issue'});
@@ -150,6 +198,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await themePage(paper);await expect(paper.getByRole('heading',{name:invoice.number})).toBeVisible();
         await paper.reload();await themePage(paper);
         await capture('print',paper.getByRole('main'),paper,'Printable invoice with private contact fields masked for the archive');
+        if(directory){await paper.reload();await themePage(paper);}
         await paper.evaluate(() => {
           const originalPrint = window.print;
           window.print = () => {
@@ -173,10 +222,10 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         }
         assert.ok(!content.includes('LKR 4,000.00'));assert.ok(!content.includes('LKR 100.00'));
         if(directory) {
-          await paper.locator('[data-contact]').evaluateAll(nodes=>nodes.forEach(node=>{node.textContent='Contact verified · omitted from review copy';}));
+          await redactContacts(paper.getByRole('main'));
           const redacted=await paper.pdf({format:'A4',printBackground:true});
           const reviewed=pdfText(redacted);assert.ok(reviewed.includes(invoice.number));assert.ok(reviewed.includes('LKR 3,500.00'));
-          assert.ok(!reviewed.includes(owner.email)&&!reviewed.includes(company.email)&&!reviewed.includes(company.phone));
+          assert.ok(!reviewed.includes(owner.email)&&!reviewed.includes(company.email)&&!reviewed.includes(company.phone)&&!reviewed.includes(company.website)&&!reviewed.includes('Fixture billing contact'));
           await writeFile(join(directory,prefix+'print-review.pdf'),redacted);
           await writeFile(join(directory,prefix+'pdf.json'),JSON.stringify({viewport:{width,height},theme,region:'Redacted A4 invoice review copy',
             originalBytes:pdf.length,originalSha256:digest(pdf),redactedBytes:redacted.length,redactedSha256:digest(redacted)}));

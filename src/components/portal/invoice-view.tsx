@@ -11,8 +11,8 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
       {invoice.state === "issued" && <p>{billingStatus(invoice.status)}</p>}
     </header>
     {invoice.state === "issued" && <details className="invoice-parties"><summary>Billing identities</summary>
-      <dl><div><dt>Issued by</dt><dd>{invoice.issuer.name}<br/><span data-contact>{invoice.issuer.phone} · {invoice.issuer.email}</span><br/>{invoice.issuer.website}</dd></div>
-        <div><dt>Billed to</dt><dd>{invoice.customer.name}<br/><span data-contact>{invoice.customer.contact} · {invoice.customer.email}</span><br/>{invoice.customer.city}, {invoice.customer.district}</dd></div></dl>
+      <dl><div><dt>Issued by</dt><dd>{invoice.issuer.name}<br/><span data-contact>{invoice.issuer.phone} · {invoice.issuer.email}<br/>{invoice.issuer.website}</span></dd></div>
+        <div><dt>Billed to</dt><dd>{invoice.customer.name}<br/><span data-contact>{invoice.customer.contact} · {invoice.customer.email}<br/>{invoice.customer.city}, {invoice.customer.district}</span></dd></div></dl>
     </details>}
     <dl className="invoice-dates">
       <div><dt>Billing period · Colombo</dt><dd>{invoicePeriod(invoice.periodStart, invoice.periodEnd)}</dd></div>
@@ -20,6 +20,14 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
       <div><dt>Due date</dt><dd>{billingDate(invoice.dueOn)}</dd></div>
       <div><dt>Grace through</dt><dd>{billingDate(invoice.graceThrough)}</dd></div>
     </dl>
+    <div className="invoice-mobile-lines"><h5>Subscription charges</h5>
+      {invoice.lines.map((line,index)=><dl key={index}>
+        <div><dt>Description</dt><dd>{line.description}</dd></div>
+        <div><dt>Qty</dt><dd>{line.quantity}</dd></div>
+        <div><dt>Unit price</dt><dd className="invoice-money">{formatLkrMinor(line.unitMinor)}</dd></div>
+        <div><dt>Amount</dt><dd className="invoice-money">{formatLkrMinor(line.amountMinor)}</dd></div>
+      </dl>)}
+    </div>
     <table className="invoice-lines"><caption>Subscription charges</caption>
       <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
       <tbody>{invoice.lines.map((line, index) => <tr key={index}><td>{line.description}</td><td>{line.quantity}</td><td>{formatLkrMinor(line.unitMinor)}</td><td>{formatLkrMinor(line.amountMinor)}</td></tr>)}</tbody>
@@ -57,14 +65,14 @@ export function Statement({business, revision = 0}: {business: string; revision?
       <dl className="invoice-amounts"><div><dt>Subscription balance</dt><dd>{formatLkrMinor(data.balanceMinor)}</dd></div>
         <div><dt>Recorded subscription payments</dt><dd>{formatLkrMinor(data.recordedMinor)}</dd></div></dl>
       <h4>Plan for {billingMonth(data.asOf)}</h4>
-      {data.periodPlan ? <p>{data.periodPlan.plan.name} · {formatLkrMinor(data.periodPlan.plan.monthlyMinor)} per month.</p> : <p>No subscription covers this month.</p>}
+      {data.periodPlan ? <p>{data.periodPlan.plan.name} · <span className="invoice-money">{formatLkrMinor(data.periodPlan.plan.monthlyMinor)}</span> per month.</p> : <p>No subscription covers this month.</p>}
       <h4>Plan assignments</h4>
       {data.assignments.length === 0 ? <p>No subscription plan has been assigned.</p> : <ul>{data.assignments.map(item =>
-        <li key={item.id}><strong>{item.plan.name}</strong> · {formatLkrMinor(item.plan.monthlyMinor)} per month.
+        <li key={item.id}><strong>{item.plan.name}</strong> · <span className="invoice-money">{formatLkrMinor(item.plan.monthlyMinor)}</span> per month.
           {" "}Effective {billingDate(item.effectiveOn)}. First billed month {billingMonth(item.firstMonth)}.</li>)}</ul>}
       <h4>Issued invoices</h4>
       {data.invoices.length === 0 ? <p>No subscription invoices have been issued.</p> : <ul className="invoice-list">{data.invoices.map(item =>
-        <li key={item.id}><span>{billingMonth(item.periodStart)} · {billingStatus(item.status)} · {formatLkrMinor(item.balanceMinor)} due</span>
+        <li key={item.id}><span>{billingMonth(item.periodStart)} · {billingStatus(item.status)} · <span className="invoice-money">{formatLkrMinor(item.balanceMinor)}</span> due</span>
           <button type="button" disabled={opening} onClick={() => open(item.id)}>Open invoice {item.number}</button></li>)}</ul>}
     </>}
     <button type="button" onClick={() => setReload(value => value + 1)}>Refresh statement</button>

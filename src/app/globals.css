@@ -313,3 +313,19 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .invoice-lines td:last-child,.invoice-lines th:last-child{text-align:right}
 .invoice-list{list-style:none;margin:.5rem 0;padding:0}
 .invoice-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem 0}
+
+.invoice-money,.invoice-amounts dd,.invoice-lines td:nth-last-child(-n+2){white-space:nowrap}
+.invoice-mobile-lines{display:none}
+@media screen and (max-width:600px){
+  .portal :is(.subscription-review,.subscription-invoice,.subscription-invoice header){display:block}
+  .subscription-admin,.business-subscription{padding-inline:.6rem}
+  .portal :is(.subscription-admin,.business-subscription) section{padding-inline:.65rem}
+  .invoice-lines{display:none}
+  .invoice-mobile-lines{display:block;margin-block:1rem}
+  .invoice-mobile-lines h5{font-weight:700}
+  .invoice-mobile-lines dl{border-block:1px solid var(--line);padding-block:.4rem}
+  .invoice-mobile-lines dl>div,.invoice-dates>div,.invoice-amounts>div{display:block;padding-block:.3rem}
+  :is(.invoice-dates,.invoice-amounts,.invoice-mobile-lines) dd{margin:0;text-align:left}
+  .invoice-mobile-lines dt,.invoice-dates dt,.invoice-amounts dt{color:var(--muted)}
+  .subscription-review .invoice-dates dd{white-space:nowrap}
+}

@@ -109,7 +109,7 @@ function AssignmentEditor({actor, business, plans, refresh}: {actor: string; bus
         </Form>
       </div>
       {proposal && <article className="subscription-review" aria-label="Assignment review"><h4>Review assignment</h4>
-        <p>{proposal.review.plan.name} · {formatLkrMinor(proposal.review.plan.monthlyMinor)} per month.</p>
+        <p>{proposal.review.plan.name} · <span className="invoice-money">{formatLkrMinor(proposal.review.plan.monthlyMinor)}</span> per month.</p>
         <dl className="invoice-dates">
           <div><dt>Effective date</dt><dd>{billingDate(proposal.review.effectiveOn)}</dd></div>
           <div><dt>First billed month</dt><dd>{billingMonth(proposal.review.firstMonth)}</dd></div>
