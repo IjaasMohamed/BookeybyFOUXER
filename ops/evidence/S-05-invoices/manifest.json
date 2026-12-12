@@ -1,18 +1,18 @@
 {
-  "source_sha": "b6473d0c8bb34a3c2fd88e3f79cc3c36d1b23d83",
-  "run_id": 48896757919,
-  "browser_job_id": 150377482186,
-  "artifact_id": 16581282890,
-  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48896757919",
-  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48896757919/job/150377482186",
-  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48896757919/artifacts/16581282890",
+  "source_sha": "b08b6e134500d3762afedb17055634645dfedb1e",
+  "run_id": 48910578910,
+  "browser_job_id": 150424839363,
+  "artifact_id": 16589081365,
+  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48910578910",
+  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48910578910/job/150424839363",
+  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48910578910/artifacts/16589081365",
   "artifact_retention_days": 7,
-  "artifact_archive_bytes": 5048113,
-  "artifact_archive_sha256": "d260de7abdedc07d70bc641ef1ee53779b73f8c5d4db5d768278d771b40f6f92",
+  "artifact_archive_bytes": 5047400,
+  "artifact_archive_sha256": "29f8fd0cf7893d1138c6b72eb523a95e3da03eb21630341e7afc77aace111873",
   "fixture": "Registered synthetic business with a confirmed booking, an existing LKR 100.00 venue collection and a separate LKR 3,500.00 subscription invoice.",
-  "image_bytes": 830810,
+  "image_bytes": 830813,
   "pdf_bytes": 126180,
-  "archive_bytes": 956990,
+  "archive_bytes": 956993,
   "captures": [
     {
       "file": "desktop-dark-assignment.jpg",
@@ -193,8 +193,8 @@
       "region": "Monthly LKR plan, due and grace terms",
       "width": 862,
       "height": 694,
-      "bytes": 31674,
-      "sha256": "b6001948ffbcfab8a478e670a6d96f03e2a7109e34e4d823c2925c727630cd4c"
+      "bytes": 31677,
+      "sha256": "815875baf59d709428b592406e7eafb5b3dadcee65eeab48fe537f0096c8baeb"
     },
     {
       "file": "desktop-light-print.jpg",
@@ -441,9 +441,9 @@
       "theme": "dark",
       "region": "Redacted A4 invoice review copy",
       "bytes": 31545,
-      "sha256": "bb27228f199fd4a36f1d8a34748449e982313c476f3aec985142f221b9dadd0f",
+      "sha256": "6315d1a7b4f7b16911c74c9661e07fdd2c44503580e64d292b157e97c59d7f2c",
       "originalBytes": 32609,
-      "originalSha256": "6a4ff0050877297a36d91154e3e60a7f993b832d3a4933cc93036dd3dcc2f0bb"
+      "originalSha256": "0c6e8ed1073dd791383b52c049c1217e7aebb75c6313d7dc308a78a5c7ad53d7"
     },
     {
       "file": "desktop-light-print-review.pdf",
@@ -454,9 +454,9 @@
       "theme": "light",
       "region": "Redacted A4 invoice review copy",
       "bytes": 31545,
-      "sha256": "951563e828622c85501ea02a81a0d9d299067d9eeb67f8f8e5978d31bbbdb4fd",
+      "sha256": "a6471dc5e412654513a3d25d0fa1720f603194ed528c978f0e60cc5a3a01328c",
       "originalBytes": 32609,
-      "originalSha256": "0528d0d405526e671f06eff978954101bb03eebdc54cd37575f6b8cd22f40985"
+      "originalSha256": "cb830d84f0c7be30eca403359558fe1bdba1dc92eaad1c9bb104efe5b9a08947"
     },
     {
       "file": "mobile-dark-print-review.pdf",
@@ -467,9 +467,9 @@
       "theme": "dark",
       "region": "Redacted A4 invoice review copy",
       "bytes": 31545,
-      "sha256": "3cf1402919b199b527caf9e47f3aa3cb4e9f15fa1e481f5c817956af266eb709",
+      "sha256": "1bf9b45dec67713a1d2001b53251b565b6b27e66287272e861044d9674d16d26",
       "originalBytes": 32609,
-      "originalSha256": "c13fb8ef545f9139a75727087708c720242c927099898645f236b9a3b66f35ba"
+      "originalSha256": "b4f7b2f2d2cd4e19644a3734787f1e0c8744787abb074860cae83ad6fdc8fb30"
     },
     {
       "file": "mobile-light-print-review.pdf",
@@ -480,9 +480,9 @@
       "theme": "light",
       "region": "Redacted A4 invoice review copy",
       "bytes": 31545,
-      "sha256": "14311185a794d6400a58eb5a511a65302b9224c4ff581237302d2e7f34c5f4a5",
+      "sha256": "456cf7d10adb57c9868f1c9a4a50f0353b195082c329005b41f78562255b0f12",
       "originalBytes": 32609,
-      "originalSha256": "73cd6e2b44f97283e02ebff5194cad5e18bb27ec73b868bb5833c6a674b7ef5f"
+      "originalSha256": "67ba18c7e3154e3cc0c872b0ec28a4d56da20b59123478738acb2353a46cff5a"
     }
   ]
 }
