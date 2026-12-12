@@ -254,7 +254,10 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         const settlement=existing.getByRole('region',{name:'Offline settlement'});
         const readback=existing.getByRole('article',{name:'Issued subscription invoice'});
         const saveEntry=async (amount,reference,status,recorded,balance,key)=>{
-          if(key==='reversed')await settlement.getByLabel('Entry type').selectOption('reverseSubscription');
+          if(key==='reversed'){
+            await settlement.getByLabel('Entry type').selectOption('reverseSubscription');
+            await settlement.getByLabel('Original payment').selectOption({label:'DEMO balance · LKR 2,500.00 available'});
+          }
           await settlement.getByLabel('Amount (LKR)').fill(amount);
           await settlement.getByLabel('Payment reference').fill(reference);
           if(key==='partial')await capture('entry',settlement,admin,'External payment entry',settlementDir);
@@ -269,12 +272,24 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         };
         await saveEntry('1000.00','DEMO deposit','Partially paid','1,000.00','2,500.00','partial');
         await saveEntry('2500.00','DEMO balance','Paid','3,500.00','0.00','paid');
+        const entries=async()=> (await f.admin.query(
+          'select id,kind,reference,amount_minor,original from bookey_ops.subscription_entries where invoice_id=$1 order by sequence',
+          [invoice.id])).rows;
+        const paid=await entries();
+        assert.deepEqual(paid.map(row=>[row.reference,row.amount_minor]),[['DEMO deposit',100000],['DEMO balance',250000]]);
         await saveEntry('500.00','DEMO correction','Partially paid','3,000.00','500.00','reversed');
+        const corrected=await entries();
+        assert.deepEqual(corrected.slice(0,2),paid);
+        assert.equal(corrected[2].kind,'reversal');
+        assert.equal(corrected[2].amount_minor,50000);
+        assert.equal(corrected[2].original,paid[1].id);
         await business.reload();await themePage(business);
         await disclosure(business,'.business-subscription');
         await expect(statement.locator('dt').filter({hasText:'Subscription balance'}).locator('..').locator('dd')).toHaveText('LKR 500.00');
         await button(statement,'Open invoice '+invoice.number).click();
-        await expect(details.getByRole('region',{name:'Payment history'}).locator('li')).toHaveCount(3);
+        const historyRows=details.getByRole('region',{name:'Payment history'}).locator('li');
+        await expect(historyRows).toHaveCount(3);
+        await expect(historyRows.filter({hasText:'DEMO correction'})).toContainText('reverses DEMO balance');
         await capture('statement',statement,business,'Reloaded owner statement and payment history',settlementDir);
         await paper.emulateMedia({media:'screen'});await paper.reload();await themePage(paper);
         await capture('print',paper.getByRole('main'),paper,'Reopened invoice with redacted identities',settlementDir);
@@ -284,7 +299,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         const settledPdf=await paper.pdf({format:'A4',printBackground:true});
         const summary=normalize(pdfText(settledPdf));
         assert.doesNotMatch(summary,/Print invoice|Light theme/);
-        for (const field of [invoice.number,company.phone,owner.email,'DEMO deposit','DEMO balance','DEMO correction',
+        for (const field of [invoice.number,company.phone,owner.email,'DEMO deposit','DEMO balance','DEMO correction','reverses DEMO balance',
           'Invoice total LKR 3,500.00','Recorded payments LKR 3,000.00','Balance due LKR 500.00'])
           assert.ok(summary.includes(normalize(field)),'Paper reconciles the reopened invoice');
         if(settlementDir){
@@ -294,6 +309,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
           for(const value of [company.email,company.phone,company.website,owner.email,'Fixture billing contact'])
             assert.ok(!safe.includes(normalize(value)),'Contact removed from settlement PDF');
           assert.ok(safe.includes('Balance due LKR 500.00'));
+          assert.ok(safe.includes('reverses DEMO balance'));
           assert.doesNotMatch(safe,/Print invoice|Light theme/);
           assert.equal(pdfText(copy).split('\f').filter(page=>page.trim()).length,1,'DEMO settlement fits one A4 page');
           await writeFile(join(settlementDir,prefix+'print-review.pdf'),copy);
@@ -306,10 +322,40 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         stage('synthetic due and grace boundaries');
         const policy=reloaded.getByRole('region',{name:'Overdue policy'});
         await expect(policy.getByText('Scheduling off')).toBeVisible();
+        const policyActions=[];
+        const auditCount=async()=> (await f.admin.query(
+          "select from bookey_ops.audit where business_id=$1 and event='automatic suspension enabled'",[owner.business])).rowCount;
+        assert.equal(await auditCount(),0);
+        const failRead=Promise.withResolvers();
+        const interceptPolicy=async route=>{
+          const {action}=route.request().postDataJSON();
+          if(action==='saveBillingPolicy'||action==='billingPolicy')policyActions.push(action);
+          if(action==='billingPolicy' && policyActions.length===2){
+            // Hold the first read until the write receipt is visible, then truncate the JSON response.
+            await failRead.promise;
+            return route.fulfill({contentType:'application/json',body:'{'});
+          }
+          return route.continue();
+        };
+        await admin.route('**/api/portal',interceptPolicy);
         await policy.getByLabel('After grace').selectOption('suspend');
         await policy.getByLabel('Policy reason').fill('DEMO grace policy');
         await button(policy,'Save overdue policy').click();
-        await expect(policy.getByText('Automatic suspension enabled')).toBeVisible();
+        const armed=policy.getByText('Automatic suspension enabled');
+        try {
+          await expect(armed).toBeVisible({timeout:5000});
+          await expect(policy.getByLabel('After grace')).toHaveValue('suspend');
+        } finally { failRead.resolve(); }
+        await expect(policy.getByRole('status')).toHaveText('Policy saved. Refresh policy to check for later changes.');
+        await expect(armed).toBeVisible();
+        assert.equal(await auditCount(),1);
+        await button(policy,'Refresh policy').click();
+        await expect(policy.getByRole('status',{includeHidden:true})).toBeEmpty();
+        await expect(armed).toBeVisible();
+        await expect(policy.getByLabel('After grace')).toHaveValue('suspend');
+        assert.deepEqual(policyActions,['saveBillingPolicy','billingPolicy','billingPolicy']);
+        assert.equal(await auditCount(),1);
+        await admin.unroute('**/api/portal',interceptPolicy);
         const tick=async days=>{
           await f.admin.query('update bookey_test_meta.billing_clock set day=(select due_on+$1::integer from bookey_ops.subscription_invoices)',[days]);
           return evaluateSubscriptions(job);

@@ -113,11 +113,14 @@ test('upgrade, serialized subscription ledger and scheduled authority',async t=>
     assert.equal(current.status,'active');assert.equal(current.autoSuspend,false);
     assert.equal((await f.admin.query("select from bookey_ops.audit where principal='bookey_billing_job'")).rowCount,1);
     assert.equal(await result(f.admin,'select bookey_ops.scheduled_sync_target($1,$2) value',[bid,owner.id]),null);
-    await billingCall(f,'policy',policy);
+    await billingCall(f,'policy',[...policy.slice(0,-1),randomUUID()]);
+    assert.equal((await billingCall(f,'policyState',[bid])).autoSuspend,true);
     const manual=await ordered("select bookey_ops.lifecycle($1,'revoked','DEMO revoke')",[bid],evaluate,[bid],false,true);
     assert.equal(manual.error,undefined);
     const revoked=await billingCall(f,'policyState',[bid]);
     assert.equal(revoked.status,'revoked');assert.equal(revoked.autoSuspend,false);
+    const revokeAudit=await f.admin.query("select actor,reason from bookey_ops.audit where business_id=$1 and event='manual revoked · automatic suspension off'",[bid]);
+    assert.deepEqual(revokeAudit.rows,[{actor:actors.admin,reason:'DEMO revoke'}]);
     await portalAs(f,actors.admin,db=>db.query("select bookey_ops.lifecycle($1,'active','DEMO restore')",[bid]));
     const audit=await f.admin.query("select actor,reason from bookey_ops.audit where event like 'manual %' and business_id=$1",[bid]);
     assert.equal(audit.rowCount,3);assert.ok(audit.rows.every(row=>row.actor===actors.admin && row.reason));

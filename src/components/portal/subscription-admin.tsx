@@ -176,7 +176,25 @@ type Policy = {enabled:boolean;autoSuspend:boolean;status:string;sync:string;
   reminders:{number:string;stage:string;phase:string}[]};
 function OverduePolicy({business,actor}:{business:string;actor:string}) {
   const [policy,setPolicy] = useState<Policy>();
+  const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
+  async function refreshPolicy(change?: {enabled:boolean;autoSuspend:boolean;reason:string}) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (change) {
+        const saved = await billingWrite<Policy>(actor,business,"saveBillingPolicy",{business,...change});
+        setPolicy(saved);
+        setMessage("Policy saved.");
+      }
+      try {
+        setPolicy(await portal<Policy>("billingPolicy",{business}));
+        setMessage(change?"Policy saved.":"");
+      } catch {
+        setMessage(change?"Policy saved. Refresh policy to check for later changes.":"Could not refresh policy. Try again.");
+      }
+    } finally { setBusy(false); }
+  }
   useEffect(()=>{
     let active=true;
     portal<Policy>("billingPolicy",{business}).then(data=>{if(active)setPolicy(data);})
@@ -191,9 +209,7 @@ function OverduePolicy({business,actor}:{business:string;actor:string}) {
       <p>{policy.autoSuspend?"Automatic suspension enabled":policy.enabled?"Reminders only":"Scheduling off"}</p>
       <Form key={String(policy.enabled)+policy.autoSuspend} button="Save overdue policy" fail={setMessage} submit={async fields=>{
         const enabled=fields.mode!=="off", autoSuspend=fields.mode==="suspend";
-        await billingWrite(actor,business,"saveBillingPolicy",{business,enabled,autoSuspend,reason:fields.reason});
-        setPolicy(await portal<Policy>("billingPolicy",{business}));
-        setMessage("Policy saved.");
+        await refreshPolicy({enabled,autoSuspend,reason:fields.reason});
       }}>
         <label>After grace<select name="mode" defaultValue={policy.autoSuspend?"suspend":policy.enabled?"remind":"off"}>
           <option value="off">Off</option><option value="remind">Queue reminders only</option>
@@ -201,7 +217,7 @@ function OverduePolicy({business,actor}:{business:string;actor:string}) {
         </select></label>
         <Field name="reason" label="Policy reason"/>
       </Form>
-      <button onClick={()=>portal<Policy>("billingPolicy",{business}).then(data=>{setPolicy(data);setMessage("");}).catch(error=>setMessage(error.message))}>Refresh policy</button>
+      <button disabled={busy} onClick={()=>refreshPolicy()}>Refresh policy</button>
       <h5>Reminder queue</h5>
       {policy.reminders.length===0?<p>No reminders queued.</p>:<ul>{policy.reminders.map(item=>
         <li key={item.number+item.stage}>{item.number} · {item.stage} · {item.phase}</li>)}</ul>}
