@@ -1,5 +1,5 @@
 "use client";
-import {useEffect, useState} from "react";
+import {useEffect, useReducer, useState} from "react";
 import {billingDate, billingMonth, currentColomboDate, type AssignmentReview, type DraftResult, type IssuedInvoice, type PartialMonth, type PlanVersion} from "@/lib/billing-view";
 import {formatLkrMinor, lkrInput} from "@/lib/pricing";
 import {Field, Form, portal, type Business} from "./forms";
@@ -39,15 +39,15 @@ async function billingWrite<T>(actor: string, scope: string, action: string, val
   if (read(key) === serialized) write(key, null);
   return response;
 }
-function latestPlans(versions: PlanVersion[]) {
+function mergePlans(current: PlanVersion[] | null, received: PlanVersion[]) {
   const latest = new Map<string, PlanVersion>();
-  for (const plan of versions) {
+  for (const plan of [...(current ?? []), ...received]) {
     if ((latest.get(plan.planId)?.revision ?? 0) < plan.revision) latest.set(plan.planId, plan);
   }
   return [...latest.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function PlanEditor({actor, plans, refresh}: {actor: string; plans: PlanVersion[]; refresh: () => Promise<void>}) {
+function PlanEditor({actor, plans, onSaved}: {actor: string; plans: PlanVersion[]; onSaved: (version: PlanVersion) => void}) {
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
   const plan = plans.find(item => item.planId === selected);
@@ -61,8 +61,10 @@ function PlanEditor({actor, plans, refresh}: {actor: string; plans: PlanVersion[
       const planId = plan?.planId ?? candidate!.id;
       const saved = await billingWrite<PlanVersion>(actor, planId, "saveBillingPlan", {plan: planId, expectedRevision: plan?.revision ?? 0,
         name: fields.name, effectiveMonth: fields.month, monthlyAmount: fields.amount, dueDays: Number(fields.due), graceDays: Number(fields.grace)});
+      onSaved(saved);
+      setSelected(saved.planId);
+      setMessage("Plan version " + saved.revision + " saved.");
       if (candidate && read(candidate.key) === candidate.id) write(candidate.key, null);
-      await refresh(); setSelected(saved.planId); setMessage("Plan version " + saved.revision + " saved.");
     }}>
       <Field name="name" label="Plan name" defaultValue={plan?.name}/>
       <Field name="month" label="Effective month" type="month" defaultValue={plan?.effectiveMonth.slice(0, 7) ?? currentColomboDate().slice(0, 7)}/>
@@ -155,25 +157,26 @@ function InvoiceEditor({actor, business, refresh}: {actor: string; business: str
 }
 
 function BillingWorkspace({actor, businesses}: {actor: string; businesses: Business[]}) {
-  const [catalog, setCatalog] = useState<PlanVersion[] | null>(null);
+  const [catalog, includePlans] = useReducer(mergePlans, null);
   const [business, setBusiness] = useState("");
   const [message, setMessage] = useState("");
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
-    portal<PlanVersion[]>("billingPlans").then(result => { if (active) setCatalog(result); })
+    portal<PlanVersion[]>("billingPlans").then(result => { if (active) includePlans(result); })
       .catch((error: Error) => { if (active) setMessage(error.message); });
     return () => { active = false; };
   }, []);
   async function refresh() {
-    setCatalog(await portal<PlanVersion[]>("billingPlans")); setMessage("");
+    includePlans(await portal<PlanVersion[]>("billingPlans"));
+    setMessage("");
   }
-  const plans = latestPlans(catalog ?? []);
+  const plans = catalog ?? [];
   const refreshStatement = () => setRevision(value => value + 1);
   return <>
     {message && <p role="alert">{message}</p>}
     {!catalog && !message && <p role="status">Loading subscription plans…</p>}
-    {catalog && <PlanEditor actor={actor} plans={plans} refresh={refresh}/>}
+    {catalog && <PlanEditor actor={actor} plans={plans} onSaved={saved => includePlans([saved])}/>}
     <button type="button" onClick={() => refresh().catch((error: Error) => setMessage(error.message))}>Refresh plans</button>
     <label>Billing business<select aria-label="Billing business" value={business} onChange={event => {setBusiness(event.target.value); setMessage("");}}>
       <option value="">Choose a registered business</option>{businesses.filter(item => item.phase).map(item =>

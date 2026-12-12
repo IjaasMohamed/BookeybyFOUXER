@@ -188,3 +188,99 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
     },auth.bindings));
   }));
 }
+
+if (!requested || requested === 'mobile-dark') {
+  test('successful plan creation survives a failed catalogue refresh without duplicating its revision', {timeout:60000}, async () => withTestDatabase(async f => {
+    await migrateAndSeed(f.admin);
+    await f.admin.query('grant bookey_portal to ' + f.login);
+    await withMockAuth(f.admin, auth => productionServer(f.apiConfig, '', async url => {
+      const browser = await chromium.launch({executablePath:chromiumPath(), timeout:15000});
+      try {
+        const page = await browser.newPage({viewport:{width:360,height:800}, reducedMotion:'reduce'});
+        page.setDefaultTimeout(10000);
+        page.setDefaultNavigationTimeout(15000);
+        const pageErrors = [];
+        page.on('pageerror', error => pageErrors.push(error.name));
+        await page.goto(url + '/admin');
+        await page.getByLabel('Email',{exact:true}).fill(auth.email);
+        await page.getByLabel('Password',{exact:true}).fill(auth.password);
+        await page.getByRole('button',{name:'Sign in',exact:true}).click();
+
+        const workspace = page.locator('.subscription-admin');
+        await workspace.locator(':scope > summary').click();
+        const editor = workspace.getByRole('region',{name:'Monthly plan editor'});
+        await expect(editor.getByText('No monthly plans have been configured.')).toBeVisible();
+        const selector = editor.getByLabel('Plan to edit',{exact:true});
+        const price = editor.getByLabel('Monthly price (LKR)',{exact:true});
+        const create = editor.getByRole('button',{name:'Create monthly plan',exact:true});
+        const refresh = workspace.getByRole('button',{name:'Refresh plans',exact:true});
+        const saved = editor.getByText('Plan version 1 saved.',{exact:true});
+        const errorText = 'The plan list is temporarily unavailable.';
+        const readFailure = workspace.getByRole('alert').filter({hasText:errorText});
+        const actions = [];
+        let failNextRead = true;
+        await page.route('**/api/portal', async route => {
+          const {action} = route.request().postDataJSON();
+          if (action === 'saveBillingPlan' || action === 'billingPlans') actions.push(action);
+          if (action === 'billingPlans' && failNextRead) {
+            failNextRead = false;
+            return route.fulfill({status:503, json:{error:errorText}});
+          }
+          return route.continue();
+        });
+
+        async function submitNew(name, amount) {
+          await editor.getByLabel('Plan name',{exact:true}).fill(name);
+          await editor.getByLabel('Effective month',{exact:true}).fill('2030-01');
+          await price.fill(amount);
+          await editor.getByLabel('Days from issue to due date').fill('7');
+          await editor.getByLabel('Grace days after due date').fill('3');
+          await create.click();
+          await expect(saved).toBeVisible();
+        }
+        const rows = async () => (await f.admin.query(
+          'select p.id, v.name, v.revision, v.monthly_minor from bookey_ops.subscription_plans p ' +
+          'left join bookey_ops.subscription_plan_versions v on v.plan_id=p.id order by v.name, v.revision'
+        )).rows;
+
+        await submitNew('DEMO First monthly plan','3500.00');
+        assert.deepEqual(actions,['saveBillingPlan']);
+        const first = await rows();
+        assert.equal(first.length,1);
+        const planId = first[0].id;
+        assert.deepEqual(first[0],{id:planId,name:'DEMO First monthly plan',revision:1,monthly_minor:350000});
+        await expect(selector).toHaveValue(planId);
+        await expect(create).toHaveCount(0);
+        await expect(price).toHaveValue('3500.00');
+
+        await refresh.click();
+        await expect(readFailure).toBeVisible();
+        await expect(saved).toBeVisible();
+        await expect(selector).toHaveValue(planId);
+        await expect(editor.getByRole('button',{name:'Save plan version',exact:true})).toBeVisible();
+        await expect(price).toHaveValue('3500.00');
+        await refresh.click();
+        await expect(readFailure).toHaveCount(0);
+        await expect(selector).toHaveValue(planId);
+        await expect(price).toHaveValue('3500.00');
+        assert.deepEqual(actions,['saveBillingPlan','billingPlans','billingPlans']);
+        assert.deepEqual(await rows(),first);
+
+        await selector.selectOption('');
+        await expect(create).toBeVisible();
+        await expect(price).toHaveValue('');
+        await submitNew('DEMO Second monthly plan','4200.00');
+        const second = await rows();
+        assert.equal(second.length,2);
+        assert.deepEqual(second[0],first[0]);
+        assert.notEqual(second[1].id,planId);
+        assert.deepEqual(second[1],{id:second[1].id,name:'DEMO Second monthly plan',revision:1,monthly_minor:420000});
+        await expect(selector).toHaveValue(second[1].id);
+        assert.deepEqual(actions,['saveBillingPlan','billingPlans','billingPlans','saveBillingPlan']);
+        assert.deepEqual(pageErrors,[]);
+      } finally {
+        await browser.close();
+      }
+    },auth.bindings));
+  }));
+}

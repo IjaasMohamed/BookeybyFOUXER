@@ -2,6 +2,8 @@
 
 FOUXER Admin opens **Subscriptions and invoices** in the administration portal. An administrator creates a named monthly LKR plan with an effective month, a price, days from issue to the due date and grace days after that date. A further edit appends a version. A new installation has no price or plan. Commercial terms require a separate business decision.
 
+The editor selects the plan version returned by a successful save. **Refresh plans** rereads the catalogue and preserves the selected plan if that read fails. To create another plan, choose **Create a plan** in **Plan to edit**.
+
 ## Assignment and partial months
 
 The administrator selects a registered business, an effective date and the treatment for its first month. A full-month assignment charges its displayed monthly price. Choosing the following month makes the new plan's charge zero in the starting month. The review shows any amount still due under an earlier plan or an already issued invoice. An earlier effective assignment cannot displace a later effective assignment for the same first billing month. The administrator must review changed terms again before confirming. The assignment belongs to the business and can cover multiple venues.
