@@ -89,8 +89,12 @@ Migration 024 stores an immutable receipt containing the operation, actor, venue
 
 The fee editor has no authority to change publication, pay-at-venue activation, commission or future subscription terms. Positive fixture bookings use the new synthetic business's inherited DEMO provenance. A non-DEMO business still requires the separate trusted payment-mode decision described in [Pay at venue](PAY_AT_VENUE.md).
 
+### Monthly subscriptions
+
+Migration 025 stores immutable plan versions, effective business assignments and one issued invoice per business and Colombo month. The authenticated portal calculates the same frozen invoice for the administrator, business owner and private print endpoint. The customer service fee, booking collections and subscription balance have independent authorization and ledgers. [Finance contract](SUBSCRIPTION_BILLING.md)
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.
 
-Subscriptions/invoicing, customer details and later product slices follow the [delivery map](../ops/owner/V2_DELIVERY_MAP.md). Pay-at-venue remains the current model; a later gateway requires separate provider/callback verification. Only verified server/database transitions may confirm a reservation or append a financial record. PR CI uses disposable PostgreSQL and synthetic data. Hosted activation and customer release retain separate approval gates.
+Offline subscription settlements, due/grace enforcement, remaining customer details and later product slices follow the [delivery map](../ops/owner/V2_DELIVERY_MAP.md). Pay-at-venue remains the current model; a later gateway requires separate provider/callback verification. Only verified server/database transitions may confirm a reservation or append a financial record. PR CI uses disposable PostgreSQL and synthetic data. Hosted activation and customer release retain separate approval gates.

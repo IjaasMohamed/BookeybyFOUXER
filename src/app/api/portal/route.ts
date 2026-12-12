@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
 import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} from "@/lib/portal/calendar";
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
+import {billingAction,billingActions,billingErrors} from "@/lib/portal/billing";
 import {configure,configuration,setVenueFee} from "@/lib/portal/configuration";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
@@ -40,6 +41,7 @@ export async function POST(request:Request) {
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
+    if (billingActions.includes(input.action) && ["business","admin"].includes(access)) return reply(await billingAction(actor,access,input));
     if (input.action==="dispute" && ["admin","business"].includes(access)) {
       const v=z.object({booking:z.uuid(),reason:z.string().trim().min(1).max(500),caseId:z.uuid().optional()}).parse(input);
       await transaction(actor,db=>db.query("select bookey_ops.dispute($1,$2,$3)",[v.booking,v.reason,v.caseId??null]));return reply({saved:true});
@@ -72,7 +74,7 @@ export async function POST(request:Request) {
     if (error instanceof ZodError || error instanceof SyntaxError) return reply({error:"Check the form fields"},400);
     const code=(error as {code?:string}).code;
     const message=(error as {message?:string}).message;
-    const ownerMessages:Record<string,string>={venue_fee_changed:"The current service fee changed. Review the new amount and save again.",ambiguous_price_window:"This overlaps an existing rate with the same category and effective date. Select that rate under Rate to edit, or use a different effective date.",overlapping_hours:"Opening ranges overlap. Separate the ranges, including any hours continuing from the previous day.",operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
+    const ownerMessages:Record<string,string>={...billingErrors,venue_fee_changed:"The current service fee changed. Review the new amount and save again.",ambiguous_price_window:"This overlaps an existing rate with the same category and effective date. Select that rate under Rate to edit, or use a different effective date.",overlapping_hours:"Opening ranges overlap. Separate the ranges, including any hours continuing from the previous day.",operation_abandoned:"This request was stopped. Start a new request.",venue_closed:"Closed by owner for this interval. Choose another time.",
       quote_changed:"The booking quote changed. Review the updated quote before creating the booking.",
       preview_changed:"The affected bookings or configuration changed. Preview the closure again.",
       capacity_exceeded:"Player count exceeds the saved resource capacity.",slot_conflict:"That interval is no longer available.",

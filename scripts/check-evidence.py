@@ -70,6 +70,70 @@ def webp_size(path):
     return tuple(n & 0x3fff for n in struct.unpack("<HH", header[26:30]))
 
 
+def check_text_index(folder, label, screens, *, invoice_pdfs=False):
+    directory = EVIDENCE.parent / folder
+    if {path.name for path in directory.iterdir()} != {"README.md", "manifest.json"}:
+        raise ValueError(f"{label} evidence directory must contain its two text files")
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest["source_sha"]):
+        raise ValueError(f"{label} capture source revision is missing")
+    expected = {f"{layout}-{theme}-{screen}.jpg" for layout in ("mobile", "desktop")
+                for theme in ("dark", "light") for screen in screens}
+    captures = manifest["captures"]
+    if len(captures) != len(expected) or {item["file"] for item in captures} != expected:
+        raise ValueError(f"{label} needs every screen at both viewport sizes in both themes")
+    for item in captures:
+        layout, theme, _ = item["file"].split("-", 2)
+        viewport = {"width": 360, "height": 800} if layout == "mobile" else {"width": 1440, "height": 1000}
+        if item["viewport"] != viewport or item["theme"] != theme:
+            raise ValueError(f"Incorrect {label} viewport or theme for {item['file']}")
+        if not (0 < item["width"] <= viewport["width"] and item["height"] > 0 and item["bytes"] > 0):
+            raise ValueError(f"Incorrect {label} dimensions or size for {item['file']}")
+        if not re.fullmatch(r"[0-9a-f]{64}", item["sha256"]) or not item["region"]:
+            raise ValueError(f"Missing {label} provenance for {item['file']}")
+    image_bytes = sum(item["bytes"] for item in captures)
+    index_bytes = sum(path.stat().st_size for path in directory.iterdir())
+    pdf_bytes = 0
+    if invoice_pdfs:
+        manifest_fields = {
+            "source_sha", "run_id", "browser_job_id", "artifact_id", "run_url", "browser_job_url", "artifact_url",
+            "artifact_retention_days", "artifact_archive_bytes", "artifact_archive_sha256", "fixture",
+            "image_bytes", "pdf_bytes", "archive_bytes", "captures", "pdfs",
+        }
+        if set(manifest) != manifest_fields or not re.fullmatch(r"[0-9a-f]{64}", manifest["artifact_archive_sha256"]):
+            raise ValueError("Invoice index must identify the original CI archive with text metadata")
+        if manifest["artifact_archive_bytes"] <= 0 or manifest["artifact_retention_days"] <= 0:
+            raise ValueError("Invalid invoice archive size or retention")
+        expected_pdfs = {f"{layout}-{theme}-print-review.pdf" for layout in ("mobile", "desktop") for theme in ("dark", "light")}
+        pdfs = manifest["pdfs"]
+        if len(pdfs) != 4 or {item["file"] for item in pdfs} != expected_pdfs:
+            raise ValueError("Invoice evidence needs four redacted PDF review copies")
+        image_fields = {"file", "viewport", "theme", "region", "width", "height", "bytes", "sha256"}
+        if any(set(item) != image_fields for item in captures):
+            raise ValueError("Invoice images must contain only provenance metadata")
+        by_name = {item["file"]: item["sha256"] for item in captures}
+        for layout in ("mobile", "desktop"):
+            for screen in screens:
+                if by_name[f"{layout}-dark-{screen}.jpg"] == by_name[f"{layout}-light-{screen}.jpg"]:
+                    raise ValueError(f"Both invoice themes must render distinctly for {layout} {screen}")
+        pdf_fields = {"file", "viewport", "theme", "region", "bytes", "sha256", "originalBytes", "originalSha256"}
+        for item in pdfs:
+            layout, theme, _ = item["file"].split("-", 2)
+            viewport = {"width": 360, "height": 800} if layout == "mobile" else {"width": 1440, "height": 1000}
+            if set(item) != pdf_fields or item["viewport"] != viewport or item["theme"] != theme or not item["region"]:
+                raise ValueError(f"Invalid PDF metadata for {item['file']}")
+            if min(item["bytes"], item["originalBytes"]) < 100 or item["sha256"] == item["originalSha256"]:
+                raise ValueError(f"Missing separate original and redacted PDF evidence for {item['file']}")
+            if not all(re.fullmatch(r"[0-9a-f]{64}", item[key]) for key in ("sha256", "originalSha256")):
+                raise ValueError(f"Missing PDF content digest for {item['file']}")
+        pdf_bytes = sum(item["bytes"] for item in pdfs)
+        if pdf_bytes != manifest["pdf_bytes"] or pdf_bytes + image_bytes != manifest["archive_bytes"]:
+            raise ValueError("Invoice PDF and archive byte totals do not reconcile")
+    if image_bytes != manifest["image_bytes"] or image_bytes + pdf_bytes + index_bytes > 2_000_000:
+        raise ValueError(f"{label} archived evidence and text-index byte totals must fit the sprint budget")
+    print(f"{len(captures)} {label} image records validated. CI images {image_bytes:,} + PDFs {pdf_bytes:,} + text {index_bytes:,} bytes")
+
+
 if __name__ == "__main__":
     check_links()
     screens = ["dark", "light"]
@@ -151,34 +215,19 @@ if __name__ == "__main__":
             raise ValueError(f"WO04 evidence hash mismatch for {path.name}")
     print("8 WO04 calendar regions, viewports, synthetic provenance and SHA256 hashes verified")
 
-    configuration = EVIDENCE.parent / "S-04-configuration"
-    if {path.name for path in configuration.iterdir()} != {"README.md", "manifest.json"}:
-        raise ValueError("WO05B evidence directory must contain its two text files")
-    manifest = json.loads((configuration / "manifest.json").read_text(encoding="utf-8"))
-    if not re.fullmatch(r"[0-9a-f]{40}", manifest["source_sha"]):
-        raise ValueError("WO05B capture source revision is missing")
-    screens = ("booking-rules", "profile", "resource", "hours", "pricing", "addons", "deposit",
-               "gallery", "public-profile", "owner-quote", "saved-booking", "guest-choices",
-               "guest-hold", "guest-ticket", "move-refund")
-    expected = {f"{layout}-{theme}-{screen}.jpg" for layout in ("mobile", "desktop")
-                for theme in ("dark", "light") for screen in screens}
-    captures = manifest["captures"]
-    if len(captures) != len(expected) or {item["file"] for item in captures} != expected:
-        raise ValueError("WO05B needs every screen at both viewport sizes in both themes")
-    for item in captures:
-        layout, theme, _ = item["file"].split("-", 2)
-        viewport = {"width": 360, "height": 800} if layout == "mobile" else {"width": 1440, "height": 1000}
-        if item["viewport"] != viewport or item["theme"] != theme:
-            raise ValueError(f"Incorrect WO05B viewport or theme for {item['file']}")
-        if not (0 < item["width"] <= viewport["width"] and item["height"] > 0 and item["bytes"] > 0):
-            raise ValueError(f"Incorrect WO05B dimensions or size for {item['file']}")
-        if not re.fullmatch(r"[0-9a-f]{64}", item["sha256"]) or not item["region"]:
-            raise ValueError(f"Missing WO05B provenance for {item['file']}")
-    image_bytes = sum(item["bytes"] for item in captures)
-    index_bytes = sum(path.stat().st_size for path in configuration.iterdir())
-    if image_bytes != manifest["image_bytes"] or image_bytes + index_bytes > 2_000_000:
-        raise ValueError("WO05B image and text-index byte totals must fit the sprint budget")
-    print(f"{len(captures)} WO05B metadata records validated. CI images {image_bytes:,} + text {index_bytes:,} bytes")
+    check_text_index("S-04-configuration", "WO05B", (
+        "booking-rules", "profile", "resource", "hours", "pricing", "addons", "deposit",
+        "gallery", "public-profile", "owner-quote", "saved-booking", "guest-choices",
+        "guest-hold", "guest-ticket", "move-refund",
+    ))
+    check_text_index("S-05-venue-activation", "WO06A-1", (
+        "owner-setup-needed", "missing-fee", "zero-fee", "positive-fee",
+        "search-result", "held-quote", "issued-ticket", "desk-check-in",
+    ))
+
+    check_text_index("S-05-invoices", "WO06A-2", (
+        "plan", "partial-month", "assignment", "draft", "issued", "statement", "owner-invoice", "print",
+    ), invoice_pdfs=True)
 
     total = sum(f.stat().st_size for f in EVIDENCE.parent.rglob("*") if f.is_file())
     print(f"{2 * len(portal_screens)} S-03 screenshots, {portal_size:,} bytes. All sprint evidence {total:,} bytes")

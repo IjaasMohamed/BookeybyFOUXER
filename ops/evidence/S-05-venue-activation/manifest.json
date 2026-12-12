@@ -1,0 +1,431 @@
+{
+  "source_sha": "3f51b30c0c5d3eb55458a363386aff2a0c5c7166",
+  "run_id": "48877991949",
+  "browser_job_id": "150312215488",
+  "artifact_id": "16570448035",
+  "run_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48877991949",
+  "browser_job_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48877991949/job/150312215488",
+  "artifact_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48877991949/artifacts/16570448035",
+  "artifact_retention_days": 7,
+  "review_url": "https://github.com/IjaasMohamed/BookeybyFOUXER/pull/29#issuecomment-7635639629",
+  "fixture": "New synthetic DEMO business, loopback Auth and mailbox, disposable PostgreSQL. Sensitive inputs and contact links masked.",
+  "image_bytes": 801980,
+  "captures": [
+    {
+      "file": "desktop-dark-desk-check-in.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "booking details with matching ticket reference, confirmed inventory and checked-in attendance",
+      "width": 672,
+      "height": 984,
+      "bytes": 47748,
+      "sha256": "4e1146ebc9aaf68f785af2e9ea80d8d036f2eaabd4dd43b2b1bad202278f4299"
+    },
+    {
+      "file": "desktop-dark-held-quote.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "earlier held rate and separately disclosed fee after the admin saved a later rate",
+      "width": 512,
+      "height": 590,
+      "bytes": 24391,
+      "sha256": "3579e47ba3093bc91c7d2e8bbf8bacf5c7d6dd2921326fa9e37ab271769e309a"
+    },
+    {
+      "file": "desktop-dark-issued-ticket.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "reloaded ticket with its original fee and zero recorded collection",
+      "width": 640,
+      "height": 969,
+      "bytes": 49600,
+      "sha256": "b940dd90fbd4aca8bd23929a0da4a11ddb5f58fc765e75367916121636d84dde"
+    },
+    {
+      "file": "desktop-dark-missing-fee.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "administrator selecting the new business and its unconfigured venue",
+      "width": 830,
+      "height": 509,
+      "bytes": 25851,
+      "sha256": "a4fd06e86068a4a87e2093042a4b6628bd3c7425aefba16a0a55fee7f6a80a9b"
+    },
+    {
+      "file": "desktop-dark-owner-setup-needed.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "newly registered business before its owner adds a venue",
+      "width": 830,
+      "height": 252,
+      "bytes": 10904,
+      "sha256": "f8bdf1cdf4572d2d0d010dbd2438340eb57c42c0b3d8413deb83fbfb7c19ec50"
+    },
+    {
+      "file": "desktop-dark-positive-fee.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "positive customer fee and unchanged prior-hold terms",
+      "width": 830,
+      "height": 533,
+      "bytes": 26096,
+      "sha256": "bbd8f0297e65fd0d9bbe9e6319e922bc752117b25daa817b4e0b7d8b49c43217"
+    },
+    {
+      "file": "desktop-dark-search-result.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "registered venue with separate details and booking actions in live inventory",
+      "width": 1184,
+      "height": 163,
+      "bytes": 8244,
+      "sha256": "9ac152cfb792a238eaf10b6bc07c9ff1deca81a2c4a89f3099aaa8b1bfca251f"
+    },
+    {
+      "file": "desktop-dark-zero-fee.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "dark",
+      "region": "explicitly configured zero service fee",
+      "width": 830,
+      "height": 533,
+      "bytes": 26023,
+      "sha256": "7a247edff67044c3728b5b0ab7c56c1ed0534e7d835444a60aa229c53144035d"
+    },
+    {
+      "file": "desktop-light-desk-check-in.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "booking details with matching ticket reference, confirmed inventory and checked-in attendance",
+      "width": 672,
+      "height": 984,
+      "bytes": 50085,
+      "sha256": "83c307d2d40cfeaf7023aaff9d27949e840ff125e59107fb8d57e51cd406ce70"
+    },
+    {
+      "file": "desktop-light-held-quote.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "earlier held rate and separately disclosed fee after the admin saved a later rate",
+      "width": 512,
+      "height": 590,
+      "bytes": 24256,
+      "sha256": "6fc237ce1066750b528c5481e354b1169b4e06769b8abb738ccb19bcf7d65051"
+    },
+    {
+      "file": "desktop-light-issued-ticket.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "reloaded ticket with its original fee and zero recorded collection",
+      "width": 640,
+      "height": 969,
+      "bytes": 47563,
+      "sha256": "555cb5add1fe62e365adcb1ad770db0e2693e55428ebe3397b2a67dcb90e2eb4"
+    },
+    {
+      "file": "desktop-light-missing-fee.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "administrator selecting the new business and its unconfigured venue",
+      "width": 830,
+      "height": 509,
+      "bytes": 27033,
+      "sha256": "edc99a9118d1de27ad1b32f90d050f52e3d3b78fa81843b0922b3a981a029b71"
+    },
+    {
+      "file": "desktop-light-owner-setup-needed.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "newly registered business before its owner adds a venue",
+      "width": 830,
+      "height": 252,
+      "bytes": 11473,
+      "sha256": "558402f3e42503e2b7104060865b27b8b95bd437dc23c689b58f0f09154b834c"
+    },
+    {
+      "file": "desktop-light-positive-fee.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "positive customer fee and unchanged prior-hold terms",
+      "width": 830,
+      "height": 533,
+      "bytes": 27395,
+      "sha256": "b8e1c72af3e3e98a24a592e47091305086193606b97d55ee13b8af4d68897dc5"
+    },
+    {
+      "file": "desktop-light-search-result.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "registered venue with separate details and booking actions in live inventory",
+      "width": 1184,
+      "height": 163,
+      "bytes": 8765,
+      "sha256": "b7d72df6b3c4c77397f7d133c21f9c879aa2ad630813b0bdf6f135db6ad5e976"
+    },
+    {
+      "file": "desktop-light-zero-fee.jpg",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "theme": "light",
+      "region": "explicitly configured zero service fee",
+      "width": 830,
+      "height": 533,
+      "bytes": 27235,
+      "sha256": "afb4db0b47af7685cef29407bef899e6d7786cb191fe5cac5a73ff7327c228fc"
+    },
+    {
+      "file": "mobile-dark-desk-check-in.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "booking details with matching ticket reference, confirmed inventory and checked-in attendance",
+      "width": 344,
+      "height": 784,
+      "bytes": 29414,
+      "sha256": "b174d0f23f6f46c2039055437dcc5b573d675c05c7559644d69ab2195be050b1"
+    },
+    {
+      "file": "mobile-dark-held-quote.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "earlier held rate and separately disclosed fee after the admin saved a later rate",
+      "width": 320,
+      "height": 638,
+      "bytes": 24858,
+      "sha256": "0a6716e81bf03f81c9f3c277b412cb1b4888f8b0c38b6ccac435e3eee5737b4f"
+    },
+    {
+      "file": "mobile-dark-issued-ticket.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "reloaded ticket with its original fee and zero recorded collection",
+      "width": 320,
+      "height": 1033,
+      "bytes": 45628,
+      "sha256": "6a31423046a13eb4381c5aec94f44444c7aed47e013401f8eb8961b48ce09823"
+    },
+    {
+      "file": "mobile-dark-missing-fee.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "administrator selecting the new business and its unconfigured venue",
+      "width": 286,
+      "height": 616,
+      "bytes": 21202,
+      "sha256": "251e9aca120adef9f0df1819c2188f755c4a1a1b27f98fa2355fab0d8111eb58"
+    },
+    {
+      "file": "mobile-dark-owner-setup-needed.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "newly registered business before its owner adds a venue",
+      "width": 286,
+      "height": 265,
+      "bytes": 8627,
+      "sha256": "11a3b62bd43c451c2732894198d141819f3001613466549ff121de61c82f8c41"
+    },
+    {
+      "file": "mobile-dark-positive-fee.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "positive customer fee and unchanged prior-hold terms",
+      "width": 286,
+      "height": 640,
+      "bytes": 21485,
+      "sha256": "798d960ff85e4ccc1d667e546a770e2ad3ca86b63b68a2444d9e4c972133817a"
+    },
+    {
+      "file": "mobile-dark-search-result.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "registered venue with separate details and booking actions in live inventory",
+      "width": 320,
+      "height": 163,
+      "bytes": 6297,
+      "sha256": "26fe50d1ea68369445a04e51e3b1663592b594bc7ea184f4b2a6a5c363879c1e"
+    },
+    {
+      "file": "mobile-dark-zero-fee.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "dark",
+      "region": "explicitly configured zero service fee",
+      "width": 286,
+      "height": 640,
+      "bytes": 21308,
+      "sha256": "2b9244628b80baeeb112d850cf96d27fde1d0be9e62a626eeab44b58de7c97b5"
+    },
+    {
+      "file": "mobile-light-desk-check-in.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "booking details with matching ticket reference, confirmed inventory and checked-in attendance",
+      "width": 344,
+      "height": 784,
+      "bytes": 30878,
+      "sha256": "a3110a030ef26cd3fef092484e574cf3f2ee01328ef9d7866950866de51543fe"
+    },
+    {
+      "file": "mobile-light-held-quote.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "earlier held rate and separately disclosed fee after the admin saved a later rate",
+      "width": 320,
+      "height": 638,
+      "bytes": 24749,
+      "sha256": "d62b2a62b4335e647c27f8187b92926feca3d2ea784fb966b74e5c3707a6b36f"
+    },
+    {
+      "file": "mobile-light-issued-ticket.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "reloaded ticket with its original fee and zero recorded collection",
+      "width": 320,
+      "height": 1033,
+      "bytes": 43586,
+      "sha256": "04c18350955ceb535e248ff63519a0026cc647e53a75dbcc64184d590603e952"
+    },
+    {
+      "file": "mobile-light-missing-fee.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "administrator selecting the new business and its unconfigured venue",
+      "width": 286,
+      "height": 616,
+      "bytes": 21763,
+      "sha256": "f5cf78782cf26d90e8da361b3e016150116e5726de587bc212dbec2d3b6979b6"
+    },
+    {
+      "file": "mobile-light-owner-setup-needed.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "newly registered business before its owner adds a venue",
+      "width": 286,
+      "height": 265,
+      "bytes": 8993,
+      "sha256": "1a8a6d6eee625fc8ea227abc91c517d14be4545db4b5b3e91fca53773536a1ee"
+    },
+    {
+      "file": "mobile-light-positive-fee.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "positive customer fee and unchanged prior-hold terms",
+      "width": 286,
+      "height": 640,
+      "bytes": 22075,
+      "sha256": "b738223d9b4376b44b9488ddd5001f9ffd5739d9264e20d20e562f7678079cba"
+    },
+    {
+      "file": "mobile-light-search-result.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "registered venue with separate details and booking actions in live inventory",
+      "width": 320,
+      "height": 163,
+      "bytes": 6578,
+      "sha256": "f9a7be2af7481cc3826a9858941267456f5859064c63f1186dd20ec8c8fec176"
+    },
+    {
+      "file": "mobile-light-zero-fee.jpg",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "theme": "light",
+      "region": "explicitly configured zero service fee",
+      "width": 286,
+      "height": 640,
+      "bytes": 21877,
+      "sha256": "61eaa3ddc310d0c7758f0a82c5b64f0b72bdb8af200422e6cd425d60fe8521af"
+    }
+  ]
+}

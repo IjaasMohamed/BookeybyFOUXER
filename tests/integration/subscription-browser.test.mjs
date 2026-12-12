@@ -1,0 +1,286 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {chromium,expect} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import {chromiumPath} from '../../scripts/chromium.mjs';
+import {company} from '../../src/config/company.ts';
+import {migrateAndSeed,withTestDatabase} from '../db/fixture.mjs';
+import {installClock} from '../db/booking-helpers.mjs';
+import {withMockAuth} from './mock-auth.mjs';
+import {productionServer} from './production-server.mjs';
+import {createInvoiceBookingFixture,invoicePortal} from './subscription-portal.mjs';
+
+const cases=['dark','light'].flatMap(theme=>[['mobile',360,800],['desktop',1440,1000]].map(([layout,width,height])=>({theme,layout,width,height})));
+const requested=process.env.BOOKEY_INVOICE_CASE;
+if(requested&&!cases.some(item=>item.layout+'-'+item.theme===requested)) throw Error('Unknown invoice browser case');
+const normalize=value=>value.replace(/\s+/g,' ').trim();
+const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+const pdfText=bytes=>normalize(execFileSync('pdftotext',['-layout','-','-'],{input:bytes,maxBuffer:1024*1024,timeout:15000}).toString('utf8'));
+
+for(const {theme,layout,width,height} of cases.filter(item=>!requested||requested===item.layout+'-'+item.theme)) {
+  test('subscription admin, owner and printed statement at '+layout+' in '+theme, {timeout:150000},async t=>withTestDatabase(async f=>{
+    await migrateAndSeed(f.admin); await installClock(f.admin); await f.admin.query('grant bookey_portal to '+f.login);
+    await withMockAuth(f.admin,auth=>productionServer(f.apiConfig,'',async url=>{
+      const api=invoicePortal(url), adminSession=await api.signIn(auth.email,auth.password);
+      const owner=await api.register(adminSession.cookie,'Invoice Club','paper@example.invalid');
+      const prior=await createInvoiceBookingFixture(api.call,owner,adminSession.cookie);
+      const history=async()=>(await f.admin.query('select to_jsonb(r) as booking,to_jsonb(e) as payment from bookey_private.reservations r join bookey_private.payment_entries e on e.booking_id=r.id where r.id=$1',[prior.booking])).rows;
+      const original=await history(); assert.equal(original.length,1);assert.equal(Number(original[0].payment.amount_minor),10000);
+      const browser=await chromium.launch({executablePath:chromiumPath(),timeout:15000});
+      let phase='launch';
+      const deadline=setTimeout(()=>{console.error('Invoice worker deadline during '+phase);void browser.close().catch(()=>{});},130000);
+      const errors=[];
+      const directory=process.env.BOOKEY_INVOICE_CAPTURE;
+      const prefix=layout+'-'+theme+'-';
+      const button=(screen,name)=>screen.getByRole('button',{name,exact:true});
+      function stage(value){phase=value;t.diagnostic(prefix+value);}
+      async function themePage(page) {
+        await page.getByRole('checkbox',{name:'Light theme',exact:true}).setChecked(theme==='light');
+        await expect(page.locator('html')).toHaveCSS('color-scheme',theme);
+      }
+      async function session() {
+        const context=await browser.newContext({viewport:{width,height},isMobile:layout==='mobile',hasTouch:layout==='mobile',
+          reducedMotion:'reduce',colorScheme:theme});
+        context.on('page',page=>{
+          page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(15000);
+          page.on('pageerror',error=>errors.push(error.name));
+          page.on('console',message=>{if(message.type()==='error')errors.push('console error');});
+        });
+        const page=await context.newPage();
+        return {context,page};
+      }
+      async function login(page,path,email,password) {
+        await page.goto(url+path); await page.getByLabel('Email',{exact:true}).fill(email);
+        await page.getByLabel('Password',{exact:true}).fill(password);
+        await button(page,'Sign in').click(); await themePage(page);
+      }
+      async function disclosure(page,selector) {
+        const panel=page.locator(selector); const summary=panel.locator(':scope > summary');
+        await summary.focus(); await summary.press('Enter');
+        await expect(panel).toHaveAttribute('open','');
+        return panel;
+      }
+      async function capture(key,subject,page,region) {
+        stage('capture '+key);
+        await expect(subject).toBeVisible(); await subject.scrollIntoViewIfNeeded();
+        await expect(page.locator('html')).toHaveCSS('color-scheme',theme);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits viewport');
+        const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+        assert.deepEqual(axe.violations.map(item=>({id:item.id,targets:item.nodes.map(n=>n.target)})),[]);
+        if(!directory)return;
+        await mkdir(directory,{recursive:true});
+        await subject.screenshot({path:join(directory,prefix+key+'.jpg'),type:'jpeg',quality:53,animations:'disabled',
+          mask:[page.locator('[data-contact],input[type=email],input[type=password]')],maskColor:'#647182',timeout:10000});
+        await writeFile(join(directory,prefix+key+'.json'),JSON.stringify({viewport:{width,height},theme,region}));
+      }
+      try {
+        stage('admin sign-in');
+        const {page:admin}=await session();
+        await login(admin,'/admin',auth.email,auth.password);
+        const adminPanel=await disclosure(admin,'.subscription-admin');
+        const plan=adminPanel.getByRole('region',{name:'Monthly plan editor'});
+        await expect(plan.getByText('No monthly plans have been configured.')).toBeVisible();
+        await plan.getByLabel('Plan name',{exact:true}).fill('DEMO Monthly');
+        await plan.getByLabel('Effective month',{exact:true}).fill('2030-01');
+        await plan.getByLabel('Monthly price (LKR)',{exact:true}).fill('3500.00');
+        await plan.getByLabel('Days from issue to due date').fill('7'); await plan.getByLabel('Grace days after due date').fill('3');
+        await capture('plan',plan,admin,'Monthly LKR plan, due and grace terms');
+        await button(plan,'Create monthly plan').click();
+        await expect(plan.getByText('Plan version 1 saved.')).toBeVisible();
+        await adminPanel.getByLabel('Billing business',{exact:true}).selectOption(owner.business);
+        const assign=adminPanel.getByRole('region',{name:'Subscription assignment'});
+        await assign.getByLabel('Subscription plan',{exact:true}).selectOption({label:'DEMO Monthly'});
+        await assign.getByLabel('Assignment effective date').fill('2030-12-15');
+        await assign.getByLabel('First-month charge').selectOption('next_month');
+        await button(assign,'Review assignment').click();
+        const proposal=assign.getByRole('article',{name:'Assignment review'});
+        await expect(proposal).toContainText('January 2031');
+        await expect(proposal).toContainText(/LKR\s*0\.00/);
+        await capture('partial-month',proposal,admin,'Deferred assignment with zero new-plan charge in the starting month');
+        await assign.getByLabel('First-month charge').selectOption('full_month');
+        await expect(proposal).toHaveCount(0); await button(assign,'Review assignment').click();
+        await expect(proposal).toContainText('December 2030'); await expect(proposal).toContainText(/LKR\s*3,500\.00/);
+        await capture('assignment',proposal,admin,'Full starting-month review before confirmation');
+        await button(proposal,'Confirm assignment').click(); await expect(assign.getByText('Subscription assignment saved.')).toBeVisible();
+        const issue=adminPanel.getByRole('region',{name:'Monthly invoice issue'});
+        await issue.getByLabel('Invoice month (Colombo)').fill('2030-12');
+        await button(issue,'Review invoice draft').click();
+        const draft=issue.getByRole('article',{name:'Subscription invoice draft'});
+        await expect(draft).toContainText('1 Dec 2030 – 31 Dec 2030'); await expect(draft).toContainText('DEMO Monthly');
+        for(const [label,amount] of [['Invoice total','3,500.00'],['Recorded payments','0.00'],['Balance due','3,500.00']]) {
+          assert.equal(normalize(await draft.locator('dt').filter({hasText:label}).locator('..').locator('dd').textContent()),'LKR '+amount);
+        }
+        await capture('draft',draft,admin,'Subscription draft and separate zero recorded amount');
+        await button(issue,'Issue subscription invoice').click();
+        const issued=issue.getByRole('article',{name:'Issued subscription invoice'}); await expect(issued).toBeVisible();
+        const row=(await f.admin.query("select id,'BK-INV-'||number::text as number,total_minor,customer,issuer from bookey_ops.subscription_invoices where business_id=$1 and period_start='2030-12-01'",[owner.business])).rows;
+        assert.equal(row.length,1); const invoice=row[0]; assert.equal(invoice.total_minor,350000);
+        await expect(issued.getByRole('heading',{name:invoice.number})).toBeVisible();
+        await capture('issued',issued,admin,'Issued invoice number, dates, charges and balance');
+        await plan.getByLabel('Monthly price (LKR)',{exact:true}).fill('4000.00');
+        await button(plan,'Save plan version').click(); await expect(plan.getByText('Plan version 2 saved.')).toBeVisible();
+        await admin.reload(); await themePage(admin); const reloaded=await disclosure(admin,'.subscription-admin');
+        await reloaded.getByLabel('Billing business',{exact:true}).selectOption(owner.business);
+        const existing=reloaded.getByRole('region',{name:'Monthly invoice issue'});
+        await existing.getByLabel('Invoice month (Colombo)').fill('2030-12');await button(existing,'Review invoice draft').click();
+        await expect(existing.getByRole('heading',{name:invoice.number})).toBeVisible();await expect(button(existing,'Issue subscription invoice')).toHaveCount(0);
+        stage('owner statement after reload');
+        const {page:business,context:ownerContext}=await session();await login(business,'/business/login',owner.email,owner.password);
+        await expect(business.locator('.business-subscription')).toBeVisible();await business.reload();await themePage(business);
+        const panel=await disclosure(business,'.business-subscription');
+        const statement=panel.getByRole('region',{name:'Business subscription statement'});
+        await expect(statement.getByText('DEMO Invoice Club',{exact:false}).first()).toBeVisible();
+        await expect(button(statement,'Open invoice '+invoice.number)).toBeVisible();
+        assert.equal(normalize(await statement.locator('dt').filter({hasText:'Subscription balance'}).locator('..').locator('dd').textContent()),'LKR 3,500.00');
+        await capture('statement',statement,business,'Owner subscription statement showing the one issued obligation');
+        await button(statement,'Open invoice '+invoice.number).click();
+        const details=statement.getByRole('article',{name:'Issued subscription invoice'}); await expect(details).toContainText('DEMO Monthly');
+        await expect(details).toContainText(/LKR\s*3,500\.00/); await expect(details).not.toContainText(/LKR\s*4,000\.00/);
+        const parties=details.locator('.invoice-parties'); await parties.locator('summary').focus(); await parties.locator('summary').press('Enter');
+        await expect(parties).toContainText(company.name); await expect(parties).toContainText(owner.email);
+        await capture('owner-invoice',details,business,'Owner readback of the immutable amount and masked billing identities after a price edit');
+        stage('authenticated print and PDF');
+        const opened=ownerContext.waitForEvent('page',{timeout:12000});await details.getByRole('link',{name:'Open printable invoice'}).click();
+        const paper=await opened;await paper.waitForLoadState('domcontentloaded');
+        assert.equal(new URL(paper.url()).pathname,'/business/invoices/'+invoice.id+'/print');
+        await themePage(paper);await expect(paper.getByRole('heading',{name:invoice.number})).toBeVisible();
+        await paper.reload();await themePage(paper);
+        await capture('print',paper.getByRole('main'),paper,'Printable invoice with private contact fields masked for the archive');
+        await paper.evaluate(() => {
+          const originalPrint = window.print;
+          window.print = () => {
+            document.documentElement.dataset.printRequested = 'yes';
+            window.print = originalPrint;
+          };
+        });
+        const printButton = button(paper,'Print invoice');
+        await printButton.focus(); await printButton.press('Enter');
+        await expect(paper.locator('html')).toHaveAttribute('data-print-requested','yes');
+        await paper.emulateMedia({media:'print'});await expect(printButton).toBeHidden();
+        const pdf=await paper.pdf({format:'A4',printBackground:true});
+        assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+        const content=pdfText(pdf);
+        for(const value of [invoice.number,'DEMO Invoice Club','DEMO Monthly','1 Dec 2030','31 Dec 2030','LKR 3,500.00','LKR 0.00',
+          company.name,company.email,company.phone,owner.email,'Recorded payments','Balance due']) {
+          assert.ok(content.includes(normalize(value)),'PDF contains the expected invoice field');
+        }
+        for (const [label, amount] of [['Invoice total','3,500.00'],['Recorded payments','0.00'],['Balance due','3,500.00']]) {
+          assert.ok(content.includes(label + ' LKR ' + amount), 'Extracted PDF reconciles ' + label);
+        }
+        assert.ok(!content.includes('LKR 4,000.00'));assert.ok(!content.includes('LKR 100.00'));
+        if(directory) {
+          await paper.locator('[data-contact]').evaluateAll(nodes=>nodes.forEach(node=>{node.textContent='Contact verified · omitted from review copy';}));
+          const redacted=await paper.pdf({format:'A4',printBackground:true});
+          const reviewed=pdfText(redacted);assert.ok(reviewed.includes(invoice.number));assert.ok(reviewed.includes('LKR 3,500.00'));
+          assert.ok(!reviewed.includes(owner.email)&&!reviewed.includes(company.email)&&!reviewed.includes(company.phone));
+          await writeFile(join(directory,prefix+'print-review.pdf'),redacted);
+          await writeFile(join(directory,prefix+'pdf.json'),JSON.stringify({viewport:{width,height},theme,region:'Redacted A4 invoice review copy',
+            originalBytes:pdf.length,originalSha256:digest(pdf),redactedBytes:redacted.length,redactedSha256:digest(redacted)}));
+        }
+        assert.deepEqual(await history(),original);
+        assert.equal((await f.admin.query('select from bookey_ops.subscription_invoices where business_id=$1',[owner.business])).rowCount,1);
+        assert.deepEqual(errors,[]);t.diagnostic('Same issued number and LKR 3,500 total / zero recorded / LKR 3,500 outstanding verified in the PDF; prior venue receipt unchanged.');
+      } finally { clearTimeout(deadline); await browser.close(); }
+    },auth.bindings));
+  }));
+}
+
+if (!requested || requested === 'mobile-dark') {
+  test('successful plan creation survives a failed catalogue refresh without duplicating its revision', {timeout:60000}, async () => withTestDatabase(async f => {
+    await migrateAndSeed(f.admin);
+    await f.admin.query('grant bookey_portal to ' + f.login);
+    await withMockAuth(f.admin, auth => productionServer(f.apiConfig, '', async url => {
+      const browser = await chromium.launch({executablePath:chromiumPath(), timeout:15000});
+      try {
+        const page = await browser.newPage({viewport:{width:360,height:800}, reducedMotion:'reduce'});
+        page.setDefaultTimeout(10000);
+        page.setDefaultNavigationTimeout(15000);
+        const pageErrors = [];
+        page.on('pageerror', error => pageErrors.push(error.name));
+        await page.goto(url + '/admin');
+        await page.getByLabel('Email',{exact:true}).fill(auth.email);
+        await page.getByLabel('Password',{exact:true}).fill(auth.password);
+        await page.getByRole('button',{name:'Sign in',exact:true}).click();
+
+        const workspace = page.locator('.subscription-admin');
+        await workspace.locator(':scope > summary').click();
+        const editor = workspace.getByRole('region',{name:'Monthly plan editor'});
+        await expect(editor.getByText('No monthly plans have been configured.')).toBeVisible();
+        const selector = editor.getByLabel('Plan to edit',{exact:true});
+        const price = editor.getByLabel('Monthly price (LKR)',{exact:true});
+        const create = editor.getByRole('button',{name:'Create monthly plan',exact:true});
+        const refresh = workspace.getByRole('button',{name:'Refresh plans',exact:true});
+        const saved = editor.getByText('Plan version 1 saved.',{exact:true});
+        const errorText = 'The plan list is temporarily unavailable.';
+        const readFailure = workspace.getByRole('alert').filter({hasText:errorText});
+        const actions = [];
+        let failNextRead = true;
+        await page.route('**/api/portal', async route => {
+          const {action} = route.request().postDataJSON();
+          if (action === 'saveBillingPlan' || action === 'billingPlans') actions.push(action);
+          if (action === 'billingPlans' && failNextRead) {
+            failNextRead = false;
+            return route.fulfill({status:503, json:{error:errorText}});
+          }
+          return route.continue();
+        });
+
+        async function submitNew(name, amount) {
+          await editor.getByLabel('Plan name',{exact:true}).fill(name);
+          await editor.getByLabel('Effective month',{exact:true}).fill('2030-01');
+          await price.fill(amount);
+          await editor.getByLabel('Days from issue to due date').fill('7');
+          await editor.getByLabel('Grace days after due date').fill('3');
+          await create.click();
+          await expect(saved).toBeVisible();
+        }
+        const rows = async () => (await f.admin.query(
+          'select p.id, v.name, v.revision, v.monthly_minor from bookey_ops.subscription_plans p ' +
+          'left join bookey_ops.subscription_plan_versions v on v.plan_id=p.id order by v.name, v.revision'
+        )).rows;
+
+        await submitNew('DEMO First monthly plan','3500.00');
+        assert.deepEqual(actions,['saveBillingPlan']);
+        const first = await rows();
+        assert.equal(first.length,1);
+        const planId = first[0].id;
+        assert.deepEqual(first[0],{id:planId,name:'DEMO First monthly plan',revision:1,monthly_minor:350000});
+        await expect(selector).toHaveValue(planId);
+        await expect(create).toHaveCount(0);
+        await expect(price).toHaveValue('3500.00');
+
+        await refresh.click();
+        await expect(readFailure).toBeVisible();
+        await expect(saved).toBeVisible();
+        await expect(selector).toHaveValue(planId);
+        await expect(editor.getByRole('button',{name:'Save plan version',exact:true})).toBeVisible();
+        await expect(price).toHaveValue('3500.00');
+        await refresh.click();
+        await expect(readFailure).toHaveCount(0);
+        await expect(selector).toHaveValue(planId);
+        await expect(price).toHaveValue('3500.00');
+        assert.deepEqual(actions,['saveBillingPlan','billingPlans','billingPlans']);
+        assert.deepEqual(await rows(),first);
+
+        await selector.selectOption('');
+        await expect(create).toBeVisible();
+        await expect(price).toHaveValue('');
+        await submitNew('DEMO Second monthly plan','4200.00');
+        const second = await rows();
+        assert.equal(second.length,2);
+        assert.deepEqual(second[0],first[0]);
+        assert.notEqual(second[1].id,planId);
+        assert.deepEqual(second[1],{id:second[1].id,name:'DEMO Second monthly plan',revision:1,monthly_minor:420000});
+        await expect(selector).toHaveValue(second[1].id);
+        assert.deepEqual(actions,['saveBillingPlan','billingPlans','billingPlans','saveBillingPlan']);
+        assert.deepEqual(pageErrors,[]);
+      } finally {
+        await browser.close();
+      }
+    },auth.bindings));
+  }));
+}
