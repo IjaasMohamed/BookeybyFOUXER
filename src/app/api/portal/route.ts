@@ -48,8 +48,15 @@ export async function POST(request:Request) {
     const actor=await identify(token);
     const access=await state(actor);
     if (input.action==="session") return reply(await session(actor,access));
-    if(input.action==="businessUpdates"&&input.observe===true&&["inactive","denied","change","expired"].includes(access))
-      return reply({accessChanged:true});
+    if(input.action==="businessUpdates"&&input.observe===true){
+      if(access!=="business")return reply({accessChanged:true});
+      try{return reply(await platformAction(actor,access,input));}
+      catch(error){
+        // A different membership can keep the session active after this one is lost.
+        if((error as {code?:string}).code==="BK403")return reply({accessChanged:true});
+        throw error;
+      }
+    }
     if(input.observe===true && ["calendar","calendarMonth","bookingDetail"].includes(input.action)){
       if(access!=="business")return reply({accessChanged:true});
       const venue=z.uuid().parse(input.venue);

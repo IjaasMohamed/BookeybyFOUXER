@@ -230,6 +230,28 @@ test('WO06B-3 production portal and guest routes', {timeout:180000},async t=>wit
     await expect(outside.locator('.business-updates')).toHaveCount(0);
     t.diagnostic('Replacement visible without reload '+Math.round(performance.now()-failedAt)+' ms after one 503.');
    });
+   await t.test('losing one membership restores only the remaining workspace',async()=>{
+    // Keep a second eligible membership under the same signed-in identity.
+    await f.admin.query("insert into public.business_members (business_id,user_id,role,is_demo) values ($1,$2,'staff',true)",[foreign,actors.staff]);
+    await f.admin.query('insert into public.staff_venues (business_id,venue_id,user_id,can_schedule,is_demo) values ($1,$2,$3,true,true)',[foreign,id(2,9),actors.staff]);
+    const staff=await login('/business','staff@example.invalid');
+    const membership=select(staff,'Selected business');
+    await expect(membership.locator('option')).toHaveCount(2);
+    await membership.selectOption(business);
+    await expect(staff.locator('.business-updates')).toBeVisible();
+    const signed=await cookie('staff@example.invalid');
+    await f.admin.query('update public.business_members set enabled=false where business_id=$1 and user_id=$2',[business,actors.staff]);
+    assert.equal((await call({action:'session'},signed)).state,'business');
+    await call(updates,signed,403);
+    assert.deepEqual(await call({...updates,observe:true},signed),{accessChanged:true});
+    await expect(staff.locator('.access-paused')).toBeVisible({timeout:10000});
+    await expect(staff.locator('.business-updates')).toHaveCount(0);
+    await press(staff,'Check access');
+    await expect(membership.locator('option')).toHaveCount(1);
+    await expect(membership).toHaveValue(foreign);
+    await expect(select(staff,'Selected venue')).toHaveValue(id(2,9));
+    await expect(staff.locator('.business-updates')).toHaveCount(0);
+   });
    assert.deepEqual(errors,[]);
    t.diagnostic('Downloaded CSV matched ten ordered entries. No free text, contact, credentials, registration data or foreign identifiers.');
   }finally{await browser.close();}
