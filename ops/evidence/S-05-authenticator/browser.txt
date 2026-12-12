@@ -1,14 +1,17 @@
 ▶ WO06B-4 production portal with disposable PostgreSQL and MockAuth
-  ✔ a failed password rotation leaves the issued account and audit retryable (391.774742ms)
-  ✔ optional business setup, current assurance, reload and deliberate removal (23221.376795ms)
-  ✔ signed-in challenge preserves the real administrator and read-only target (867.973452ms)
-  ✔ an entitlement withdrawn during verification cannot be restored by the new token (157.957376ms)
-✔ WO06B-4 production portal with disposable PostgreSQL and MockAuth (28735.095152ms)
-ℹ tests 5
+  ✔ a failed password rotation leaves the issued account and audit retryable (400.167662ms)
+  ✔ owner sign-in reconciles lost change and readback exactly once (680.803158ms)
+  ✔ staff sign-in reconciles lost change and readback exactly once (278.877587ms)
+  ✔ stale setup in another tab cannot verify or cancel a replacement (2042.939063ms)
+  ✔ optional business setup, current assurance, reload and deliberate removal (13155.374934ms)
+  ✔ signed-in challenge preserves the real administrator and read-only target (1194.243992ms)
+  ✔ an entitlement withdrawn during verification cannot be restored by the new token (177.11821ms)
+✔ WO06B-4 production portal with disposable PostgreSQL and MockAuth (22818.690702ms)
+ℹ tests 8
 ℹ suites 0
-ℹ pass 5
+ℹ pass 8
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 29342.283972
+ℹ duration_ms 23502.531819

@@ -1,6 +1,11 @@
 PASS internal network, Auth v2.199.0 sha256:142266ae24accd46cc211d17dae89efa763c0e954f10cb43ca5a31f3c91d30cc
+PASS disposable Realtime sha256:2474004957321cafbb5fb879590fec7f31b11047c9d509466f790dbf55884cdc
 PASS password workspace and cancelled setup
 PASS expired code denied, verified enrollment, administrator workspace
 PASS renewed sign-in requires challenge and denies password-only access and removal
 PASS new verification, intended workspace, deliberate removal and password sign-in
+PASS password all sockets open, cumulative occupancy counts {"sibling":1,"initial":1}
+PASS pending all sockets open, cumulative occupancy counts {"sibling":2,"initial":2}
+PASS enrolled all sockets open, cumulative occupancy counts {"sibling":3,"initial":2,"verified":1}
+PASS removed all sockets open, cumulative occupancy counts {"sibling":4,"initial":2,"verified":1,"fresh":1}
 PASS issued owner, forced change, enrollment, challenge, own workspace only and removal
