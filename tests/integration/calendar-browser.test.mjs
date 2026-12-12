@@ -113,7 +113,7 @@ for(const [layout,width,height] of [['mobile',360,800],['desktop',1440,1000]])te
    await page.getByRole('button',{name:'DEMO Court B · Available · 13:00–22:00',exact:true}).click();
    await expect(page.getByRole('status').filter({hasText:'read-only calendar access'})).toBeVisible();
    await page.getByRole('button',{name:'DEMO Court A · Completed · 10:00–11:00',exact:true}).click();
-   await expect(page.getByRole('dialog').getByText('Restricted to scheduling staff and owners',{exact:true})).toBeVisible();
+   await expect(page.getByRole('dialog').getByText('Restricted to scheduling staff, managers and owners',{exact:true})).toBeVisible();
    await expect(page.getByRole('dialog').getByRole('button',{name:'Save note',exact:true})).toHaveCount(0);
    await expect(page.getByRole('dialog').getByRole('button',{name:'Record payment received',exact:true})).toHaveCount(0);
    assert.deepEqual(errors,[]);t.diagnostic('Keyboard month/day/drawer, completion refresh, focus return, reduced motion, axe and restricted staff passed at '+width+'px.');

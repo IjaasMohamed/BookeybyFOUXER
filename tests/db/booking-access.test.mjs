@@ -3,6 +3,7 @@ import test from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { migrateAndSeed, withTestDatabase } from './fixture.mjs';
 import { id, actors } from './policy-matrix.mjs';
+import {ownerCall} from './owner-fixture.mjs';
 import { holdArgs, hold, manage, installClock, monday } from './booking-helpers.mjs';
 
 test('booking tenant policies and occupancy', async t => withTestDatabase(async ({admin,as,login,connect,apiConfig}) => {
@@ -79,23 +80,62 @@ test('booking tenant policies and occupancy', async t => withTestDatabase(async 
     });
   });
   await t.test('private transport sends only resource invalidations; guest/foreign listeners and client sends denied',async()=>{
-    const topic='bookey:venue:'+id(2,1);
-    const events=await admin.query('select * from realtime.messages where topic=$1',[topic]);
-    assert.ok(events.rowCount>0);
-    for(const e of events.rows){assert.equal(e.private,true);assert.equal(e.event,'occupancy');assert.deepEqual(e.payload,{resource:own.resource});}
-    for(const [name,actor] of Object.entries(actors)) {
-      await as(actor,async db=>{
-        await db.query("select set_config('mock.topic',$1,true)",[topic]);
-        const q=await db.query('select payload from realtime.messages where topic=$1',[topic]);
-        assert.equal(q.rowCount,['owner','staff','admin'].includes(name)?events.rowCount:0);
-        await assert.rejects(db.query("insert into realtime.messages(extension,topic) values('broadcast',$1)",[topic]),{code:'42501'});
-      });
-      await as(actor,async db=>{
-        await db.query("select set_config('mock.topic','another-topic',true)");
-        assert.equal((await db.query('select payload from realtime.messages where topic=$1',[topic])).rowCount,0);
-        await assert.rejects(db.query("insert into realtime.messages(extension,topic) values('broadcast',$1)",[topic]),{code:'42501'});
-      });
+    const topics=await admin.query('select * from bookey_private.inventory_topics($1)',[id(2,1)]);
+    assert.equal(topics.rowCount,2);
+    assert.equal((await admin.query('select 1 from realtime.messages where topic=$1',['bookey:venue:'+id(2,1)])).rowCount,0);
+    for(const {topic,recipient} of topics.rows){
+      const events=await admin.query('select * from realtime.messages where topic=$1',[topic]);
+      assert.ok(events.rowCount>0);
+      for(const e of events.rows){assert.equal(e.private,true);assert.equal(e.event,'occupancy');assert.deepEqual(e.payload,{resource:own.resource});}
+      for(const [name,actor] of Object.entries(actors)) {
+        await as(actor,async db=>{
+          await db.query("select set_config('mock.topic',$1,true)",[topic]);
+          const q=await db.query('select payload from realtime.messages where topic=$1',[topic]);
+          assert.equal(q.rowCount,(actor===recipient||name==='admin')?events.rowCount:0);
+          await assert.rejects(db.query("insert into realtime.messages(extension,topic) values('broadcast',$1)",[topic]),{code:'42501'});
+        });
+        await as(actor,async db=>{
+          await db.query("select set_config('mock.topic','another-topic',true)");
+          assert.equal((await db.query('select payload from realtime.messages where topic=$1',[topic])).rowCount,0);
+          await assert.rejects(db.query("insert into realtime.messages(extension,topic) values('broadcast',$1)",[topic]),{code:'42501'});
+        });
+      }
     }
+  });
+  await t.test('publisher retires cached grants and retains the unaffected recipient',async()=>{
+    const business=id(1,1),venue=id(2,1);
+    const topic=actor=>as(actor,async db=>(await db.query('select bookey_private.current_topic($1) as value',[venue])).rows[0].value);
+    const owner=await topic(actors.owner),staff=await topic(actors.staff);
+    const expectDestinations=async(...destinations)=>{
+      await admin.query('truncate realtime.messages');
+      await admin.query('update bookey_private.reservations set state=state where id=$1',[one.id]);
+      const sent=await admin.query('select topic from realtime.messages');
+      assert.equal(sent.rowCount,destinations.length);
+      assert.ok(sent.rows.every(row=>destinations.includes(row.topic)));
+    };
+    const change=(revision,kind,venues)=>ownerCall({connect},'select bookey_ops.staff_command($1,$2,$3) value',
+      [business,randomUUID(),{kind,user:actors.staff,revision,reason:'DEMO shift',
+       ...(venues?{assignments:venues.map(venue=>({venue,role:'scheduling'}))}:{})}]);
+    await expectDestinations(owner,staff);
+    await change(0,'edit',[id(2,6)]);
+    await expectDestinations(owner);
+    await change(1,'edit',[venue,id(2,6)]);
+    const next=await topic(actors.staff);
+    assert.ok(next&&next!==staff);
+    await expectDestinations(owner,next);
+    await change(2,'disable');
+    await expectDestinations(owner);
+    await change(3,'enable');
+    const enabled=await topic(actors.staff);
+    assert.ok(enabled&&enabled!==next);
+    await expectDestinations(owner,enabled);
+    const status=state=>ownerCall({connect},"select bookey_ops.lifecycle($1,$2,'DEMO status') value",[business,state],actors.admin);
+    await status('suspended');
+    await expectDestinations();
+    await status('active');
+    const returned=await topic(actors.staff),returnedOwner=await topic(actors.owner);
+    assert.ok(returned&&returned!==enabled&&returnedOwner&&returnedOwner!==owner);
+    await expectDestinations(returnedOwner,returned);
   });
   await t.test('suspension denies existing tenant sessions and both the writer and its RLS policy',async()=>{
     const db=await connect(apiConfig);

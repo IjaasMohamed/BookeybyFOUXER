@@ -34,12 +34,12 @@ export const matrix = {
   },
   business_members: {
     readKey: 'user_id', read: { guest:null, customer:[], staff:[3], owner:[1,3], foreignOwner:[2,6], foreignStaff:[6], admin:[1,2,3,6] },
-    write: ['admin'], insert: `insert into public.business_members values (${bid},'${actors.customer}','owner')`,
+    write: [], noDml: true, insert: `insert into public.business_members values (${bid},'${actors.customer}','owner')`,
     update: "role='staff'", target: `business_id=${bid} and user_id=${staff}`,
   },
   staff_venues: {
     readKey: 'venue_id', read: { guest:null, customer:[], staff:[3,6], owner:[3,6], foreignOwner:[9], foreignStaff:[9], admin:[3,6,9] },
-    write: ['admin'], insert: `insert into public.staff_venues (business_id,venue_id,user_id,can_schedule) values (${bid},'${id(2,1)}',${staff},true)`,
+    write: [], noDml: true, insert: `insert into public.staff_venues (business_id,venue_id,user_id,can_schedule) values (${bid},'${id(2,1)}',${staff},true)`,
     update: 'can_schedule=false', target: `venue_id=${vid} and user_id=${staff}`,
   },
   platform_admins: {

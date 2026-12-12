@@ -178,6 +178,9 @@ jobs:
       - name: Record redacted ticket evidence for review
         if: ${{ !cancelled() }}
         run: node scripts/ticket-evidence.mjs
+      - name: Verify staff access and calendar recovery
+        timeout-minutes: 5
+        run: node --test tests/integration/business-access-browser.test.mjs
       - name: Reconcile owner accounts and verify the grace-period notice
         timeout-minutes: 4
         run: node --test tests/integration/accounting-closeout-browser.test.mjs

@@ -2,11 +2,11 @@
 import {useEffect,useRef,useState} from "react";
 import type {BookingQuote} from "@/lib/booking/client";
 import type {Venue} from "./venues";
-import {Field,Form,portal} from "./forms";
+import {Field,Form,portal,PortalRequestError} from "./forms";
 import {PaymentRecord} from "./payment-record";
 import {cash,timestamp,type Detail} from "./calendar-types";
 
-export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:{
+export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,onAccess}:{onAccess:()=>void;
  booking:string;venue:Venue;revision:number;close:(restore?:boolean)=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
  const [moveQuote,setMoveQuote]=useState<BookingQuote|null>(null);
@@ -16,12 +16,12 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
  useEffect(()=>{
   let active=true,timer:ReturnType<typeof setTimeout>;
   async function read(){
-   try{const value=await portal<Detail>("bookingDetail",{venue:venue.id,booking});if(active){setDetail(value);setError("");}}
-   catch(e){if(active){setDetail(null);setError((e as Error).message);}}
+   try{const value=await portal<Detail>("bookingDetail",{venue:venue.id,booking,observe:true,revision:venue.revision??0});if(active){setDetail(value);setError("");}}
+   catch(e){if(active){if(e instanceof PortalRequestError&&[401,403].includes(e.status)){onAccess();return;}setDetail(null);setError((e as Error).message);}}
    if(active)timer=setTimeout(read,4000);
   }
   void read();return ()=>{active=false;clearTimeout(timer);};
- },[booking,venue.id,revision]);
+ },[booking,venue.id,venue.revision,revision,onAccess]);
  function finish(){dialog.current?.close();close(!detail||["held","confirmed","walk_in","closure"].includes(detail.state));}
  const notify=(value:string)=>{setMessage(value);fail(value);};
  const act=async(kind:string,fields:Record<string,unknown>={})=>{await write(kind,{...fields,booking});notify("Calendar updated.");};
@@ -37,7 +37,7 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
     <div><dt>Attendance</dt><dd>{detail.desk?.replaceAll("_"," ")??"Not recorded"}</dd></div>
     <div><dt>Booked at</dt><dd>{detail.createdAt?timestamp(detail.createdAt):"Unavailable for this earlier booking"}</dd></div>
     <div><dt>Channel</dt><dd>{detail.channel}</dd></div>
-    <div><dt>Customer</dt><dd>{detail.customer?.kind??"Restricted to scheduling staff and owners"}</dd></div>
+    <div><dt>Customer</dt><dd>{detail.customer?.kind??"Restricted to scheduling staff, managers and owners"}</dd></div>
     <div><dt>Name and contact</dt><dd data-sensitive={detail.customer?.name?true:undefined}>{detail.customer?.name?<>{detail.customer.name}<br/>{detail.customer.contact}</>:detail.customer?"Not recorded; unavailable":"Restricted"}</dd></div>
     {detail.players!==null&&detail.players!==undefined&&<div><dt>Players</dt><dd>{detail.players}</dd></div>}
     {detail.createdBy&&<div><dt>Created by</dt><dd className="audit-actor">{detail.createdBy}</dd></div>}
@@ -80,8 +80,8 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail}:
     {detail.history.length===0?<p>No recorded history.</p>:<ol>{detail.history.map((h,i)=><li key={i}>{timestamp(h.at)} · {h.event.replaceAll("_"," ")}
      <small>{h.changes.inventory} · {h.changes.attendance?.replaceAll("_"," ")??"attendance not recorded"}</small></li>)}</ol>}</details>
    <section><h3>Customer messages and receipt delivery</h3><p>Not configured. No customer message or receipt has been sent by this screen.</p></section>
-   <details><summary>Open a dispute</summary><Form button="Submit dispute" fail={notify} submit={async f=>{await portal("dispute",{booking,...f});notify("Dispute opened.");}}>
-    <Field name="reason" label="Dispute reason"/></Form></details>
+   {venue.canSchedule&&<details><summary>Open a dispute</summary><Form button="Submit dispute" fail={notify} submit={async f=>{await portal("dispute",{booking,...f});notify("Dispute opened.");}}>
+    <Field name="reason" label="Dispute reason"/></Form></details>}
   </>}
  </dialog>;
 }

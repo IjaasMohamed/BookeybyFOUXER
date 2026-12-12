@@ -5,7 +5,7 @@ import {actors} from './policy-matrix.mjs';
 
 test('portal private tables require the scoped application functions',async t=>withTestDatabase(async f=>{
   await migrateAndSeed(f.admin);
-  const columns={accounts:'city',audit:'reason',auth_sync:'phase',disputes:'reason',desk_requests:'payload',arrivals:'recorded_at',venue_fee_changes:'fee_minor',
+  const columns={staff_accounts:'phase',staff_requests:'command',accounts:'city',audit:'reason',auth_sync:'phase',disputes:'reason',desk_requests:'payload',arrivals:'recorded_at',venue_fee_changes:'fee_minor',
     subscription_plans:'created_by',subscription_plan_versions:'monthly_minor',subscription_assignments:'first_month',
     subscription_invoices:'total_minor',subscription_requests:'command',subscription_entries:'reference',
     subscription_policy:'enabled',subscription_reminders:'phase'};

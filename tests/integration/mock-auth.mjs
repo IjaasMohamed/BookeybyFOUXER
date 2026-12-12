@@ -64,6 +64,7 @@ export async function withMockAuth(db,run) {
       }
       if(!path.startsWith('/auth/v1/admin/users')||req.headers.apikey!==secret)return send(403,{msg:'Denied'});
       if(req.method==='POST'){
+        if([...users.values()].some(u=>u.email===body.email))return send(422,{error_code:'email_exists',msg:'Synthetic identity conflict'});
         if(users.has(body.id)||!body.email_confirm)return send(422,{msg:'Invalid account'});
         users.set(body.id,body);await db.query('insert into auth.users(id) values($1)',[body.id]);
         if(server.failCreateOnce){server.failCreateOnce=false;return send(503,{msg:'Synthetic interrupted response'});}

@@ -18,7 +18,7 @@ function SettingsForm({children,button,save}:{children:ReactNode;button:string;s
  const [message,setMessage]=useState("");
  return <><Form button={button} fail={setMessage} submit={async values=>{await save(values);setMessage("Settings saved.");}}>{children}</Form><p role="status">{message}</p></>;
 }
-export function VenueConfiguration({venue,owner,refresh}:{venue:Venue;owner:boolean;refresh:()=>Promise<void>}){
+export function VenueConfiguration({venue,owner,depositAllowed,refresh}:{venue:Venue;owner:boolean;depositAllowed:boolean;refresh:()=>Promise<void>}){
  const c=venue.configuration,[uploadMessage,setUploadMessage]=useState("");
  async function save(kind:string,fields:object){await portal("configure",{kind,venue:venue.id,fields});await refresh();}
  if(!c)return <p>Configuration could not be loaded. Refresh this page.</p>;
@@ -60,7 +60,7 @@ export function VenueConfiguration({venue,owner,refresh}:{venue:Venue;owner:bool
     <AddonEditor item={item} save={fields=>save("addon",{...fields,id:item.id})}/></details>)}
    <details><summary>Add an optional item</summary><AddonEditor save={fields=>save("addon",fields)}/></details>
   </details>}
-  {owner&&<details><summary>Deposit preference</summary><p>Pay-at-venue remains the collection method. This preference is recorded for discussion with the customer; Bookey takes no online deposit and does not mark it paid.</p>
+  {depositAllowed&&<details><summary>Deposit preference</summary><p>Pay-at-venue remains the collection method. This preference is recorded for discussion with the customer; Bookey takes no online deposit and does not mark it paid.</p>
    <SettingsForm button="Save deposit preference" save={f=>save("deposit",f.kind==="none"?{kind:"none"}:{kind:f.kind,amount:f.amount})}>
     <Choice name="kind" label="Deposit preference" options={["none","fixed","percent"]} value={c.depositKind}/>
     <Field name="amount" label="Deposit amount (LKR for fixed, percent for percentage)" required={false} defaultValue={lkrInput(c.depositValue)}/>

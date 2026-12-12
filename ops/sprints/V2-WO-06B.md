@@ -1,6 +1,6 @@
 # WO-06B · Role governance and access controls
 
-DRAFT. Dispatch after accepted WO06A and healthy main. Complete slice B of [WO06](V2-WO-06.md). Existing singleton Owner bootstrap remains authoritative.
+The first independently reviewed part is [06B-1 business staff and venue access](V2-WO-06B-1.md), following [accepted WO06A](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/34#issuecomment-7653102859) and [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48986619229). The seven-role matrix below remains the full scope of slice B of [WO06](V2-WO-06.md). Subsequent work covers platform Finance/Support, audited view-as, moderation and platform controls, and optional MFA. The existing singleton Owner bootstrap remains authoritative.
 
 ## Operation matrix to implement and verify
 

@@ -11,6 +11,10 @@
 
 These decisions implement the [locked product stack](../ops/PROJECT_BRIEF.md). Business defaults and release approval are recorded in [Owner decisions](../ops/owner/OWNER_DECISIONS.md).
 
+## WO06B-1
+
+Keep the existing owner and staff membership types. A venue assignment can delegate management independently of another venue. Serialize edits with the business lock already used by booking writes. Use a membership revision to invalidate open calendars without granting authority to the client. [Implementation trace](BUSINESS_ACCESS.md)
+
 ## WO04
 
 - Use server-generated, current-configuration calendar figures and exact minor-unit aggregate strings. See [capacity and date attribution](CALENDAR.md); never silently clamp inconsistent occupancy.

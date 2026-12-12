@@ -7,6 +7,7 @@ export class PortalRequestError extends Error {
 export async function portal<T>(action:string, values:object={}):Promise<T> {
   const response=await fetch("/api/portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...values,action}),cache:"no-store"});
   const result=await response.json();
+  if (result?.accessChanged) throw new PortalRequestError("Workspace access changed",403);
   if (!response.ok) throw new PortalRequestError(result.error,response.status);
   return result;
 }

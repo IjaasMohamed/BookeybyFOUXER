@@ -5,6 +5,7 @@ import {calendar,calendarMonth,bookingDetail,desk,recordPayment,deskMoveQuote} f
 import {ownerActions,ownerOperation} from "@/lib/portal/owner-operations";
 import {billingAction,billingActions,billingErrors} from "@/lib/portal/billing";
 import {configure,configuration,setVenueFee} from "@/lib/portal/configuration";
+import {staffAction} from "@/lib/portal/staff";
 import { setup } from "@/lib/portal/settings";
 import { mediaList } from "@/lib/portal/media";
 import { lifecycle } from "@/lib/portal/lifecycle";
@@ -38,6 +39,12 @@ export async function POST(request:Request) {
     const actor=await identify(token);
     const access=await state(actor);
     if (input.action==="session") return reply({state:access,actor:actor.id});
+    if(input.observe===true && ["calendar","calendarMonth","bookingDetail"].includes(input.action)){
+      if(access!=="business")return reply({accessChanged:true});
+      const venue=z.uuid().parse(input.venue);
+      const current=await transaction(actor,async db=>(await db.query("select bookey_ops.venue_revision($1) as revision",[venue])).rows[0].revision);
+      if(current===null||current!==input.revision)return reply({accessChanged:true});
+    }
     if (input.action==="change" && access==="change") {
       await changePassword(actor,input);const res=reply({state:"login"});res.cookies.delete(cookie);return res;
     }
@@ -48,6 +55,7 @@ export async function POST(request:Request) {
     }
     if (input.action==="media" && ["admin","business"].includes(access)) return reply(await mediaList(actor,input));
     if (access==="business") {
+      if(["staffList","staffChange","staffRetry"].includes(input.action))return reply(await staffAction(actor,input));
       if(input.action==="configuration")return reply(await configuration(actor,input));
       if(input.action==="configure")return reply(await configure(actor,input));
       if(ownerActions.includes(input.action))return reply(await ownerOperation(actor,input));
