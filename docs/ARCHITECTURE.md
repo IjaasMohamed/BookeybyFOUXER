@@ -21,7 +21,7 @@ The [Phase 0 audit](../ops/owner/V2_PHASE_0.md) is a historical inventory, not c
 | `businesses` | Approval is pending, approved or suspended. Only an explicitly registered platform admin can change it through the API. |
 | `business_members` | One owner/staff role per Auth identity and business, enforced by a foreign key. Supabase supplies the verified user UUID through `auth.uid()`. |
 | `venues` | A venue belongs to one business. Public visibility requires both publication and business approval. |
-| `staff_venues` | Composite foreign keys require a staff membership and venue in the same business. Each assignment has its own scheduling permission. |
+| `staff_venues` | Composite foreign keys require a staff membership and venue in the same business. Each assignment has a scheduling permission and a manager bit. Managers must have scheduling permission. |
 | `resources` | Courts, tables, pools, lanes, PCs, consoles, rooms and areas have stable IDs, sport assignments, listing flags and exclusive-reservation party capacity. |
 | `opening_hours`, `price_rules` | Each row references one resource, venue and business together. Recurring weekday hours use Asia/Colombo wall time. Effective price instants use `timestamptz` and amounts use integer LKR minor units. |
 | `platform_admins` | Trusted provisioning owns the explicit allowlist. API roles have no write grant. |
@@ -100,6 +100,14 @@ Migration 026 adds an append-only subscription ledger. The verified admin writes
 The owner workspace reads the authorized statement for the selected business on mount, on opening the statement and on refresh. It sums only positive balances marked overdue by PostgreSQL, using integer minor units. The notice shares this read with the statement. Changing business remounts the view, failed reads replace the balance with a visible retry and a manual past-due flag supplies the support links without suppressing the ledger amount. Staff get no statement read. The notice makes no lifecycle or booking writes. [Two-business reconciliation](../ops/reports/V2-WO-06A.report.md)
 
 The standalone evaluator uses a dedicated login with only the billing job role. It takes the business lock before the invoice lock, evaluates Colombo dates and queues one reminder per invoice and stage. DEMO enforcement and manual decisions share the lifecycle transaction, membership changes and provider retry queue. The scheduled adapter rechecks the current block before calling Auth. A manual status decision disables subsequent automatic suspension until explicitly reauthorized. [Evaluator](../scripts/evaluate-subscriptions.mjs) · [Shared provider adapter](../src/lib/portal/provider-sync.ts)
+
+### Business workspace access
+
+[Migration 027](../supabase/migrations/20261212002700_business_access.sql) adds [venue-specific staff grants](BUSINESS_ACCESS.md). Owner-only staff commands lock the business before changing a revision or replacing assignments. Existing desk and setup operations hold a shared business lock and authorize against current membership. Private requests store the operation and normalized intent. Direct authenticated clients cannot mutate memberships or assignment rows.
+
+The server commits pending issuance before calling Auth, then locks the target, verifies any existing identity and finalizes the membership. The password exists only during issuance and the one-time handover. Staff use the same signed epoch and first-password rotation as issued owners. Private document access stays owner or administrator only. New media authorizations and private channel eligibility check current assignments. A signed media URL already issued can last 60 seconds.
+
+Calendar, month and drawer polls carry the membership revision. A changed revision, lost assignment or inactive account unmounts the workspace and stops polling. Check access reads the session and loads a fresh workspace. Each data operation rechecks authorization independently. Hosted token refresh, Storage and live Broadcast remain unverified.
 
 ### Pending integrations
 
