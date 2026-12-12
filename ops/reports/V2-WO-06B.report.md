@@ -2,7 +2,7 @@ STATE: READY_FOR_REVIEW
 
 # WO06B · Seven-role governance
 
-[Contract](../sprints/V2-WO-06B.md) · [PR #38 checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/38/checks) · [Authenticator results and gates](V2-WO-06B-4.report.md) · [WO06A reconciliation](V2-WO-06A.report.md)
+[Contract](../sprints/V2-WO-06B.md) · [PR #39 checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39/checks) · [Authenticator results and gates](V2-WO-06B-4.report.md) · [WO06A reconciliation](V2-WO-06A.report.md)
 
 ## DONE
 
