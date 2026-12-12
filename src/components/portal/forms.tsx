@@ -2,13 +2,13 @@
 import type { FormEvent, ReactNode } from "react";
 export type Values = Record<string,string>;
 export class PortalRequestError extends Error {
-  constructor(message:string,readonly status:number){super(message);}
+  constructor(message:string,readonly status:number,readonly removed=false){super(message);}
 }
 export async function portal<T>(action:string, values:object={}):Promise<T> {
   const response=await fetch("/api/portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...values,action}),cache:"no-store"});
   const result=await response.json();
   if (result?.accessChanged) throw new PortalRequestError("Workspace access changed",403);
-  if (!response.ok) throw new PortalRequestError(result.error,response.status);
+  if (!response.ok) throw new PortalRequestError(result.error,response.status,result.removed===true);
   return result;
 }
 export function Field({name,label,type="text",...props}:{name:string;label:string;type?:string;required?:boolean;min?:string;max?:string;step?:string;defaultValue?:string;autoComplete?:string;inputMode?:"decimal"|"numeric"|"text"|"email"|"tel"|"url"|"search"|"none"}) {
