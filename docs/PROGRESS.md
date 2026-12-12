@@ -1,8 +1,10 @@
 # Bookey development progress
 
-[PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36) implements WO06B-2 with the view correction at `230c09f6290ba0275e5d13d26b144378a9930c2c`. [Platform trace](PLATFORM_ACCESS.md) · [Results](../ops/reports/V2-WO-06B-2.report.md) · [Evidence](../ops/evidence/S-05-platform-access/README.md)
+[PR #37](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/37) implements WO06B-3 at `ac8537232afcffbf181bcb606a5b0edc5a957762`. [Platform controls](PLATFORM_CONTROLS.md) · [Results](../ops/reports/V2-WO-06B-3.report.md) · [Evidence](../ops/evidence/S-05-platform-controls/README.md)
 
-Cross-session view changes, calendar failure, audited exit and registration through QR check-in passed locally. Next is independent Tech Lead review. Keep the protected pilot at 024. Resume with `git fetch origin sprint/S-05-platform-access && git switch sprint/S-05-platform-access && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 36` and run `pnpm build && node --test tests/db/platform-access.test.mjs tests/integration/platform-access-browser.test.mjs`.
+Listing moderation, private announcements, calendar shortcuts, bounded downloads and replay passed locally. Next is independent Tech Lead review. Keep the protected rehearsal at 024. Resume with `git fetch origin sprint/S-05-platform-controls && git switch sprint/S-05-platform-controls && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 37` and run `pnpm build && node --test tests/db/platform-controls.test.mjs tests/integration/platform-controls-browser.test.mjs`.
+
+[PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36) merged as `0c21777331d7cc9783160e5f77754ffcab6bcd34`. [Platform access](PLATFORM_ACCESS.md) · [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49007746177)
 
 [PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35) merged as `5dfdfccdb317db18782e4a05ca0f668cd18914f7`. [Business access](BUSINESS_ACCESS.md) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48995910055)
 

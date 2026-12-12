@@ -11,6 +11,10 @@
 
 These decisions implement the [locked product stack](../ops/PROJECT_BRIEF.md). Business defaults and release approval are recorded in [Owner decisions](../ops/owner/OWNER_DECISIONS.md).
 
+## WO06B-3
+
+Keep moderation independent of the owner publication setting. A release removes only the moderation restriction and reads current eligibility again. Store decisions as versioned receipts to preserve actor attribution across retries. An allowlisted projection keeps free text out of the audit CSV. [Trace](PLATFORM_CONTROLS.md)
+
 ## WO06B-2
 
 Restrict the actual platform principal while a business view is active. This closes the second-tab write path and keeps the original actor in both audit entries. The administrator must exit explicitly to resume mutations. [Platform operations](PLATFORM_ACCESS.md)
