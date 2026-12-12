@@ -106,6 +106,14 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await expect(page.locator('html')).toHaveCSS('color-scheme',theme);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits viewport');
         if(key!=='plan')await checkLayout(subject,key);
+        if(key==='print'){
+          const qty=subject.getByRole('columnheader',{name:'Qty',exact:true});
+          assert.equal(await qty.evaluate(header=>{
+            const range=document.createRange();
+            range.selectNodeContents(header);
+            return new Set([...range.getClientRects()].map(rect=>Math.round(rect.top))).size;
+          }),1,'Printed quantity heading stays on one line');
+        }
         if(['draft','issued','owner-invoice'].includes(key)){
           const charges=subject.locator(layout==='mobile'?'.invoice-mobile-lines':'.invoice-lines');
           await expect(charges).toBeVisible();
