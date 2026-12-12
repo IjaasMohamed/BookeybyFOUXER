@@ -44,8 +44,9 @@ test('production portal, real PostgreSQL and MockAuth',async t=>withTestDatabase
     try {
       await page.goto(url+'/admin');await expect(button('Sign in')).toBeVisible();await capture('admin-login');
       await login(auth.email,auth.password);await expect(button('Issue credentials')).toBeVisible();await capture('administration');await capture('business-registration',page,page.getByRole('heading',{name:'Register a business'}));
+      const registration=page.locator('form').filter({has:button('Issue credentials')});
       for(const [name,value] of Object.entries(fields)){
-        const field=page.locator('[name="'+name+'"]');
+        const field=registration.locator('[name="'+name+'"]');
         if(name==='demo')await field.check();else await field.fill(String(value));
       }
       auth.server.failCreateOnce=true;await button('Issue credentials').click();

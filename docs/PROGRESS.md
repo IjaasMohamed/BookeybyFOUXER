@@ -2,7 +2,7 @@
 
 [PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36) implements WO06B-2 at `b7088c4ef54ba301c8a3f5f4e374d379d7b502db`. [Platform trace](PLATFORM_ACCESS.md) · [Results](../ops/reports/V2-WO-06B-2.report.md) · [Evidence](../ops/evidence/S-05-platform-access/README.md)
 
-Next is independent Tech Lead review. Keep the protected pilot at 024. Resume with `git fetch origin sprint/S-05-platform-access && git switch sprint/S-05-platform-access && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 36` and run `pnpm build && node --test tests/db/platform-access.test.mjs tests/integration/platform-access-browser.test.mjs`.
+The registration test now scopes fields to the issuance form. Next is independent Tech Lead review. Keep the protected pilot at 024. Resume with `git fetch origin sprint/S-05-platform-access && git switch sprint/S-05-platform-access && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 36` and run `pnpm build && node --test tests/db/platform-access.test.mjs tests/integration/platform-access-browser.test.mjs`.
 
 [PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35) merged as `5dfdfccdb317db18782e4a05ca0f668cd18914f7`. [Business access](BUSINESS_ACCESS.md) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48995910055)
 
