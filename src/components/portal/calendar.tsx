@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
 import type {Venue} from "./venues";
-import {Choice,Field,Form,portal,type Values} from "./forms";
+import {Choice,Field,Form,portal,PortalRequestError,type Values} from "./forms";
 import {BookingDrawer} from "./booking-drawer";
 import {OwnerBooking,type BookingSeed} from "./owner-booking";
 import {OwnerClosure} from "./owner-closure";
@@ -20,7 +20,7 @@ function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
  <p className="calendar-caption">Closed: {metrics.closedMinutes} resource-minutes · Blocked: {metrics.blockedMinutes} resource-minutes{!month&&<> · Active holds: {metrics.holdCount} · Cancelled/expired: {metrics.historyCount}</>}</p></>;
 }
 const states=["Available","Held","Booked","In progress","Completed","Blocked","Closed"];
-export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;actor:string}){
+export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>void;fail:(s:string)=>void;actor:string}){
  const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
  const [schedule,setSchedule]=useState<Schedule|null>(null),[month,setMonth]=useState<Month|null>(null);
  const [revision,setRevision]=useState(0),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true);
@@ -36,10 +36,10 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
   async function load(){
    try{
     if(view==="Month"){
-     const data=await portal<Month>("calendarMonth",{venue:venue.id,month:day.slice(0,7)+"-01"});
+     const data=await portal<Month>("calendarMonth",{venue:venue.id,observe:true,revision:venue.revision??0,month:day.slice(0,7)+"-01"});
      if(active){setMonth(data);setLoading(false);}
     }else{
-     const data=await portal<Schedule>("calendar",{venue:venue.id,day,days:view==="Day"?1:7,after:cursor.current});
+     const data=await portal<Schedule>("calendar",{venue:venue.id,observe:true,revision:venue.revision??0,day,days:view==="Day"?1:7,after:cursor.current});
      if(active){
       setSchedule(data);setLoading(false);cursor.current=data.cursor;
       if(data.count>0){
@@ -49,11 +49,11 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
       }
      }
     }
-   }catch(error){if(active){setSchedule(null);setMonth(null);setLoading(false);fail((error as Error).message);}}
+   }catch(error){if(active){if(error instanceof PortalRequestError&&[401,403].includes(error.status)){onAccess();return;}setSchedule(null);setMonth(null);setLoading(false);fail((error as Error).message);}}
    if(active)timer=setTimeout(load,4000);
   }
   void load();return ()=>{active=false;clearTimeout(timer);};
- },[day,view,revision,venue.id,sound,fail]);
+ },[day,view,revision,venue.id,venue.revision,sound,fail,onAccess]);
  useEffect(()=>()=>{void audio.current?.close();},[]);
  useEffect(()=>{
   if(view!=="Day"||!schedule||!timeline.current||scrolled.current===day)return;
@@ -186,7 +186,7 @@ export function Calendar({venue,fail,actor}:{venue:Venue;fail:(s:string)=>void;a
   {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}/>}
   {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}
    reviewBooking={booking=>{setClosing(false);setSelected(booking);}}/>}
-  {selected&&<BookingDrawer key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
+  {selected&&<BookingDrawer onAccess={onAccess} key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
  </section>;
 }
 

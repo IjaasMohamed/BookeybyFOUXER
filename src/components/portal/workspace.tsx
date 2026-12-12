@@ -1,5 +1,5 @@
 "use client";
-import { useEffect,useState } from "react";
+import { useCallback,useEffect,useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
 import { company } from "@/config/company";
@@ -12,10 +12,18 @@ export function Workspace({area}:{area:"admin"|"business"}) {
   const [message,setMessage]=useState("");
   const [email,setEmail]=useState("");
   useEffect(()=>{portal<Session>("session").then(r=>{setState(r.state);setActor(r.actor??"");}).catch(()=>setState("login"));},[]);
+  const accessChanged=useCallback(()=>{setState("paused");setMessage("");},[]);
+  async function checkAccess(){
+    try{
+      const result=await portal<Session>("session");
+      setActor(result.actor??"");setMessage("");
+      setState(result.state==="inactive"?"paused":result.state);
+    }catch{setMessage("Access check failed. Try again or sign in.");}
+  }
   const heading=area==="admin"?company.name+" administration":"Business workspace";
   const logout=async()=>{await portal("logout");setState("login");setMessage("");};
   return <main id="main" className="frame portal" tabIndex={-1}><header><h1>{heading}</h1>
-    {["admin","business","change"].includes(state)&&<button onClick={()=>logout().catch(()=>setMessage("Sign-out unavailable"))}>Sign out</button>}</header>
+    {["admin","business","change","paused"].includes(state)&&<button onClick={()=>logout().catch(()=>setMessage("Sign-out unavailable"))}>Sign out</button>}</header>
     <p role="status" aria-live="polite">{message}</p>
     {state==="loading" && <p>Checking session…</p>}
     {state==="login" && <section><BrandLogo/><h2>Sign in</h2><Form button="Sign in" fail={setMessage} submit={async f=>{
@@ -28,8 +36,11 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     <Field name="password" label="Temporary password" type="password" autoComplete="current-password"/>
     <Field name="next" label="New password (14 or more characters)" type="password" autoComplete="new-password"/></Form></section>}
     {state==="admin" && area==="admin" && <Admin actor={actor} fail={setMessage}/>}
-    {state==="business" && area==="business" && <Venues actor={actor} fail={setMessage}/>}
+    {state==="business" && area==="business" && <Venues onAccess={accessChanged} actor={actor} fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(state==="admin"&&area==="business"))&&<p>Open your <a href={state==="admin"?"/admin":"/business"}>assigned workspace</a>.</p>}
+    {state==="paused"&&<section className="access-paused"><h2>Workspace access changed</h2>
+     <p role="alert">The calendar is paused. Your account or venue permissions have changed.</p>
+     <button onClick={()=>void checkAccess()}>Check access</button><CompanyLinks/></section>}
     {["expired","inactive","denied"].includes(state)&&<section>{state==="inactive"&&<FouxerLogo/>}<h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setState("login")}>Return to sign in</button></section>}
   </main>;
 }

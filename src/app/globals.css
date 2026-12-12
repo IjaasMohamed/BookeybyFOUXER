@@ -342,3 +342,15 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
   .invoice-mobile-lines dt,.invoice-dates dt,.invoice-amounts dt{color:var(--muted)}
   .subscription-review .invoice-dates dd{white-space:nowrap}
 }
+
+.portal .staff-access, .portal .access-role {
+  margin-block: 1.25rem; padding: .65rem 1rem; border-radius: .65rem;
+  border: 1px solid var(--line); background: var(--raised); overflow-wrap: anywhere;
+}
+.portal .access-role, .staff-access summary { color: var(--accent-text); font-weight: 600; }
+.staff-access :is(label, fieldset, select, input) { min-width: 0; max-width: 100%; }
+.staff-access p, .staff-access form { margin-block: .85rem; }
+.staff-access legend { padding-block: .5rem; font-weight: 600; }
+.staff-access .staff-card { padding: 1rem; background: var(--canvas); border-radius: .5rem; }
+.staff-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+.portal .staff-buttons button + button { background: var(--surface); color: var(--ink); }

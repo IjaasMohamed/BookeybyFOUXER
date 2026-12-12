@@ -19,22 +19,9 @@ export async function issue(actor:Actor, input:unknown) {
   });
   return transaction(actor, async db=>{
     const target = (await db.query("select bookey_ops.issue_target($1,$2) as account",[business,operation])).rows[0].account;
-    const password = randomBytes(24).toString("base64url");
-    const admin = authClient(true).auth.admin;
-    if(target.exists){
-      const existing=await admin.getUserById(target.user);
-      const user=existing.data.user;
-      if(existing.error || !user || user.email?.toLowerCase()!==target.email ||
-          user.app_metadata.role!=="business_owner" || user.app_metadata.business_id!==business){
-        throw new PortalError(409,"Auth identity needs administrator review");
-      }
-    }
-    const attributes = {password,app_metadata:{role:"business_owner",business_id:business,bookey_epoch:target.epoch}};
-    const result = target.exists ? await admin.updateUserById(target.user,attributes) :
-      await admin.createUser({...attributes,id:target.user,email:target.email,email_confirm:true});
-    if (result.error || result.data.user?.id!==target.user) throw new PortalError(503,"Issuance pending. Retry this business.");
+    const credentials=await provision(target,business,"business_owner");
     await db.query("select bookey_ops.finish_issue($1,$2)",[business,operation]);
-    return {email:target.email as string,password};
+    return credentials;
   });
 }
 export async function changePassword(actor:Actor, input:unknown) {
@@ -49,4 +36,23 @@ export async function changePassword(actor:Actor, input:unknown) {
     if (result.error) throw new PortalError(503,"Password update unavailable");
     await db.query("select bookey_ops.finish_change($1)",[rows[0].epoch]);
   });
+}
+
+type Target={user:string;email:string;epoch:string;exists:boolean};
+export async function provision(target:Target,business:string,role:"business_owner"|"business_staff"){
+    const password = randomBytes(24).toString("base64url");
+    const admin = authClient(true).auth.admin;
+    if(target.exists){
+      const existing=await admin.getUserById(target.user);
+      const user=existing.data.user;
+      if(existing.error || !user || user.email?.toLowerCase()!==target.email ||
+          user.app_metadata.role!==role || user.app_metadata.business_id!==business){
+        throw new PortalError(409,"Auth identity needs administrator review");
+      }
+    }
+    const attributes = {password,app_metadata:{role,business_id:business,bookey_epoch:target.epoch}};
+    const result = target.exists ? await admin.updateUserById(target.user,attributes) :
+      await admin.createUser({...attributes,id:target.user,email:target.email,email_confirm:true});
+    if (result.error || result.data.user?.id!==target.user) throw new PortalError(503,"Credential issuance pending. Retry the same request.");
+    return {email:target.email,password};
 }
