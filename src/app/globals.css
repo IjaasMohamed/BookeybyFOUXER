@@ -298,6 +298,11 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .venue-profile>section{margin-block:2rem}
 .venue-profile p{overflow-wrap:anywhere;white-space:pre-line}
 
+.subscription-notice{margin-block:1rem;padding:1rem;border:1px solid var(--line);border-inline-start:.3rem solid var(--accent);border-radius:.65rem;background:var(--canvas)}
+.subscription-notice h3{font-weight:700;font-size:1.1rem}
+.subscription-notice [role=status]{margin-block:.25rem;font-size:1.15rem}
+.subscription-notice ul{color:var(--muted);font-size:.94rem;margin-bottom:.8rem}
+.subscription-notice .company-links{margin-top:.4rem}
 .subscription-admin,.business-subscription{margin-block:1rem;padding:.65rem 1rem;border:1px solid var(--line);border-radius:.65rem}
 .subscription-admin>summary,.business-subscription>summary{font-weight:650}
 .subscription-admin section,.subscription-statement,.subscription-review,.subscription-invoice{min-width:0;margin-block:1rem}

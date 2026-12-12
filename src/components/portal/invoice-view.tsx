@@ -3,6 +3,8 @@ import {useEffect, useState} from "react";
 import {billingDate, billingMonth, billingStatus, settlementLabel, invoiceAmounts, invoicePeriod, type InvoiceDraft, type IssuedInvoice, type SubscriptionStatement} from "@/lib/billing-view";
 import {formatLkrMinor} from "@/lib/pricing";
 import {portal} from "./forms";
+import {CompanyLinks} from "@/components/public-shell";
+import {company} from "@/config/company";
 
 export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) {
   return <article className="subscription-invoice" aria-label={invoice.state === "issued" ? "Issued subscription invoice" : "Subscription invoice draft"}>
@@ -44,7 +46,26 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
   </article>;
 }
 
-export function Statement({business, revision = 0}: {business: string; revision?: number}) {
+function OverdueNotice({data, manualPastDue}: {data: SubscriptionStatement; manualPastDue: boolean}) {
+  const overdue = data.invoices.filter(item => item.status === "overdue" && item.balanceMinor > 0);
+  if (!overdue.length) return null;
+  const total = overdue.reduce((sum, item) => sum + BigInt(item.balanceMinor), BigInt(0));
+  return <aside className="subscription-notice" aria-label="Past-due subscription">
+    <h3>Subscription past due</h3>
+    <p role="status"><strong className="invoice-money">{formatLkrMinor(total)}</strong> overdue</p>
+    <ul>{overdue.map(item => <li key={item.id}>
+      {billingMonth(item.periodStart)} · Due {billingDate(item.dueOn)}
+    </li>)}</ul>
+    {!manualPastDue && <>
+      <p>Contact {company.name} about your subscription.</p>
+      <CompanyLinks/>
+    </>}
+  </aside>;
+}
+
+export function Statement({business, revision = 0, ownerWorkspace}: {
+  business: string; revision?: number; ownerWorkspace?: {manualPastDue: boolean};
+}) {
   const [data, setData] = useState<SubscriptionStatement | null>(null);
   const [invoice, setInvoice] = useState<IssuedInvoice | null>(null);
   const [message, setMessage] = useState("");
@@ -54,7 +75,9 @@ export function Statement({business, revision = 0}: {business: string; revision?
     let active = true;
     portal<SubscriptionStatement>("billingStatement", {business}).then(result => {
       if (active) { setData(result); setMessage(""); }
-    }).catch((error: Error) => { if (active) setMessage(error.message); });
+    }).catch((error: Error) => {
+      if (active) { setData(null); setInvoice(null); setMessage(error.message || "Statement unavailable."); }
+    });
     return () => { active = false; };
   }, [business, revision, reload]);
   async function open(id: string) {
@@ -63,9 +86,15 @@ export function Statement({business, revision = 0}: {business: string; revision?
     catch (error) { setMessage(error instanceof Error ? error.message : "The invoice could not be opened."); }
     finally { setOpening(false); }
   }
-  return <section className="subscription-statement" aria-label="Business subscription statement">
+  function refresh() {
+    setInvoice(null);
+    setData(null);
+    setMessage("");
+    setReload(value => value + 1);
+  }
+  const statement = <section className="subscription-statement" aria-label="Business subscription statement">
     <h3>Subscription statement</h3>
-    {message && <p role="alert">{message}</p>}
+    {message && (data || !ownerWorkspace) && <p role="alert">{message}</p>}
     {!data && !message && <p role="status">Loading statement…</p>}
     {data && <>
       <p>{data.businessName} · {billingDate(data.asOf)}</p>
@@ -82,15 +111,21 @@ export function Statement({business, revision = 0}: {business: string; revision?
         <li key={item.id}><span>{billingMonth(item.periodStart)} · {billingStatus(item.status)} · <span className="invoice-money">{formatLkrMinor(item.balanceMinor)}</span> due</span>
           <button type="button" disabled={opening} onClick={() => open(item.id)}>Open invoice {item.number}</button></li>)}</ul>}
     </>}
-    <button type="button" disabled={opening} onClick={() => {setInvoice(null);setReload(value => value + 1);}}>Refresh statement</button>
+    <button type="button" disabled={opening} onClick={refresh}>Refresh statement</button>
     {invoice && <InvoiceView invoice={invoice}/>}
   </section>;
-}
-
-export function BusinessSubscription({business}: {business: string}) {
-  const [open, setOpen] = useState(false);
-  return <details className="business-subscription" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>Subscription statement and invoices</summary>
-    {open && <Statement key={business} business={business}/>}
-  </details>;
+  if (!ownerWorkspace) return statement;
+  return <>
+    {data && <OverdueNotice data={data} manualPastDue={ownerWorkspace.manualPastDue}/>}
+    {!data && message && <div className="subscription-notice">
+      <p role="alert">Subscription status is unavailable. Try loading the statement again.</p>
+      <button type="button" onClick={refresh}>Retry subscription status</button>
+    </div>}
+    <details className="business-subscription" onToggle={event => {
+      if (event.currentTarget.open) refresh();
+    }}>
+      <summary>Subscription statement and invoices</summary>
+      {statement}
+    </details>
+  </>;
 }
