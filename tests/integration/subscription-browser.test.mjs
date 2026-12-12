@@ -81,12 +81,12 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
               while(parent && parent!==root && !parent.matches('td,th,dd,dt,button,a,p,summary'))parent=parent.parentElement;
               const cell=(parent??root).getBoundingClientRect();
               if(rect.left<Math.max(0,bounds.left,cell.left)-1 || rect.right>Math.min(innerWidth,bounds.right,cell.right)+1 ||
-                 rect.top<bounds.top-1 || rect.bottom>bounds.bottom+1)issues.push('text outside section or field');
+                 rect.top<bounds.top-1 || rect.bottom>bounds.bottom+1)issues.push('text outside '+(parent??root).tagName.toLowerCase()+' in '+node.parentElement.tagName.toLowerCase());
             }
             for(const match of node.textContent.matchAll(/LKR[\s\u00a0]*[0-9,]+\.[0-9]{2}/g)){
               range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
               const lines=[...range.getClientRects()].filter(r=>r.width);
-              if(new Set(lines.map(r=>Math.round(r.top))).size>1)issues.push('split currency');
+              if(new Set(lines.map(r=>Math.round(r.top))).size>1)issues.push('split currency in '+node.parentElement.tagName.toLowerCase());
             }
           }
           return [...new Set(issues)];
@@ -244,6 +244,14 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         assert.deepEqual(await history(),original);
         assert.equal((await f.admin.query('select from bookey_ops.subscription_invoices where business_id=$1',[owner.business])).rowCount,1);
         assert.deepEqual(errors,[]);t.diagnostic('Same issued number and LKR 3,500 total / zero recorded / LKR 3,500 outstanding verified in the PDF; prior venue receipt unchanged.');
+      } catch(error) {
+        if(process.env.GITHUB_ACTIONS==='true'){
+          const location=error.stack?.match(/subscription-browser\.test\.mjs:(\d+):/);
+          const reasons=Array.isArray(error.actual)?error.actual.filter(issue=>typeof issue==='string' && /^(split currency in |text outside )[a-z ]+$/.test(issue)):[];
+          console.log('::error file=tests/integration/subscription-browser.test.mjs,line='+(location?.[1]??1)+
+            ',title=Invoice '+layout+' '+theme+'::'+phase+(reasons.length?' — '+reasons.join(', '):''));
+        }
+        throw error;
       } finally { clearTimeout(deadline); await browser.close(); }
     },auth.bindings));
   }));
