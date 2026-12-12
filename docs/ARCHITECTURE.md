@@ -115,6 +115,10 @@ Calendar, month and drawer polls carry the membership revision. A changed revisi
 
 The administrator's read-only view is bound to the actual principal across sessions. [Migration 030](../supabase/migrations/20261212003000_view_scope.sql) reads the current entry and target name independently of calendar data. Login and session refresh use this scope for the banner and Exit. Each entry or date change replaces the calendar and discards late responses. Its query derives the business from the active entry. Entry and exit lock the administrator row and preserve the authenticated actor in the audit history. [Operation and test map](PLATFORM_ACCESS.md)
 
+### Platform controls
+
+[Migration 031](../supabase/migrations/20261212003100_platform_controls.sql) stores one decision per operation and revision in a private, RLS-protected history. The venue lock orders moderation and guest claims. Private schedule reads retain the owner publication and lifecycle rules. Announcements and calendar shortcuts use the selected business as their audience. The portal checks membership at each read and administrator authority at each decision and export. [Operations, projections and verification](PLATFORM_CONTROLS.md)
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

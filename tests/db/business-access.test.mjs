@@ -16,7 +16,7 @@ const change=(kind,revision,role)=>({kind,user:scheduler,revision,reason,...(rol
 test('WO06B-1 staff access on populated schema',async t=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin,{through:'20261212002600'});await installClock(f.admin);await ownerFixture(f);
  const {booking}=await createOwner(f,{},scheduler);
- assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,4);
+ assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,5);
  const run=(d,op=randomUUID(),actor)=>ownerCall(f,command,[business,op,d],actor);
  const roster=()=>ownerCall(f,'select bookey_ops.staff_list($1) value',[business]);
  const read=(actor,vid=venue)=>ownerCall(f,'select bookey_ops.booking_detail($1,$2) value',[vid,booking],actor);

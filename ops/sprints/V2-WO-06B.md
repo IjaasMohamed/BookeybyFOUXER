@@ -1,6 +1,6 @@
 # WO-06B · Role governance and access controls
 
-The [first part](V2-WO-06B-1.md) completed the four business-role columns on [PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35#issuecomment-7655330574). The [second part](V2-WO-06B-2.md) covers platform Finance, assigned Support work and audited read-only business view. Moderation, platform controls, audit/export and optional MFA remain in this parent order. The matrix is the full scope of slice B of [WO06](V2-WO-06.md). The singleton administrator bootstrap remains authoritative.
+The [business-role slice](V2-WO-06B-1.md) was [accepted on PR #35](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/35#issuecomment-7655330574). The [platform-role slice](V2-WO-06B-2.md) was [accepted on PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36#issuecomment-7657060935). The [third slice](V2-WO-06B-3.md) covers listing moderation, platform controls and scoped audit export. [Optional MFA and the final seven-role reconciliation](V2-WO-06B-4.md) follow. The matrix is the full scope of slice B of [WO06](V2-WO-06.md). The supported singleton administrator bootstrap remains authoritative.
 
 ## Operation matrix to implement and verify
 
