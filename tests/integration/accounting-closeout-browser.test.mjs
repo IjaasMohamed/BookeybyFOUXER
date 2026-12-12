@@ -68,15 +68,29 @@ test('owner workspace reconciles the overdue amount during active grace, clears 
    const api=invoicePortal(url),admin=(await api.signIn(auth.email,auth.password)).cookie;
    const north=await api.register(admin,'North'),south=await api.register(admin,'South');
    const prior=await createInvoiceBookingFixture(api.call,north,admin);
-   const {a,b,clearA,voidB}=await accountingFixture(f,north.business,south.business);
+   const {a,b,clearA,voidB}=await accountingFixture(f,north.business,south.business,async business=>{
+    const response=await api.call({action:'billingStatement',business},business===north.business?north.cookie:south.cookie);
+    assert.equal(response.status,200);
+    return response.data;
+   });
+   await f.admin.query("update bookey_test_meta.clock set at='2031-01-03T03:00Z'");
    const browser=await chromium.launch({executablePath:chromiumPath()});
    const errors=[];
-   async function login(user){
+   let failures=0;
+   async function failStatement(route){
+    if(route.request().postDataJSON().action!=='billingStatement')return route.continue();
+    failures++;
+    await route.fulfill({status:503,json:{error:'Synthetic statement outage'}});
+   }
+   async function login(user,outage=false){
     const context=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});
     const page=await context.newPage();
     page.setDefaultTimeout(10000);
     page.on('pageerror',e=>errors.push(e.name));
-    page.on('console',e=>{if(e.type()==='error')errors.push('console error');});
+    page.on('console',e=>{
+     if(e.type()==='error' && !(failures && e.location().url===url+'/api/portal' && e.text().includes('503')))errors.push('console error');
+    });
+    if(outage)await page.route('**/api/portal',failStatement);
     await page.goto(url+'/business');
     await page.getByLabel('Email',{exact:true}).fill(user.email);
     await page.getByLabel('Password',{exact:true}).fill(user.password);
@@ -89,7 +103,7 @@ test('owner workspace reconciles the overdue amount during active grace, clears 
     await expect(panel(page).locator('summary')).toBeVisible();
     assert.equal(await panel(page).evaluate(el=>el.open),false);
     await expect(notice(page).getByRole('status')).toHaveText('LKR '+amount+' overdue');
-    await expect(notice(page)).toContainText('December 2030');
+    await expect(notice(page)).toContainText(/December 2030 · Due 0?2 Jan 2031/);
     await expect(notice(page)).not.toContainText('January 2031');
     await panel(page).locator('summary').press('Enter');
     await expect(balance(page)).toHaveText('LKR '+total);
@@ -104,24 +118,53 @@ test('owner workspace reconciles the overdue amount during active grace, clears 
     await expect(notice(page)).toHaveCount(0);
    }
    try{
-    const first=await login(north),second=await login(south);
+    const first=await login(north,true),second=await login(south);
+    const unavailable=first.getByRole('alert').filter({hasText:'Subscription status is unavailable'});
+    async function recover(){
+     await expect(unavailable).toBeVisible();
+     await expect(notice(first)).toHaveCount(0);
+     await expect(balance(first)).toHaveCount(0);
+     await first.unroute('**/api/portal',failStatement);
+     await first.getByRole('button',{name:'Retry subscription status'}).press('Enter');
+     await expect(notice(first).getByRole('status')).toHaveText('LKR 500.00 overdue');
+     await expect(unavailable).toHaveCount(0);
+    }
+    await expect(unavailable).toBeVisible();
+    assert.equal(await panel(first).evaluate(el=>el.open),false);
+    const audit=await new AxeBuilder({page:first}).include('.subscription-notice').analyze();
+    assert.deepEqual(audit.violations.map(issue=>issue.id),[]);
+    await recover();
     await expect(notice(first)).toBeVisible();
     await capture(first);
     await checkOwner(first,'500.00','3,700.00',b);
     await checkOwner(second,'2,100.00','3,100.00',a);
+    await first.route('**/api/portal',failStatement);
+    await panel(first).getByRole('button',{name:'Refresh statement'}).click();
+    await recover();
+    assert.equal(failures,2);
     for(const [owner,foreign] of [[north,south],[south,north]]){
      const workspace=await api.call({action:'workspace'},owner.cookie);
      assert.ok(workspace.data.length===1 && workspace.data[0].id===owner.business && workspace.data[0].status==='active');
      assert.equal((await api.call({action:'billingStatement',business:foreign.business},owner.cookie)).status,403);
     }
-    const params=new URLSearchParams({resource:prior.resource,date:'2030-01-07',configured:'1'});
+    const params=new URLSearchParams({resource:prior.resource,date:'2031-01-06',configured:'1'});
     const response=await fetch(url+'/api/availability?'+params,{signal:AbortSignal.timeout(8000)});
     assert.equal(response.status,200);
     assert.ok((await response.json()).slots.some(slot=>slot.occupancy==='free'));
-    const claim=await hold(f.admin,holdArgs({resource:prior.resource,start:'2030-01-07T06:30Z',slots:1}));
+    const claim=await hold(f.admin,holdArgs({resource:prior.resource,start:'2031-01-06T06:30Z',slots:1}));
     assert.ok(claim.id);
+    assert.equal((await api.call({action:'lifecycle',business:north.business,target:'past_due',reason:'DEMO manual status'},admin)).status,200);
+    await first.setViewportSize({width:360,height:800});
+    await first.reload();
+    const flag=first.getByText('Account past due. Contact support.',{exact:true});
+    await expect(flag).toBeVisible();
+    await checkOwner(first,'500.00','3,700.00',b);
+    await expect(flag.locator('..').locator('.company-links')).toHaveCount(1);
+    await contacts(flag.locator('..'));
     await clearA();
     await refresh(first,'3,200.00','Paid');
+    await expect(flag).toBeVisible();
+    await expect(flag.locator('..').locator('.company-links')).toHaveCount(1);
     await expect(notice(second).getByRole('status')).toHaveText('LKR 2,100.00 overdue');
     await voidB();
     await refresh(second,'1,000.00','Void');

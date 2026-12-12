@@ -8,12 +8,15 @@ import {accountingFixture} from './accounting-fixture.mjs';
 test('two owners reconcile December and January independently during grace and after payment or void',async()=>withTestDatabase(async f=>{
  await migrateAndSeed(f.admin);
  const north=await registeredBillingOwner(f,'North'),south=await registeredBillingOwner(f,'South');
- const {a,b,clearA,voidB}=await accountingFixture(f,north.business,south.business);
+ const {a,b,opening:december,clearA,voidB}=await accountingFixture(f,north.business,south.business,
+  business=>billingCall(f,'statement',[business],business===north.business?north:south));
  async function reconcile(owner,issued,expected){
   const statement=await billingCall(f,'statement',[owner.business],owner);
   assert.ok(statement.businessId===owner.business);
   assert.equal(statement.invoices.length,2);
-  let opening=0,recorded=0;
+  assert.equal(statement.asOf,'2031-01-03');
+  const carried=december[owner===north?0:1];
+  let opening=carried,recorded=0;
   for(const [i,original] of issued.entries()){
    const summary=statement.invoices.find(item=>item.id===original.id);
    assert.ok(summary,'owner statement includes its own issued invoice');
@@ -31,7 +34,12 @@ test('two owners reconcile December and January independently during grace and a
    const net=payments-reversed,balance=charge-net-voided;
    for(const row of [invoice,summary])assert.deepEqual([row.totalMinor,row.recordedMinor,row.balanceMinor,row.status],
     [charge,net,balance,invoice.status]);
-   opening=opening+charge-payments+reversed-voided;
+   // December's face value is already in the observed carry. Only January
+   // postings (including payment or void against December) change it.
+   if(i===1)opening+=charge;
+   for(const entry of invoice.history.filter(item=>item.occurredOn>='2031-01-01')){
+    opening+=entry.kind==='void'?-charge:entry.kind==='payment'?-entry.amountMinor:entry.amountMinor;
+   }
    recorded+=net;
   }
   assert.equal(statement.balanceMinor,String(opening));

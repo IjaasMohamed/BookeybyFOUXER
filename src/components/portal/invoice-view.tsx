@@ -46,7 +46,7 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
   </article>;
 }
 
-function OverdueNotice({data}: {data: SubscriptionStatement}) {
+function OverdueNotice({data, manualPastDue}: {data: SubscriptionStatement; manualPastDue: boolean}) {
   const overdue = data.invoices.filter(item => item.status === "overdue" && item.balanceMinor > 0);
   if (!overdue.length) return null;
   const total = overdue.reduce((sum, item) => sum + BigInt(item.balanceMinor), BigInt(0));
@@ -56,8 +56,10 @@ function OverdueNotice({data}: {data: SubscriptionStatement}) {
     <ul>{overdue.map(item => <li key={item.id}>
       {billingMonth(item.periodStart)} · Due {billingDate(item.dueOn)}
     </li>)}</ul>
-    <p>Contact {company.name} about your subscription.</p>
-    <CompanyLinks/>
+    {!manualPastDue && <>
+      <p>Contact {company.name} about your subscription.</p>
+      <CompanyLinks/>
+    </>}
   </aside>;
 }
 
@@ -74,7 +76,7 @@ export function Statement({business, revision = 0, ownerWorkspace}: {
     portal<SubscriptionStatement>("billingStatement", {business}).then(result => {
       if (active) { setData(result); setMessage(""); }
     }).catch((error: Error) => {
-      if (active) { setData(null); setMessage(error.message); }
+      if (active) { setData(null); setInvoice(null); setMessage(error.message || "Statement unavailable."); }
     });
     return () => { active = false; };
   }, [business, revision, reload]);
@@ -86,11 +88,13 @@ export function Statement({business, revision = 0, ownerWorkspace}: {
   }
   function refresh() {
     setInvoice(null);
+    setData(null);
+    setMessage("");
     setReload(value => value + 1);
   }
   const statement = <section className="subscription-statement" aria-label="Business subscription statement">
     <h3>Subscription statement</h3>
-    {message && <p role="alert">{message}</p>}
+    {message && (data || !ownerWorkspace) && <p role="alert">{message}</p>}
     {!data && !message && <p role="status">Loading statement…</p>}
     {data && <>
       <p>{data.businessName} · {billingDate(data.asOf)}</p>
@@ -112,7 +116,11 @@ export function Statement({business, revision = 0, ownerWorkspace}: {
   </section>;
   if (!ownerWorkspace) return statement;
   return <>
-    {!ownerWorkspace.manualPastDue && data && <OverdueNotice data={data}/>}
+    {data && <OverdueNotice data={data} manualPastDue={ownerWorkspace.manualPastDue}/>}
+    {!data && message && <div className="subscription-notice">
+      <p role="alert">Subscription status is unavailable. Try loading the statement again.</p>
+      <button type="button" onClick={refresh}>Retry subscription status</button>
+    </div>}
     <details className="business-subscription" onToggle={event => {
       if (event.currentTarget.open) refresh();
     }}>
