@@ -1,10 +1,13 @@
 // Only disposable containers on a private network. No inherited service bindings or published ports.
 import {spawn,execFileSync} from 'node:child_process';
-import {randomBytes,createHmac} from 'node:crypto';
+import {randomBytes,randomUUID,createHmac} from 'node:crypto';
 import {createServer} from 'node:net';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import pg from 'pg';
+import {createInterface} from 'node:readline';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
 import {createClient} from '@supabase/supabase-js';
 import {migrateAndSeed} from '../db/fixture.mjs';
 import {invoicePortal} from './subscription-portal.mjs';
@@ -12,12 +15,14 @@ import {productionServer} from './production-server.mjs';
 
 const image='supabase/gotrue@sha256:142266ae24accd46cc211d17dae89efa763c0e954f10cb43ca5a31f3c91d30cc';
 const postgres='supabase/postgres@sha256:0b64586fb84124b9070525a6528616594a1aa84a75d84cd4c3d43acc8de3ba92';
+const realtime='supabase/realtime@sha256:2474004957321cafbb5fb879590fec7f31b11047c9d509466f790dbf55884cdc';
 const random=()=>randomBytes(32).toString('hex');
 const name='bookey-mfa-'+random().slice(0,12),auth=name+'-auth',db=name+'-db';
+const rt=name+'-rt';
 const secret=random(),password=random(),runtime=random();
 const docker=(args,env={})=>execFileSync('docker',args,{env:{...process.env,...env},stdio:['ignore','pipe','pipe'],timeout:60000}).toString().trim();
 const start=(container,image,env)=>docker(['run','--detach','--log-driver=none','--network',name,'--name',container,
- ...Object.keys(env).flatMap(k=>['-e',k]),image],env);
+ ...(container===rt?['--network-alias','realtime-dev']:[]),...Object.keys(env).flatMap(k=>['-e',k]),image],env);
 const clients=[];
 async function bridge(host,port,http=false){
  const server=createServer(socket=>{
@@ -36,9 +41,9 @@ async function bridge(host,port,http=false){
  server.listen(0,'127.0.0.1');await once(server,'listening');
  clients.push(server);return server.address().port;
 }
-function serviceKey(){
+function serviceKey(role='service_role'){
  const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
- const content=encode({alg:'HS256',typ:'JWT'})+'.'+encode({role:'service_role',exp:Math.floor(Date.now()/1000)+900});
+ const content=encode({alg:'HS256',typ:'JWT'})+'.'+encode({role,exp:Math.floor(Date.now()/1000)+900});
  return content+'.'+createHmac('sha256',secret).update(content).digest('base64url');
 }
 async function ready(check){
@@ -69,6 +74,17 @@ try{
   GOTRUE_EXTERNAL_EMAIL_ENABLED:'true',GOTRUE_MFA_TOTP_ENROLL_ENABLED:'true',GOTRUE_MFA_TOTP_VERIFY_ENABLED:'true'});
  await ready(()=>docker(['exec',auth,'wget','-Y','off','-qO-','http://127.0.0.1:9999/health']).includes('2.199.0'));
  console.log('PASS internal network, Auth v2.199.0',image.split('@')[1]);
+ stage='realtime';
+ sql('create schema if not exists _realtime authorization supabase_admin');
+ start(rt,realtime,{PORT:'4000',DB_HOST:db,DB_PORT:'5432',DB_USER:'supabase_admin',DB_PASSWORD:password,DB_NAME:'postgres',
+  DB_AFTER_CONNECT_QUERY:'SET search_path TO _realtime',DB_ENC_KEY:random().slice(0,16),API_JWT_SECRET:secret,
+  SECRET_KEY_BASE:random()+random(),METRICS_JWT_SECRET:secret,ERL_AFLAGS:'-proto_dist inet_tcp +S 2:2',
+  GEN_RPC_SOCKET_IP:'127.0.0.1',CLUSTER_STRATEGIES:'',RLIMIT_NOFILE:'10000',APP_NAME:'realtime',SEED_SELF_HOST:'true',
+  RUN_JANITOR:'true',DISABLE_HEALTHCHECK_LOGGING:'true',RELEASE_COOKIE:random(),http_proxy:'',https_proxy:'',HTTP_PROXY:'',HTTPS_PROXY:''});
+ await ready(()=>docker(['exec','-e','HEALTH',rt,'sh','-c',
+  'curl --noproxy "*" -sSf -H "Authorization: Bearer $HEALTH" http://localhost:4000/api/tenants/realtime-dev/health'],
+  {HEALTH:serviceKey('anon')}).includes('healthy')&&sql("select to_regclass('realtime.messages') is not null")==='t');
+ console.log('PASS disposable Realtime',realtime.split('@')[1]);
  stage='schema';
  const config={host:'127.0.0.1',port:await bridge(db,5432),database:'postgres',user:'supabase_admin',password,connectionTimeoutMillis:5000};
  admin=new pg.Client(config);await admin.connect();
@@ -86,7 +102,7 @@ try{
  stage='portal';
  await productionServer({...config,user:'portal_test',password:runtime},'',async url=>{
   const api=invoicePortal(url);
-  let cookie;
+  let cookie,version;
   const call=async(action,fields={},expected=200)=>{
    const result=await api.call({action,...fields},cookie);
    if(result.status!==expected){
@@ -94,9 +110,10 @@ try{
     throw Error();
    }
    cookie=result.headers.get('set-cookie')?.split(';')[0]??cookie;
+   if(result.data?.version)version=result.data.version;
    return result.data;
   };
-  const factor=(step,code,status)=>call('authenticator',{step,code},status);
+  const factor=(step,code,status)=>call('authenticator',{step,code,version},status);
   const login=async expected=>{
    const signed=await call('login',{email,password:pass});
    if(signed.state!==expected){console.error('Unexpected account state');throw Error();}
@@ -131,6 +148,8 @@ try{
   stage='issued account';
   const owner=await api.register(cookie,'First Courts','owner@example.invalid');
   cookie=owner.cookie;
+  stage='delivery';
+  await delivery(owner,call,factor,()=>cookie);
   stage='business enrollment';
   const second=await factor('start');
   if((await factor('verify',at(second.secret))).state!=='business')throw Error();
@@ -146,11 +165,98 @@ try{
   console.log('PASS issued owner, forced change, enrollment, challenge, own workspace only and removal');
  },{NEXT_PUBLIC_SUPABASE_URL:endpoint,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:random(),SUPABASE_SECRET_KEY:key});
 } catch(e){
- console.error('FAIL',stage,e.stack?.match(/subscription-portal.mjs:\d+/)?.[0]??'',Number.isInteger(e.actual)?e.actual:'',/^[A-Z0-9]{5}$/.test(e.code)?e.code:'',e.stack?.match(/authenticator-service.mjs:\d+/g)?.at(-1)??'');
+ console.error('FAIL',stage,e.stack?.match(/subscription-portal.mjs:\d+/)?.[0]??'',Number.isInteger(e.actual)?e.actual:'',/^[A-Z0-9]{5}$/.test(e.code)?e.code:'',e.stack?.match(/authenticator-service.mjs:\d+/g)?.at(0)??'');
  process.exitCode=1;
 }finally{
  await admin?.end().catch(()=>{});
  for(const server of clients)server.close();
- for(const container of [auth,db])try{docker(['rm','-fv',container]);}catch{}
+ for(const container of [rt,auth,db])try{docker(['rm','-fv',container]);}catch{}
  try{docker(['network','rm',name]);}catch{}
+}
+
+async function delivery(owner,call,factor,cookie){
+ const {business}=owner;
+ const setup=async(kind,venue,fields)=>(await call('setup',{business,kind,venue,resource:null,fields})).id;
+ const venue=await setup('venue',null,{name:'DEMO Courts',slug:'demo-courts',city:'Kandy',kind:'sports',
+  rules:'Synthetic fixture',published:'on',approval:'off',slot:'30',min:'1',max:'4',buffer:'0'});
+ const resource=await setup('resource',venue,{name:'DEMO Court',kind:'court',sportId:'indoor-tennis',capacity:'4',listed:'on'});
+ const ownerId=(await call('session')).actor;
+ const email='scheduler@example.invalid',next=random();
+ stage='staff invitation';
+ const invitation=await call('staffChange',{business,operation:randomUUID(),command:{kind:'invite',email,
+  assignments:[{venue,role:'scheduling'}],reason:'DEMO coverage'}});
+ await call('login',invitation.credentials);
+ await call('change',{...invitation.credentials,next});
+ const login=()=>call('login',{email,password:next});
+ const staff=(await login()).actor;
+ const destination=async actor=>(await admin.query(
+  'select topic from bookey_private.inventory_topics($1) where recipient=$2',[venue,actor])).rows[0].topic;
+ stage='listener';
+ docker(['cp',process.execPath,rt+':/tmp/node']);
+ const listener=readFileSync(new URL('./occupancy-listener.mjs',import.meta.url),'utf8');
+ docker(['exec',rt,'/tmp/node','--version']);
+ const child=spawn('docker',['exec','-i',rt,'/tmp/node','--input-type=module','-e',listener],{stdio:['pipe','pipe','ignore']});
+ child.stdin.on('error',()=>{});
+ const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();
+ async function ask(message={}){
+  child.stdin.write(JSON.stringify(message)+'\n');
+  const timeout=AbortSignal.timeout(9000);
+  const line=await Promise.race([lines.next(),once(timeout,'abort').then(()=>{throw Error();})]);
+  const data=JSON.parse(line.value);
+  if(data.error)throw Error();
+  return data;
+ }
+ const expected={};
+ async function join(label,topic,session=cookie()){
+  stage='join '+label;
+  const jwt=session.split('=')[1];
+  const claims=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url'));
+  await admin.query('begin; set local role authenticated');
+  await admin.query("select set_config('request.jwt.claims',$1,true),set_config('request.jwt.claim.sub',$2,true)",[claims,claims.sub]);
+  const allowed=await admin.query('select bookey_private.can_receive($1) ok',[topic]);
+  await admin.query('rollback');
+  assert.ok(allowed.rows[0].ok);
+  stage='socket '+label;
+  const joined=await ask({who:label,label,topic,jwt,key:serviceKey('anon')});
+  assert.equal(joined.join,'ok');
+  expected[label]=0;
+ }
+ const sibling=await destination(ownerId);
+ async function event(phase,recipient){
+  stage='delivery '+phase;
+  assert.ok(await destination(ownerId)===sibling);
+  await admin.query('select bookey_private.publish_inventory($1,$2)',[venue,resource]);
+  expected[recipient]++;expected.sibling++;
+  for(let i=0;i<30;i++){
+   await delay(150);
+   if((await ask()).counts[recipient]===expected[recipient])break;
+  }
+  await delay(800);
+  const receipt=await ask();
+  assert.ok(receipt.connected);
+  assert.deepEqual(receipt.counts,expected);
+  console.log('PASS',phase,'all sockets open, cumulative occupancy counts',JSON.stringify(receipt.counts));
+ }
+ try{
+  const original=await destination(staff);
+  await join('sibling',sibling,owner.cookie);
+  await join('initial',original);
+  await event('password','initial');
+  const pending=await factor('start');
+  assert.ok(await destination(staff)===original);
+  await event('pending','initial');
+  await factor('verify',at(pending.secret));
+  const current=await destination(staff);
+  assert.ok(current!==original);
+  await join('verified',current);
+  await event('enrolled','verified');
+  await factor('remove');
+  assert.equal((await login()).state,'business');
+  const after=await destination(staff);
+  assert.ok(after!==original&&after!==current);
+  await join('fresh',after);
+  await event('removed','fresh');
+ }finally{child.stdin.end();child.kill();}
+ await call('logout');
+ await call('login',{email:owner.email,password:owner.password});
 }
