@@ -19,7 +19,7 @@ const requested=process.env.BOOKEY_INVOICE_CASE;
 if(requested&&!cases.some(item=>item.layout+'-'+item.theme===requested)) throw Error('Unknown invoice browser case');
 const normalize=value=>value.replace(/\s+/g,' ').trim();
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
-const pdfText=bytes=>normalize(execFileSync('pdftotext',['-layout','-','-'],{input:bytes,maxBuffer:1024*1024,timeout:15000}).toString('utf8'));
+const pdfText=bytes=>execFileSync('pdftotext',['-layout','-','-'],{input:bytes,maxBuffer:1024*1024,timeout:15000}).toString('utf8');
 
 for(const {theme,layout,width,height} of cases.filter(item=>!requested||requested===item.layout+'-'+item.theme)) {
   test('subscription admin, owner and printed statement at '+layout+' in '+theme, {timeout:150000},async t=>withTestDatabase(async f=>{
@@ -212,7 +212,10 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         await paper.emulateMedia({media:'print'});await expect(printButton).toBeHidden();
         const pdf=await paper.pdf({format:'A4',printBackground:true});
         assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
-        const content=pdfText(pdf);
+        const extracted=pdfText(pdf);
+        assert.ok(extracted.split(/\r?\n/).some(line=>/\b1\s+LKR[^\S\r\n]+3,500\.00\s+LKR[^\S\r\n]+3,500\.00\s*$/.test(line)),
+          'The A4 charge row keeps the quantity and both complete LKR amounts on one line');
+        const content=normalize(extracted);
         for(const value of [invoice.number,'DEMO Invoice Club','DEMO Monthly','1 Dec 2030','31 Dec 2030','LKR 3,500.00','LKR 0.00',
           company.name,company.email,company.phone,owner.email,'Recorded payments','Balance due']) {
           assert.ok(content.includes(normalize(value)),'PDF contains the expected invoice field');
@@ -224,7 +227,7 @@ for(const {theme,layout,width,height} of cases.filter(item=>!requested||requeste
         if(directory) {
           await redactContacts(paper.getByRole('main'));
           const redacted=await paper.pdf({format:'A4',printBackground:true});
-          const reviewed=pdfText(redacted);assert.ok(reviewed.includes(invoice.number));assert.ok(reviewed.includes('LKR 3,500.00'));
+          const reviewed=normalize(pdfText(redacted));assert.ok(reviewed.includes(invoice.number));assert.ok(reviewed.includes('LKR 3,500.00'));
           assert.ok(!reviewed.includes(owner.email)&&!reviewed.includes(company.email)&&!reviewed.includes(company.phone)&&!reviewed.includes(company.website)&&!reviewed.includes('Fixture billing contact'));
           await writeFile(join(directory,prefix+'print-review.pdf'),redacted);
           await writeFile(join(directory,prefix+'pdf.json'),JSON.stringify({viewport:{width,height},theme,region:'Redacted A4 invoice review copy',
