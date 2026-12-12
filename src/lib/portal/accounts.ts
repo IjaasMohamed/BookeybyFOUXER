@@ -36,8 +36,18 @@ export async function changePassword(actor:Actor, input:unknown) {
     // session and stage the epoch under the account lock first. Provider failure
     // rolls back both the staged change and its audit record.
     await db.query("select bookey_ops.finish_change($1)",[rows[0].epoch]);
-    const result = await authClient(true).auth.admin.updateUserById(actor.id,{password:next,app_metadata:{...proof.data.user.app_metadata,bookey_epoch:rows[0].epoch}});
-    if (result.error) throw new PortalError(503,"Password update unavailable");
+    const admin=authClient(true).auth.admin;
+    const epoch=rows[0].epoch;
+    const result=await admin.updateUserById(actor.id,{password:next,app_metadata:{
+      ...proof.data.user.app_metadata,bookey_changed_from:actor.epoch,bookey_epoch:epoch
+    }}).catch(()=>null);
+    if(result?.data.user?.app_metadata.bookey_epoch!==epoch){
+      // Read back only a provider-owned marker, never the password. A later
+      // authenticated sign-in can also reconcile a lost database commit.
+      const confirmed=await admin.getUserById(actor.id).catch(()=>null);
+      if(confirmed?.data.user?.app_metadata.bookey_epoch!==epoch)
+        throw new PortalError(503,"Change unconfirmed. Sign out and sign in with your new password. If unchanged, retry with your temporary password.");
+    }
   });
 }
 
