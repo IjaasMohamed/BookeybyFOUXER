@@ -7,6 +7,7 @@ import {BookingTicket} from "@/components/booking-ticket";
 type Hold=Booking & {quote:NonNullable<Booking["quote"]>};
 type Claimed={booking:Hold;manageToken:string};
 type Slot={slot_start:string;occupancy:string};
+const unavailable="This selection is no longer available. No hold was created. Choose another time.";
 type Config={policy:{slotMinutes:number;minSlots:number;maxSlots:number;capacity:number;bufferMinutes:number}|null;requestedSlots?:number;requiresPlayers?:boolean;
  addons:{id:string;name:string;unitMinor:number;basis:"booking"|"player";maxQuantity:number}[]};
 function availabilityQuery(resource:string,date:string,duration:number|null,party:string,extras:{id:string;quantity:number}[]){
@@ -57,7 +58,8 @@ export function GuestHold({resource}:{resource:string}) {
       else if(saved){setPending(saved.intent);setPhone(saved.intent.phone);setProof(saved.intent.proof);
         setDuration(saved.intent.slots);setParty(saved.intent.players===undefined?"":String(saved.intent.players));setExtras(saved.intent.addons??[]);
         const day=calendarDate(saved.intent.start);setDate(day);setSearchedDate(day);
-        msg("Enter your code to continue the pending verification. Reloading does not use an attempt.");}
+        msg(saved.intent.rejected&&saved.intent.rejection==="unavailable"?unavailable:
+          "Enter your code to continue the pending verification. Reloading does not use an attempt.");}
       setRecovering(false);
     }).catch(()=>{if(active){msg("The pending request could not be restored. Please reload to check it.");setRecovering(false);}});
     return ()=>{active=false;};
@@ -162,11 +164,13 @@ export function GuestHold({resource}:{resource:string}) {
       // Only this completed, explicitly rejected attempt can permit reissue, and only when no older outcome was unknown.
       const terminal=error instanceof ClaimError&&(
         (error.status===403&&error.message==="invalid_or_expired_code")||
+        (error.status===404&&error.message==="unavailable")||
         (error.status===409&&["slot_conflict","venue_closed","configuration_changed"].includes(error.message))||
         (error.status===422&&["not_bookable","outside_hours","minimum_duration","missing_price","pay_at_venue_disabled","capacity_exceeded","party_required","addon_unavailable","quote_overflow","duration_required"].includes(error.message)));
       if(current()&&!hadUnknown&&terminal&&error instanceof ClaimError){
         const rejected={...submitted,rejected:true,rejection:error.message};intentRef.current=rejected;setPending(rejected);
         sessionStorage.setItem(storage,JSON.stringify(rejected));
+        if(error.message==="unavailable"){msg(unavailable);return;}
       }
       throw error;
     }

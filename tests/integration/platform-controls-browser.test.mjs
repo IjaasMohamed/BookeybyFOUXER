@@ -205,6 +205,76 @@ test('WO06B-3 production portal and guest routes', {timeout:180000},async t=>wit
    await call({action:'exportAudit',...audit},admin,403);
    const active=(await call({action:'session'},peer)).view;
    await call({action:'exitView',entry:active.entry,operation:randomUUID()},peer);
+   await t.test('an open form can leave a rejected time but preserves an uncertain operation',async()=>{
+    const form=await browser.newPage({viewport:{width:360,height:800},reducedMotion:'reduce'});
+    const moderate=(decision,revision)=>call(command('listing',decision,revision,{target:venue}));
+    const holdPath='**/api/bookings';
+    const choose=form.getByRole('button',{name:'Choose another time',exact:true});
+    const time=select(form,'Start time (Colombo)');
+    const find=()=>press(form,'Find available times');
+    const submit=()=>press(form,'Verify and hold slot');
+    const operation=()=>form.evaluate(r=>JSON.parse(sessionStorage.getItem('bookey-hold-'+r))?.key,resource);
+    const reservations=async()=>(await f.admin.query('select id,state from bookey_private.reservations where resource_id=$1 and lower(span)<>$2',[resource,monday])).rows;
+    await form.goto(url+'/reserve?resource='+resource);
+    await label(form,'Date').fill('2030-01-07');await find();
+    const [first]=await time.selectOption({index:1});
+    await label(form,'Email').fill('open-form@example.invalid');
+    await label(form,'Phone (+94)').fill('+94700001112');
+    const sent=form.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
+    await press(form,'Send verification code');
+    const challenge=(await (await sent).json()).proof;
+    const otp=await readFile(join(mailbox,challenge),'utf8');
+    await label(form,'Email code').fill(otp);
+    async function rejected(){
+     const result=form.waitForResponse(holdPath);
+     await submit();
+     const response=await result;
+     assert.equal(response.status(),404);
+     assert.equal((await response.json()).error,'unavailable');
+     assert.equal((await reservations()).length,0);
+    }
+    await moderate('hold',2);await rejected();
+    await expect(choose).toBeEnabled();
+    await expect(form.getByRole('status')).toContainText('No hold was created');
+    await expect(form.getByText(/result is not yet known/)).toHaveCount(0);
+    const refused=await operation();
+    await moderate('release',3);
+    await form.reload();await choose.press('Enter');
+    await expect(label(form,'Date')).toBeEnabled();
+    await find();await expect(time).toHaveValue('');
+    const [second]=await time.selectOption({index:2});
+    assert.notEqual(first,second);
+    await label(form,'Email code').fill(otp);
+    // A later 404 cannot settle a previously interrupted attempt.
+    await form.route(holdPath,route=>route.abort(),{times:1});
+    await submit();await expect(form.getByRole('status')).toContainText('Service unavailable');
+    const uncertain=await operation();
+    assert.ok(refused&&uncertain&&refused!==uncertain);
+    await moderate('hold',4);await rejected();
+    await expect(form.getByRole('button',{name:'Verify and hold slot'})).toBeEnabled();
+    await expect(form.getByText(/result is not yet known/)).toBeVisible();
+    await expect(choose).toHaveCount(0);
+    assert.ok(await operation()===uncertain);
+    await moderate('release',5);
+    let committed;
+    await form.route(holdPath,async route=>{
+     const response=await route.fetch();
+     assert.equal(response.status(),201);
+     committed=(await response.json()).booking.id;
+     await route.abort();
+    },{times:1});
+    await submit();await expect.poll(()=>!!committed).toBe(true);
+    await expect(form.getByRole('button',{name:'Verify and hold slot'})).toBeEnabled();
+    await form.reload();
+    await press(form,'Confirm pay-at-venue booking');
+    await expect(form.locator('.booking-reference')).toHaveText(committed);
+    await moderate('hold',6);
+    await form.reload();await expect(form.locator('.booking-reference')).toHaveText(committed);
+    assert.ok(await operation()===uncertain);
+    const rows=await reservations();
+    assert.ok(rows.length===1&&rows[0].id===committed&&rows[0].state==='confirmed');
+    await moderate('release',7);await form.close();
+   });
    await t.test('a temporary 503 clears stale content and the open scheduling workspace recovers',async()=>{
     const staff=await login('/business','staff@example.invalid');
     await select(staff,'Selected venue').selectOption(id(2,6));
