@@ -62,6 +62,9 @@ export async function withMockAuth(db,run) {
         const payload=Buffer.from(JSON.stringify({sub:user.id,app_metadata:user.app_metadata,exp:Math.floor(Date.now()/1000)+3600,session_id:sid,aal})).toString('base64url');
         const token='eyJhbGciOiJIUzI1NiJ9.'+payload+'.'+randomBytes(24).toString('base64url');
         sessions.set(token,{id:user.id,sid,aal});
+        if(user.customer&&server.dropConfirmationOnce&&path==='/auth/v1/verify'){
+          server.dropConfirmationOnce=false;res.destroy();return;
+        }
         return send(200,{access_token:token,refresh_token:randomUUID(),expires_in:3600,token_type:'bearer',user:visible(user)});
       }
       if(['/auth/v1/signup','/auth/v1/recover','/auth/v1/verify'].includes(path)){
@@ -88,6 +91,7 @@ export async function withMockAuth(db,run) {
         return await issue(user);
       }
       if(path==='/auth/v1/token'){
+        if(server.loginOutageOnce){server.loginOutageOnce=false;return send(503,{msg:'Unavailable'});}
         const user=[...users.values()].find(u=>u.email===body.email&&u.password===body.password&&!u.banned);
         if(!user||(user.customer&&!user.email_confirmed_at))return send(400,{msg:'Invalid credentials'});
         return await issue(user);

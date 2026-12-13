@@ -72,7 +72,9 @@ declare
 begin
  if session_key is null or not bookey_private.assured() or not bookey_customer.eligible(uid)
  then raise exception using errcode='BK403'; end if;
- if cmd='enter' then
+ -- A provider may have consumed the signup code before its response reached Bookey.
+ -- Recovery can initialize an eligible profile, but never admits a session.
+ if cmd in ('enter','recover') then
   insert into bookey_customer.profiles(actor) values(uid) on conflict do nothing;
  end if;
  select * into p from bookey_customer.profiles where actor=uid for update;

@@ -31,6 +31,30 @@ test('WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMai
   await command('verify',{email,code},{},401);
   return result;
  };
+ await t.test('MockAuth lost first confirmation, fresh MockCustomerMail recovery before login and real denials',async()=>{
+  const email='interrupted@example.invalid',replacement=randomUUID();
+  const pending=await command('signup',{email,password});
+  const code=mail.get(email).code;
+  auth.server.dropConfirmationOnce=true;
+  assert.match((await command('verify',{email,code},{},503)).data.error,/unconfirmed/);
+  assert.equal(mail.has(email),false);
+  assert.equal((await db.query('select from bookey_customer.profiles')).rowCount,0);
+  assert.deepEqual((await command('signup',{email,password})).data,pending.data);
+  assert.equal(mail.has(email),false);
+  assert.match((await command('verify',{email,code},{},401)).data.error,/invalid or expired/);
+  await command('forgot',{email});
+  const reset={email,code:mail.get(email).code,password:replacement};
+  await command('reset',{...reset,code:'000000'},{},401);
+  await command('reset',reset);
+  assert.equal((await db.query('select from bookey_customer.sessions')).rowCount,0);
+  await command('reset',reset,{},401);
+  auth.server.loginOutageOnce=true;
+  assert.match((await command('login',{email,password:replacement},{},503)).data.error,/unavailable/);
+  await command('login',{email,password},{},401);
+  const restored=await command('login',{email,password:replacement});
+  assert.ok(restored.scope);
+  await command('logout',{},restored);
+ });
  const a=await sign(email),b=await sign(second);
  const history={filter:'upcoming',page:0};
  await t.test('no redirects, injected identities, CSRF or unauthenticated access',async()=>{

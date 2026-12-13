@@ -55,6 +55,11 @@ export async function authenticate(input:z.infer<typeof credentials>,request:Req
  }
  const result=action==="login"?await auth.signInWithPassword({email,password:input.password}):
   await auth.verifyOtp({email,token:input.code,type:action==="verify"?"signup":"recovery"});
+ if(result.error&&(!result.error.status||result.error.status>=500||result.error.status===429)){
+  if(action==="login")throw outage;
+  throw new PortalError(503,"Verification unconfirmed. Try signing in or request a fresh recovery code.");
+ }
+ if(!result.error&&!result.data.session)throw outage;
  if(result.error||!result.data.session)throw new PortalError(401,action==="login"?"Sign-in unsuccessful.":"Code invalid or expired. Request a new code.");
  const token=result.data.session.access_token;
  const actor=await identify(token);

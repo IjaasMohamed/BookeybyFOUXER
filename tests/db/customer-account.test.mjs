@@ -46,7 +46,10 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
    }
    await f.as(user,c=>assert.rejects(c.query(rpc,[{action:'enter'}]),{code:'42501'}));
    if(user==='guest')await assert.rejects(portalAs(f,null,c=>c.query(rpc,[{action:'enter'}])),denied);
-   else if(user!==a&&user!==b)await assert.rejects(call(await identity(user),'enter'),denied);
+   else if(user!==a&&user!==b){
+    const staff=await identity(user);
+    for(const action of ['enter','recover'])await assert.rejects(call(staff,action),denied);
+   }
   });
  }
  assert.equal((await db.query("select count(*)::int n from pg_class where relnamespace='bookey_customer'::regnamespace and relkind='r' and relrowsecurity")).rows[0].n,5);
@@ -115,6 +118,7 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
  await t.test('blocked and deleted identity cannot release ownership or lose financial history',async()=>{
   const fresh=await identity(winner.sub);await call(fresh,'enter');
   await db.query('update bookey_customer.profiles set enabled=false where actor=$1',[winner.sub]);
+  await assert.rejects(call(fresh,'recover'),denied);
   await assert.rejects(call(fresh,'profile',{name:'Changed'}),denied);
   await db.query('delete from auth.users where id=$1',[winner.sub]);
   await assert.rejects(call(fresh,'history',history),denied);

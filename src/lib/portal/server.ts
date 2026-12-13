@@ -19,6 +19,8 @@ export type Actor = {id:string; epoch:string|null; sid:string; exp:number; aal:"
 export async function identify(token?:string):Promise<Actor> {
   if (!token) throw new PortalError(401,"Sign in to continue");
   const {data,error} = await authClient().auth.getUser(token);
+  if (error && (!error.status || error.status >= 500 || error.status === 429))
+    throw new PortalError(503,"Account verification unavailable. Retry the session check.");
   if (error || !data.user) throw new PortalError(401,"Sign in again");
   // Only consume claims from the exact token authenticated by getUser.
   const claims = JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString());
