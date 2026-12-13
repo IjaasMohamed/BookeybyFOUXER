@@ -38,10 +38,12 @@ it("issues stable guest capabilities and accepts identities only from Supabase A
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL","https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY","synthetic");
   const user = randomUUID();
-  getUser.mockResolvedValue({ data: { user: { id: user } }, error: null });
-  expect((await POST(request(sample,"Bearer synthetic-test-session"))).status).toBe(201);
+  const token="synthetic."+Buffer.from(JSON.stringify({sub:user,session_id:randomUUID(),exp:Math.floor(Date.now()/1000)+300,aal:"aal1"})).toString("base64url")+".fixture";
+  getUser.mockResolvedValue({ data: { user: { id: user,email_confirmed_at:"verified" } }, error: null });
+  expect((await POST(request(sample,"Bearer synthetic-test-session"))).status).toBe(401);
+  expect((await POST(request(sample,"Bearer "+token))).status).toBe(201);
   expect(query.mock.calls.at(-1)?.[1][4]).toBe(user);
-  expect(getUser).toHaveBeenCalledWith("synthetic-test-session");
+  expect(getUser).toHaveBeenCalledWith(token);
   expect((await POST(request({ ...sample, customer: user }))).status).toBe(400);
 });
 

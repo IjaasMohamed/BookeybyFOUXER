@@ -46,7 +46,13 @@ export async function customerId(header: string | null) {
   const { data, error } = await auth.auth.getUser(jwt);
   if (error && ![400, 401, 403].includes(error.status ?? 0)) throw new BookingError(503, "auth_unavailable");
   if (error || !data.user) throw new BookingError(401, "invalid_session");
-  return data.user.id;
+  try {
+    // The exact token above was authenticated. The database also checks the live session and local revocation.
+    const {sub,session_id,exp,aal}=JSON.parse(Buffer.from(jwt.split(".")[1],"base64url").toString());
+    if(!data.user.email_confirmed_at||sub!==data.user.id||!session_id||!Number.isInteger(exp)||exp*1000<=Date.now()||
+      !["aal1","aal2"].includes(aal))throw Error();
+    return {sub,session_id,exp,aal};
+  }catch{throw new BookingError(401,"invalid_session");}
 }
 
 export async function verifyChallenge(token?: string, requestKey?: string) {

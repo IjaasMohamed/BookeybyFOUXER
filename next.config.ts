@@ -12,6 +12,13 @@ function brandAsset(name: string) {
 const config: NextConfig = {
   // The delivery protocol reserves AGENTS.md for the Tech Lead and the Commands section.
   agentRules: false,
+  async headers(){
+    return ["/account","/api/customer/:path*","/manage","/ticket"].map(source=>({source,headers:[
+      {key:"Cache-Control",value:"private, no-store"},
+      {key:"X-Robots-Tag",value:"noindex, nofollow"},
+      {key:"Referrer-Policy",value:"no-referrer"}
+    ]}));
+  },
   env: { BOOKEY_LOCKUP_PATH: brandAsset("bookey-logo"), BOOKEY_PARENT_LOGO_PATH: brandAsset("fouxer-logo") },
   experimental: { agentUpgrade: false, inlineCss: true },
 };

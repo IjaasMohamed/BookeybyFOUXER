@@ -64,7 +64,7 @@ export async function book(request: Request) {
       let token = manageToken(key.data, input.phone);
       let row:Receipt|null;
       if(customer) {
-        row=await bookingQuery<Receipt>("configuredHold",[key.data,tokenHash(token),number,ip,customer,input.resource,input.start,input.slots,input.players??null,JSON.stringify(input.addons??[]),input.durationMinutes??null]);
+        row=await bookingQuery<Receipt>("configuredHold",[key.data,tokenHash(token),number,ip,customer.sub,input.resource,input.start,input.slots,input.players??null,JSON.stringify(input.addons??[]),input.durationMinutes??null,customer]);
       } else {
         const sid=session(request);
         if(!input.proof || !sid) throw new BookingError(403,"verification_required");
