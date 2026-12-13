@@ -1,10 +1,10 @@
 # Bookey development progress
 
-[PR #39](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39) implements WO06B-4 at `ce1b870ec9d4beced16879224e1e6f4b8466211d`. [Results](../ops/reports/V2-WO-06B-4.report.md) · [Seven-role trace](../ops/reports/V2-WO-06B.report.md) · [Evidence](../ops/evidence/S-05-authenticator/README.md)
+[Draft PR #40](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40) · WO-07A tested source `b186018e7b0a8136dd23b67fc2ef9aea9eb340cc` · [Report](../ops/reports/V2-WO-07A.report.md) · [Trace](CUSTOMER_ACCOUNT.md) · [Evidence](../ops/evidence/S-06-customer-account/README.md)
 
-Review fixes cover owner and staff recovery, stale tabs, sign-out retries, verified administrator reads and permanent channel retirement. Disposable Auth, private Realtime and masked browser checks passed locally. Next is independent Tech Lead review. Keep the protected pilot at 024. Resume with `git fetch origin sprint/S-05-authenticator && git switch sprint/S-05-authenticator && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 39` and run `pnpm build && node --test tests/db/authenticator.test.mjs tests/integration/authenticator-browser.test.mjs && node tests/integration/authenticator-service.mjs`.
+Optional verified account, claims, private receipts, favourites and current-price rebooking use local MockAuth and MockCustomerMail for verification. Next is independent Tech Lead review. Keep protected pilot 024 separate. Resume with `git fetch origin sprint/S-06-customer-account && git switch sprint/S-06-customer-account && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 40` and run `pnpm build && node --test --test-concurrency=1 tests/db/customer-account.test.mjs tests/integration/customer-{http,browser}.test.mjs`.
 
-[PR #37](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/37) merged as `6dc0c701bee36bef5797b3ae4722954a9814b0fc`. [Platform controls](PLATFORM_CONTROLS.md) · [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49016966824)
+[PR #39](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39) governance accepted and merged at `50a27b86f930acb25c9283b6f4fe2be108efdf1c`. [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49078207338) · [Governance trace](../ops/reports/V2-WO-06B.report.md)
 
 [PR #36](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/36) merged as `0c21777331d7cc9783160e5f77754ffcab6bcd34`. [Platform access](PLATFORM_ACCESS.md) · [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49007746177)
 

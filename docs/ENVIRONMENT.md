@@ -55,3 +55,9 @@ The local portal test initially stopped at QR decoding because `zbarimg` was mis
 ## WO06B-4 disposable Auth
 
 `node -v` 24.22.3, `pnpm -v` 11.25.0, Docker server 29.9.2 and PostgreSQL 17.12. The installed `@playwright/test` launcher opened Chromium 156.0.8078.79. The standalone `playwright` import was unavailable. The Realtime container runs unprivileged. Its listener runs from source supplied to Node because a mode-0600 host copy was unreadable. Only synthetic session data travels over stdin. Use the [pinned service runner and masked browser commands](../ops/evidence/S-05-authenticator/README.md) after the production build. Direct access to the Supabase guide returned HTTP 403. Verified the [official guide source](https://github.com/supabase/supabase/blob/master/apps/docs/content/guides/auth/auth-mfa/totp.mdx), [official client implementation](https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/src/GoTrueClient.ts) and installed auth-js 2.120.0 types and implementation.
+
+## WO-07A customer account
+
+`node -v` 24.22.3 and `pnpm -v` 11.25.0. Locked dependencies were present. Docker reported server 29.9.2. The installed embedded `postgres --version` reported 17.12 and the disposable fixture ran without a system pg_config. Playwright launched Chromium 156.0.8078.79 using the repository launcher. No container or hosted service required for the new tests.
+
+Use `unset NEXT_PUBLIC_SUPABASE_URL` in the local build shell to exclude inherited public configuration. Run `pnpm build` and the [customer commands](../ops/evidence/S-06-customer-account/README.md). MockAuth, MockCustomerMail and the guest MockMailbox use loopback and isolated synthetic data. The installed Next.js 16.5.0 docs, auth-js 2.120.0 source and official Supabase documentation sources informed the [account contract](CUSTOMER_ACCOUNT.md).

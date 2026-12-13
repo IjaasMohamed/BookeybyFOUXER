@@ -11,6 +11,10 @@ Run the pinned commands from [AGENTS.md](../AGENTS.md#commands) with the [docume
 | `pnpm perf` | A missing sample or per-metric median outside the budgets. Run after building the app. |
 | `Bookey CI` | Any of the six jobs is missing, skipped, cancelled or failed. A local check cannot establish the hosted result. |
 
+### Customer account
+
+After building, run `node --test --test-concurrency=1 tests/integration/customer-{http,browser}.test.mjs` in Bash. Use `BOOKEY_CUSTOMER_CAPTURE` for masked WebP originals. [Trace](CUSTOMER_ACCOUNT.md) covers the real PostgreSQL role matrix, two simultaneous claims, a lost HTTP reply, current session denial and price changes on rebook.
+
 ### Database coverage
 
 The [test fixture](../tests/db/fixture.mjs) starts an isolated database with a unique non-superuser, non-inheriting login. It sets the actual `anon` or `authenticated` role and a distinct JWT subject inside a transaction. All policy assertions run through that login. A separate privileged connection applies immutable migrations and synthetic seeds, verifies RLS flags and cleans up the temporary database. For a dedicated loopback PostgreSQL service, set `BOOKEY_TEST_POSTGRES_URL` for the test process. The runner never reads the staging connection string.

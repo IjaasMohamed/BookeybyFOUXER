@@ -32,3 +32,9 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 - Use server-generated, current-configuration calendar figures and exact minor-unit aggregate strings. See [capacity and date attribution](CALENDAR.md); never silently clamp inconsistent occupancy.
 - Use a native dialog for the authorized booking drawer, retaining browser focus containment and returning focus to the triggering interval. Polling uses the same current authorization as every mutation.
 - Record completion explicitly, with actor/time, and protect its final attendance state at both RPC and database boundaries. Inventory, money and League remain independent.
+
+## WO-07A customer identity
+
+- Keep guest proof independent of account ownership. One immutable claim per booking preserves the original creator and payment records through logout, blocking and identity deletion.
+- Order Bookey sign-out and account changes under a profile lock. An upstream access token can outlive provider sign-out. Require current admission on every account command and registered hold.
+- Store original quotes separately. A nullable field on reservations changed the shape of historical financial records in upgrade tests. [Verification and limits](CUSTOMER_ACCOUNT.md)

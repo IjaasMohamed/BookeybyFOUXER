@@ -1,0 +1,11 @@
+PASS private journey, keyboard and focus, lost response replay, scoped receipt, move, fresh quote, favourites, profile, logout-all, second account denied, recovery
+PASS 60 focused axe and fit checks, reduced motion, 360 and 1440 px, both themes, URL/console/cache inspection
+✔ WO07A private customer journey • production build, MockAuth, MockCustomerMail and guest MockMailbox (199130.620344ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203868.245919

@@ -13,7 +13,7 @@ The primary revenue model is **business subscriptions plus a configurable custom
 | Participant | Product workflow and current boundary |
 | --- | --- |
 | Guest | Book without creating an account. Search, a verified hold, private ticket and capability-authorized management exist in code; complete booking details/discovery and real delivery integration remain tracked work. |
-| Registered customer | Optional profile, history, favourites, reviews, language/privacy controls and Bookey League are scheduled capabilities; guest checkout does not depend on them. |
+| Registered customer | [Optional verified account](CUSTOMER_ACCOUNT.md), explicit ticket claims, private history and receipts, rebooking, favourites, language preference and sessions. Reviews, League, delivery, translation and privacy processing remain queued. |
 | Business staff | Current assignment-based calendar access, permitted scheduling, check-in/completion and private-detail boundaries are enforced. Expanded Manager/Finance/Support role governance is queued. |
 | Business owner | Operates the calendar, scoped booking drawer and offline payment records. WO05A adds supplied-detail booking creation and Closed Today/reopen; its review/evidence status is recorded in the report. Full profile/gallery, ten-sport configuration, player rates and add-ons are WO05B. |
 | FOUXER admin | Issued-account and business lifecycle foundations exist. Subscription invoices, monitoring, moderation and broader governance are scheduled slices, not completed finance operations. |
@@ -36,7 +36,7 @@ The calendar provides Month, Day, Week and List, resource timetables, seven expl
 
 Business account issuance, forced password change, expiry and suspension foundations are implemented with synthetic Auth/Storage verification. Hosted issuance/refresh, tenant/channel isolation and storage proof remain separate. FOUXER can record offline subscription payments and reversals. Scheduled overdue enforcement is opt-in for DEMO businesses. [Finance contract](SUBSCRIPTION_BILLING.md)
 
-Customer account features, verified reviews, League, grounded AI insights, analytics, notifications, promotions, recurring/group bookings, richer discovery, PWA and localisation follow the delivery map. League tiers are Bronze, Silver, Gold, Platinum and Diamond; credit requires verified eligible completion and the future anti-abuse contract. AI must disclose a real data basis and remain unavailable when evidence is insufficient.
+Verified reviews, League, grounded AI insights, analytics, notifications, promotions, recurring/group bookings, richer discovery, PWA and localisation follow the delivery map. League tiers are Bronze, Silver, Gold, Platinum and Diamond; credit requires verified eligible completion and the future anti-abuse contract. AI must disclose a real data basis and remain unavailable when evidence is insufficient.
 
 Guest delivery uses MockMailbox for disposable local synthetic fixtures. An optional single-recipient protected-Preview transport is present but disabled/unconfigured; Production, mixed and incomplete settings fail closed. Its tests intercept external requests. Real received-inbox proof, provider authorization/revocation and hosted rehearsal remain outstanding. No notification is described as sent merely because a fixture or provider acceptance succeeded.
 
