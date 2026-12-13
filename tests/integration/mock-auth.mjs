@@ -8,9 +8,14 @@ export async function withMockAuth(db,run) {
   const users=new Map(),sessions=new Map(),objects=new Map(),challenges=new Map();
   const secret=randomBytes(32).toString('hex'),publishable=randomBytes(24).toString('hex');
   const password=randomBytes(18).toString('hex'),email='platform@example.invalid';
+  // Separate from the guest mailbox. No message leaves this process.
+  const customerMail=new Map();
+  const deliver=(user,type)=>{
+    customerMail.set(user.email,{type,code:String(randomInt(100000,1000000)),expires:Date.now()+300000});
+  };
   const records=[{id:actors.staff,email:'staff@example.invalid',password,app_metadata:{}},{id:actors.foreignOwner,email:'foreign@example.invalid',password,app_metadata:{}},{id:actors.admin,email,password,app_metadata:{}},{id:actors.owner,email:'tenant@example.invalid',password,app_metadata:{}}];
   for(const user of records) users.set(user.id,user);
-  const visible=({id,email,app_metadata,factors})=>({id,email,app_metadata,factors,aud:'authenticated',role:'authenticated'});
+  const visible=({id,email,app_metadata,factors,email_confirmed_at})=>({id,email,email_confirmed_at,app_metadata,factors,aud:'authenticated',role:'authenticated'});
   const server=createServer(async(req,res)=>{
     const send=(status,data)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));};
     try {
@@ -59,15 +64,40 @@ export async function withMockAuth(db,run) {
         sessions.set(token,{id:user.id,sid,aal});
         return send(200,{access_token:token,refresh_token:randomUUID(),expires_in:3600,token_type:'bearer',user:visible(user)});
       }
+      if(['/auth/v1/signup','/auth/v1/recover','/auth/v1/verify'].includes(path)){
+        if(!body.email?.endsWith('.invalid'))return send(400,{msg:'Fictional identities only'});
+        let user=[...users.values()].find(u=>u.email===body.email);
+        if(path==='/auth/v1/signup'){
+          if(!user){
+            user={id:randomUUID(),email:body.email,password:body.password,app_metadata:{},customer:true};
+            users.set(user.id,user);
+            await db.query('insert into auth.users(id,email) values($1,$2)',[user.id,user.email]);
+          }
+          if(user.customer&&!user.email_confirmed_at)deliver(user,'signup');
+          return send(200,visible(user));
+        }
+        if(path==='/auth/v1/recover'){
+          if(user?.customer&&user.email_confirmed_at)deliver(user,'recovery');
+          return send(200,{});
+        }
+        const mail=customerMail.get(body.email);
+        if(!user||!mail||mail.type!==body.type||mail.code!==body.token||mail.expires<=Date.now())
+          return send(400,{msg:'Code unavailable'});
+        customerMail.delete(body.email);user.email_confirmed_at=new Date().toISOString();
+        await db.query('update auth.users set email_confirmed_at=now() where id=$1',[user.id]);
+        return await issue(user);
+      }
       if(path==='/auth/v1/token'){
         const user=[...users.values()].find(u=>u.email===body.email&&u.password===body.password&&!u.banned);
-        if(!user)return send(400,{msg:'Invalid credentials'});
+        if(!user||(user.customer&&!user.email_confirmed_at))return send(400,{msg:'Invalid credentials'});
         return await issue(user);
       }
       const bearer=req.headers.authorization?.slice(7),session=sessions.get(bearer),current=users.get(session?.id);
+      if(path==='/auth/v1/user'&&req.method==='PUT'&&current?.customer&&body.password)current.password=body.password;
       if(path==='/auth/v1/user')return current?send(200,visible(current)):send(401,{msg:'Invalid token'});
       if(path==='/auth/v1/logout'&&current){
         if(server.failLogoutOnce){server.failLogoutOnce=false;return send(503,{msg:'Synthetic outage'});}
+        if(current.customer&&server.retainJwt)return send(200,{});
         sessions.delete(bearer);
         await db.query('delete from auth.sessions where id=$1',[session.sid]);
         return send(200,{});
@@ -122,6 +152,7 @@ export async function withMockAuth(db,run) {
       return send(200,visible(user));
     } catch {return send(500,{msg:'Mock transport error'});}
   });
+  server.mockCustomerMail=customerMail;
   server.code=()=>server.nextCode=String(randomInt(100000,1000000));
   server.listen(0,'127.0.0.1');await once(server,'listening');
   try {return await run({email,password,server,bindings:{NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:'+server.address().port,
