@@ -56,5 +56,6 @@ export async function transaction<T>(actor:Actor, work:(db:PoolClient,access:str
 }
 export async function state(actor:Actor):Promise<string> {
   if(actor.required&&actor.aal!=="aal2")return "challenge";
-  return transaction(actor, async (_,access)=>access);
+  return transaction(actor, async (db,access)=>access==="denied"&&actor.epoch
+    ? (await db.query("select bookey_ops.recover_change() as state")).rows[0].state : access);
 }

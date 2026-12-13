@@ -13,17 +13,26 @@ import { lifecycle } from "@/lib/portal/lifecycle";
 import { z,ZodError } from "zod";
 import { changePassword, issue } from "@/lib/portal/accounts";
 import { type Actor, authClient, identify, PortalError, signInInput, state, transaction } from "@/lib/portal/server";
-import {factorAction} from "@/lib/portal/authenticator";
+import {factorAction,factorVersion} from "@/lib/portal/authenticator";
 const cookie = "bookey_portal";
 function reply(data:unknown,status=200) {return NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"}});}
 async function session(actor:Actor,access:string){
-  if(access==="challenge")return {state:"challenge"};
-  if(access!=="view")return {state:access,actor:actor.id,security:actor.verified?"on":actor.pending?"pending":"off"};
+  const version=factorVersion(actor);
+  if(access==="challenge")return {state:"challenge",version};
+  if(access!=="view")return {state:access,version,actor:actor.id,security:actor.verified?"on":actor.pending?"pending":"off"};
   // A concurrent exit may have committed. Read state and scope in one snapshot.
   const current=await transaction(actor,async db=>(await db.query(
     "select bookey_ops.session_state() as state, bookey_ops.view_scope() as view"
   )).rows[0]);
   return {actor:actor.id,...current};
+}
+async function logout(token?:string,removed=false){
+  if(token){
+    const result=await authClient().auth.admin.signOut(token,"local").catch(()=>null);
+    if(!result||(result.error&&result.error.status!==401))
+      return reply({removed,error:(removed?"Authenticator removed. ":"")+"Sign-out incomplete. Retry Sign out before leaving."},503);
+  }
+  const res=reply({state:"login"});res.cookies.delete(cookie);return res;
 }
 async function enter(request:Request,token:string,expected?:string){
   const actor=await identify(token);
@@ -42,10 +51,7 @@ export async function POST(request:Request) {
       throw new PortalError(403,"Same-origin request required");
     const input=await request.json();
     const token=(await cookies()).get(cookie)?.value;
-    if (input.action==="logout") {
-      if(token)await authClient().auth.admin.signOut(token,"local");
-      const res=reply({state:"login"});res.cookies.delete(cookie);return res;
-    }
+    if (input.action==="logout") return await logout(token);
     if (input.action==="login") {
       const {data,error}=await authClient().auth.signInWithPassword(signInInput.parse(input));
       if (error?.code==="user_banned" || error?.message==="Account inactive") return reply({state:"inactive"});
@@ -60,9 +66,7 @@ export async function POST(request:Request) {
     if(input.action==="authenticator"&&token){
       const result=await factorAction(actor,access,token,input);
       if(result.session)return await enter(request,result.session,actor.id);
-      if("removed" in result){
-        const res=reply({state:"login"});res.cookies.delete(cookie);return res;
-      }
+      if("removed" in result)return await logout(token,true);
       return reply(result);
     }
     if(input.action==="businessUpdates"&&input.observe===true){

@@ -11,11 +11,16 @@ type Card={email:string;password:string};
 export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:string)=>void}) {
   const [people,setPeople]=useState<Officer[]>([]);
   const refreshPeople=async()=>setPeople(await portal<Officer[]>("platformRoster"));
-  useEffect(()=>{portal<Officer[]>("platformRoster").then(setPeople).catch(e=>fail(e.message));},[fail]);
   const [rows,setRows]=useState<Business[]>([]);
   const [card,setCard]=useState<Card|null>(null);
   const refresh=async()=>setRows(await portal<Business[]>("businesses"));
-  useEffect(()=>{portal<Business[]>("businesses").then(setRows).catch(e=>fail(e.message));},[fail]);
+  useEffect(()=>{
+    let current=true;
+    const failed=(e:Error)=>{if(current)fail(e.message);};
+    portal<Officer[]>("platformRoster").then(data=>{if(current)setPeople(data);}).catch(failed);
+    portal<Business[]>("businesses").then(data=>{if(current)setRows(data);}).catch(failed);
+    return ()=>{current=false;};
+  },[fail]);
   if(card){
     const login=location.origin+"/business/login";
     const share=new URL("/",company.whatsapp);

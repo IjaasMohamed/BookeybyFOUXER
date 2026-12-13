@@ -67,6 +67,7 @@ export async function withMockAuth(db,run) {
       const bearer=req.headers.authorization?.slice(7),session=sessions.get(bearer),current=users.get(session?.id);
       if(path==='/auth/v1/user')return current?send(200,visible(current)):send(401,{msg:'Invalid token'});
       if(path==='/auth/v1/logout'&&current){
+        if(server.failLogoutOnce){server.failLogoutOnce=false;return send(503,{msg:'Synthetic outage'});}
         sessions.delete(bearer);
         await db.query('delete from auth.sessions where id=$1',[session.sid]);
         return send(200,{});
@@ -111,9 +112,12 @@ export async function withMockAuth(db,run) {
         return send(200,visible(body));
       }
       const user=users.get(path.split('/').pop());if(!user)return send(404,{msg:'Missing'});
+      if(req.method==='GET'&&server.failReadOnce){server.failReadOnce=false;return send(503,{msg:'Synthetic outage'});}
       if(server.failUpdateOnce){server.failUpdateOnce=false;return send(503,{msg:'Synthetic interruption'});}
       if(body.password)user.password=body.password;
       Object.assign(user.app_metadata,body.app_metadata);
+      if(body.app_metadata)await db.query('update auth.users set raw_app_meta_data=$2 where id=$1',[user.id,user.app_metadata]);
+      if(body.password&&server.loseUpdateOnce){server.loseUpdateOnce=false;return send(503,{msg:'Synthetic confirmation lost'});}
       if(body.ban_duration)user.banned=body.ban_duration!=='none';
       return send(200,visible(user));
     } catch {return send(500,{msg:'Mock transport error'});}

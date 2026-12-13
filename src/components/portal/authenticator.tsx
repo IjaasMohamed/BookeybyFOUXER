@@ -1,11 +1,11 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {TicketQr} from "@/components/ticket-qr";
-import {portal} from "./forms";
+import {portal,PortalRequestError} from "./forms";
 
-type Setup={uri:string;secret:string};
+type Setup={version:string;uri:string;secret:string};
 export type Security="on"|"off"|"pending"|"challenge";
-export function Authenticator({status,refresh}:{status:Security;refresh:()=>Promise<void>}){
+export function Authenticator({status,refresh,version,incomplete}:{status:Security;version?:string;incomplete:(message:string)=>void;refresh:()=>Promise<void>}){
  const [setup,setSetup]=useState<Setup>();
  const [confirm,setConfirm]=useState(false);
  const [error,fail]=useState("");
@@ -24,12 +24,18 @@ export function Authenticator({status,refresh}:{status:Security;refresh:()=>Prom
   try{
    const value=step==="verify"?code.current?.value:undefined;
    if(code.current)code.current.value="";
-   const data=await portal<Setup>("authenticator",{step,code:value});
+   const data=await portal<Setup>("authenticator",{step,code:value,version:setup?.version??version});
    if(step==="start"){setSetup(data);return;}
    setSetup(undefined);setConfirm(false);
-   await refresh();
    heading.current?.focus();
-  }catch(e){fail((e as Error).message);code.current?.focus();}
+   await refresh();
+  }catch(e){
+   if(e instanceof PortalRequestError&&e.removed){incomplete(e.message);return;}
+   if(e instanceof PortalRequestError&&e.status===409){
+    setSetup(undefined);setConfirm(false);await refresh();
+   }
+   fail((e as Error).message);code.current?.focus();
+  }
   finally{setBusy(false);}
  }
  const content=<section aria-labelledby="factor-heading" className="authenticator">

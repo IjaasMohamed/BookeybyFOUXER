@@ -24,13 +24,26 @@ test('WO06B-4 private SQL after enrollment on a populated upgrade',async t=>with
  const topic=(c,v=venue)=>read(c,'bookey_private.current_topic($1)',[v]);
  const previous=await topic(staff);
  assert.ok(previous);
- assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261213003200_authenticator.sql']);
+ assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261213003200_authenticator.sql','20261213003300_assurance_recovery.sql']);
  assert.ok(previous===await topic(staff));
  const factor=async c=>{
   const fid=randomUUID();
   await f.admin.query("insert into auth.mfa_factors(id,user_id,status) values($1,$2,'verified')",[fid,c.sub]);
   return identity(c.sub,'aal2',fid);
  };
+ const sibling=await identity(actors.owner),stable=await topic(sibling);
+ await t.test('pending retains delivery and removal cannot resurrect a retired staff destination',async()=>{
+  const fid=randomUUID();
+  await f.admin.query("insert into auth.mfa_factors(id,user_id,status) values($1,$2,'unverified')",[fid,staff.sub]);
+  assert.ok(stable&&await topic(staff)===previous);
+  await f.admin.query("update auth.mfa_factors set status='verified' where id=$1",[fid]);
+  const verified=await topic(await identity(staff.sub,'aal2',fid));
+  assert.ok(verified&&verified!==previous&&await topic(sibling)===stable);
+  await f.admin.query("delete from auth.mfa_factors where id=$1",[fid]);
+  const fresh=await topic(staff);
+  assert.ok(fresh&&fresh!==verified&&fresh!==previous&&await topic(sibling)===stable);
+  for(const retired of [verified,previous])assert.equal(await read(staff,'bookey_private.can_receive($1)',[retired]),false);
+ });
  const high=await factor(staff),verified=await factor(root);
  const scope="bookey_ops.media_scope($1,false,false)";
  await t.test('own occupancy, private objects and workspace require both membership and current AAL2',async()=>{
