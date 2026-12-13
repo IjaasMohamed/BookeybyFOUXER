@@ -12,6 +12,14 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
  const legacy=holdArgs(),first=await hold(db,legacy);await manage(db,first,legacy,'confirm');
  await migrateAndSeed(db,{seedDemo:false});
  await db.query('grant bookey_portal to '+f.login);
+ const grants=await db.query(`select grantee,privilege_type from information_schema.table_privileges
+  where table_schema='bookey_customer' and grantee in ('PUBLIC','anon','authenticated','bookey_portal','bookey_writer','bookey_gateway')`);
+ assert.equal(grants.rowCount,0);
+ const bypass=await db.query("select has_function_privilege('bookey_gateway','bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer)','execute') as allowed");
+ assert.equal(bypass.rows[0].allowed,false);
+ const functions=await db.query(`select grantee,routine_name from information_schema.routine_privileges
+  where routine_schema='bookey_customer' and grantee in ('PUBLIC','anon','authenticated','bookey_portal','bookey_writer','bookey_gateway')`);
+ assert.deepEqual(functions.rows,[{grantee:'bookey_portal',routine_name:'request'}]);
  const a=randomUUID(),b=randomUUID();
  await db.query('insert into auth.users(id) values ($1),($2)',[a,b]);
  await db.query('update auth.users set email_confirmed_at=now()');
@@ -31,7 +39,7 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
  for(const [name,user] of Object.entries({guest:'guest',a,b,owner:actors.owner,foreignOwner:actors.foreignOwner,
   manager:actors.foreignStaff,staff:actors.staff,admin:actors.admin})){
   await t.test(name+' has no direct grant on customer relations or private functions',async()=>{
-   for(const table of ['profiles','claims','sessions','favourites']){
+   for(const table of ['profiles','claims','sessions','favourites','original_quotes']){
     const sql='select * from bookey_customer.'+table;
     await f.as(user,c=>assert.rejects(c.query(sql),{code:'42501'}));
     await assert.rejects(portalAs(f,user==='guest'?null:user,c=>c.query(sql)),{code:'42501'});
@@ -41,7 +49,7 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
    else if(user!==a&&user!==b)await assert.rejects(call(await identity(user),'enter'),denied);
   });
  }
- assert.equal((await db.query("select count(*)::int n from pg_class where relnamespace='bookey_customer'::regnamespace and relkind='r' and relrowsecurity")).rows[0].n,4);
+ assert.equal((await db.query("select count(*)::int n from pg_class where relnamespace='bookey_customer'::regnamespace and relkind='r' and relrowsecurity")).rows[0].n,5);
  await call(A,'enter');await call(B,'enter');
  const command={id:first.id,digest:legacy.token,operation:randomUUID()};
  const history={page:0,filter:'upcoming'};
@@ -78,6 +86,8 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
   assert.equal(page.length,6);assert.equal(next.length,2);assert.equal(page[5].id,next[0].id);
   assert.deepEqual(await call(winner,'history',{...history,page:2}),[]);
   assert.equal(new Set([...page,...next].map(x=>x.id)).size,7);
+  assert.equal((await db.query('select from bookey_customer.original_quotes')).rowCount,6);
+  await assert.rejects(db.query('delete from bookey_customer.original_quotes'),denied);
   await call(winner,'cancel',rows[0]);
   assert.equal((await call(winner,'history',{...history,filter:'cancelled'})).length,1);
   const expired=await create(7,false);

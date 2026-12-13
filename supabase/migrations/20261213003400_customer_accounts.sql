@@ -33,17 +33,20 @@ alter table bookey_customer.claims enable row level security;
 revoke all on all tables in schema bookey_customer from public,anon,authenticated,bookey_gateway,bookey_portal,bookey_writer;
 
 -- Snapshot before a later move changes the base. Do not invent historical quotes.
-alter table bookey_private.reservations add column original_quote jsonb;
+create table bookey_customer.original_quotes(booking uuid primary key,quote jsonb not null);
+alter table bookey_customer.original_quotes enable row level security;
+revoke all on bookey_customer.original_quotes from public,anon,authenticated,bookey_gateway,bookey_portal,bookey_writer;
+create trigger immutable_quote before update or delete on bookey_customer.original_quotes
+ for each row execute function bookey_private.immutable_payment();
 create function bookey_customer.capture_quote() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
- new.original_quote:=old.original_quote;
  if old.manage_hash is null and new.manage_hash is not null then
-  new.original_quote:=bookey_private.receipt(new)->'quote';
+  insert into bookey_customer.original_quotes values(new.id,bookey_private.receipt(new)->'quote');
  end if;
  return new;
 end $$;
-create trigger customer_quote before update on bookey_private.reservations
+create trigger customer_quote after update of manage_hash on bookey_private.reservations
  for each row execute function bookey_customer.capture_quote();
 
 create function bookey_customer.eligible(uid uuid) returns boolean
@@ -150,7 +153,7 @@ begin
  if not found then raise exception using errcode='BK404'; end if;
  if cmd='ticket' then
   result:=bookey_private.read_ticket(bid,r.manage_hash);
-  return result||jsonb_build_object('original',r.original_quote,'entries',(
+  return result||jsonb_build_object('original',(select q.quote from bookey_customer.original_quotes q where q.booking=bid),'entries',(
    select coalesce(jsonb_agg(jsonb_build_object('kind',e.kind,'amount',e.amount_minor,'at',e.recorded_at)
     order by e.recorded_at,e.id),'[]') from bookey_private.payment_entries e where e.booking_id=bid));
  elsif cmd='moveOptions' then return bookey_private.move_options(bid,r.manage_hash,(d->>'date')::date);
@@ -165,6 +168,7 @@ revoke all on all functions in schema bookey_customer from public,anon,authentic
 grant execute on function bookey_customer.request(jsonb) to bookey_portal;
 
 -- The existing bearer hold must pass the same current-session gate.
+revoke execute on function bookey_private.customer_hold(uuid,text,text,text,uuid,uuid,timestamptz,integer,integer,jsonb,integer) from bookey_gateway;
 create function bookey_private.session_hold(k uuid,token text,phone text,ip text,customer uuid,unit uuid,starts timestamptz,
  slots integer,players integer,selections jsonb,requested_duration integer,claims jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$

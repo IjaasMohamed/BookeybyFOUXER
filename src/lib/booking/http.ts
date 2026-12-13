@@ -34,6 +34,7 @@ function failure(error: unknown) {
     "payment_required", "pay_at_venue_disabled", "different_venue", "venue_closed", "minimum_duration", "capacity_exceeded", "party_required", "invalid_addons", "addon_unavailable", "quote_overflow", "quote_changed", "configuration_changed", "duration_required"];
   if (code && /^BK(400|403|404|409|422)$/.test(code) && error instanceof Error && known.includes(error.message))
     return json(Number(code.slice(2)), { error: error.message });
+  if (code === "BK403") return json(403, { error: "access_denied" });
   return json(503, { error: "temporarily_unavailable" }, 1);
 }
 
