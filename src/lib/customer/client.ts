@@ -1,13 +1,17 @@
 export type Profile={scope:string;name:string;phone:string|null;phoneVerified:false;language:"en"|"si"|"ta";
  updates:boolean;started:string;expires:string;mock:boolean};
 export type AccountState=Partial<Profile>&{signedOut?:boolean;providerPending?:boolean};
+export class AccountError extends Error {
+ constructor(message:string,readonly status:number){super(message);}
+ get denied(){return this.status===401||this.status===403;}
+}
 export async function account<T>(action:string,scope?:string,data:object={},proof?:string):Promise<T>{
  const response=await fetch("/api/customer",{method:"POST",cache:"no-store",headers:{
   "Content-Type":"application/json",...(scope?{"X-Account-Scope":scope}:{}),...(proof?{Authorization:"Bearer "+proof}:{})
  },body:JSON.stringify({...data,action})});
  if(!response.ok){
   if(scope&&[401,403].includes(response.status))window.dispatchEvent(new Event("account-check"));
-  throw Error((await response.json()).error);
+  throw new AccountError((await response.json()).error,response.status);
  }
  return response.json();
 }

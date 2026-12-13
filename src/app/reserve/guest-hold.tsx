@@ -3,8 +3,8 @@ import {useEffect,useRef,useState} from "react";
 type Intent={resource:string;start:string;slots:number;durationMinutes?:number;players?:number;addons?:{id:string;quantity:number}[];phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
 import {bookingAction,remember,money,type Booking} from "@/lib/booking/client";
 import {ClosureNotice,type PublicClosure} from "@/components/public-closures";
-import {SaveOnConfirm} from "@/components/customer-actions";
-import {account} from "@/lib/customer/client";
+import {ConfirmBooking} from "@/components/customer-actions";
+import {account,AccountError} from "@/lib/customer/client";
 import {BookingTicket} from "@/components/booking-ticket";
 type Hold=Booking & {quote:NonNullable<Booking["quote"]>};
 type Claimed={booking:Hold;manageToken:string};
@@ -41,7 +41,6 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
   const [recovering,setRecovering]=useState(true);
-  const [saveScope,setSaveScope]=useState("");
   const [hold,setHold]=useState<Hold|null>(null),[left,setLeft]=useState(0),[message,msg]=useState(""),[busy,lock]=useState(false);
   const show=(data:Claimed)=>{const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
   useEffect(()=>{
@@ -123,6 +122,10 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
   },[heldId,heldState,token]);
   async function run(work:()=>Promise<void>){
     lock(true);msg("");try{await work();}catch(e){const error=e instanceof Error?e.message:"";
+      if(e instanceof AccountError){
+        if(e.denied)throw e;
+        msg("Confirmation could not be verified. Check your ticket or retry the same choice.");return;
+      }
       if(hold?.state==="held"&&token&&["venue_closed","invalid_transition","expired"].includes(error)){
         try{const current=await bookingAction({id:hold.id,token},"ticket",crypto.randomUUID());
           setHold(previous=>previous?.id===current.id&&previous.state!==current.state?{...previous,...current,quote:previous.quote}:previous);
@@ -136,7 +139,7 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
       msg(messages[error]??"Service unavailable. Please try again.");
     }finally{lock(false);}
   }
-  function reset(){intentRef.current=null;sessionStorage.removeItem(storage);setHold(null);setSaveScope("");setPending(null);setToken("");setProof("");setCode("");setSlots([]);setStart("");setSearchedDate("");setClosures([]);setExtras([]);setDuration(null);setParty("");setConfig(null);configRef.current=null;msg("");}
+  function reset(){intentRef.current=null;sessionStorage.removeItem(storage);setHold(null);setPending(null);setToken("");setProof("");setCode("");setSlots([]);setStart("");setSearchedDate("");setClosures([]);setExtras([]);setDuration(null);setParty("");setConfig(null);configRef.current=null;msg("");}
   const ended=!!hold && (hold.state==="expired" || hold.state==="cancelled" || (hold.state==="held"&&left===0));
   useEffect(()=>{
     if(rebook&&hold?.state==="confirmed"&&intentRef.current?.attempt===JSON.parse(sessionStorage.getItem(storage)??"null")?.attempt)
@@ -150,7 +153,16 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
     return <section className="hold-receipt"><h2 tabIndex={-1} ref={resultTitle}>Your ten-minute hold</h2><p>{new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.start))} · {time(hold.start)}–{time(hold.end)} (Colombo)</p>
       <p>Hold expires {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
       <p role="timer">{Math.floor(left/60)}m {left%60}s remaining</p><p className="sr-only" role="status">{Math.ceil(left/60)} minutes remaining</p>
-      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p>{accountEnabled&&<SaveOnConfirm onChange={setSaveScope}/>}<button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=saveScope?await account<Booking>("confirmSave",saveScope,{id:hold.id,operation:key},token):await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
+      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p>
+      <ConfirmBooking enabled={accountEnabled} busy={busy} confirm={saveScope=>run(async()=>{
+        const k="bookey-confirm-"+hold.id;
+        let key=sessionStorage.getItem(k);
+        if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}
+        const b=saveScope?await account<Booking>("confirmSave",saveScope,{id:hold.id,operation:key},token)
+          :await bookingAction({id:hold.id,token},"confirm",key);
+        setHold({...b,quote:hold.quote});
+      })}/>
+      <p role="status">{message}</p></section>;
   }
   const selected=!!start&&slots.some(s=>s.slot_start===start)&&(!config?.requiresPlayers||!!party);
   const frozen=busy||recovering||!!pending;

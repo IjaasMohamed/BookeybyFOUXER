@@ -42,10 +42,10 @@ export function Claim({scope,done}:{scope:string;done:()=>void}){
   {error&&<p role="alert">{error}</p>}</section>;
 }
 
-export function History({scope}:{scope:string}){
+type OpenBooking={id:string;scope:string};
+export function History({scope,owned,open}:{scope:string;owned?:OpenBooking;open:(next?:OpenBooking)=>void}){
  const [filter,setFilter]=useState("upcoming"),[page,setPage]=useState(0);
  const [rows,setRows]=useState<Row[]>(),[error,fail]=useState(""),[retry,setRetry]=useState(0);
- const [owned,open]=useState<{id:string;scope:string}>();
  useEffect(()=>{
   let active=true;
   account<Row[]>("history",scope,{filter,page}).then(data=>{if(active)setRows(data);})
