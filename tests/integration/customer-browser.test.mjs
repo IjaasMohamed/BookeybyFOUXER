@@ -50,7 +50,7 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
     const audit=await new AxeBuilder({page}).include(selector).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
     assert.deepEqual(audit.violations.map(row=>row.id),[]);
     if(dir)await sharp(await region.screenshot({animations:'disabled',
-     maskColor:'#62728a',mask:[region.locator('input:not([type=checkbox]),.booking-reference,.booking-ticket svg,a[href^="mailto:"],a[href^="tel:"]')]}))
+     maskColor:'#62728a',mask:[region.locator('input:not([type=checkbox]),.booking-reference,[data-testid="ticket-qr"],a[href^="mailto:"],a[href^="tel:"]')]}))
      .webp({quality:65}).toFile(join(dir,[name,size,theme].join('-')+'.webp'));
     count++;
    }
