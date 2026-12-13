@@ -1,6 +1,6 @@
 # WO-07A · Customer identity, private history and rebooking
 
-**DRAFT.** Dispatch only after WO-06B acceptance and healthy main. Branch `sprint/S-06-customer-account`. [Parent scope](V2-WO-07.md) · [Owner directive §5.6–5.7](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Continue from accepted governance on main `50a27b86f930acb25c9283b6f4fe2be108efdf1c`. [Governance verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39#issuecomment-7667670237) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49078207338) Branch `sprint/S-06-customer-account`. [Parent scope](V2-WO-07.md) · [Owner directive §5.6–5.7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
@@ -51,3 +51,5 @@ Browser journeys: guest ticket → optional verified account → explicit claim 
 Report `ops/reports/V2-WO-07A.report.md`; update architecture, progress, requirement trace and integration status. Exact reviewed-head CI and actual captures are required. State local mock tests and hosted Auth verification separately. No paid identity provider, real messages, customer launch, final legal approval or real-account erasure.
 
 Official references checked 11 December 2026: [Supabase sessions](https://supabase.com/docs/guides/auth/sessions), [server-side Auth](https://supabase.com/docs/guides/auth/server-side/advanced-guide), [production checklist](https://supabase.com/docs/guides/deployment/going-into-prod). Recheck current methods when implementing.
+
+For this handoff, retain the verified session and current-rights checks from the governance baseline. For customer confirmation and recovery, name the provider and delivery fixture in each result. Keep real mail and the protected pilot outside the software run. The current Supabase references cover session invalidation, password recovery and private response caching. [User sessions](https://supabase.com/docs/guides/auth/sessions) · [Password-based Auth](https://supabase.com/docs/guides/auth/passwords) · [Server-side Auth](https://supabase.com/docs/guides/auth/server-side/advanced-guide)
