@@ -56,6 +56,17 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
    }
   }
  };
+ const unavailable=async route=>{
+  if(route.request().postDataJSON().action!=='session')return route.continue();
+  return route.fulfill({status:503,headers:{'cache-control':'private, no-store'},json:{error:'Unavailable'}});
+ };
+ async function interruptSession(){
+  await page.route('**/api/customer',unavailable);
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await button('Retry session check').waitFor();
+  await expect(title('Booking receipt')).toHaveCount(0);
+  await expect(title('Demo player')).toHaveCount(0);
+ }
  async function signup(address,record=false){
   await press('Create account');
   if(record)await capture('register');
@@ -117,6 +128,13 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
   await press('Review reschedule quote');await button('Move to selected time').waitFor();
   await capture('manage','.booking-management');
   await press('Move to selected time');await page.getByText('Booking moved.',{exact:true}).waitFor();
+  const operation=()=>page.evaluate(()=>sessionStorage.getItem(Object.keys(sessionStorage).find(k=>k.startsWith('bookey-account-operation-'))));
+  const pending=await operation();assert.ok(pending);
+  await interruptSession();
+  await capture('session-retry');
+  await page.unroute('**/api/customer',unavailable);
+  await press('Retry session check');await title('Booking receipt').waitFor();
+  assert.ok(pending===await operation());
   await press('Back to bookings');
   await db.query('update public.price_rules set hourly_minor=hourly_minor+12000 where resource_id=$1',[first.resource]);
   await link('Rebook').press('Enter');await page.getByText(/New booking ·/).waitFor();
@@ -154,7 +172,50 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
   await page.goto(url+'/ticket?id='+first.id);await title('Your booking ticket').waitFor();
   await link('Add this booking to my account').press('Enter');await press('Add this booking to my account');
   await page.getByRole('alert').waitFor();await expect(button('Open ticket')).toHaveCount(0);
-  await press('Sign out');await press('Forgot password?');await capture('recover');
+  await press('Dismiss');
+  const side=await ctx.newPage();observe(side);
+  const sideButton=name=>side.getByRole('button',{name,exact:true});
+  async function loginAs(address){
+   await side.getByLabel('Email',{exact:true}).fill(address);
+   await side.getByLabel('Password',{exact:true}).fill(password);
+   await sideButton('Sign in').click();await sideButton('Sign out').waitFor();
+  }
+  const save=page.getByRole('checkbox',{name:/Save this booking/});
+  const confirm='Confirm pay-at-venue booking';
+  const ownerOf=async id=>(await db.query('select actor from bookey_customer.claims where booking=$1',[id])).rows[0]?.actor;
+  for(const change of [false,true]){
+   stage='checkout after '+(change?'switch':'logout');
+   await page.goto(url+'/reserve?rebook=1&resource='+first.resource);
+   const held=await reserve(change?'14:00':'13:00',change?4:3);
+   await save.check();
+   await side.goto(url+'/account');
+   await sideButton('Sign out').click();await sideButton('Sign in').waitFor();
+   if(change)await loginAs(email);
+   await page.getByText(/Your sign-in changed/).waitFor();
+   await expect(button(confirm)).toBeDisabled();
+   assert.equal((await db.query('select state from bookey_private.reservations where id=$1',[held.id])).rows[0].state,'held');
+   assert.ok(!await ownerOf(held.id));
+   if(change){
+    await expect(save).toBeVisible();await expect(save).not.toBeChecked();
+    await capture('checkout-switch','.hold-receipt');
+    await save.check();
+   }else{
+    await expect(save).toHaveCount(0);await capture('checkout-guest','.hold-receipt');
+    await press('Continue as guest');
+   }
+   await press(confirm);await title('Your booking ticket').waitFor();
+   assert.ok((await ownerOf(held.id))===(change?await ownerOf(first.id):undefined));
+   if(!change)await loginAs(other);
+  }
+  await link('Account').press('Enter');await press('Open ticket');await title('Booking receipt').waitFor();
+  await interruptSession();
+  await page.unroute('**/api/customer',unavailable);
+  await sideButton('Sign out').click();await button('Sign in').waitFor();
+  await expect(title('Booking receipt')).toHaveCount(0);
+  await expect(title('Demo player')).toHaveCount(0);
+  await side.close();
+  console.log('PASS private session retry preserves operation and restores receipt, sign-out removes it, open checkout requires fresh guest or switched-account choice');
+  await press('Forgot password?');await capture('recover');
   await fill('Email',other);await press('Send recovery code');await label('Account code').waitFor();await capture('reset');
   await fill('Account code',mail.get(other).code);await fill('New password (12 or more characters)',randomUUID());await press('Reset password');
   await button('Sign in').waitFor();
