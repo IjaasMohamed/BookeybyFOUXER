@@ -1,6 +1,6 @@
 # Bookey development progress
 
-[Draft PR #40](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40) · WO-07A tested source `b186018e7b0a8136dd23b67fc2ef9aea9eb340cc` · [Report](../ops/reports/V2-WO-07A.report.md) · [Trace](CUSTOMER_ACCOUNT.md) · [Evidence](../ops/evidence/S-06-customer-account/README.md)
+[Draft PR #40](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40) · WO-07A tested source `4f7474f0deebd95941ef6ab2fea06334481aafaa` · [Report](../ops/reports/V2-WO-07A.report.md) · [Trace](CUSTOMER_ACCOUNT.md) · [Evidence](../ops/evidence/S-06-customer-account/README.md)
 
 Optional verified account, claims, private receipts, favourites and current-price rebooking use local MockAuth and MockCustomerMail for verification. Next is independent Tech Lead review. Keep protected pilot 024 separate. Resume with `git fetch origin sprint/S-06-customer-account && git switch sprint/S-06-customer-account && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 40` and run `pnpm build && node --test --test-concurrency=1 tests/db/customer-account.test.mjs tests/integration/customer-{http,browser}.test.mjs`.
 

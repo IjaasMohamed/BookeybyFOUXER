@@ -1,6 +1,6 @@
 # WO-07A · Customer accounts
 
-[Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/b186018e7b0a8136dd23b67fc2ef9aea9eb340cc) · [Requirements and boundaries](../../../docs/CUSTOMER_ACCOUNT.md) · [Database](database.txt) · [HTTP](http.txt) · [Browser](browser.txt)
+[Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/4f7474f0deebd95941ef6ab2fea06334481aafaa) · [Requirements and boundaries](../../../docs/CUSTOMER_ACCOUNT.md) · [Database](database.txt) · [HTTP](http.txt) · [Browser](browser.txt)
 
 Production build served on loopback. Disposable PostgreSQL 17.12, fictional bookings and businesses. Confirmation and recovery use the installed Supabase client, MockAuth and in-memory MockCustomerMail. The separate guest proof uses local MockMailbox. No hosted verification, messages or money movement.
 
@@ -37,3 +37,14 @@ The text files contain the last 20 lines or fewer of each run. The focused datab
 | Security | [View](security-mobile-dark.webp) | [View](security-mobile-light.webp) | [View](security-desktop-dark.webp) | [View](security-desktop-light.webp) |
 | Recover | [View](recover-mobile-dark.webp) | [View](recover-mobile-light.webp) | [View](recover-desktop-dark.webp) | [View](recover-desktop-light.webp) |
 | Reset | [View](reset-mobile-dark.webp) | [View](reset-mobile-light.webp) | [View](reset-desktop-dark.webp) | [View](reset-desktop-light.webp) |
+| Session retry | [View](session-retry-mobile-dark.webp) | [View](session-retry-mobile-light.webp) | [View](session-retry-desktop-dark.webp) | [View](session-retry-desktop-light.webp) |
+| Checkout guest | [View](checkout-guest-mobile-dark.webp) | [View](checkout-guest-mobile-light.webp) | [View](checkout-guest-desktop-dark.webp) | [View](checkout-guest-desktop-light.webp) |
+| Checkout switch | [View](checkout-switch-mobile-dark.webp) | [View](checkout-switch-mobile-light.webp) | [View](checkout-switch-desktop-dark.webp) | [View](checkout-switch-desktop-light.webp) |
+
+## Review regressions
+
+[Tech Lead findings](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7668498239) · [Focused PostgreSQL](recovery-db.txt) · [Updated HTTP](http.txt) · [Updated browser](browser.txt)
+
+- MockAuth consumes the first confirmation and drops the reply. MockCustomerMail supplies a new recovery code. The reset admits no session. A new sign-in rejects the old password and accepts the replacement. Tests distinguish an invalid code from a provider outage.
+- The browser interrupts a session check on an open receipt. The private view disappears. Retrying restores the same operation and receipt. Another interruption followed by a second-tab logout clears the workspace.
+- After another tab signs out or changes account, checkout keeps the hold, clears the stale selection and blocks confirmation. Explicit guest continuation records no claim. Explicitly saving to the new account records only that owner.
