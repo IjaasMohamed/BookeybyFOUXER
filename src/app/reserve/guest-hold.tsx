@@ -3,6 +3,8 @@ import {useEffect,useRef,useState} from "react";
 type Intent={resource:string;start:string;slots:number;durationMinutes?:number;players?:number;addons?:{id:string;quantity:number}[];phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
 import {bookingAction,remember,money,type Booking} from "@/lib/booking/client";
 import {ClosureNotice,type PublicClosure} from "@/components/public-closures";
+import {SaveOnConfirm} from "@/components/customer-actions";
+import {account} from "@/lib/customer/client";
 import {BookingTicket} from "@/components/booking-ticket";
 type Hold=Booking & {quote:NonNullable<Booking["quote"]>};
 type Claimed={booking:Hold;manageToken:string};
@@ -29,9 +31,9 @@ async function claim(intent:Intent,code?:string):Promise<Claimed>{
   if(!response.ok && !(response.status===410&&data.booking))throw new ClaimError(data.error,response.status);
   return data;
 }
-export function GuestHold({resource}:{resource:string}) {
+export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource:string;rebook?:boolean;accountEnabled?:boolean}) {
   const resultTitle=useRef<HTMLHeadingElement>(null),intentRef=useRef<Intent|null>(null);
-  const storage="bookey-hold-"+resource;
+  const storage=(rebook?"bookey-rebook-":"bookey-hold-")+resource;
   const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
   const [duration,setDuration]=useState<number|null>(null),[party,setParty]=useState(""),[extras,setExtras]=useState<{id:string;quantity:number}[]>([]);
   const [config,setConfig]=useState<Config|null>(null),configRef=useRef<Config|null>(null);
@@ -39,6 +41,7 @@ export function GuestHold({resource}:{resource:string}) {
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
   const [recovering,setRecovering]=useState(true);
+  const [saveScope,setSaveScope]=useState("");
   const [hold,setHold]=useState<Hold|null>(null),[left,setLeft]=useState(0),[message,msg]=useState(""),[busy,lock]=useState(false);
   const show=(data:Claimed)=>{const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
   useEffect(()=>{
@@ -133,8 +136,12 @@ export function GuestHold({resource}:{resource:string}) {
       msg(messages[error]??"Service unavailable. Please try again.");
     }finally{lock(false);}
   }
-  function reset(){intentRef.current=null;sessionStorage.removeItem(storage);setHold(null);setPending(null);setToken("");setProof("");setCode("");setSlots([]);setStart("");setSearchedDate("");setClosures([]);setExtras([]);setDuration(null);setParty("");setConfig(null);configRef.current=null;msg("");}
+  function reset(){intentRef.current=null;sessionStorage.removeItem(storage);setHold(null);setSaveScope("");setPending(null);setToken("");setProof("");setCode("");setSlots([]);setStart("");setSearchedDate("");setClosures([]);setExtras([]);setDuration(null);setParty("");setConfig(null);configRef.current=null;msg("");}
   const ended=!!hold && (hold.state==="expired" || hold.state==="cancelled" || (hold.state==="held"&&left===0));
+  useEffect(()=>{
+    if(rebook&&hold?.state==="confirmed"&&intentRef.current?.attempt===JSON.parse(sessionStorage.getItem(storage)??"null")?.attempt)
+      sessionStorage.removeItem(storage);
+  },[hold,rebook,storage]);
   useEffect(()=>{if(hold)resultTitle.current?.focus();},[hold,ended]);
   if(hold){
     if(hold.state==="confirmed")return <BookingTicket booking={hold} credential={{id:hold.id,token}}/>;
@@ -143,7 +150,7 @@ export function GuestHold({resource}:{resource:string}) {
     return <section className="hold-receipt"><h2 tabIndex={-1} ref={resultTitle}>Your ten-minute hold</h2><p>{new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.start))} · {time(hold.start)}–{time(hold.end)} (Colombo)</p>
       <p>Hold expires {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
       <p role="timer">{Math.floor(left/60)}m {left%60}s remaining</p><p className="sr-only" role="status">{Math.ceil(left/60)} minutes remaining</p>
-      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p><button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
+      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p>{accountEnabled&&<SaveOnConfirm onChange={setSaveScope}/>}<button className="button button-primary" disabled={busy} onClick={()=>void run(async()=>{const k="bookey-confirm-"+hold.id;let key=sessionStorage.getItem(k);if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}const b=saveScope?await account<Booking>("confirmSave",saveScope,{id:hold.id,operation:key},token):await bookingAction({id:hold.id,token},"confirm",key);setHold({...b,quote:hold.quote});})}>Confirm pay-at-venue booking</button><p role="status">{message}</p></section>;
   }
   const selected=!!start&&slots.some(s=>s.slot_start===start)&&(!config?.requiresPlayers||!!party);
   const frozen=busy||recovering||!!pending;
@@ -175,7 +182,7 @@ export function GuestHold({resource}:{resource:string}) {
       throw error;
     }
   }
-  return <section className="guest-hold"><p>Choose a date in Sri Lanka time.</p>
+  return <section className="guest-hold">{rebook&&<p>New booking · Choose a fresh time to see today’s price. Previous payments stay on your original ticket.</p>}<p>Choose a date in Sri Lanka time.</p>
     {recovering&&<p role="status">Checking for a pending reservation…</p>}
     <form onSubmit={e=>{e.preventDefault();if(intentRef.current||recovering)return;void run(async()=>{
       const r=await fetch("/api/availability?"+availabilityQuery(resource,date,duration,party,extras));if(!r.ok)throw Error();

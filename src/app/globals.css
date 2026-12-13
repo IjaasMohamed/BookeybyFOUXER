@@ -113,6 +113,7 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
   .masthead-inner { min-height: 3.9rem; }
   .brand-lockup { width: 5.75rem; }
   nav { gap: .7rem; }
+  .nav-contact { display:none; }
   .site-footer { grid-template-columns: 1fr; }
   .company-links { grid-template-columns: minmax(0,1fr); gap: .25rem; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 1.45rem; padding-block: 2rem; }

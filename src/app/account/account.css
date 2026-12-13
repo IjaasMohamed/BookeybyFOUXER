@@ -1,0 +1,44 @@
+.account { padding-block:clamp(1.3rem,4vw,3rem);min-height:65vh;overflow-wrap:anywhere }
+.account :is(h1,h2,h3,p) {margin:0}
+.account h1 {font-size:clamp(2.6rem,6vw,4.3rem);line-height:1.05}
+.account h2 {font:700 2.1rem/1.1 var(--display),sans-serif}
+.account h3 {font-size:1.2rem;font-weight:600}
+.account .account-kicker,.account small {font-weight:600;color:var(--accent-text);font-size:.8rem;letter-spacing:.07em;text-transform:uppercase}
+.account .account-kicker {margin-block:0 .65rem}
+.account-heading,.account-row,.account-actions {display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.account-heading,.account-row {justify-content:space-between}
+.account-heading {margin-bottom:1.5rem}
+.account-layout {display:grid;grid-template-columns:14rem minmax(0,1fr);gap:1.5rem;align-items:start}
+.account-tabs,.account-panel,.account fieldset,.account label:not(:has([type=checkbox])),.account .receipt {display:grid;gap:1rem;min-width:0}
+.account-tabs {gap:.4rem}
+.account-panel {padding:clamp(1rem,3vw,2rem);border:1px solid var(--line);background:var(--surface);border-radius:1.2rem}
+.account-panel>* {min-width:0}
+.account-panel p:empty {display:none}
+.account-panel.access {max-width:30rem;margin:auto}
+.account-panel.access .lockup-surface {justify-self:center}
+.account-panel.claim {border-color:var(--accent);margin-bottom:1.25rem;justify-items:start}
+.account-row {border-top:1px solid var(--line);padding-block:1.2rem}
+.account-row p,.account-note {color:var(--muted)}
+.account :is(button,a) {display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:44px;cursor:pointer;font-weight:600}
+.account a {color:var(--accent-text);text-decoration:underline;text-underline-offset:.2rem}
+.account button {border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .9rem}
+.account .account-tabs button {justify-content:start}
+.account button:hover {border-color:var(--accent-text)}
+.account button:disabled {opacity:.65;cursor:wait}
+.account :is(button[aria-pressed=true],button.primary,button[type=submit],fieldset button) {background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.account :is(input:not([type=checkbox]),select) {width:100%;min-width:0;border-radius:.5rem;padding:.72rem;border:1px solid var(--muted);background:var(--canvas)}
+.account input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle}
+.account label:not(:has([type=checkbox])) {gap:.35rem}
+.account .booking-ticket {padding:0;border:none}
+.account .booking-ticket>*,.account .receipt {margin-block:.7rem}
+@media(max-width:760px){
+ .account-layout {grid-template-columns:minmax(0,1fr);gap:1rem}
+ .account-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .account-tabs button:last-child {grid-column:1/-1}
+ .account .account-tabs button {padding:.6rem;font-size:.92rem}
+}
+@media print {
+ body:has(.account) :is(.masthead,.site-footer,.account-heading,.account-tabs,.claim,.booking-management,button,.skip) {display:none}
+ .account-layout {display:block}
+ .account-panel {border:none;color:#000;background:white}
+}

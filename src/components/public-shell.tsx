@@ -10,7 +10,8 @@ export function SiteHeader() {
       <Link href="/" className="brand" prefetch={false}><BrandLogo /></Link>
       <nav aria-label="Main navigation">
         <Link href="/#venues" className="nav-link" prefetch={false}>Venues</Link>
-        <Link href="/contact" className="nav-link" prefetch={false}>Contact</Link>
+        <Link href="/account" className="nav-link" prefetch={false}>Account</Link>
+        <Link href="/contact" className="nav-link nav-contact" prefetch={false}>Contact</Link>
         <label className="theme-control">
           <input type="checkbox" id="light-theme" aria-label="Light theme" />
           <span><Sun className="sun" size={18} aria-hidden="true" /><Moon className="moon" size={18} aria-hidden="true" /></span>
