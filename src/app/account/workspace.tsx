@@ -1,0 +1,117 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {CalendarDays,Heart,UserRound,ShieldCheck,MessageSquareText} from "lucide-react";
+import {account,AccountError,localDate,pendingKey,type Profile,type AccountState} from "@/lib/customer/client";
+import {Form} from "@/components/portal/forms";
+import {company} from "@/config/company";
+import {Access} from "./access";
+import {History,Favourites,Claim} from "./bookings";
+
+function clearPrivate(){
+ for(const key of Object.keys(sessionStorage))if(key.startsWith("bookey-account-"))sessionStorage.removeItem(key);
+}
+const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Profile",UserRound],["Security",ShieldCheck],["Privacy & updates",MessageSquareText]] as const;
+function Privacy(){
+ const [request,setRequest]=useState("");
+ return <><h2>Privacy & updates</h2>
+  <h3>Reviews</h3><p>Writing and viewing reviews is planned for WO-07B.</p>
+  <h3>Notifications</h3><p>Inbox and delivery are planned for WO-08B. Save your preference in Profile.</p>
+  <h3>Privacy requests</h3><div className="account-actions">
+   {["Export my data","Delete my account"].map(label=><button key={label} onClick={()=>setRequest(label)}>{label}</button>)}</div>
+  {request&&<p role="status">{request} · Pending privacy workflow (WO-09B). No request was sent or data changed. <a href={company.mailto}>Contact {company.name}</a> for help.</p>}
+ </>;
+}
+function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:(all:boolean,reset:boolean)=>Promise<void>}){
+ const [profile,setProfile]=useState(user),[section,select]=useState("Bookings");
+ const [notice,setNotice]=useState(""),[version,reload]=useState(0),[busy,setBusy]=useState(false);
+ const heading=useRef<HTMLHeadingElement>(null);
+ const {scope}=profile;
+ const [owned,open]=useState<{id:string;scope:string}>();
+ useEffect(()=>{heading.current?.focus();},[section]);
+ async function logout(all=false,reset=false){
+  setBusy(true);
+  try{await leave(all,reset);}catch{setBusy(false);setNotice("Sign-out unconfirmed. Retry or check your session.");}
+ }
+ if(uncertain)return <section className="account-panel">
+  <h1>Session check unavailable</h1>
+  <p role="alert">Your account is hidden until we can verify your sign-in. Pending requests are kept for retry.</p>
+  <button onClick={()=>window.dispatchEvent(new Event("account-check"))}>Retry session check</button>
+ </section>;
+ return <>
+  <header className="account-heading"><div><p className="account-kicker">Customer account</p>
+   <h1 tabIndex={-1} ref={heading}>{profile.name||"My account"}</h1></div>
+   <button disabled={busy} onClick={()=>void logout()}>Sign out</button></header>
+  <Claim scope={scope} done={()=>{select("Bookings");reload(n=>n+1);setNotice("Booking saved to your account.");}}/>
+  <div className="account-layout"><div className="account-tabs" role="group" aria-label="Account sections">
+   {sections.map(([name,Icon])=><button key={name} aria-pressed={name===section} onClick={()=>{select(name);open(undefined);setNotice("");}}>
+    <Icon aria-hidden="true" size={19}/>{name}</button>)}</div>
+   <section className="account-panel"><p role="status">{notice}</p>
+    {section==="Bookings"&&<History key={version} scope={scope} owned={owned} open={open}/>}
+    {section==="Favourites"&&<Favourites scope={scope}/>}
+    {section==="Profile"&&<><h2>Profile</h2><Form button="Save profile" fail={setNotice} submit={async fields=>{
+     const next=await account<Profile>("profile",scope,{...fields,updates:fields.updates==="on"});
+     setProfile(next);setNotice("Profile saved.");
+    }}>
+     <label>Display name<input name="name" autoComplete="nickname" maxLength={70} defaultValue={profile.name}/></label>
+     <label>Phone (+94, optional)<input name="phone" type="tel" autoComplete="tel" pattern="[+]94[0-9]{9}" defaultValue={profile.phone??""}/></label>
+     <p>Phone unverified. Changing it never adds bookings.</p>
+     <label>Preferred language<select name="language" defaultValue={profile.language}>
+      <option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option></select></label>
+     <label><input type="checkbox" name="updates" defaultChecked={profile.updates}/> Receive booking notifications when available</label>
+    </Form></>}
+    {section==="Security"&&<><h2>Security</h2><h3>Current session</h3>
+     <p>Verified email · Signed in {localDate(profile.started)}. Access expires {localDate(profile.expires)} (Colombo).</p>
+     <p>Sign out ends this session. Sign out everywhere ends all customer sessions for this account. Separately saved guest ticket links still work.</p>
+     <div className="account-actions"><button disabled={busy} onClick={()=>void logout(true)}>Sign out everywhere</button>
+     <button disabled={busy} onClick={()=>void logout(false,true)}>Sign out and reset password</button></div></>}
+    {section==="Privacy & updates"&&<Privacy/>}
+   </section>
+  </div>
+ </>;
+}
+export function CustomerAccount(){
+ const [state,setState]=useState<AccountState>(),[notice,setNotice]=useState(""),[reset,setReset]=useState(false);
+ const channel=useRef<BroadcastChannel|null>(null);
+ const scope=state?.scope;
+ const [uncertain,hide]=useState(false);
+ useEffect(()=>{
+  let active=true,sequence=0;
+  const check=async()=>{
+   const attempt=++sequence;
+   try{
+    const current=await account<AccountState>("session");
+    if(!active||sequence!==attempt)return;
+    hide(false);
+    if(scope&&scope!==current.scope){clearPrivate();setNotice("Session changed. Sign in again.");setState({signedOut:true});return;}
+    if(!scope)setState(current);
+   }catch(e){
+    if(!active||sequence!==attempt)return;
+    if(scope&&!(e instanceof AccountError&&e.denied)){hide(true);return;}
+    hide(false);
+    if(e instanceof AccountError&&e.denied)clearPrivate();
+    setNotice((e as Error).message);setState({signedOut:true});
+   }
+  };
+  if(!state)void check();
+  const refresh=()=>{if(scope)void check();};
+  const timer=scope?setInterval(refresh,15000):undefined;
+  const other=()=>{active=false;clearPrivate();location.reload();};
+  const restore=(e:PageTransitionEvent)=>{if(e.persisted)other();};
+  channel.current=new BroadcastChannel("bookey-customer");
+  channel.current.onmessage=other;
+  window.addEventListener("account-check",refresh);window.addEventListener("focus",refresh);window.addEventListener("pageshow",restore);
+  return ()=>{active=false;clearInterval(timer);window.removeEventListener("account-check",refresh);window.removeEventListener("focus",refresh);
+   window.removeEventListener("pageshow",restore);channel.current?.close();};
+ },[scope,state]);
+ if(!state)return <p role="status">Checking your session…</p>;
+ return <>{state.mock&&<p className="account-kicker">DEMO · MockAuth · Local delivery</p>}
+  {state.scope?<Dashboard key={state.scope} uncertain={uncertain} user={state as Profile} leave={async(all,recover)=>{
+   const result=await account<AccountState>(all?"logoutAll":"logout",scope);
+   hide(false);clearPrivate();sessionStorage.removeItem(pendingKey);channel.current?.postMessage("changed");
+   setReset(recover);setNotice(result.providerPending?"Bookey access ended. Provider sign-out could not be confirmed.":"Signed out.");
+   setState({signedOut:true,mock:state.mock});
+  }}/>:<Access initial={reset?"forgot":"login"} notice={notice} complete={current=>{
+   hide(false);clearPrivate();channel.current?.postMessage("changed");setNotice("");setState(current);
+  }}/>}
+ </>;
+}

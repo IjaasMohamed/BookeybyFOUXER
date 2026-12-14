@@ -1,0 +1,59 @@
+"use client";
+import {useState,useEffect,useCallback,useRef} from "react";
+import {account,AccountError,type AccountState} from "@/lib/customer/client";
+
+export function Favourite({venue}:{venue:string}){
+ const [status,setStatus]=useState("");
+ async function save(){
+  try{
+   const {scope}=await account<AccountState>("session");
+   if(!scope){setStatus("Sign in to save venues.");return;}
+   await account("save",scope,{venue});setStatus("Saved to favourites.");
+  }catch(e){setStatus((e as Error).message);}
+ }
+ return <div><button className="button button-quiet" onClick={()=>void save()}>Save to favourites</button>
+  {status&&<p role="status">{status} <a href="/account">My account</a></p>}</div>;
+}
+
+type Choice={scope:string;save:boolean;required:boolean};
+export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:boolean;confirm:(scope:string)=>Promise<void>}){
+ const [choice,choose]=useState<Choice>({scope:"",save:false,required:false});
+ const revision=useRef({check:0});
+ const refresh=useCallback(async(force=false)=>{
+  const check=++revision.current.check;
+  let scope="";
+  try{scope=(await account<AccountState>("session")).scope??"";}
+  catch(e){
+   if(!force&&!(e instanceof AccountError&&e.denied))return;
+  }
+  if(check!==revision.current.check)return;
+  choose(old=>force||old.scope!==scope?{scope,save:false,required:force||old.save||old.required}:old);
+ },[]);
+ useEffect(()=>{
+  if(!enabled)return;
+  const pending=revision.current;
+  const check=()=>void refresh();
+  const channel=new BroadcastChannel("bookey-customer");
+  channel.onmessage=check;window.addEventListener("focus",check);check();
+  return ()=>{pending.check++;channel.close();window.removeEventListener("focus",check);};
+ },[enabled,refresh]);
+ async function submit(){
+  if(choice.required||busy)return;
+  try{await confirm(choice.save?choice.scope:"");}
+  catch(e){
+   if(e instanceof AccountError&&e.denied){
+    choose({scope:"",save:false,required:true});
+    await refresh(true);
+   }
+  }
+ }
+ return <>
+  {choice.required&&<div role="alert">
+   <p>Your sign-in changed. Your hold is still open. Choose again before confirming.</p>
+   <button className="button button-quiet" disabled={busy} onClick={()=>choose({...choice,required:false,save:false})}>Continue as guest</button>
+  </div>}
+  {choice.scope&&<label><input type="checkbox" disabled={busy} checked={choice.save}
+   onChange={e=>choose({...choice,required:false,save:e.target.checked})}/> Save this booking to my account on confirmation</label>}
+  <button className="button button-primary" disabled={busy||choice.required} onClick={()=>void submit()}>Confirm pay-at-venue booking</button>
+ </>;
+}

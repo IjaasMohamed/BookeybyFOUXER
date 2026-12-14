@@ -127,6 +127,12 @@ The administrator's read-only view is bound to the actual principal across sessi
 
 [Provider execution](../ops/evidence/S-05-authenticator/service.txt) and [governance trace](../ops/reports/V2-WO-06B.report.md) separate the disposable service, browser fixture and remaining hosted gates.
 
+### Customer access and booking ownership
+
+[Migration 034](../supabase/migrations/20261213003400_customer_accounts.sql) adds five RLS-protected relations. No browser or runtime role receives table privileges. The portal executes a scoped function with the verified subject, assurance and session. An active customer profile and a live, locally admitted session are required. A profile lock orders changes, claims, blocking and logout. Session revocation commits before the provider call. A later authenticated login uses a new session.
+
+The [customer route](../src/app/api/customer/route.ts) uses an independent HTTP-only cookie, a session-bound request header and strict same-origin POSTs. Code-only email confirmation and password recovery use the installed SDK. The [account contract and trace](CUSTOMER_ACCOUNT.md) describe delivery gates, guest capability separation, receipt snapshots and deferred work.
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

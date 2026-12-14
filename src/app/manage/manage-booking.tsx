@@ -1,9 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
 import {BookingTicket} from "@/components/booking-ticket";
-import {bookingAction,remember,money,type BookingQuote,type Booking,type Credential} from "@/lib/booking/client";
+import {bookingAction,remember,money,type BookingQuote,type Booking,type Credential,type Access} from "@/lib/booking/client";
 type Slot={slot_start:string;occupancy:string};
-async function restoreTicket(){
+async function restoreTicket(owned?:{id:string;scope:string}){
+ if(owned){
+  try{return {credential:owned,booking:await bookingAction(owned,"ticket",crypto.randomUUID()),message:""};}
+  catch{return {credential:null,booking:null,message:"This ticket is unavailable. Check your account."};}
+ }
  const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search),id=hash.get("id")??query.get("id");
  let credential:Credential|null=null;
  try{
@@ -14,26 +18,27 @@ async function restoreTicket(){
  try{return {credential,booking:await bookingAction(credential,"ticket",crypto.randomUUID()),message:""};}
  catch{return {credential:null,booking:null,message:"This private link is invalid or unavailable. Contact FOUXER for help."};}
 }
-export function ManageBooking({ticketOnly=false}:{ticketOnly?:boolean}){
- const [credential,setCredential]=useState<Credential|null>(null),[booking,setBooking]=useState<Booking|null>(null);
+export function ManageBooking({ticketOnly=false,owned}:{ticketOnly?:boolean;owned?:{id:string;scope:string}}){
+ const [credential,setCredential]=useState<Access|null>(null),[booking,setBooking]=useState<Booking|null>(null);
  const [message,setMessage]=useState("Loading your booking…"),[busy,setBusy]=useState(false);
  const [quote,setQuote]=useState<BookingQuote|null>(null);
  const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
  useEffect(()=>{
   let active=true;
-  restoreTicket().then(result=>{if(active){setCredential(result.credential);setBooking(result.booking);setMessage(result.message);}});
+  restoreTicket(owned).then(result=>{if(active){setCredential(result.credential);setBooking(result.booking);setMessage(result.message);}});
   return ()=>{active=false;};
- },[]);
+ },[owned]);
  async function run(work:()=>Promise<void>){
   setBusy(true);setMessage("");
   try{await work();}catch(e){
    const errors:Record<string,string>={slot_conflict:"That time is unavailable. Your original booking is unchanged.",policy_window:"The booking is inside its change deadline. Contact the venue.",unknown_booking:"This private link is invalid.",invalid_transition:"This booking cannot be changed in its current state.",quote_changed:"The price changed. Find new times and review the updated quote.",party_required:"This historical booking has no saved player count. Contact the venue before changing to per-player pricing.",pay_at_venue_disabled:"This venue is not accepting new pay-at-venue confirmations. Contact the venue for help."};
+   if(owned){setMessage((e as Error).message);return;}
    setMessage(errors[e instanceof Error?e.message:""]??"The request was not completed. Retry the same action.");
   }finally{setBusy(false);}
  }
  async function change(action:"cancel"|"move",fields:object={}){
   if(!credential)return;
-  const storage="bookey-operation-"+credential.id+"-"+action,payload=JSON.stringify(fields);
+  const storage=(owned?"bookey-account-operation-":"bookey-operation-")+credential.id+"-"+action,payload=JSON.stringify(fields);
   let saved:{key:string;payload:string}|null=null;try{saved=JSON.parse(sessionStorage.getItem(storage)??"null");}catch{}
   const key=saved?.payload===payload?saved.key:crypto.randomUUID();
   sessionStorage.setItem(storage,JSON.stringify({key,payload}));

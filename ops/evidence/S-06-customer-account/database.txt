@@ -1,0 +1,20 @@
+  ✔ a has no direct grant on customer relations or private functions (521.463158ms)
+  ✔ b has no direct grant on customer relations or private functions (235.565381ms)
+  ✔ owner has no direct grant on customer relations or private functions (137.279111ms)
+  ✔ foreignOwner has no direct grant on customer relations or private functions (290.338713ms)
+  ✔ manager has no direct grant on customer relations or private functions (269.093466ms)
+  ✔ staff has no direct grant on customer relations or private functions (273.981725ms)
+  ✔ admin has no direct grant on customer relations or private functions (292.82487ms)
+  ✔ exact capability, one winner, idempotent recovery and unchanged guest ticket (835.218976ms)
+  ✔ six-row window, two businesses, past, cancelled and expired holds (2130.225285ms)
+  ✔ profile and claim serialized behind global logout cannot restore access (593.219853ms)
+  ✔ blocked and deleted identity cannot release ownership or lose financial history (537.918411ms)
+✔ WO07A customer isolation on a populated upgrade (13965.557049ms)
+ℹ tests 419
+ℹ suites 0
+ℹ pass 419
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31007.178644

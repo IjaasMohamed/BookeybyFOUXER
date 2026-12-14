@@ -1,0 +1,16 @@
+▶ WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMail and guest MockMailbox
+  ✔ MockAuth lost first confirmation, fresh MockCustomerMail recovery before login and real denials (4688.25027ms)
+  ✔ no redirects, injected identities, CSRF or unauthenticated access (1996.357317ms)
+  ✔ guest proof is specific, race-safe and receipt remains private after an interrupted response (2919.913901ms)
+  ✔ favourites and current visibility, revoked provider session fails closed (618.230223ms)
+  ✔ local and all-session revocation survive still-valid Auth JWTs and provider failure (1240.054015ms)
+  ✔ recovery requires fresh provider code, invalidates old sessions and limits requests (2146.787356ms)
+✔ WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMail and guest MockMailbox (27011.98001ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27582.483306

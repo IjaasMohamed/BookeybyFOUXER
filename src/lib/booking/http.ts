@@ -34,6 +34,7 @@ function failure(error: unknown) {
     "payment_required", "pay_at_venue_disabled", "different_venue", "venue_closed", "minimum_duration", "capacity_exceeded", "party_required", "invalid_addons", "addon_unavailable", "quote_overflow", "quote_changed", "configuration_changed", "duration_required"];
   if (code && /^BK(400|403|404|409|422)$/.test(code) && error instanceof Error && known.includes(error.message))
     return json(Number(code.slice(2)), { error: error.message });
+  if (code === "BK403") return json(403, { error: "access_denied" });
   return json(503, { error: "temporarily_unavailable" }, 1);
 }
 
@@ -64,7 +65,7 @@ export async function book(request: Request) {
       let token = manageToken(key.data, input.phone);
       let row:Receipt|null;
       if(customer) {
-        row=await bookingQuery<Receipt>("configuredHold",[key.data,tokenHash(token),number,ip,customer,input.resource,input.start,input.slots,input.players??null,JSON.stringify(input.addons??[]),input.durationMinutes??null]);
+        row=await bookingQuery<Receipt>("configuredHold",[key.data,tokenHash(token),number,ip,customer.sub,input.resource,input.start,input.slots,input.players??null,JSON.stringify(input.addons??[]),input.durationMinutes??null,customer]);
       } else {
         const sid=session(request);
         if(!input.proof || !sid) throw new BookingError(403,"verification_required");

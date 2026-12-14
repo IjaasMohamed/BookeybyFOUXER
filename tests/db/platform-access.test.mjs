@@ -21,7 +21,7 @@ test('WO06B-2 current platform authorization with a populated upgrade',async t=>
  const dispute='select bookey_ops.dispute($1,$2) value';
  await call(actors.owner,dispute,[north.booking,'DEMO North']);
  await call(actors.foreignOwner,dispute,[south.id,'DEMO South']);
- assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,5);
+ assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,6);
  const [finance,first,second]=[randomUUID(),randomUUID(),randomUUID()];
  for(const uid of [finance,first,second])await f.admin.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[uid,uid+'@example.invalid']);
  const queue=who=>call(who,'select bookey_ops.case_queue() value');

@@ -1,4 +1,5 @@
 export const dynamic="force-dynamic";
+import {Favourite} from "@/components/customer-actions";
 import Image from "next/image";
 import Link from "next/link";
 import {z} from "zod";
@@ -26,6 +27,7 @@ export default async function VenuePage({params}:{params:Promise<{resource:strin
   <section><h2>Payment at the venue</h2><p>Bookey does not collect an online payment for this reservation.</p>
    {profile.deposit.kind==="none"?<p>No deposit preference has been configured.</p>:<p>The venue&apos;s deposit preference is {profile.deposit.kind==="fixed"?formatLkrMinor(profile.deposit.value):(profile.deposit.value/100).toFixed(2)+"%"}. Confirm arrangements with the venue; this is not a payment record.</p>}
   </section>
+  <Favourite venue={profile.id}/>
   <Link className="button button-primary" href={"/reserve?resource="+parsed.data}>Choose a slot</Link>
  </main>;
 }

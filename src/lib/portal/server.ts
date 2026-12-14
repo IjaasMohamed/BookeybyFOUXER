@@ -15,10 +15,12 @@ export class PortalError extends Error {
   constructor(readonly status:number, message:string) { super(message); }
 }
 export type Actor = {id:string; epoch:string|null; sid:string; exp:number; aal:"aal1"|"aal2";
-  required:boolean; verified?:string; pending?:string};
+  emailVerified:boolean;required:boolean; verified?:string; pending?:string};
 export async function identify(token?:string):Promise<Actor> {
   if (!token) throw new PortalError(401,"Sign in to continue");
   const {data,error} = await authClient().auth.getUser(token);
+  if (error && (!error.status || error.status >= 500 || error.status === 429))
+    throw new PortalError(503,"Account verification unavailable. Retry the session check.");
   if (error || !data.user) throw new PortalError(401,"Sign in again");
   // Only consume claims from the exact token authenticated by getUser.
   const claims = JSON.parse(Buffer.from(token.split(".")[1],"base64url").toString());
@@ -28,7 +30,7 @@ export async function identify(token?:string):Promise<Actor> {
   const factors=data.user.factors??[];
   const totp=factors.filter(f=>f.factor_type==="totp");
   return {id:data.user.id, epoch:claims.app_metadata?.bookey_epoch ?? null, sid:claims.session_id,
-    exp:claims.exp,aal:claims.aal,required:factors.some(f=>f.status==="verified"),
+    emailVerified:!!data.user.email_confirmed_at,exp:claims.exp,aal:claims.aal,required:factors.some(f=>f.status==="verified"),
     verified:totp.find(f=>f.status==="verified")?.id,pending:totp.find(f=>f.status==="unverified")?.id};
 }
 let pool: Pool | undefined;

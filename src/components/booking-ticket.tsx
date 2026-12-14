@@ -1,10 +1,22 @@
 "use client";
+import {account,localDate,openClaim} from "@/lib/customer/client";
+import {useState} from "react";
 import {TicketQr} from "./ticket-qr";
 import {BrandLogo} from "./brand";
 import {company} from "@/config/company";
-import {money,privateManageLink,type Booking,type Credential} from "@/lib/booking/client";
+import {money,privateManageLink,type Booking,type Access} from "@/lib/booking/client";
 const dateTime=(value:string)=>new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Colombo"}).format(new Date(value));
-export function BookingTicket({booking:b,credential}:{booking:Booking;credential:Credential}){
+export function BookingTicket({booking:b,credential}:{booking:Booking;credential:Access}){
+ const [error,setError]=useState("");
+ async function download(){
+  if(!("scope" in credential))return;
+  try{
+   const data=await account("receipt",credential.scope,{id:b.id});
+   const link=document.createElement("a");
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+   link.download="bookey-receipt.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  }catch{setError("Receipt unavailable. Check your session and try again.");}
+ }
  return <section className="booking-ticket"><BrandLogo/><h2>Your booking ticket</h2>
   {b.demo&&<p className="status">DEMO · Synthetic reservation</p>}
   <p role="status">Booking {b.state.replaceAll("_"," ")}{b.desk?" · "+b.desk.replaceAll("_"," "):""}</p>
@@ -19,8 +31,17 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   <p>Payment status: {b.payment.status.replaceAll("_"," ")}</p>
   {b.payment.refundDueMinor>0&&<p role="status">{money(b.payment.refundDueMinor)} requires an offline refund review. No refund has been sent by Bookey.</p>}
   {b.payment.refundedMinor>0&&<p>Offline refund recorded: {money(b.payment.refundedMinor)}.</p>}
-  <p><a className="button button-primary" href={privateManageLink(credential)}>Manage booking</a></p>
+  {"token" in credential?<><p><a className="button button-primary" href={privateManageLink(credential)}>Manage booking</a></p>
   <p>Keep your private manage link safe. The check-in QR contains only the booking reference.</p>
+  {["confirmed","cancelled"].includes(b.state)&&<a href="/account" className="button button-quiet" onClick={()=>openClaim(b.id)}>Add this booking to my account</a>}</>
+  :<section className="receipt"><h3>Booking receipt</h3>
+   {b.original?<p>Original quote · Base {money(b.original.base)}, add-ons {money(b.original.addons)}, service fee {money(b.original.serviceFee)}. Total {money(b.original.total)}.</p>
+    :<p>Original quote snapshot unavailable for this earlier booking.</p>}
+   <p>Current booking total {money(b.payment.totalMinor)}</p>
+   {b.entries?.map((e,i)=><p key={i}>{localDate(e.at)} · {e.kind} · {money(e.amount)}</p>)}
+   <div className="account-actions"><button onClick={()=>window.print()}>Print receipt</button>
+   <button onClick={()=>void download()}>Download receipt</button></div>{error&&<p role="alert">{error}</p>}
+  </section>}
   <p>Need help? <a href={company.tel}>{company.phone}</a> · <a href={company.mailto}>Email FOUXER</a></p>
  </section>;
 }

@@ -16,4 +16,4 @@ Keep the next sprint drafted while the current sprint runs. Put extras in the De
 | Local fit and speed | +94 formats, LKR, Colombo local dates, Sinhala/Tamil typography. Check the actual Lighthouse profile, scores, LCP, CLS and lazy-load boundaries. |
 | Evidence | Check the exact reviewed head, CI, report, screenshots and changed code. Mark each material claim VERIFIED with evidence or CLAIMED. Record any future-sprint item as deferred with its sprint. |
 
-Accept after all applicable gates pass. Ask for narrow, numbered fixes otherwise. At S-04 give the Owner a five-minute preview. At S-07 verify the deployed app and obtain explicit acceptance before release.
+Accept after all applicable gates pass. Ask for narrow, numbered fixes otherwise. The Owner asked for the agreed product to be complete before any showcase. Use the protected pilot for release verification. At S-07 verify the deployed app and obtain final release acceptance.
