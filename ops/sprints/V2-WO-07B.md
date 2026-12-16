@@ -1,6 +1,6 @@
 # WO-07B · Verified reviews, Bookey League and scoped customer history
 
-**READY.** Start from accepted WO-07A on main `b304981accdc23ca200cede7df9254a11c0ba0a2`. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7770048397) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49084986714) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932) · Branch `sprint/S-06-reviews-league`. [Parent scope](V2-WO-07.md) · [Owner directive §5.7–5.8](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `a17dc56922c57cc8e2482f245b3071a27cde296f`, merged `ee0619409e8331d60b771534046eb8c2c8044900`. Both have tree `d121c2b4ab896f1f55e8f348c6c81f33c37cd27b`. [Independent verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42#issuecomment-7771883203) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49800047294/attempts/2) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49804743053) · [Report](../reports/V2-WO-07B.report.md) · [Parent scope](V2-WO-07.md) · [Owner directive §5.7–5.8](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
