@@ -84,19 +84,33 @@ test('WO07B reviews, League and CRM on populated PostgreSQL',async t=>withTestDa
   assert.equal((await publicData()).items[0].reply,reply.body);
   await assert.rejects(req(A,command({...submit(),revision:2})),conflict);
   await req(A,{...submit(),revision:3});assert.equal((await publicData()).count,0);
-  await req(A,command({cmd:'withdraw',booking:first.booking,revision:4}));
+  for(const [index,status] of ['rejected','approved','hidden'].entries()){
+   await admin({...decide,operation:randomUUID(),revision:4+index,status});
+   assert.equal((await publicData()).count,status==='approved'?1:0);
+   assert.equal((await req(A,{cmd:'mine'})).find(r=>r.booking===first.booking).status,status);
+  }
+  await req(A,command({cmd:'withdraw',booking:first.booking,revision:7}));
+  const [withdrawn]=await admin({cmd:'moderation'});assert.ok(!withdrawn.body&&!withdrawn.reply);
   assert.equal((await publicData()).count,0);
   await assert.rejects(db.query('delete from bookey_community.versions'),denied);
  });
  await t.test('hand-calculated fee then venue returns and immutable policy basis',async()=>{
   assert.deepEqual((await db.query('select venue_minor,fee_minor from bookey_community.points where booking=$1',[first.booking])).rows,[{venue_minor:'225000',fee_minor:'5000'}]);
   await entry(db,first.booking,230000,'collection');
-  const balances=[(await league()).points];
-  for(const n of [5000,75000]){await entry(db,first.booking,n);balances.push((await league()).points);}
+  const balances=[],rows=[];
+  async function check(){
+   const deltas=(await db.query('select delta from bookey_community.points where booking=$1 order by seq',[first.booking])).rows.map(r=>r.delta);
+   rows.push(deltas);balances.push((await league()).points);
+   assert.equal(balances.at(-1),deltas.reduce((a,b)=>a+b,0));
+  }
+  await check();
+  for(const n of [5000,75000]){await entry(db,first.booking,n);await check();}
   await admin(command({...policy,revision:1,award:20,levels:[0,5,10,15,20]}));
-  await entry(db,first.booking,150000);balances.push((await league()).points);
+  await entry(db,first.booking,150000);await check();
   await Promise.all([1,2].map(()=>db.query('select bookey_community.reconcile($1)',[first.booking])));
-  balances.push((await league()).points);assert.deepEqual(balances,[10,10,10,0,0]);
+  await check();assert.deepEqual(rows,[[10],[10],[10],[10,-10],[10,-10]]);
+  t.diagnostic('Append-only deltas at each step '+JSON.stringify(rows));
+  assert.deepEqual(balances,[10,10,10,0,0]);
   assert.deepEqual((await league()).events.map(e=>[e.change,e.policy]),[[-10,1],[10,1]]);
   t.diagnostic('Fee 5000, partial 75000, remaining 150000, replay. Net points '+balances.join(' / '));
   await assert.rejects(db.query('delete from bookey_community.points'),denied);
@@ -142,6 +156,22 @@ test('WO07B reviews, League and CRM on populated PostgreSQL',async t=>withTestDa
   assert.equal(rows.filter(x=>!x.claimed&&x.visits[0].name==='DEMO player').length,2);
   assert.equal((await req(actors.owner,{cmd:'customers',venue:id(2,3)})).length,0);
   assert.deepEqual(await req(actors.owner,{cmd:'customers',venue,page:1}),[]);
+ });
+ await t.test('full return before late claim, unreviewed correction and revoked customer',async()=>{
+  const returned=await visit(f,{n:0.5});
+  await entry(db,returned.booking,230000,'collection');await entry(db,returned.booking,230000);
+  await account(B,returned.claim);assert.equal((await league(B)).points,0);
+  const extra=await visit(f,{n:1.5});await account(B,extra.claim);
+  const row=(await admin({cmd:'moderation'})).find(r=>r.booking===extra.booking);
+  assert.equal(row.revision,0);
+  const invalidate=command({cmd:'correct',booking:row.booking,cause:'invalid_completion',reason:'DEMO duplicate attendance'});
+  await assert.rejects(req(support,invalidate),denied);
+  await admin(invalidate);await admin(invalidate);
+  assert.equal((await league(B)).points,0);
+  await assert.rejects(req(B,{...submit(),booking:extra.booking}),denied);
+  await db.query('update bookey_customer.profiles set enabled=false where actor=$1',[b]);
+  await assert.rejects(req(B,{...submit(),booking:returned.booking}),denied);
+  await assert.rejects(league(B),denied);
  });
  await t.test('elapsed, no-show, cancelled, held, expired, zero price and staff are excluded',async()=>{
   for(const [n,action] of [[4,null],[5,'no_show'],[6,'cancel']]){
