@@ -2,9 +2,31 @@ STATE: READY_FOR_REVIEW
 
 # WO-07B · Verified reviews, League and venue history
 
-[Handoff](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/41#issuecomment-7770073696) · [Sole receipt and proposal](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/41#issuecomment-7770183963) · [Fixture agreement](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/41#issuecomment-7770210617) · [Branch review](https://github.com/IjaasMohamed/BookeybyFOUXER/pulls?q=head%3Asprint%2FS-06-reviews-league)
+[Handoff](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/41#issuecomment-7770073696) · [Sole receipt and proposal](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/41#issuecomment-7770183963) · [Fixture agreement](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/41#issuecomment-7770210617) · [Replacement PR #42](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42)
 
-Verified canonical origin, [green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932) `b304981accdc23ca200cede7df9254a11c0ba0a2`, scope `d59a845811fd18abc2e984bf6e6d65295df94b65` and no competing claim. Fast-forwarded the assignment record `0d268ea` before implementation. PR #41 was externally merged at that record during development. Main `37e1280` has its identical tree. The Owner authorized a replacement draft from the same branch. Check the [submitted head and CI artifacts](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/workflows/bookey.yml?query=branch%3Asprint%2FS-06-reviews-league) before acceptance. [Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/73bb37acb01db8e26b1aa5cf4fd3e0ca125a9a02) `73bb37acb01db8e26b1aa5cf4fd3e0ca125a9a02`. Only docs and evidence follow.
+Verified canonical origin, [green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932) `b304981accdc23ca200cede7df9254a11c0ba0a2`, scope `d59a845811fd18abc2e984bf6e6d65295df94b65` and no competing claim. Fast-forwarded the assignment record `0d268ea` before implementation. PR #41 was externally merged at that record during development. Main `37e1280` has its identical tree. The Owner authorized a replacement draft from the same branch. Check the [submitted head and CI artifacts](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42/checks) before acceptance. [Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/73bb37acb01db8e26b1aa5cf4fd3e0ca125a9a02) `73bb37acb01db8e26b1aa5cf4fd3e0ca125a9a02`. The following commits change documentation, evidence and configuration screenshot encoding only.
+
+## Configuration evidence correction
+
+[Tech Lead finding](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42#issuecomment-7771006040) · [Initial job](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49797518125/job/153421170896) · [Correction `7ff45039cf0c1a78e7987243e74add507eee1b07`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/7ff45039cf0c1a78e7987243e74add507eee1b07)
+
+Five jobs passed on `54a4589`. The configuration browser cases passed before their combined images exceeded the 1,900,000-byte limit in step 14. Later browser steps including WO-07B were NOT RUN in that attempt. The Tech Lead confirmed the failed limit. Direct CI log and artifact downloads here returned 403.
+
+JPEG quality changed from 40 to 34 for the existing configuration suite. No change to masks, coverage, assertions, full profile content, size gates or the 60 WO-07B WebPs. Both local runs passed all four configuration cases. The original set totaled 1,910,055 image bytes locally. The corrected set matched all 60 names, dimensions and metadata files. The largest image measured 66,746 bytes. Lint and typecheck passed again. The unchanged packaging command left 127,642 bytes of headroom.
+
+```text
+$ BOOKEY_CONFIGURATION_CAPTURE=artifacts/configuration node --test tests/integration/configuration-browser.test.mjs
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250836.567909
+$ node scripts/configuration-evidence.mjs
+Configuration captures: 60; image bytes: 1772358
+```
 
 ## DONE
 
