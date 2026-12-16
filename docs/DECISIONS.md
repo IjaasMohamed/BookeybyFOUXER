@@ -44,3 +44,9 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 - Serialize new immutable versions by reservation and reject stale decisions. A single public projection rechecks approved status, customer eligibility and listing visibility.
 - Keep eligibility corrections separate from protected desk and financial records. One positive and one negative ledger event per booking bound the maximum reversal. A policy edit cannot reprice history.
 - Use a private fixture gate with no application grant. [Technical example and privacy limits](REVIEWS_LEAGUE.md)
+
+## WO-08A · Shared report and local PDF generation
+
+- Compute authorized aggregates once per request. Feed the same formatted rows to the dashboard, UTF-8 CSV and paginated PDF. Per-request reads preserve role changes and new reversals.
+- Pin PDFKit 0.21.0 and its type package with Fontsource Noto Sans Sinhala and Tamil 5.3.1. Native server loading and local fonts provide real file downloads without an external rendering service or browser print dialog.
+- Restrict simulated inference to numeric features and an allowlist of suggestion codes. A deterministic [observation](ANALYTICS.md) remains available with inference off.

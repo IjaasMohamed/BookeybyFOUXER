@@ -20,6 +20,7 @@ WO05A owner operations entered main through [PR26](https://github.com/IjaasMoham
 
 | Integration and interface | Current behavior | Verification still required |
 | --- | --- | --- |
+| [Analytics](ANALYTICS.md) | Local calculations and deterministic recommendations. No provider settlement, bank payout or inference endpoint. | Separate provider approval, budget and hosted verification before any live use. |
 | [Bookey League](REVIEWS_LEAGUE.md) | Private synthetic programme only. Live awards and benefits are disabled. | Owner values, refund allocation and activation review. Privacy export and erasure remain WO-09B. |
 | Guest delivery (`src/lib/guest/verification.ts`) | MockMailbox serves disposable loopback databases and `.invalid` addresses. The optional single-recipient Preview adapter is disabled on hosted deployments. PR27 and subsequent CI verified the provider and route boundaries with a loopback fixture, including fail-closed behavior. | Hosted sender setup, actual delivery, received-inbox proof and revocation checks are NOT RUN. |
 | Payment provider (`src/lib/payments/provider.ts`) | Deterministic stub returns `not_processed`, collected zero. Manual records describe offline activity; no money moves. | Approved live cancellation terms, reconciliation and scoped mode activation. A later gateway needs separate provider/callback verification. |

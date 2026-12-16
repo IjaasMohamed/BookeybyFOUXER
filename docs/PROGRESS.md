@@ -1,14 +1,14 @@
 # Bookey development progress
 
-[WO-07B PR #42](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42) · Tested application `73bb37a` · Configuration evidence fix `7ff45039cf0c1a78e7987243e74add507eee1b07` · [Report](../ops/reports/V2-WO-07B.report.md) · [Trace](REVIEWS_LEAGUE.md) · [Evidence](../ops/evidence/S-06-reviews-league/README.md)
+[WO-08A PR #44](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/44) · Tested source `2e35c46f21f203345fa7f63fff92ca873589ab10` · [Report](../ops/reports/V2-WO-08A.report.md) · [Trace](ANALYTICS.md) · [Evidence](../ops/evidence/S-06-analytics/README.md)
 
-Verified reviews, venue history and synthetic League accounting are ready for independent Tech Lead review after CI. Real perks stay disabled. No change to protected pilot 024.
+Owner and platform analytics, filtered reports and grounded summaries await independent Tech Lead review after CI. Hosted changes and live inference remain off. Windows portability work stays separate on #43.
 
-Resume with `git fetch origin sprint/S-06-reviews-league && git switch sprint/S-06-reviews-league && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 42` and run `pnpm build && node --test --test-concurrency=1 tests/db/reviews-league.test.mjs tests/integration/reviews-league-{http,browser}.test.mjs`.
+Resume with `git fetch origin sprint/S-06-analytics && git switch sprint/S-06-analytics && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 44` and run `pnpm build && node --test --test-concurrency=1 tests/db/analytics.test.mjs tests/integration/analytics-{http,browser}.test.mjs`.
+
+[PR #42](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42) accepted and merged at `ee0619409e8331d60b771534046eb8c2c8044900`. [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49804743053) · [Reviews trace](REVIEWS_LEAGUE.md)
 
 [PR #40](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40) accepted and merged at `b304981accdc23ca200cede7df9254a11c0ba0a2`. [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932) · [Account trace](CUSTOMER_ACCOUNT.md)
-
-[PR #39](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39) governance accepted and merged at `50a27b86f930acb25c9283b6f4fe2be108efdf1c`. [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49078207338) · [Governance trace](../ops/reports/V2-WO-06B.report.md)
 
 ## Pending integrations
 

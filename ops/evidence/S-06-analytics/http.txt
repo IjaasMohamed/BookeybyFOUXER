@@ -1,0 +1,14 @@
+▶ WO08A authorized production reports
+  ✔ current scopes, bounds, strict inputs and export tampering (993.559333ms)
+  ✔ formula safety and paginated PDF with Unicode names and selected calendar totals (1009.691728ms)
+  ✔ Finance sees collections only and warmed downloads stop after assignment changes (261.451882ms)
+  ✔ exact minimum, edit, reapproval and source failure after warming (851.522106ms)
+✔ WO08A authorized production reports (7630.123423ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7795.212072

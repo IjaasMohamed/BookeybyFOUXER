@@ -1,0 +1,10 @@
+PASS 44 focused axe, layout and reduced motion checks. Keyboard reports, comparison, filters and three CSV/PDF pairs reconciled.
+✔ 08A production analytics and downloaded totals (66724.869455ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67319.677211

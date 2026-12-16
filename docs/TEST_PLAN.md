@@ -46,3 +46,7 @@ Lighthouse CI launches its own production server and clears previous measurement
 ### WO-07B reviews, venue customers and League
 
 Run `pnpm test:db` and the [production HTTP and browser replay](../ops/evidence/S-06-reviews-league/README.md). Compare immutable event arrays with the [manual balances](REVIEWS_LEAGUE.md). Test duplicate and out-of-order events, current authorization, role changes, moderated text projection, stale replies, customer grouping and recovery after a committed response is lost. CI runs both integration files against the production artifact.
+
+### WO-08A analytics
+
+Follow the [replay and evidence matrix](../ops/evidence/S-06-analytics/README.md). Compare the same calendar days, resource, invoice and settlement cohort across PostgreSQL, authenticated HTTP, browser and both downloaded formats. Test aggregation, precision, sparse data, access loss after downloads, source loss after approval, small cohorts and bounded simulated inference. CI uses the shared production build and Poppler.
