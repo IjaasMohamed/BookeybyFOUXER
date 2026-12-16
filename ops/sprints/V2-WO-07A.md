@@ -1,6 +1,8 @@
 # WO-07A · Customer identity, private history and rebooking
 
-**READY.** Continue from accepted governance on main `50a27b86f930acb25c9283b6f4fe2be108efdf1c`. [Governance verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39#issuecomment-7667670237) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49078207338) Branch `sprint/S-06-customer-account`. [Parent scope](V2-WO-07.md) · [Owner directive §5.6–5.7](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** The corrected `59e6dd1` and merged `b304981` have matching trees. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7770048397) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49084986714) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932)
+
+This work started from accepted governance on main `50a27b86f930acb25c9283b6f4fe2be108efdf1c`. [Governance verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39#issuecomment-7667670237) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49078207338) Branch `sprint/S-06-customer-account`. [Parent scope](V2-WO-07.md) · [Owner directive §5.6–5.7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
