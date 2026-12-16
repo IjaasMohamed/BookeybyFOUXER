@@ -58,7 +58,8 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
     assert.ok(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.BOOKEY_CONFIGURATION_CAPTURE){
      const dir=process.env.BOOKEY_CONFIGURATION_CAPTURE,prefix=layout+'-'+theme+'-'+name;await mkdir(dir,{recursive:true});
-     await bounded('capture '+name,()=>subject.screenshot({path:join(dir,prefix+'.jpg'),quality:40,timeout:15000,
+     // Keep all 60 full-resolution regions within the existing evidence budget as the venue profile grows.
+     await bounded('capture '+name,()=>subject.screenshot({path:join(dir,prefix+'.jpg'),quality:34,timeout:15000,
       mask:[screen.locator('[data-sensitive],input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],.audit-actor,a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]}));
      await writeFile(join(dir,prefix+'.json'),JSON.stringify({viewport:{width,height},theme,region,fixture:'DEMO multi-sport venue; generated pixels; synthetic 2030 dates and amounts; private supplied fields masked'}));
     }

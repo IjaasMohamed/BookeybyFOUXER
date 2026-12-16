@@ -65,7 +65,7 @@ The calendar refreshes through authenticated four-second polling. A Supabase Rea
 
 The [calendar contract](CALENDAR.md) defines current-hours capacity, Colombo midnight clipping, distinct month IDs, booked-value attribution and recorded-cash dates. The [forward migration](../supabase/migrations/20261211001900_calendar_views.sql) unions overlapping opening hours, preserves existing reservations beneath closed-hour overlays and reports bookings outside current hours instead of clamping occupancy. Quotes accept an exact 24:00 endpoint only when both the preceding day's hours and pricing cover it.
 
-Attendance is separate from reserved inventory and recorded money. Only an explicit authorized completion from recorded check-in sets completed actor/time. Repeated completion is harmless; completed visits cannot regain cancellation, movement, check-in or no-show transitions. A private append-only history records future changes; historical creation times are left unknown. Neither elapsed time nor completion creates League credit.
+Attendance is separate from reserved inventory and recorded money. Only an explicit authorized completion from recorded check-in sets completed actor/time. Repeated completion is harmless; completed visits cannot regain cancellation, movement, check-in or no-show transitions. A private append-only history records future changes; historical creation times are left unknown. Elapsed time never earns credit. Migration 035 evaluates explicitly completed visits against verified claims and programme gates.
 
 ### Owner booking and venue-wide closure
 
@@ -132,6 +132,12 @@ The administrator's read-only view is bound to the actual principal across sessi
 [Migration 034](../supabase/migrations/20261213003400_customer_accounts.sql) adds five RLS-protected relations. No browser or runtime role receives table privileges. The portal executes a scoped function with the verified subject, assurance and session. An active customer profile and a live, locally admitted session are required. A profile lock orders changes, claims, blocking and logout. Session revocation commits before the provider call. A later authenticated login uses a new session.
 
 The [customer route](../src/app/api/customer/route.ts) uses an independent HTTP-only cookie, a session-bound request header and strict same-origin POSTs. Code-only email confirmation and password recovery use the installed SDK. The [account contract and trace](CUSTOMER_ACCOUNT.md) describe delivery gates, guest capability separation, receipt snapshots and deferred work.
+
+### Verified reviews, League and venue history
+
+[Migration 035](../supabase/migrations/20261216003500_reviews_league.sql) adds eight private RLS tables with immutable writes and no direct runtime grants. [Strict commands](../src/lib/community/server.ts) run under the current portal identity. Customer profile, business assignment and reservation locks order competing changes. A receipt binds actor, operation and payload. A stale version fails before a new snapshot can replace a decision or reply.
+
+The gateway reads only the public venue projection. Portal projections scope visits by selected venue and finance permission. Completion, claim, correction and refund triggers reconcile append-only points against reservation and payment history. Commercial enablement is absent. See [policy, trace and worked example](REVIEWS_LEAGUE.md).
 
 ### Pending integrations
 
