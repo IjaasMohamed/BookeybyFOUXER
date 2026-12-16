@@ -1,4 +1,5 @@
 "use client";
+import {CommunitySection} from "@/components/community/panel";
 import {useEffect,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
 import {Choice,Field,Form,portal,type Values} from "./forms";
@@ -53,6 +54,8 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
     {owner&&<Statement key={tenant.id} business={tenant.id} ownerWorkspace={{manualPastDue:tenant.status==="past_due"}}/>}
     {owner&&<StaffAccess key={"team-"+tenant.id} business={tenant}/>}
     {!owner&&venue&&<p className="access-role">{venue.manager?"Manager":venue.canSchedule?"Scheduling Staff":"Restricted Staff"} · {venue.name}</p>}
+    {venue&&(configure||venue.canSchedule)&&<CommunitySection key={"customers"+venue.id} mode="customers" venue={venue.id}/>}
+    {venue&&configure&&<CommunitySection key={"reviews"+venue.id} mode="deskReviews" venue={venue.id}/>}
     {venue&&<Calendar onAccess={onAccess} key={venue.id} venue={venue} actor={actor} fail={fail}/>}
     <details className="venue-configuration" open={!venue||!venue.resources.length}><summary>Venue settings</summary>
     {configure&&<details key={venue?.id??"new"} open={!venue}><summary>Venue profile and booking rules</summary><Form fail={fail} button="Save venue" submit={f=>save("venue",f)}>

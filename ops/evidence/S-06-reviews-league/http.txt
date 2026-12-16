@@ -1,0 +1,13 @@
+▶ WO07B production HTTP with PostgreSQL, MockAuth and MockCustomerMail
+  ✔ capability alone, arbitrary account, overlong text, forged scores, tier and points denied (340.158958ms)
+  ✔ lost response replay, concurrent duplicate, stale revision and moderation (263.423755ms)
+  ✔ venue and tenant tampering, reply replay, no internal data in public markup (432.562224ms)
+✔ WO07B production HTTP with PostgreSQL, MockAuth and MockCustomerMail (3969.237096ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4109.258778

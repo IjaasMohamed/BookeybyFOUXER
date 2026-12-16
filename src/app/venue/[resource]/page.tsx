@@ -1,4 +1,5 @@
 export const dynamic="force-dynamic";
+import {PublicReviews} from "@/components/community/ratings";
 import {Favourite} from "@/components/customer-actions";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +12,7 @@ type Profile={id:string;name:string;city:string;description:string;address:strin
 export default async function VenuePage({params}:{params:Promise<{resource:string}>}){
  const parsed=z.uuid().safeParse((await params).resource);let profile:Profile|null=null,unavailable=false;
  if(parsed.success){try{profile=await bookingQuery<Profile|null>("venueProfile",[parsed.data]);}catch{unavailable=true;}}
- if(!profile)return <main id="main" tabIndex={-1} className="frame information"><h1>Venue profile</h1><p>{unavailable?"Venue information is temporarily unavailable. Please try again.":"This venue is not currently available to view."}</p><Link href="/search">Find a venue</Link></main>;
+ if(!profile||!parsed.success)return <main id="main" tabIndex={-1} className="frame information"><h1>Venue profile</h1><p>{unavailable?"Venue information is temporarily unavailable. Please try again.":"This venue is not currently available to view."}</p><Link href="/search">Find a venue</Link></main>;
  return <main id="main" tabIndex={-1} className="frame information venue-profile"><h1>{profile.name}</h1>
   {profile.demo&&<p className="demo-note">DEMO · Synthetic venue information</p>}
   {!profile.profileComplete&&<p role="status">The venue has not completed its profile. Some details are not yet supplied.</p>}
@@ -28,6 +29,7 @@ export default async function VenuePage({params}:{params:Promise<{resource:strin
    {profile.deposit.kind==="none"?<p>No deposit preference has been configured.</p>:<p>The venue&apos;s deposit preference is {profile.deposit.kind==="fixed"?formatLkrMinor(profile.deposit.value):(profile.deposit.value/100).toFixed(2)+"%"}. Confirm arrangements with the venue; this is not a payment record.</p>}
   </section>
   <Favourite venue={profile.id}/>
+  <PublicReviews unit={parsed.data}/>
   <Link className="button button-primary" href={"/reserve?resource="+parsed.data}>Choose a slot</Link>
  </main>;
 }

@@ -38,3 +38,9 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 - Keep guest proof independent of account ownership. One immutable claim per booking preserves the original creator and payment records through logout, blocking and identity deletion.
 - Order Bookey sign-out and account changes under a profile lock. An upstream access token can outlive provider sign-out. Require current admission on every account command and registered hold.
 - Store original quotes separately. A nullable field on reservations changed the shape of historical financial records in upgrade tests. [Verification and limits](CUSTOMER_ACCOUNT.md)
+
+## WO-07B verified visits
+
+- Serialize new immutable versions by reservation and reject stale decisions. A single public projection rechecks approved status, customer eligibility and listing visibility.
+- Keep eligibility corrections separate from protected desk and financial records. One positive and one negative ledger event per booking bound the maximum reversal. A policy edit cannot reprice history.
+- Use a private fixture gate with no application grant. [Technical example and privacy limits](REVIEWS_LEAGUE.md)
