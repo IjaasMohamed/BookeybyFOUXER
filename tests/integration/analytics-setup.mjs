@@ -1,0 +1,34 @@
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {createClient} from '@supabase/supabase-js';
+import {customerFixture} from './customer-fixture.mjs';
+import {calendarFixture} from '../db/calendar-fixture.mjs';
+import {approved} from '../db/analytics-fixture.mjs';
+import {registeredBillingOwner,billingCall,issuer} from '../db/subscription-fixture.mjs';
+
+export const dates={from:'2030-01-07',to:'2030-01-08'};
+export const analyticsSetup=run=>customerFixture(async context=>{
+ const {fixture:f,db,auth}=context;
+ const s=await calendarFixture(f);
+ const people=await approved(f);
+ await db.query("update public.venues set latitude=6.91,longitude=79.85 where id=$1",[s.venue]);
+ const finance=randomUUID(),email='analyst@example.invalid';
+ const authUrl=auth.bindings.NEXT_PUBLIC_SUPABASE_URL;
+ assert.equal(new URL(authUrl).hostname,'127.0.0.1');
+ const client=createClient(authUrl,auth.bindings.SUPABASE_SECRET_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const user=await client.auth.admin.createUser({id:finance,email,password:auth.password,email_confirm:true});
+ assert.ok(!user.error&&user.data.user.id===finance);
+ await db.query("insert into bookey_ops.platform_roles values($1,'finance',1)",[finance]);
+ const {business}=await registeredBillingOwner(f,'Analytics'),plan=randomUUID();
+ const {month,day}=(await db.query("select bookey_private.billing_month(bookey_private.billing_today())::text as month,bookey_private.billing_today()::text as day")).rows[0];
+ const bill=(name,args)=>billingCall(f,name,args);
+ await bill('plan',[plan,0,month,'DEMO current',350000,7,3,randomUUID()]);
+ const assignment=[business,plan,day,'full_month'];
+ const review=await bill('assignmentReview',assignment);
+ await bill('assign',[...assignment,review.review,randomUUID()]);
+ const draft=await bill('draft',[business,month]);
+ const i=await bill('issue',[business,month,draft.review,issuer,randomUUID()]);
+ const record=(kind,value,orig=null)=>bill('settle',[i.id,kind,value,day,'cash','DEMO',null,orig,randomUUID()]);
+ const paid=await record('payment',350000);await record('reversal',50000,paid.history[0].id);
+ await run({...context,...s,people,finance,email,business,day});
+});

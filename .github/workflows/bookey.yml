@@ -184,6 +184,9 @@ jobs:
       - name: Verify listing moderation, private updates and scoped CSV
         timeout-minutes: 5
         run: node --test tests/integration/platform-controls-browser.test.mjs
+      - name: Reconcile analytics, scoped downloads and public insights
+        timeout-minutes: 9
+        run: node --test --test-concurrency=1 tests/integration/analytics-{http,browser}.test.mjs
       - name: Verify review moderation, venue history and League reversals
         timeout-minutes: 10
         run: node --test --test-concurrency=1 tests/integration/reviews-league-{http,browser}.test.mjs
