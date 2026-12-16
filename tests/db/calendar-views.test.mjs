@@ -73,7 +73,7 @@ test('WO04 Colombo totals, timetable windows and role-scoped private drawer',asy
   const before=await detail(),key=randomUUID(),done=await Promise.all([desk('complete',s.bookings.partial,key),desk('complete',s.bookings.partial,key)]);
   assert.deepEqual(done[0],done[1]);await desk('complete');
   const after=await detail();assert.equal(after.display,'Completed');assert.equal(after.state,'confirmed');
-  assert.equal(after.completedAt,'2030-01-07T05:00:00+00:00');assert.equal(after.completedBy,actors.owner);
+  assert.equal(new Date(after.completedAt).toISOString(),'2030-01-07T05:00:00.000Z');assert.equal(after.completedBy,actors.owner);
   assert.deepEqual(after.payment,before.payment);assert.equal(after.start,before.start);assert.equal(after.end,before.end);
   assert.equal(after.history.filter(h=>h.event==='completed').length,1);
   for(const action of ['check_in','no_show','move','cancel','decline','approve'])await assert.rejects(desk(action),{code:'BK409'});

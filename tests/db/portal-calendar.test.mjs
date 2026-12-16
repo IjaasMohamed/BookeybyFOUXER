@@ -28,7 +28,7 @@ test('calendar commands, atomic inventory, check-in and notification cursor',()=
   await desk('note',{booking:walk.id,note:'Synthetic walk-in'});
   const bulk={resources:[resource],start:'2030-01-07T14:00',end:'2030-01-07T17:00',reason:'Demo closure'};
   await desk('bulk_close',bulk);view=await calendar();
-  const closure=view.rows.find(r=>r.state==='closure'&&r.start.startsWith('2030-01-07T08:30'));
+  const closure=view.rows.find(r=>r.state==='closure'&&Date.parse(r.start) === Date.parse('2030-01-07T08:30:00Z'));
   assert.ok(closure);await desk('unblock',{booking:closure.id,reason:'Reopened'});
   const a=holdArgs({start:'2030-01-07T08:30:00Z'}),b=await hold(f.admin,a);const cursor=view.cursor;
   await manage(f.admin,b,a,'confirm');

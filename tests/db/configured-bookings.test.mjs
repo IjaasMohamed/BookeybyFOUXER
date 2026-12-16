@@ -148,7 +148,7 @@ test('WO05B legacy pre-snapshot duration stays unknown and moves by actual saved
  const moved=await manage(f.admin,old,a,'move',randomUUID(),{resource,start:'2030-01-07T08:30:00Z',slots:3});
  assert.equal(moved.durationMinutes,90);assert.equal(moved.slotMinutes,null);assert.equal(moved.slotCount,null);
  assert.equal(moved.venueMinor,old.venueMinor);assert.equal(moved.feeMinor,old.feeMinor);
- assert.equal(moved.end,'2030-01-07T10:00:00+00:00');
+ assert.equal(new Date(moved.end).toISOString(),'2030-01-07T10:00:00.000Z');
 }));
 
 test('WO05B upgrade retains a known historical owner party without inventing guest details',()=>withTestDatabase(async f=>{
