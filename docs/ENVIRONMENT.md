@@ -61,3 +61,7 @@ The local portal test initially stopped at QR decoding because `zbarimg` was mis
 `node -v` 24.22.3 and `pnpm -v` 11.25.0. Locked dependencies were present. Docker reported server 29.9.2. The installed embedded `postgres --version` reported 17.12 and the disposable fixture ran without a system pg_config. Playwright launched Chromium 156.0.8078.79 using the repository launcher. No container or hosted service required for the new tests.
 
 Use `unset NEXT_PUBLIC_SUPABASE_URL` in the local build shell to exclude inherited public configuration. Run `pnpm build` and the [customer commands](../ops/evidence/S-06-customer-account/README.md). MockAuth, MockCustomerMail and the guest MockMailbox use loopback and isolated synthetic data. The installed Next.js 16.5.0 docs, auth-js 2.120.0 source and official Supabase documentation sources informed the [account contract](CUSTOMER_ACCOUNT.md).
+
+## WO-07B reviews and League
+
+Verified installed dependencies, `node -v` 24.22.3, `pnpm -v` 11.25.0, Docker server 29.9.2 and embedded `postgres --version` 17.12. Playwright launched Chromium 156.0.8078.79. Used the installed Next.js 16.5.0 route handler documentation. The [local replay](../ops/evidence/S-06-reviews-league/README.md) clears inherited public Supabase settings before the production build. Isolated PostgreSQL, loopback MockAuth and in-memory MockCustomerMail supplied the fixtures. No hosted preflight or provider credentials required.

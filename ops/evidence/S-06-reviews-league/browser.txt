@@ -1,0 +1,11 @@
+PASS keyboard completion, claim, Silver once, interrupted review replay, approval, scoped venue reply, CRM, no-show correction, withdrawal and Bronze
+PASS 60 focused axe and fit checks at 360 and 1440, both themes and reduced motion
+✔ WO07B production browser, synthetic visits, MockAuth and MockCustomerMail (46450.878783ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46967.993462

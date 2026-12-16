@@ -1,0 +1,20 @@
+  ✔ RLS, direct grants and portal permissions across roles (1116.378159ms)
+  ✔ disabled, missing programme and invalid order fail closed (138.511129ms)
+  ✔ concurrent claim and completion, late retry and one immutable award (178.043333ms)
+  ✔ one submission, authorized moderation, escaping boundary, edit and withdrawal (690.995493ms)
+  ✔ hand-calculated fee then venue returns and immutable policy basis (187.77403ms)
+  ✔ late claim, top tier, one pending version, authorized manager and current venue scope (500.582502ms)
+  ✔ unclaimed contacts remain separate, scheduling sees operational fields only (118.862105ms)
+  ✔ full return before late claim, unreviewed correction and revoked customer (420.910172ms)
+  ✔ elapsed, no-show, cancelled, held, expired, zero price and staff are excluded (507.983789ms)
+✔ WO07B reviews, League and CRM on populated PostgreSQL (6018.208835ms)
+ℹ Append-only deltas at each step [[10],[10],[10],[10,-10],[10,-10]]
+ℹ Fee 5000, partial 75000, remaining 150000, replay. Net points 10 / 10 / 10 / 0 / 0
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6135.135338
