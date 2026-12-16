@@ -1,4 +1,5 @@
 "use client";
+import {Analytics} from "./analytics";
 import {CommunitySection} from "@/components/community/panel";
 import {useEffect,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
@@ -54,6 +55,7 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
     {owner&&<Statement key={tenant.id} business={tenant.id} ownerWorkspace={{manualPastDue:tenant.status==="past_due"}}/>}
     {owner&&<StaffAccess key={"team-"+tenant.id} business={tenant}/>}
     {!owner&&venue&&<p className="access-role">{venue.manager?"Manager":venue.canSchedule?"Scheduling Staff":"Restricted Staff"} · {venue.name}</p>}
+    {owner&&venue&&<Analytics key={"analysis"+venue.id} venue={venue}/>}
     {venue&&(configure||venue.canSchedule)&&<CommunitySection key={"customers"+venue.id} mode="customers" venue={venue.id}/>}
     {venue&&configure&&<CommunitySection key={"reviews"+venue.id} mode="deskReviews" venue={venue.id}/>}
     {venue&&<Calendar onAccess={onAccess} key={venue.id} venue={venue} actor={actor} fail={fail}/>}

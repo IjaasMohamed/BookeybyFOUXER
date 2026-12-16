@@ -1,4 +1,5 @@
 "use client";
+import {Analytics} from "./analytics";
 import {CommunitySection} from "@/components/community/panel";
 import { useEffect, useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
@@ -36,6 +37,7 @@ export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:st
     {rows.map(b=><article key={b.id}><strong>{b.demo?"DEMO · ":""}{b.name}</strong><p>{b.status.replace("_"," ")} · {b.phase??"No issued account"}</p>
       {b.phase && <button onClick={async()=>{try{fail("");setCard(await portal<Card>("issue",{business:b.id,operation:b.pending??crypto.randomUUID()}));await refresh();}catch(e){fail((e as Error).message);}}}>{b.pending?"Retry issuance":"Reissue credentials"}</button>}
     </article>)}</section>
+    <Analytics businesses={rows}/>
     <CommunitySection mode="moderation"/>
     <CommunitySection mode="settings"/>
     <SubscriptionAdmin actor={actor} businesses={rows}/>

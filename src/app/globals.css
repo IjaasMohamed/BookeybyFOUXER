@@ -408,3 +408,41 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .portal .community label:has(input[type=checkbox]) {display:flex;gap:.7rem;align-items:center}
 .community [role=alert] {padding:1rem;border:1px solid var(--accent-text);border-radius:.8rem}
 .community summary {cursor:pointer;padding:.5rem 0;font-weight:600}
+
+/* Analytics shares the calendar palette. Each chart has a numerical table. */
+.portal .analytics {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;overflow-wrap:anywhere}
+.analytics :is(h2,h3,p) {margin:0}
+.analytics h3 {font-weight:700;font-size:1.2rem}
+.analytics :is(input,select,fieldset,label,form) {min-width:0;max-width:100%}
+.portal .analytics fieldset {grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));align-items:end;max-width:none}
+.analytics :is(.report-block,.report-info,.observation,.mix,.trend) {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem}
+.analytics .report-info,.analytics .observation {background:var(--canvas);border-radius:.75rem;padding:1rem}
+.analytics .observation {border-inline-start:.3rem solid var(--accent)}
+.analytics .report-tools {display:flex;gap:.5rem;flex-wrap:wrap}
+.analytics .data-scroll {overflow:auto;border-radius:.6rem;border:1px solid var(--line)}
+.analytics table {font-variant-numeric:tabular-nums;width:100%;text-align:right;font-size:.92rem}
+.analytics :is(th,td) {white-space:nowrap;padding:.7rem}
+.analytics .cell-label {display:none}
+.analytics th:first-child {min-width:8.5rem;position:sticky;left:0;background:var(--canvas);text-align:left;max-width:10rem;white-space:normal}
+.analytics thead {background:var(--raised)}
+.analytics tbody tr+tr {border-top:1px solid var(--line)}
+.analytics .trend>div {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.6rem}
+.analytics .track,.analytics .track span {display:block;border-radius:.4rem;height:.6rem;background:var(--raised)}
+.analytics .track span {background:var(--accent-text)}
+.analytics .heat {display:grid;gap:.45rem;grid-template-columns:repeat(auto-fit,minmax(5rem,1fr))}
+.analytics .heat>div {background:var(--canvas);padding:.5rem;text-align:center;border-radius:.35rem;border-top:.45rem solid var(--line);font-size:.86rem}
+.analytics .heat strong {display:block}
+.analytics .places {width:100%;background:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px),var(--canvas);background-size:10% 20%;border-radius:.65rem}
+.analytics details p {margin:.65rem 0}
+@media(max-width:38rem){
+ .analytics .trend>div {grid-template-columns:1fr 1fr;font-size:.87rem}
+ .analytics .trend .track {grid-column:1/-1;grid-row:2}
+ .analytics :is(th,td) {padding:.5rem;font-size:.83rem}
+ .analytics th:first-child {min-width:6.5rem;max-width:6.5rem}
+ .analytics .comparison :is(tbody,tr,td,th) {display:block}
+ .analytics .comparison thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .analytics .comparison tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:left}
+ .analytics .comparison th:first-child {position:static;grid-column:1/-1;max-width:none;color:var(--accent-text)}
+ .analytics .comparison td {white-space:normal;font-variant-numeric:tabular-nums}
+ .analytics .comparison .cell-label {display:block;color:var(--muted);font-size:.8rem}
+}

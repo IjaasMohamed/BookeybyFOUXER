@@ -1,3 +1,4 @@
+import {analytics} from "@/lib/analytics/server";
 import {community} from "@/lib/community/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -70,6 +71,7 @@ export async function POST(request:Request) {
       if("removed" in result)return await logout(token,true);
       return reply(result);
     }
+    if(input.action==="analytics")return await analytics(actor,input);
     if(input.action==="community"&&["business","admin"].includes(access))return reply(await community(actor,input,"portal"));
     if(input.action==="businessUpdates"&&input.observe===true){
       if(access!=="business")return reply({accessChanged:true});

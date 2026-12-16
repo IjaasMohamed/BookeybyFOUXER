@@ -1,12 +1,16 @@
+import {publicInsight,type SportFacts} from "@/lib/analytics/insights";
 import {bookingQuery} from "@/lib/booking/gateway";
 import {Scores,calculation} from "./scores";
 
 type Summary={count:number;overall:number;scores:number[];items:{
  alias:string;body:string;reply:string|null;demo:boolean;scores:number[]}[]};
 export async function PublicReviews({unit}:{unit:string}){
+ let insight="Sport summary unavailable. Reload to try again.";
+ try{insight=publicInsight(await bookingQuery<SportFacts|null>("sportInsight",[unit]));}catch{}
  let data:Summary|undefined;
  try{data=await bookingQuery<Summary>("reviews",[unit]);}catch{}
- return <section className="community" aria-label="Visitor reviews"><h2>Verified reviews</h2>
+ return <><section className="community" aria-label="Sport insight"><h2>Sport insight</h2><p>{insight}</p></section>
+ <section className="community" aria-label="Visitor reviews"><h2>Verified reviews</h2>
   {!data?<p role="status">Reviews are temporarily unavailable. Reload to try again.</p>:
    !data.count?<p>No approved reviews yet.</p>:<>
     <p className="league-score">{data.overall.toFixed(1)} / 5</p>
@@ -19,5 +23,5 @@ export async function PublicReviews({unit}:{unit:string}){
      {item.reply&&<blockquote><strong>Venue reply</strong><p>{item.reply}</p></blockquote>}
     </article>)}
    </>}
- </section>;
+ </section></>;
 }
