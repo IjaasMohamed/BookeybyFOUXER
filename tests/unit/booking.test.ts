@@ -1,3 +1,5 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { randomUUID, createHmac } from "node:crypto";
 import { POST } from "@/app/api/bookings/route";
@@ -20,7 +22,7 @@ function request(body: unknown, auth?: string) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("BOOKEY_MOCK_MAILBOX","/tmp/bookey-mail-test");
+  vi.stubEnv("BOOKEY_MOCK_MAILBOX", join(tmpdir(), "bookey-mail-test"));
   vi.stubEnv("BOOKEY_BOOKING_DATABASE_URL","postgresql://127.0.0.1/bookey_s01_abcd");
   vi.stubEnv("VERCEL","");
   vi.stubEnv("BOOKEY_BOOKING_SECRET", "k".repeat(32));
@@ -72,7 +74,7 @@ it("uses an authenticated ingress or a shared IP bucket and rejects weak keys", 
   expect(clientIp(headers)).toBe("[2001:db8::1]");
   headers.set("x-bookey-time","1234567890");
   expect(() => clientIp(headers)).toThrow("untrusted_ingress");
-  vi.stubEnv("BOOKEY_MOCK_MAILBOX","/tmp/bookey-mail-test");
+  vi.stubEnv("BOOKEY_MOCK_MAILBOX", join(tmpdir(), "bookey-mail-test"));
   vi.stubEnv("BOOKEY_BOOKING_DATABASE_URL","postgresql://127.0.0.1/bookey_s01_abcd");
   vi.stubEnv("VERCEL","");
   vi.stubEnv("BOOKEY_BOOKING_SECRET","");
