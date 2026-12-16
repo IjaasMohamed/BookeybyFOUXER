@@ -153,3 +153,9 @@ The same Developer corrected the five findings from #38 in draft #39 on the exis
 The next work order is [WO-07A](sprints/V2-WO-07A.md) on `sprint/S-06-customer-account`. The protected 024 rehearsal continues on its own documented prerequisites.
 
 The Tech Lead [dispatched WO-07A](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7667952339) on draft [PR #40](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40). The GitHub implementation integration requested environment setup. The same published Developer [acknowledged sole ownership](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7667975998) after verifying the canonical fetch and push remote, scope `e769b008f174cbdac71dd5c4b8b65049bbdfea6f` and healthy base `50a27b8`.
+
+## Customer accounts and reviews · 16 December 2026
+
+The existing Developer corrected the [three recovery paths](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7668498239) in four commits ending at `59e6dd1f89fe71ace9022fb8a3298c66a57ae426`. GitHub merged that revision as `b304981accdc23ca200cede7df9254a11c0ba0a2` before the independent verdict. Both trees are `401e78613d8b8ee4ec70baf2f8b45f5814d36ddd`. The Tech Lead checked recovery with a lost provider reply, receipt privacy and guest or new-account choice across tabs. All seven jobs passed on each revision. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7770048397) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49084986714) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932)
+
+The next assignment is [WO-07B](sprints/V2-WO-07B.md) on `sprint/S-06-reviews-league`. Production remains at `380a823`. The protected `20b0213` rehearsal requires the private source backup and isolated restore described in the [hosted plan](owner/V2_HOSTED_EXECUTION_PLAN.md).

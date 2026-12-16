@@ -1,6 +1,6 @@
 # WO-07B · Verified reviews, Bookey League and scoped customer history
 
-**DRAFT.** Dispatch after WO-07A acceptance and healthy main. Branch `sprint/S-06-reviews-league`. [Parent scope](V2-WO-07.md) · [Owner directive §5.7–5.8](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from accepted WO-07A on main `b304981accdc23ca200cede7df9254a11c0ba0a2`. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7770048397) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49084986714) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932) · Branch `sprint/S-06-reviews-league`. [Parent scope](V2-WO-07.md) · [Owner directive §5.7–5.8](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
@@ -25,6 +25,10 @@ A legitimate customer can review a completed visit, see earned League progress, 
 - Show current tier, points, next-tier threshold/progress, eligible perks and a readable event history. Highest tier has no fictitious next tier. Disabled programme and sparse history have useful states. Level-up announces once without stealing focus; reduced motion remains immediate and static.
 
 The Developer must propose and document the concrete synthetic points policy before publishing implementation; the Tech Lead can choose the technical rule. Real programme thresholds/perks remain configurable and disabled until Owner values are supplied.
+
+### Review fixture
+
+Before publishing code, document the proposed fictional award, ordered thresholds and expected ledger on the PR. Use a retained award for a partial venue refund in this technical fixture. Show the original award, a service-fee-only return, a partial venue return, the final return of the remaining venue amount and a replay. The net after the final return and replay must be zero. Keep the real programme disabled.
 
 ## CRM-lite
 
