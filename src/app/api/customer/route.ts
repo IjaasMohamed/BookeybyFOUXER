@@ -1,3 +1,4 @@
+import {community} from "@/lib/community/server";
 import {cookies} from "next/headers";
 import {NextResponse} from "next/server";
 import {z} from "zod";
@@ -8,6 +9,7 @@ import {credentials,configuration,authenticate,customer,scope} from "@/lib/custo
 
 const id=z.uuid(),operation=z.uuidv4(),start=z.iso.datetime({offset:true});
 const commands=z.discriminatedUnion("action",[
+ z.strictObject({action:z.literal("community"),request:z.unknown()}),
  z.strictObject({action:z.enum(["session","logout","logoutAll","favourites"])}),
  z.strictObject({action:z.literal("profile"),name:z.string().trim().max(70),phone:z.string().regex(/^([+]94\d{9})?$/),
    language:z.enum(["en","si","ta"]),updates:z.boolean()}),
@@ -48,6 +50,7 @@ export async function POST(request:Request){
   const key=scope(actor);
   if(action!=="session"&&request.headers.get("x-account-scope")!==key)
    throw new PortalError(401,"Session changed. Sign in again.");
+  if(action==="community")return reply(await community(actor,data,"customer"));
   if(action==="claim"||action==="confirmSave"){
    const proof=/^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("authorization")??"")?.[1];
    if(!proof)throw new PortalError(403,"Open the private booking ticket first.");

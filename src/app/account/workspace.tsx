@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {CalendarDays,Heart,UserRound,ShieldCheck,MessageSquareText} from "lucide-react";
+import {Community} from "@/components/community/panel";
+import {Trophy,Star,CalendarDays,Heart,UserRound,ShieldCheck,MessageSquareText} from "lucide-react";
 import {account,AccountError,localDate,pendingKey,type Profile,type AccountState} from "@/lib/customer/client";
 import {Form} from "@/components/portal/forms";
 import {company} from "@/config/company";
@@ -10,11 +11,10 @@ import {History,Favourites,Claim} from "./bookings";
 function clearPrivate(){
  for(const key of Object.keys(sessionStorage))if(key.startsWith("bookey-account-"))sessionStorage.removeItem(key);
 }
-const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Profile",UserRound],["Security",ShieldCheck],["Privacy & updates",MessageSquareText]] as const;
+const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Reviews",Star],["League",Trophy],["Profile",UserRound],["Security",ShieldCheck],["Privacy & updates",MessageSquareText]] as const;
 function Privacy(){
  const [request,setRequest]=useState("");
  return <><h2>Privacy & updates</h2>
-  <h3>Reviews</h3><p>Writing and viewing reviews is planned for WO-07B.</p>
   <h3>Notifications</h3><p>Inbox and delivery are planned for WO-08B. Save your preference in Profile.</p>
   <h3>Privacy requests</h3><div className="account-actions">
    {["Export my data","Delete my account"].map(label=><button key={label} onClick={()=>setRequest(label)}>{label}</button>)}</div>
@@ -47,6 +47,8 @@ function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:
     <Icon aria-hidden="true" size={19}/>{name}</button>)}</div>
    <section className="account-panel"><p role="status">{notice}</p>
     {section==="Bookings"&&<History key={version} scope={scope} owned={owned} open={open}/>}
+    {section==="Reviews"&&<Community mode="mine" scope={scope}/>}
+    {section==="League"&&<Community mode="league" scope={scope}/>}
     {section==="Favourites"&&<Favourites scope={scope}/>}
     {section==="Profile"&&<><h2>Profile</h2><Form button="Save profile" fail={setNotice} submit={async fields=>{
      const next=await account<Profile>("profile",scope,{...fields,updates:fields.updates==="on"});

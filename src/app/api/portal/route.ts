@@ -1,3 +1,4 @@
+import {community} from "@/lib/community/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { portalOrigin,sameOrigin } from "@/lib/portal/origin";
@@ -69,6 +70,7 @@ export async function POST(request:Request) {
       if("removed" in result)return await logout(token,true);
       return reply(result);
     }
+    if(input.action==="community"&&["business","admin"].includes(access))return reply(await community(actor,input,"portal"));
     if(input.action==="businessUpdates"&&input.observe===true){
       if(access!=="business")return reply({accessChanged:true});
       try{return reply(await platformAction(actor,access,input));}

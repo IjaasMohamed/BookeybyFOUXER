@@ -16,7 +16,7 @@ create table bookey_community.versions(
  body text not null check(length(trim(body)) between 1 and 600), reply text check(length(trim(reply)) between 1 and 400)
 );
 create table bookey_community.corrections(
- booking uuid primary key references bookey_community.reviews(booking),
+ booking uuid primary key references bookey_customer.claims(booking),
  op uuid not null unique references bookey_community.operations,
  cause text not null check(cause in ('cancelled','no_show','invalid_completion'))
 );
@@ -61,20 +61,21 @@ $$;
 create function bookey_community.reconcile(bid uuid) returns void
 language plpgsql security definer set search_path='' as $$
 declare b bookey_private.reservations; uid uuid; policy_row bookey_community.policies; earned bookey_community.points;
- returned bigint; cause text;
+ payment jsonb; cause text;
 begin
  select * into b from bookey_private.reservations where id=bid for update;
  select actor into uid from bookey_customer.claims where booking=bid;
  if uid is null then return; end if;
  select * into earned from bookey_community.points where booking=bid and delta>0;
  if exists(select from bookey_community.points where booking=bid and delta<0) then return; end if;
- select coalesce(sum(amount_minor),0) into returned from bookey_private.payment_entries where booking_id=bid and kind='refund';
+ payment:=bookey_private.payment_summary(b);
  -- The fixture allocates cumulative returns to the fee first. No fractional points.
  if not bookey_community.valid_visit(bid) then
   cause:=coalesce((select c.cause from bookey_community.corrections c where c.booking=bid),'Visit no longer eligible');
  elsif b.is_demo or coalesce(b.venue_minor,0)<=0 or exists(
   select from public.business_members where business_id=b.business_id and user_id=uid) then cause:='Excluded visit';
- elsif returned>=coalesce(earned.venue_minor,b.venue_minor)+coalesce(earned.fee_minor,b.fee_minor,0) then cause:='Full venue return';
+ elsif (payment->>'collectedMinor')::bigint=0 and
+   (payment->>'refundedMinor')::bigint>=coalesce(earned.venue_minor,b.venue_minor)+coalesce(earned.fee_minor,b.fee_minor,0) then cause:='Full venue return';
  end if;
  if earned.seq is not null then
   if cause is not null then
@@ -216,10 +217,21 @@ begin
  if cmd in ('deskReviews','moderation') then
   return (select coalesce(jsonb_agg(item order by at_time desc,id),'[]') from (
    select l.at_time,l.id,jsonb_build_object('review',l.id,'venueName',v.name,'revision',l.revision,'status',l.status,
+    'start',lower(b.span),'resource',u.name,
     'scores',l.scores,'body',l.body,'reply',l.reply,'demo',l.is_demo,'eligible',bookey_community.valid_visit(l.booking)) item
    from bookey_community.latest l join public.venues v on v.id=l.venue_id
+    join bookey_private.reservations b on b.id=l.booking join public.resources u on u.id=b.resource_id
    where (cmd='moderation' and l.status<>'withdrawn') or (l.venue_id=vid and l.status='approved' and bookey_community.valid_visit(l.booking))
-   order by l.at_time desc,l.id limit 11 offset start_row) x);
+   union all
+   -- A visit can earn points without a review. Never restore withdrawn text to this queue.
+   select e.at_time,b.id,jsonb_build_object('booking',b.id,'venueName',v.name,'resource',u.name,'start',lower(b.span),
+    'revision',coalesce(l.revision,0),'status','Award without a public review','eligible',true,'demo',true)
+   from bookey_community.points e join bookey_private.reservations b on b.id=e.booking
+    join public.venues v on v.id=b.venue_id join public.resources u on u.id=b.resource_id
+    left join bookey_community.latest l on l.booking=e.booking
+   where cmd='moderation' and e.delta>0 and (l.status is null or l.status='withdrawn')
+    and bookey_community.valid_visit(b.id) and not exists(select from bookey_community.points where booking=e.booking and delta<0)
+   order by at_time desc,id limit 11 offset start_row) x);
  end if;
 
  if op_id is null or expected is null then raise exception using errcode='BK400'; end if;
@@ -242,7 +254,10 @@ begin
   return '{"saved":true}';
  end if;
 
- if not customer then
+ if cmd='correct' and rid is null then
+  if not exists(select from bookey_community.points where booking=bid and delta>0)
+    or exists(select from bookey_community.points where booking=bid and delta<0) then raise exception using errcode='BK403'; end if;
+ elsif not customer then
   select booking into bid from bookey_community.reviews where id=rid;
  end if;
  if customer and not exists(select from bookey_customer.claims where booking=bid and actor=uid) then
