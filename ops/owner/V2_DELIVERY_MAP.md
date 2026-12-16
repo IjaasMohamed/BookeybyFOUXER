@@ -97,3 +97,9 @@ The protected pilot is pinned to `20b0213` and schema 024. Its [synthetic manage
 [Platform controls and audit export](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/37#issuecomment-7658417145) passed on submitted `e060a77` and merged `6dc0c70`. The new booking restriction and continuing access to the existing ticket were exercised at the same moderated venue. The remaining governance work is [optional authenticator sign-in and the seven-role reconciliation](../sprints/V2-WO-06B-4.md). [Merged main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49016966824)
 
 WO-06B is now accepted on corrected head `21cbe39`, merged `50a27b8`. The seven-role matrix includes optional authenticator sign-in, durable first-password recovery, current private-calendar delivery and audited view recovery. The protected pilot remains at 024. Customer accounts and explicit booking ownership are next in [WO-07A](../sprints/V2-WO-07A.md). [Governance review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/39#issuecomment-7667670237) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49078207338)
+
+## Customer accounts · 16 December 2026
+
+The Tech Lead accepted [WO-07A](../sprints/V2-WO-07A.md) at corrected `59e6dd1` and merged `b304981`, with the same tree and seven successful jobs on both. Optional account access, explicit booking ownership, profile and session controls, private history, favourites, server-priced rebooking and receipts passed review on synthetic services. Hosted identity and inbox delivery remain release checks. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7770048397) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932)
+
+The remaining customer work includes [verified reviews, League and business customer history](../sprints/V2-WO-07B.md), [notifications](../sprints/V2-WO-08B.md) and [privacy requests](../sprints/V2-WO-09B.md).
