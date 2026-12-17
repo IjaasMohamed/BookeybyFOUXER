@@ -1,8 +1,12 @@
 # WO-10A · Local review evidence
 
-[Source 1f4c270](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319) · [Contracts](../../../docs/DISCOVERY.md) · [Command tails](checks.txt) · [Capture index](captures.txt) · [Performance samples](mobile.txt)
+[Original source 1f4c270](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319) · [Contracts](../../../docs/DISCOVERY.md) · [Command tails](checks.txt) · [Capture index](captures.txt) · [Performance samples](mobile.txt)
 
 Production Next server on loopback, disposable PostgreSQL 17.12, synthetic Auth, storage, location and mail. No hosted resources. The 29 masked images were inspected locally. Only dimensions and hashes are in git under the [Owner publication restriction](../../owner/OWNER_DECISIONS.md). A successful [draft workflow](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks) generates fresh masked captures under discovery in the seven-day browser-report artifact. Captures can vary with timing, fonts and browser versions.
+
+## [Review correction 9230f44](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/9230f440cd2b841bfd6c37ab169672075d553d13)
+
+[Correction results](review.txt) cover both cancellation paths and the 5 km keyboard view sequence. Capture hashes reflect this corrected source. The original configuration evidence exceeded its unchanged image limit. Re-encoding from masked PNG preserved all 60 dimensions while reducing the JPEG total by 762,286 bytes. No public image files were added.
 
 ## Independent checks
 

@@ -4,7 +4,7 @@ STATE: READY_FOR_REVIEW
 
 [Draft #50](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50) · [Assignment](../sprints/V2-WO-10A.md) · [Ownership](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7804644278) · [Review evidence](../evidence/S-07-discovery/README.md) · [Trace](../../docs/DISCOVERY.md)
 
-Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded through the Tech Lead acknowledgment `1926e95`. Tested source [`1f4c270bf72c31403787010aa97636196e0fa319`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319). The application is unchanged since that source. The CI correction below affects test capture encoding only. Review requires all seven [checks on the actual draft head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks).
+Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded through the Tech Lead acknowledgment `1926e95`. Original tested source [`1f4c270bf72c31403787010aa97636196e0fa319`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319). Corrected tested source [`9230f440cd2b841bfd6c37ab169672075d553d13`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/9230f440cd2b841bfd6c37ab169672075d553d13). Review requires all seven [checks on the actual draft head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks).
 
 ## DONE
 
@@ -14,7 +14,17 @@ Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded throu
 - Reconciled a 10:00 second-court booking, refreshed server quote, late configuration edit, reload, explicit agreement, ticket, receipt, QR, calendar, sharing and desk check-in. The final fixture total is LKR 4,052.00.
 - Moved initial checkout options into SSR after the first three mobile checkout runs produced median 70, 3837 ms LCP and 0.292 CLS. Kept polling, OTP, idempotency and transactional checks.
 
-## TESTS
+## First review
+
+[Tech Lead rejection](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7805556521) · [Corrected output tails](../evidence/S-07-discovery/review.txt)
+
+Removed the proposed non-refundable fee wording. The filter now checks whether the cancellation window is open. The card explains the actual offline obligation in all three language settings. No financial logic changed. Court B, four players, Parking, 10:00 for 60 minutes and 305000 LKR minor including the 5000 fee. Two independent HTTP bookings followed the displayed policy through confirmation and cancellation. Both ended at zero balance. Unpaid owed no refund. A full collection left 305000 due back, zero returned and no refund entry.
+
+A single synthetic fix within a 5 km radius retained the same two ordered resource IDs for list → map → grid → list and browser Back. No coordinates appeared in requests, URL, history state, cookies or browser storage. Reload and refusal offer manual recovery without claiming empty inventory.
+
+Correction checks passed locally for build, lint, typecheck, 421 required copy uses, 41 feedback bindings, 483 translation pairs, 88 unit tests, four discovery HTTP tests and three discovery browser tests. Rechecked all 29 masked captures. Corrected three-run mobile medians passed for search (98, 912 ms, 0.014 CLS), venue (97, 955 ms, 0) and checkout (99, 802 ms, 0). Evidence recheck passed with 1,619 internal links, 13,271 bytes for this sprint and 11,181,786 bytes overall. The original local runs below remain attributed to their respective revisions.
+
+## TESTS · original review
 
 | Local command or suite | Result |
 | --- | --- |
@@ -27,7 +37,7 @@ Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded throu
 | scripts/discovery-performance.mjs · three mobile runs per populated route | PASS medians · results 99 / 939 ms / 0.014 CLS, venue 96 / 997 ms / 0, booking 99 / 974 ms / 0 |
 | scripts/check-evidence.py | PASS · 1,617 internal links, 10,157 / 2,000,000 bytes for this directory, 11,178,672 bytes across sprints |
 
-[Output tails](../evidence/S-07-discovery/checks.txt) · [All three measurement batches](../evidence/S-07-discovery/mobile.txt) · [Reviewed capture hashes](../evidence/S-07-discovery/captures.txt). The first DB matrix omitted the new table, and axe flagged pin labels. Both were corrected and rerun. The post-change batch concurrent with DB and browser workers missed the results score budget at 72. Isolated medians passed. One isolated checkout LCP reached 3244 ms.
+[Output tails](../evidence/S-07-discovery/checks.txt) · [Measurement batches](../evidence/S-07-discovery/mobile.txt) · [Reviewed capture hashes](../evidence/S-07-discovery/captures.txt). The first DB matrix omitted the new table, and axe flagged pin labels. Both were corrected and rerun. The post-change batch concurrent with DB and browser workers missed the results score budget at 72. Isolated medians passed. One isolated checkout LCP reached 3244 ms.
 
 ## CI evidence correction
 
