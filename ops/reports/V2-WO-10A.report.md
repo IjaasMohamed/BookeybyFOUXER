@@ -14,13 +14,21 @@ Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded throu
 - Reconciled a 10:00 second-court booking, refreshed server quote, late configuration edit, reload, explicit agreement, ticket, receipt, QR, calendar, sharing and desk check-in. The final fixture total is LKR 4,052.00.
 - Moved initial checkout options into SSR after the first three mobile checkout runs produced median 70, 3837 ms LCP and 0.292 CLS. Kept polling, OTP, idempotency and transactional checks.
 
+## Recent search review
+
+[Initial measurement](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7807889554) · [Horizontal movement](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7808158261) · [Tested source ab859c1](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/ab859c161f0eaf4d11c859cdd0ed48c6c20ab1c5) · [Redacted measurements](../evidence/S-07-discovery/history.txt)
+
+The first fix stabilized the list vertically but previous sports still moved Clear searches. The button now precedes the links. A local intermediate build still shifted when the count changed width. The count now has fixed space. Each link scrolls fully into view on Tab. Clearing with Enter removed storage and all four links. Server rendering, hydration and clearing produced identical geometry. At 360px the long label wrapped to two lines and the button stayed at x=203.1875. At 3840px it stayed at x=1489.0625 with a single line.
+
+Original observer and zero-shift assertion intact. The catalogue roll had zero shifts. Two batches of eight populated-history transitions per width recorded zero shifts across all 32 observations. Discovery 11/11 including enabled and disabled sessions, motion 5/5, unit 88/88, copy, lint, typecheck and production build passed. Evidence passed with 1,628 links, 27,335 sprint bytes and 11,195,850 aggregate bytes. Developer Windows rerun NOT RUN.
+
 ## Public account review
 
 [Review request](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7807555905) · [Tested source 450caf0](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/450caf0685dfdeb8ed03651a36d6b8595b8d721a) · [Redacted checks](../evidence/S-07-discovery/account-switch.txt)
 
 At 360px, the venue and two-unit results now discard superseded reads and reset feedback and drafts on session changes. Only the original scope can submit a question or save a venue. Two authorized A responses released after B refreshed produced zero saved buttons for B. A tab missing the sign-out event sent A's scope with B's cookie and received 401. A replayed save also returned 401. PostgreSQL retained only A's favourite and zero questions. B's fresh save marked both units and one fresh question belonged to B. Its late completion after logout displayed no success. No API or database policy changes.
 
-[Previous workflow](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50063100070/job/154339240036) stopped at the motion step. Downloading the job log was forbidden. Local reproduction found one shift during the roll. Reserving the favourite slot and keeping recent sports in a single scrollable row restored zero shifts. Existing motion and account assertions are unchanged.
+[Previous workflow](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50063100070/job/154339240036) stopped at the motion step. Downloading the job log was forbidden. Local reproduction found one shift during the roll. Reserving the favourite slot and keeping recent sports in a single scrollable row produced zero shifts in that single run. Existing motion and account assertions are unchanged.
 
 Local checks passed on 450caf0. Discovery 10/10 with 29 masked captures, motion 4/4, customer 8/8 including 72 axe and fit checks, unit 88/88, copy, lint, typecheck and production build. The initial concurrent customer run failed at the ticket denial assertion on line 179. Its isolated replay and the unchanged full customer suite passed. Cause unverified. Evidence passed with 1,626 links, 23,247 sprint bytes and 11,191,762 aggregate bytes. Final-head CI is tracked on the draft.
 
