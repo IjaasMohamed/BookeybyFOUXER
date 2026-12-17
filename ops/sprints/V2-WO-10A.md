@@ -1,6 +1,6 @@
 # WO-10A · Complete customer discovery, venue pages and guest details
 
-**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50039304234) at `8e0b38cb389bb7d8f63526a18fae3c0ce5183261` after [WO-09B acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7804024656). Branch `sprint/S-07-discovery`. [Parent scope](V2-WO-10.md) · [Owner directive §5.1–5.3, 5.5–5.6](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `10b91e6d7e6bea5a96dfe1918e62a9e99f3d4fa3`, integrated `80293b454ad3ce9010b32cf5e542c417ea2db08d`. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7809108216) · [Integrated review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7809877829) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50070045981) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50075629201) · [Report](../reports/V2-WO-10A.report.md) · [Parent scope](V2-WO-10.md) · [Owner directive §5.1–5.3, 5.5–5.6](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 

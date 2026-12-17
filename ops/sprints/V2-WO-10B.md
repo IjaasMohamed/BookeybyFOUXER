@@ -1,10 +1,23 @@
 # WO-10B · Waitlists, recurring/group bookings, promotions and transfer receipts
 
-**DRAFT.** Dispatch after WO10A acceptance and healthy main. Branch `sprint/S-07-booking-extras`. [Parent scope](V2-WO-10.md) · [Owner directive §5.5, 5.10](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50075629201) at `80293b454ad3ce9010b32cf5e542c417ea2db08d` after [WO-10A acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7809108216). Branch `sprint/S-07-booking-extras`. [Parent scope](V2-WO-10.md) · [Owner directive §5.5, 5.10](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Finish the requested booking extras through the existing authoritative inventory, immutable quote/payment, verified identity, private Storage and notification contracts. Each new writer must share the same exclusion constraint and canonical lock ordering. Gateway integration remains explicitly deferred; a pledge, receipt or notification is never a payment or reservation by itself.
+
+## One Developer, three connected parts
+
+1. Start in the accepted guest results and venue page. Carry the exact two selected units into the existing quote, review, hold, confirmation and management journey. Reconcile each group item, invitation and offline contribution. A customer must never see two independent successes labeled as an atomic booking.
+2. Exercise the same inventory engine through weekly series and waitlists. A cancelled registration, changed preference, suspension or stale notification must not create a reservation. Re-read current rights at delivery and claim.
+3. Finish configured offers, private transfer receipt review and the corresponding ledger and privacy paths. Preserve the current pay-at-venue journey with every optional feature disabled. Keep synthetic transfer review separate from gateway activation.
+
+### Evidence for independent review
+
+- Run competing clients with distinct sessions, deterministic barriers and bounded timeouts. Reverse the winning order. Race a single booking against one of two selected units and against the middle occurrence of a weekly series. Check adjacent boundaries with and without a resource buffer. Count remaining rows and release any unused redemption once after a failed or expired claim.
+- Verify that a recipient cannot reserve a full time by following an alert. Show waitlist expiration and revocation before delivery and after notification. Use intercepted deliveries and no real inbox.
+- In a fixture only, reconcile LKR 100.00 split three ways. Apply a partial offline record, a duplicated acceptance after a lost reply and an audited reversal. Check balances, outstanding shares and fee scope after each step. Race the final limited redemption and two receipt reviewers. Verify the opposite venue and a revoked or reassigned role lose access to the private object.
+- Parse actual tickets and receipts. Include app entry points, links to the exact automated cases, intervention points, expected and observed counts, sanitized images and explicit outstanding checks. No reusable invitations, signed URLs or raw documents in logs, captures or public evidence.
 
 ## Waitlists
 
@@ -28,7 +41,7 @@ Use a separate cryptographically strong, hashed, scoped and revocable invite cap
 
 Explain each participant's share and whether it is a requested contribution or an actual recorded payment. With the gateway deferred, provide offline records through the existing authorized ledger; never show “online paid” or charge a card. Sum contributor records exactly once into the group balance and preserve reversals/refunds and original attribution.
 
-For equal splits, divide integer minor units and allocate the remainder deterministically with a disclosed stable rule. Example: LKR100.00 among three is33.34/33.33/33.33, summing to100.00. A partial payment does not automatically fulfil another contributor's share. Total received cannot exceed the accepted collection policy.
+For equal splits, divide integer minor units and allocate the remainder deterministically with a disclosed stable rule. Split LKR 100.00 among three people as 33.34, 33.33 and 33.33. These shares total exactly LKR 100.00. A partial payment does not automatically fulfil another contributor's share. Total received cannot exceed the accepted collection policy.
 
 Define fee/add-on scope explicitly in the server quote: per group, per resource item, per booking or per player as actually configured. Do not accidentally multiply a single service fee or apply a group-wide add-on twice. Show the exact component breakdown before claim.
 
@@ -55,6 +68,6 @@ Run real PostgreSQL races for series/group all-or-nothing creation versus normal
 
 RLS/HTTP matrix includes two tenants, organizer/participant/unrelated customer, verified/unverified guest, owner/assigned/restricted staff and platform roles. Test stolen/revoked/expired invite and object IDs, lost responses, concurrent last-promo redemption, bounded abusive inputs and data minimization.
 
-Browser flows cover waitlist→cancel/eligible mock notification; series preview/conflict/commit/occurrence cancel; multi-unit selection→group→invite→offline contribution; promotion quote/limit; private receipt→review→single ledger record. At360px/desktop, both themes, keyboard/axe/reduced motion, no false paid/sent/confirmed state.
+Browser flows cover waitlist→cancel/eligible mock notification; series preview/conflict/commit/occurrence cancel; multi-unit selection→group→invite→offline contribution; promotion quote/limit; private receipt→review→single ledger record. At 360 px and on desktop, check both themes, keyboard navigation, axe and reduced motion. Verify that paid, sent and confirmed states match the underlying records.
 
-Complete WO10A's multi-unit dependency through the real atomic group path and re-run its guest journey. Report `ops/reports/V2-WO-10B.report.md`, update contracts/trace/progress and provide reviewed captures under `ops/evidence/S-07-booking-extras/` (<=2,000,000 bytes) following current publication authorization. Full final-head CI is required. Actual hosted Storage, workers, external delivery and release remain WO10C.
+Complete WO-10A's multi-unit dependency through the real atomic group path and re-run its guest journey. Report `ops/reports/V2-WO-10B.report.md`, update contracts/trace/progress and provide reviewed captures under `ops/evidence/S-07-booking-extras/` (<=2,000,000 bytes) following current publication authorization. Full final-head CI is required. Actual hosted Storage, workers, external delivery and release remain WO-10C.
