@@ -23,6 +23,7 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   }catch{setError("Receipt unavailable. Check your session and try again.");}
  }
  return <section className="booking-ticket"><BrandLogo/><h2><Required en={"Your booking ticket"}/></h2>
+  {b.termsVersion&&<details><summary><Required en="Booking terms"/> · v{b.termsVersion}</summary><p lang="en">{b.termsText}</p></details>}
   {b.demo&&<p className="status"><Copy en={"DEMO · Synthetic reservation"}/></p>}
   <p role="status"><Required en={"Booking"}/> {tr(b.state.replaceAll("_"," "))}{b.desk?" · "+b.desk.replaceAll("_"," "):""}</p>
   <p><Required en={"Reference"}/> <code className="booking-reference">{b.id}</code></p>

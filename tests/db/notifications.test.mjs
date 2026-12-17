@@ -66,7 +66,7 @@ test('WO08B on disposable PostgreSQL',async t=>withTestDatabase(async f=>{
   for(const c of [first,second])await c.query('set role bookey_notification_job');
   const MockKeyed=new MockTransport('MockKeyed','crash'),MockOnce=new MockTransport('MockOnce','crash');
   const adapters={MockKeyed,MockOnce};
-  const opt=async(who,updates)=>account(who,{action:'profile',name:'DEMO',language:'en',phone:'',updates});
+  const opt=async(who,updates)=>account(who,{action:'profile',revision:(await account(who,{action:'session'})).revision,policy:0,name:'DEMO',language:'en',phone:'',updates});
   await t.test('concurrent claim, durable crash, same key, unsafe ambiguity and consent withdrawal',async()=>{
    await db.query("insert into bookey_mail.mock_routes values('email','MockKeyed')");
    await opt(a,true);
@@ -229,7 +229,7 @@ test('037 upgrade recovers unresolved review in-app only and preserves booking a
  const history=async()=>(await db.query("select to_jsonb(r) as reservation,to_jsonb(p) as payment from bookey_private.reservations r join bookey_private.payment_entries p on p.booking_id=r.id where r.id=$1",[paid.booking])).rows;
  const before=await history();
  await db.query("insert into bookey_mail.mock_routes values('sms','MockOnce')");
- assert.deepEqual(await migrateAndSeed(db,{seedDemo:false}),['20261217003800_refund_review.sql','20261217003900_resource_sport.sql','20261217004000_public_index.sql']);
+ assert.deepEqual(await migrateAndSeed(db,{seedDemo:false}),['20261217003800_refund_review.sql','20261217003900_resource_sport.sql','20261217004000_public_index.sql','20261217004100_privacy.sql']);
  assert.deepEqual(await history(),before);
  const owner=()=>portalAs(f,actors.owner,c=>result(c,'select bookey_ops.messages($1,false) as value',[{cmd:'inbox',venue}]));
  const prompt=(await owner()).items.find(j=>j.kind==='Refund review pending');

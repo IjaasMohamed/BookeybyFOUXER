@@ -12,12 +12,13 @@ const id=z.uuid(),operation=z.uuidv4(),start=z.iso.datetime({offset:true});
 const commands=z.discriminatedUnion("action",[
  z.strictObject({action:z.enum(["community","messages"]),request:z.unknown()}),
  z.strictObject({action:z.enum(["session","logout","logoutAll","favourites"])}),
- z.strictObject({action:z.literal("profile"),name:z.string().trim().max(70),phone:z.string().regex(/^([+]94\d{9})?$/),
+ z.strictObject({action:z.literal("profile"),revision:z.int().nonnegative(),policy:z.int().nonnegative(),name:z.string().trim().max(70),phone:z.string().regex(/^([+]94\d{9})?$/),
    language:z.enum(["en","si","ta"]),updates:z.boolean()}),
+ z.strictObject({action:z.literal("preferences"),revision:z.int().nonnegative(),policy:z.int().nonnegative(),updates:z.boolean(),analytics:z.boolean()}),
  z.strictObject({action:z.enum(["save","remove"]),venue:id}),
  z.strictObject({action:z.literal("history"),filter:z.enum(["upcoming","past","cancelled"]),page:z.int().min(0).max(10000)}),
  z.strictObject({action:z.enum(["ticket","receipt"]),id}),
- z.strictObject({action:z.enum(["claim","confirmSave","cancel"]),id,operation}),
+ z.strictObject({action:z.enum(["claim","confirmSave","cancel"]),id,operation,termsVersion:z.int().positive().optional()}),
  z.strictObject({action:z.literal("moveOptions"),id,date:z.iso.date()}),
  z.strictObject({action:z.literal("moveQuote"),id,resource:id,start}),
  z.strictObject({action:z.literal("move"),id,operation,resource:id,start,quoteRevision:z.string().regex(/^[0-9a-f]{32}$/)})
@@ -64,7 +65,7 @@ export async function POST(request:Request){
    const response=reply({signedOut:true,providerPending:!upstream||!!upstream.error});
    response.cookies.delete(cookie);return response;
   }
-  if(action==="session"||action==="profile")return reply({...result,scope:key,mock});
+  if(action==="session"||action==="profile"||action==="preferences")return reply({...result,scope:key,mock});
   if(action==="receipt"){
    const {id,venueName,resourceName,start,end,state,desk,original,quote,payment,entries}=result;
    return new Response(JSON.stringify({id,venueName,resourceName,start,end,state,desk,original,quote,payment,entries},null,2),

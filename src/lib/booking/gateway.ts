@@ -1,6 +1,8 @@
 import { Pool } from "pg";
 
 const statements = {
+  notices:"select bookey_private.notices() as result",
+  confirmTerms:"select bookey_private.confirm_terms($1,$2,$3,$4) as result",
   editorial:"select bookey_private.editorial($1) as result",
   galleryFile:"select bookey_private.gallery_file($1,$2) as result",
   sportInsight:"select bookey_private.sport_insight($1) as result",
@@ -15,7 +17,7 @@ const statements = {
   moveOptions:"select bookey_private.move_options($1,$2,$3) as result",
 
   closures: "select public.bookey_closures($1,$2) as result",
-  ticket: "select bookey_private.read_ticket($1,$2) as result",
+  ticket: "select bookey_private.agreed_ticket($1,$2) as result",
   issueCode: "select bookey_private.issue_code($1,$2,$3,$4,$5) as result",
   guestHold: "select bookey_private.guest_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as result",
   search: "select bookey_private.search_units($1,$2) as result",

@@ -99,7 +99,7 @@ test('WO07A customer isolation on a populated upgrade',async t=>withTestDatabase
   assert.equal((await call(winner,'history',{...history,filter:'past'})).length,6);
  });
  await t.test('profile and claim serialized behind global logout cannot restore access',async()=>{
-  const saved=await call(winner,'profile',{name:'Demo',phone:'+94700000000',updates:true,language:'si'});
+  const saved=await call(winner,'profile',{revision:0,policy:0,name:'Demo',phone:'+94700000000',updates:true,language:'si'});
   assert.equal(saved.phoneVerified,false);
   const second=await identity(winner.sub);await call(second,'enter');
   const lock=await f.connect();

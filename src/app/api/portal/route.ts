@@ -1,3 +1,4 @@
+import {privacyDesk} from "@/lib/privacy";
 import {analytics} from "@/lib/analytics/server";
 import {messages} from "@/lib/messages";
 import {community} from "@/lib/community/server";
@@ -72,6 +73,7 @@ export async function POST(request:Request) {
       if("removed" in result)return await logout(token,true);
       return reply(result);
     }
+    if(input.action==="privacy"&&["admin","support"].includes(access))return reply(await privacyDesk(actor,input.request));
     if(input.action==="analytics")return await analytics(actor,input);
     if(input.action==="messages")return reply(await messages(actor,input,access));
     if(input.action==="community"&&["business","admin"].includes(access))return reply(await community(actor,input,"portal"));

@@ -196,12 +196,12 @@ function ReservationForm({resource,rebook=false,accountEnabled=false,invalidate}
       <p><Required en={"Hold expires"}/> {new Intl.DateTimeFormat(format,{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
       <p role="timer"><Clock seconds={left}/></p><p className="sr-only" role="status">{Math.ceil(left/60)} <Required en={"minutes remaining"}/></p>
       <h2>{tr(hold.demo?"DEMO quote":"Booking quote")}</h2><p>{tr(hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. ")}<Required en={"No payment collected."}/></p><dl>{Object.entries({"Base":q.base,"Add-ons":q.addons??0,"Tax":q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{tr(label)}</dt><dd>{money(n)}</dd></div>)}</dl><p><Required en={"Confirm now and pay the total at the venue. No online payment is taken."}/></p>
-      <ConfirmBooking enabled={accountEnabled} busy={busy} confirm={saveScope=>run(async()=>{
+      <ConfirmBooking enabled={accountEnabled} busy={busy} confirm={(saveScope,termsVersion)=>run(async()=>{
         const k="bookey-confirm-"+hold.id;
         let key=sessionStorage.getItem(k);
         if(!key){key=crypto.randomUUID();sessionStorage.setItem(k,key);}
-        const b=saveScope?await account<Booking>("confirmSave",saveScope,{id:hold.id,operation:key},token)
-          :await bookingAction({id:hold.id,token},"confirm",key);
+        const b=saveScope?await account<Booking>("confirmSave",saveScope,{id:hold.id,operation:key,termsVersion},token)
+          :await bookingAction({id:hold.id,token},"confirm",key,{termsVersion});
         setHold({...b,quote:hold.quote});
       })}/>
       <p role="status"><Feedback text={message}/></p></section>;

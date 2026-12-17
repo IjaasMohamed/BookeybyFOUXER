@@ -17,7 +17,17 @@ export function Favourite({venue}:{venue:string}){
 }
 
 type Choice={scope:string;save:boolean;required:boolean};
-export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:boolean;confirm:(scope:string)=>Promise<void>}){
+export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:boolean;confirm:(scope:string,version?:number)=>Promise<void>}){
+ const [terms,setTerms]=useState<{version:number;body:string}|null>();
+ const [agree,setAgree]=useState(false);
+ const [retry,refreshTerms]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  fetch("/api/notices",{cache:"no-store"}).then(async r=>{
+   if(r.ok){const data=await r.json();if(active)setTerms(data.booking??null);}
+  }).catch(()=>{});
+  return ()=>{active=false;};
+ },[retry]);
  const [choice,choose]=useState<Choice>({scope:"",save:false,required:false});
  const revision=useRef({check:0});
  const refresh=useCallback(async(force=false)=>{
@@ -40,7 +50,7 @@ export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:bool
  },[enabled,refresh]);
  async function submit(){
   if(choice.required||busy)return;
-  try{await confirm(choice.save?choice.scope:"");}
+  try{await confirm(choice.save?choice.scope:"",terms?.version);}
   catch(e){
    if(e instanceof AccountError&&e.denied){
     choose({scope:"",save:false,required:true});
@@ -55,6 +65,9 @@ export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:bool
   </div>}
   {choice.scope&&<label><input type="checkbox" disabled={busy} checked={choice.save}
    onChange={e=>choose({...choice,required:false,save:e.target.checked})}/> <Required en={"Save this booking to my account on confirmation"}/></label>}
-  <button className="button button-primary" disabled={busy||choice.required} onClick={()=>void submit()}><Required en={"Confirm pay-at-venue booking"}/></button>
+  {terms&&<><h3><Required en="Booking terms"/> · v{terms.version}</h3><p lang="en">{terms.body}</p>
+   <label><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/> <Required en="I agree to these booking terms"/></label></>}
+  {terms!==null&&<button className="button button-quiet" disabled={busy} onClick={()=>{setAgree(false);refreshTerms(n=>n+1);}}><Required en="Refresh terms"/></button>}
+  <button className="button button-primary" disabled={busy||choice.required||terms===undefined||!!terms&&!agree} onClick={()=>void submit()}><Required en={"Confirm pay-at-venue booking"}/></button>
  </>;
 }

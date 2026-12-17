@@ -15,10 +15,21 @@ function clearPrivate(){
  for(const key of Object.keys(sessionStorage))if(key.startsWith("bookey-account-"))sessionStorage.removeItem(key);
 }
 const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Reviews",Star],["League",Trophy],["Profile",UserRound],["Security",ShieldCheck],["Privacy & updates",MessageSquareText]] as const;
-function Privacy(){
+function Privacy({profile,save}:{profile:Profile;save:(p:Profile)=>void}){
+ const [status,setStatus]=useState("");
+ const tr=useWords();
  const [request,setRequest]=useState("");
  return <><h2><Required en={"Privacy & updates"}/></h2>
-  <p><Copy en={"Manage optional updates in Profile. Essential booking notices stay in your inbox."}/></p>
+  <a href="/legal">{profile.renew?tr("Review the updated policy"):tr("Policies")} · {profile.policy?"v"+profile.policy:tr("Awaiting approval")}</a>
+  <p><Required en="Essential booking notices stay on. Tracking is off."/></p>
+  <Form key={profile.revision} button="Save choices" fail={setStatus} submit={async f=>{
+   const next=await account<Profile>("preferences",profile.scope,{policy:profile.policy,revision:profile.revision,
+    updates:f.updates==="on",analytics:f.analytics==="on"});
+   save(next);setStatus(tr("Choices saved"));
+  }}>
+   <label><input name="updates" type="checkbox" defaultChecked={profile.updates}/> <Required en="Marketing updates"/></label>
+   <label><input name="analytics" type="checkbox" defaultChecked={profile.analytics}/> <Required en="Optional analytics"/></label>
+  </Form><p role="status">{status}</p>
   <h3>Privacy requests</h3><div className="account-actions">
    {["Export my data","Delete my account"].map(label=><button key={label} onClick={()=>setRequest(label)}>{label}</button>)}</div>
   {request&&<p role="status">{request} <Copy en={"· Pending privacy workflow (WO-09B). No request was sent or data changed."}/> <a href={company.mailto}><Required en={"Contact"}/> {company.name}</a> for help.</p>}
@@ -56,7 +67,7 @@ function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:
     {section==="League"&&<Community mode="league" scope={scope}/>}
     {section==="Favourites"&&<Favourites scope={scope}/>}
     {section==="Profile"&&<><h2><Required en={"Profile"}/></h2><Form button="Save profile" fail={setNotice} submit={async fields=>{
-     const next=await account<Profile>("profile",scope,{...fields,updates:fields.updates==="on"});
+     const next=await account<Profile>("profile",scope,{...fields,policy:profile.policy,revision:profile.revision,updates:fields.updates==="on"});
      setProfile(next);setNotice("Profile saved.");
     }}>
      <label><Required en={"Display name"}/><input name="name" autoComplete="nickname" maxLength={70} defaultValue={profile.name}/></label>
@@ -72,7 +83,7 @@ function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:
      <p><Copy en={"Sign out ends this session. Sign out everywhere ends all customer sessions for this account. Separately saved guest ticket links still work."}/></p>
      <div className="account-actions"><button disabled={busy} onClick={()=>void logout(true)}><Required en={"Sign out everywhere"}/></button>
      <button disabled={busy} onClick={()=>void logout(false,true)}><Required en={"Sign out and reset password"}/></button></div></>}
-    {section==="Privacy & updates"&&<><Privacy/><Inbox scope={scope} open={id=>{open({id,scope});select("Bookings");}}/></>}
+    {section==="Privacy & updates"&&<><Privacy profile={profile} save={setProfile}/><Inbox scope={scope} open={id=>{open({id,scope});select("Bookings");}}/></>}
    </section>
   </div>
  </>;

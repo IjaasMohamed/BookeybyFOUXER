@@ -1,5 +1,6 @@
 "use client";
 import {Copy,useWords,Required} from "@/i18n/provider";
+import {Policies} from "./policy";
 import {Analytics} from "./analytics";
 import {CommunitySection} from "@/components/community/panel";
 import { useEffect, useState } from "react";
@@ -45,6 +46,7 @@ export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:st
     <CommunitySection mode="settings"/>
     <SubscriptionAdmin actor={actor} businesses={rows}/>
     <DeliveryHealth/>
+    <Policies/>
     <PlatformAccess people={people} rows={rows} refresh={async()=>{await refreshPeople();await refresh();}} enter={enter}/>
     <Oversight people={people} actor={actor} rows={rows} refresh={refresh} fail={fail}/>
     <section><h2><Required en={"Register a business"}/></h2><Form fail={fail} button="Issue credentials" submit={async f=>{
