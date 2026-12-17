@@ -16,13 +16,19 @@ export function Workspace({area}:{area:"admin"|"business"}) {
   const [{state,actor="",view,version,security="off"},setSession]=useState<Session>({state:"loading"});
   // A session refresh started before sign-out must never reopen the workspace.
   const revision=useRef(0);
+  const channel=useRef<BroadcastChannel|null>(null);
   const [message,setMessage]=useState("");
   const [email,setEmail]=useState("");
   useEffect(()=>{portal<Session>("session").then(setSession).catch(()=>setSession({state:"login"}));},[]);
   useEffect(()=>{
-    const channel=new BroadcastChannel("bookey-portal");
-    channel.onmessage=()=>{clearSession("portal");location.reload();};
-    return ()=>channel.close();
+    const peer=new BroadcastChannel("bookey-portal");
+    channel.current=peer;
+    peer.onmessage=()=>{
+      clearSession("portal");
+      document.documentElement.dataset.locked="true";
+      location.reload();
+    };
+    return ()=>{peer.close();channel.current=null;};
   },[]);
   const platform=["admin","finance","support","view"].includes(state);
   useEffect(()=>{
@@ -64,7 +70,8 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     revision.current++;
     setSession({state:"signingOut"});setMessage("Signing out…");
     await portal("logout");clearSession("portal");
-    const channel=new BroadcastChannel("bookey-portal");channel.postMessage("logout");channel.close();
+    // Only the sending channel is excluded from delivery. Reuse this tab’s listener.
+    channel.current?.postMessage("logout");
     setSession({state:"login"});setMessage("");
   };
   return <main id="main" className="frame portal" data-workspace={area} tabIndex={-1}><header><h1>{heading}</h1>

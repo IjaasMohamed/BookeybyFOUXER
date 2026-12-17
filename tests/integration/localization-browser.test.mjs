@@ -101,6 +101,19 @@ scenario('Three scripts, local glyphs, keyboard, calendar, refund review and adm
   await audit(p,'.calendar-figures','calendar',lang);await audit(p,review,'refund',lang);
   console.log(lang,'calendar and refund, keyboard, 8 fit and 4 axe checks');
  }
+ // A separate sender in the same tab would hear its own event and interrupt the next login.
+ const peer=await ctx.newPage();
+ await peer.goto(url+'/business');await peer.locator('#calendar-title').waitFor();
+ for(const tab of [p,peer])await tab.evaluate(()=>sessionStorage.setItem('bookey-payment-fixture','DEMO'));
+ const documentStart=await p.evaluate(()=>performance.timeOrigin);
+ await press(p,'Sign out');
+ for(const tab of [p,peer]){
+  await button(tab,'Sign in').waitFor();
+  assert.ok(await tab.evaluate(()=>!sessionStorage.getItem('bookey-payment-fixture')));
+ }
+ assert.equal(await p.evaluate(()=>performance.timeOrigin),documentStart);
+ await peer.close();
+ console.log('Portal sign-out cleared both tabs and kept the initiating document stable');
  await login(auth.email,'/admin');
  for(const lang of languages){
   await choose(p,lang);
