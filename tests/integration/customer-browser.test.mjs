@@ -158,7 +158,7 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
   await page.getByRole('checkbox',{name:/Receive booking/}).check();await press('Save profile');await page.getByText('Profile saved.').waitFor();
   await capture('profile');
   await press('Privacy & updates');await press('Export my data');await capture('privacy');await press('Delete my account');
-  await page.getByText(/Delete my account · Pending/).waitFor();
+  await button('Request deletion review').waitFor();
   await press('Security');await capture('security');
   const separate=await browser.newContext();const device=await separate.newPage();observe(device);
   await device.goto(url+'/account');await device.getByLabel('Email',{exact:true}).fill(email);

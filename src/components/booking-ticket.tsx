@@ -3,6 +3,7 @@ import {dateLocale} from "@/i18n/messages";
 import {useLanguage,Copy,Feedback,useWords,Required,PaymentStatus} from "@/i18n/provider";
 import {account,localDate,openClaim} from "@/lib/customer/client";
 import {useState} from "react";
+import {GuestFile} from "./private-file";
 import {Requests} from "./messages";
 import {TicketQr} from "./ticket-qr";
 import {BrandLogo} from "./brand";
@@ -23,6 +24,7 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   }catch{setError("Receipt unavailable. Check your session and try again.");}
  }
  return <section className="booking-ticket"><BrandLogo/><h2><Required en={"Your booking ticket"}/></h2>
+  {b.termsVersion&&<details><summary><Required en="Booking terms"/> · v{b.termsVersion}</summary><p lang="en">{b.termsText}</p></details>}
   {b.demo&&<p className="status"><Copy en={"DEMO · Synthetic reservation"}/></p>}
   <p role="status"><Required en={"Booking"}/> {tr(b.state.replaceAll("_"," "))}{b.desk?" · "+b.desk.replaceAll("_"," "):""}</p>
   <p><Required en={"Reference"}/> <code className="booking-reference">{b.id}</code></p>
@@ -36,6 +38,7 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   <p><Required en={"Payment status:"}/> <PaymentStatus status={b.payment.status}/></p>
   {b.payment.refundDueMinor>0&&<p role="status">{money(b.payment.refundDueMinor)} <Required en={"requires an offline refund review. No refund has been sent by Bookey."}/></p>}
   {b.payment.refundedMinor>0&&<p><Required en={"Offline refund recorded:"}/> {money(b.payment.refundedMinor)}.</p>}
+  {"token" in credential&&<GuestFile credential={credential}/>}
   {"token" in credential?<><p><a className="button button-primary" href={privateManageLink(credential)}><Required en={"Manage booking"}/></a></p>
   <p><Required en={"Keep your private manage link safe. The check-in QR contains only the booking reference."}/></p>
   {["confirmed","cancelled"].includes(b.state)&&<a href="/account" className="button button-quiet" onClick={()=>openClaim(b.id)}><Required en={"Add this booking to my account"}/></a>}</>

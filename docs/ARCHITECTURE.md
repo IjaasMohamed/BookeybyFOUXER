@@ -1,5 +1,9 @@
 # Architecture
 
+### Customer privacy
+
+[Policy review, consent, request verification and retention](PRIVACY.md) run through the existing booking, customer and portal authorities. Migrations 041–043 add private RLS tables and scoped functions. Issued JSON is projected on demand. A completed fixture keeps the restricted ledger and audit events while revoking application access.
+
 ### Running foundation
 
 The English landing page at `/` is prerendered. Its GET form opens `/search?destination=Colombo&sport=futsal`. City matching ignores case and surrounding spaces. Sport matching uses the catalogue ID. Omitted filters list all eligible units, including unassigned units when sport is omitted. The results render on the server and work without JavaScript. The form announces pending submissions when hydrated. Original Bookey artwork, both themes and the shared [company configuration](../src/config/company.ts) serve the public pages.

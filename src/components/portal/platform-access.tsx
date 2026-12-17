@@ -1,6 +1,7 @@
 "use client";
 import {Copy,Feedback,Required} from "@/i18n/provider";
 import {useEffect,useState} from "react";
+import {PrivacyQueue} from "./policy";
 import {Conversation,type Comment} from "../messages";
 import {CompanyLinks} from "@/components/public-shell";
 import {company} from "@/config/company";
@@ -100,6 +101,7 @@ export function Support(){
   void load();return ()=>{active=false;clearTimeout(timer);};
  },[selected]);
  return <section className="support-desk">
+  <PrivacyQueue/>
   <p className="eyebrow">{company.name} · Support</p><h2>Assigned disputes</h2>
   <p role="status"><Feedback text={message}/></p>
   {rows?.length===0&&<p><Copy en={"No open cases assigned."}/></p>}

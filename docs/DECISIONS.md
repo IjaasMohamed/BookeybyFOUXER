@@ -2,7 +2,7 @@
 
 | Decision | Reason and consequence | Revisit |
 | --- | --- | --- |
-| Pin Node 24 LTS, pnpm 11 and Next 16.5.0 with a frozen lock | Cloud and CI use the same manifest and lock. Registry metadata identified 16.5.0 as the current stable 16.x. Any future upgrade reruns build, DB and browser tests. | Dependency refresh |
+| Pin Node 24 LTS, pnpm 11 and Next 16.5.2 with a frozen lock | Cloud and CI use the same manifest and lock. WO-09B applies the [15 December security patch](https://github.com/vercel/next.js/releases/tag/v16.5.2). Any future upgrade reruns build, DB and browser tests. | Dependency refresh |
 | Prerender a public synthetic directory | The first screen can demonstrate both activities with no provider accounts. A guest-query parity test catches fixture drift. | S-04 live discovery |
 | Use native filters and disclosures with Motion on demand | A keyboard or a browser without JavaScript can follow the directory and read a venue. The headline, image box and CTA render immediately. Fonts and media ship locally. Owner navy, ivory and gold replace the proposed lime/teal palette. | New screens or motion |
 | Run one SQL migration set against two real PostgreSQL services | Local non-root runs start a disposable pinned PostgreSQL binary. Actions runs PostgreSQL 17 in a service container. A plain-Postgres identity shim lives only in tests. | Supabase staging |

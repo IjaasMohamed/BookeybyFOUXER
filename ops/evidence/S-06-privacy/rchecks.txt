@@ -1,0 +1,20 @@
+✔ guest proof is specific, race-safe and receipt remains private after an interrupted response (564.450752ms)
+  ✔ favourites and current visibility, revoked provider session fails closed (154.937754ms)
+  ✔ local and all-session revocation survive still-valid Auth JWTs and provider failure (304.616765ms)
+  ✔ recovery requires fresh provider code, invalidates old sessions and limits requests (351.783172ms)
+✔ WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMail and guest MockMailbox (5814.539746ms)
+▶ WO09B scoped production downloads
+  ✔ two similar profiles, distinct businesses, JSON safety and stale correction (476.315175ms)
+  ✔ download denial after correction, suspension, expiry and sign-out (352.657442ms)
+  ✔ fresh matching guest verification and capability, no replay or contact-only access (332.943288ms)
+  ✔ direct administrative endpoint checks (180.633456ms)
+✔ WO09B scoped production downloads (4717.732204ms)
+ℹ Scoped JSON SHA256 70c29918b7ff0b08587c83e4d989dc961d0b5fc74196a5a49f2a5fbb51fdb3df · own 1 / other 0 / forbidden 0
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16324.633986

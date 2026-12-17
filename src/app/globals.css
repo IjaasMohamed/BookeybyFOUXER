@@ -524,3 +524,19 @@ html[data-locked] body { visibility:hidden; }
 .install summary {cursor:pointer;padding-block:.65rem;min-height:44px;font-weight:600;}
 .install button,.connectivity button {background:var(--accent);color:var(--on-accent);min-height:44px;padding:.6rem 1rem;border-radius:var(--radius);margin:.4rem 0;}
 .connectivity {position:fixed;bottom:1rem;inset-inline:1rem;margin:auto;max-width:32rem;z-index:30;box-shadow:0 4px 24px #0004;background:var(--raised);border-left:4px solid var(--accent);padding:.75rem;grid-column:1/-1;}
+
+.privacy {min-width:0;overflow-wrap:anywhere;margin-block:1rem;}
+.privacy article {border-top:1px solid var(--line);padding-block:1rem;display:grid;gap:.7rem;}
+.privacy h3,.privacy h4 {margin:0;font-weight:700;}
+.privacy p {margin-block:.6rem;}
+.privacy summary {cursor:pointer;color:var(--accent-text);min-height:44px;padding-block:.7rem;}
+.privacy fieldset,.privacy label {display:grid;gap:.6rem;min-width:0;}
+.privacy :is(input,select,button) {max-width:100%;min-width:0;min-height:44px;}
+.privacy input {padding:.6rem;border:1px solid var(--line);border-radius:var(--radius);}
+.privacy button {background:var(--accent);color:var(--on-accent);padding:.6rem 1rem;border-radius:var(--radius);font-weight:600;}
+.privacy button:disabled {opacity:.7;cursor:wait;}
+.privacy .account-actions button {background:var(--raised);color:var(--ink);border:1px solid var(--line);}
+
+.policy-review {overflow-wrap:anywhere;}
+.policy-review summary {cursor:pointer;padding-block:.85rem;font-weight:600;}
+.policy-review textarea {width:100%;min-height:12rem;resize:vertical;}

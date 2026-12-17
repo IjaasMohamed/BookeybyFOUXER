@@ -1,0 +1,20 @@
+✔ offline refund prompts use current ledger only for claimant and owner, independent of booking history (590.404924ms)
+  ✔ separate customer and business requests for the same booking (116.959941ms)
+  ✔ allowlisted image and generated link, current visibility on warmed home and destination (211.739359ms)
+  ✔ announcement scope and expiry, client flags cannot enable access (91.575768ms)
+✔ WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail (3719.330103ms)
+▶ WO09B scoped production downloads
+  ✔ two similar profiles, distinct businesses, JSON safety and stale correction (200.528917ms)
+  ✔ download denial after correction, suspension, expiry and sign-out (165.354521ms)
+  ✔ fresh matching guest verification and capability, no replay or contact-only access (194.623403ms)
+  ✔ direct administrative endpoint checks (100.308937ms)
+✔ WO09B scoped production downloads (3214.069733ms)
+ℹ Scoped JSON SHA256 3d47cc509cda43e487e0d156df1e3864c035a5977a9adda0c6b8112365ac958c · own 1 / other 0 / forbidden 0
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10885.215461

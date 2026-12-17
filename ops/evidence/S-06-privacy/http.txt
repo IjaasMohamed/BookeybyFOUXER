@@ -1,0 +1,20 @@
+✔ assignment disclosure, concurrent issuance, statements and immutable totals (240.600305ms)
+  ✔ cross-tenant and staff statement/detail denial (75.255495ms)
+  ✔ printed HTML is private, escapes registered text and requires the same invoice access after reload (88.418613ms)
+  ✔ admin-only settlement, strict values, replay, owner history and private paper (361.956219ms)
+  ✔ an earlier effective date cannot replace a later assignment in the same invoice month (123.439223ms)
+✔ monthly subscription HTTP contract with registered businesses and the actual portal role (4478.298366ms)
+✔ WO-03 HTTP synthetic non-demo opt-in, recovery, ticket and owner payment records (3143.284134ms)
+▶ admin customer service fee over the production HTTP route
+  ✔ role, origin, target and exact ordinary LKR validation (239.643468ms)
+  ✔ receipt replay, explicit zero, positive amount, stale edits and strict isolation (125.332497ms)
+  ✔ a newly registered synthetic non-DEMO account still requires separate payment-mode authorization (170.252471ms)
+✔ admin customer service fee over the production HTTP route (3373.497386ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25398.722987

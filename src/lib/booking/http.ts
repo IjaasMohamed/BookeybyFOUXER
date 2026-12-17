@@ -9,8 +9,9 @@ const addons=z.array(z.strictObject({id:z.uuid(),quantity:z.int().min(1).max(99)
 const phone = z.string().regex(/^\+94[0-9]{9}$/);
 const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("hold"), ...slot, durationMinutes:z.int().min(1).max(11520).optional(),players:z.int().min(1).max(10000).optional(),addons:addons.optional(), phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
+  z.strictObject({action:z.literal("guestFile"),id:z.uuid(),proof:z.uuid(),code:z.string().regex(/^\d{6}$/)}),
   z.strictObject({ action: z.literal("ticket"), id: z.uuid() }),
-  z.strictObject({ action: z.literal("confirm"), id: z.uuid() }),
+  z.strictObject({ action: z.literal("confirm"), id:z.uuid(), termsVersion:z.int().positive().optional() }),
   z.strictObject({ action: z.literal("cancel"), id: z.uuid() }),
   z.strictObject({ action: z.literal("move"), id: z.uuid(), resource:z.uuid(),start:slot.start,slots:slot.slots.optional(),quoteRevision:z.string().regex(/^[0-9a-f]{32}$/).optional() }),
   z.strictObject({ action:z.literal("moveQuote"),id:z.uuid(),resource:z.uuid(),start:slot.start }),
@@ -27,6 +28,7 @@ function json(status: number, body: object, retryAfter?: number) {
 function failure(error: unknown) {
   if (error instanceof BookingError) return json(error.status, { error: error.message }, error.retryAfter);
   const code = (error as { code?: string } | null)?.code;
+  if (code === "BK409" && error instanceof Error && error.message==="terms_changed")return json(409,{error:"terms_changed"});
   if (code === "23P01") return json(409, { error: "slot_conflict" });
   if (code === "BK429") return json(429, { error: "hold_limit" }, 600);
   const known = ["invalid_interval", "invalid_state", "invalid_identity", "invalid_action", "key_reused", "invalid_transition",
@@ -78,6 +80,14 @@ export async function book(request: Request) {
     }
     const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("Authorization") ?? "")?.[1];
     if (!token) throw new BookingError(401, "manage_credential_required");
+    if(input.action==="guestFile"){
+      const sid=session(request);
+      if(!sid)throw new BookingError(403,"verification_required");
+      const file=await bookingQuery("guestFile",[input.id,tokenHash(token),input.proof,identity("session",sid),identity(input.proof,input.code)]);
+      if(!file)throw new BookingError(403,"invalid_or_expired_code");
+      return Response.json({booking:file},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
+       "Content-Disposition":'attachment; filename="bookey-visit.json"'}});
+    }
     if(input.action === "ticket") {
       const row=await bookingQuery<Receipt>("ticket",[input.id,tokenHash(token)]);
       return row.state === "expired" ? json(410,{error:"expired",booking:row}) : json(200,{booking:row});
@@ -85,7 +95,9 @@ export async function book(request: Request) {
     if(input.action==="moveQuote")return json(200,{booking:await bookingQuery("moveQuote",[input.id,tokenHash(token),input.resource,input.start])});
     if(input.action==="moveOptions")return json(200,{booking:await bookingQuery("moveOptions",[input.id,tokenHash(token),input.date])});
     const target = input.action === "move" ? [input.resource, input.start, input.slots??null] : [null, null, null];
-    const row = await bookingQuery<Receipt>("configuredManage", [input.id, tokenHash(token), key.data, input.action, ...target,input.action==="move"?input.quoteRevision??null:null]);
+    const row = input.action==="confirm"
+      ?await bookingQuery<Receipt>("confirmTerms",[input.id,tokenHash(token),key.data,input.termsVersion??null])
+      :await bookingQuery<Receipt>("configuredManage", [input.id, tokenHash(token), key.data, input.action, ...target,input.action==="move"?input.quoteRevision??null:null]);
     return row.state === "expired" ? json(410, { error: "expired", booking: row }) : json(200, { booking: row });
   } catch (error) { return failure(error); }
 }

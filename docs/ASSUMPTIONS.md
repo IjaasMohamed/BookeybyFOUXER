@@ -36,3 +36,6 @@
 | A-032 | Apply a saved profile language only by explicit choice. | Signing in must preserve a current guest selection. | Revisit the opt-in in the [customer profile](../src/app/account/workspace.tsx). |
 | A-033 | Offline help is optional and caches only six public files. | Shared devices need a minimal, inspectable offline boundary. | Bump the [worker](../public/sw.js) version and repeat the failed-upgrade and account-switch tests. |
 | A-034 | Use the smallest eligible resource ID as the venue canonical. | The current route is unit-based and siblings must converge. | Revisit when WO-10A establishes a dedicated venue route. |
+| A-035 | Confirm within two minutes of a request and five minutes of login, cap starts at six per ten minutes. | Limit exposure of a borrowed session. | Review [042](../supabase/migrations/20261217004200_private_files.sql) and its replay tests. |
+| A-036 | Export the latest 100 items per class. Route larger account closures to manual review. | Keep responses and reviewed transactions bounded. | Revise the [inventory](PRIVACY.md), limits and tests together. |
+| A-037 | Keep policy publication and completed deidentification restricted to disposable rehearsal databases. | Exact language, processors and retention lack approval. | Require a separate reviewed release and Owner decision. |

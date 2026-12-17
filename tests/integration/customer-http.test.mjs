@@ -108,7 +108,7 @@ test('WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMai
   assert.equal(cancelled.original.total,receipt.original.total);
   assert.equal(cancelled.entries[0].amount,1000);assert.equal(cancelled.payment.refundDueMinor,1000);
   assert.ok(!JSON.stringify(cancelled).includes('Private synthetic'));
-  const profile={name:'DEMO',phone,language:'ta',updates:true};
+  const profile={revision:0,policy:0,name:'DEMO',phone,language:'ta',updates:true};
   await command('profile',{...profile,phoneVerified:true},a,400);
   assert.equal((await command('profile',profile,a)).data.phoneVerified,false);
  });

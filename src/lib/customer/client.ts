@@ -1,4 +1,4 @@
-export type Profile={scope:string;name:string;phone:string|null;phoneVerified:false;language:"en"|"si"|"ta";
+export type Profile={policy:number;revision:number;analytics:boolean;renew:boolean;scope:string;name:string;phone:string|null;phoneVerified:false;language:"en"|"si"|"ta";
  updates:boolean;started:string;expires:string;mock:boolean};
 export type AccountState=Partial<Profile>&{signedOut?:boolean;providerPending?:boolean};
 export class AccountError extends Error {
