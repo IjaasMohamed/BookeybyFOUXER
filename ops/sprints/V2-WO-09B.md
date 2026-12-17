@@ -1,10 +1,28 @@
 # WO-09B · Privacy requests, consent and reviewable legal pages
 
-**DRAFT.** Dispatch after WO-09A acceptance and healthy main. Branch `sprint/S-06-privacy`. [Parent scope and dated legal checkpoint](V2-WO-09.md) · [Owner directive §5.7, 8](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50019298746) at `1f49565b1d2844b5f3b58ec2373daf690fe368d2` after [WO-09A acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7801238408). Branch `sprint/S-06-privacy`. [Parent scope and dated legal checkpoint](V2-WO-09.md) · [Owner directive §5.7, 8](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Give customers practical access, correction and deletion-request controls, and give FOUXER an auditable way to resolve them. Implement the product capabilities against the accepted identity, booking, financial, outbox and session contracts. Exact company policy and legal approval remain explicit release gates; no claim of complete legal compliance is permitted from tests alone.
+
+## Security update before private downloads
+
+The [15 December 2026 Next.js security release](https://nextjs.org/blog/december-2026-security-release) identifies [16.5.2](https://github.com/vercel/next.js/releases/tag/v16.5.2) as the patched 16.5 release. The reviewed WO-09A application pins 16.5.0. A version check does not establish that a particular issue was reachable or exploited.
+
+Start this branch with a separate dependency commit. Update Next.js within the current supported 16.5 line to 16.5.2 or a later verified security patch and align the pinned Next.js lint package. Keep unrelated dependencies stable. Review the lockfile, run the frozen installation, confirm the resolved versions in the production build and rerun the affected tests. Record the upstream source, version, applicable configuration and any unresolved constraints. The release review must verify the deployed version separately.
+
+Exercise customer and portal access, private export headers, server-rendered metadata, gallery rendering, and the installed offline page on that build. Verify the previous customer's contact and verification details stay absent after sign-out, a different customer signing in elsewhere, a late response and reconnect. Use only local synthetic regression checks. Keep the pilot and production unchanged.
+
+## One Developer, three connected parts
+
+1. Version the legal drafts and separate necessary service state from optional choices. Demonstrate two synthetic versions and one confirmed booking under each. Verify an older ticket keeps its original agreement. Declining or withdrawing optional processing must not block booking or re-enable a previously withdrawn preference.
+2. Connect a verified access request, a scoped private export and profile correction. Use separate test profiles with similar names in two businesses. Check the actual file contents, exclusion of internal notes, authorization after an account switch, link expiry and the guest verification boundary. Keep account and ticket capabilities out of caches and logs.
+3. Complete the reviewed deletion workflow on disposable fixtures with a named blocker, a resolvable hold and a completed case. Reconcile bookings, settled and outstanding balances, the original refund obligation and append-only history before and after a retry. Verify access revocation on two sessions, withdrawal of a pending notification and removal of export access. Check only the intended person's data changed.
+
+### Evidence for independent review
+
+Provide an inventory by data class, retention basis, control owner and behavior when policy is unset. Capture counts, role-level outcomes and private file digest checks without publishing identity values or links. Rerun the three-language and offline checks on these entry points. Use private, synthetic data only, with no real-account deletion or third-party activity. Report the exact policy and language material still requiring human review.
 
 ## Legal pages and choices
 

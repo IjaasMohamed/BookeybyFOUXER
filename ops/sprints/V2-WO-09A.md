@@ -1,6 +1,6 @@
 # WO-09A · Language settings, safe offline shell and public SEO
 
-**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49999249243) at `3ed805ae24b40d5569012305502d257eb60a2641` after [WO-08C acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47#issuecomment-7798391003). Branch `sprint/S-06-localization-pwa`. [Parent scope](V2-WO-09.md) · [Owner directive §5.7, 5.10, 8](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `f40f3646539b5b4c0beac9f85a4c722ed13e6bcd`, integrated main `1f49565b1d2844b5f3b58ec2373daf690fe368d2`. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7801238408) · [Integrated review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7802382589) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50015321117) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50019298746) · [Report](../reports/V2-WO-09A.report.md) · [Parent scope](V2-WO-09.md) · [Owner directive §5.7, 5.10, 8](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
