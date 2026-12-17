@@ -1,6 +1,6 @@
 # WO-08C · Local production evidence
 
-[Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf) · [Report](../../reports/V2-WO-08C.report.md) · [Timing and focus replay](../../../docs/MOTION.md#replay)
+[Application source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf) · [Report](../../reports/V2-WO-08C.report.md) · [Timing and focus replay](../../../docs/MOTION.md#replay)
 
 ## Results and replay
 
@@ -18,7 +18,7 @@ Use Node 24.22.3 and pnpm 11.25.0 with Chromium installed. Leave hosted and prov
 
 ## Comparison method
 
-Main `4cb141d068fda8f82d93bbeb2a74708b5c5b837a` and candidate `c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf`. Each JSONL file starts with build and browser metadata. Reuse the same [production probe](../../../scripts/profile-motion.mjs) from outside the checkout for the older revision. Run each group separately. Set the synthetic Colombo court to futsal explicitly. Seed one confirmed reservation at 08:00 on 7 January 2030 Colombo time and reset the SQL clock to 1 January UTC. Use the same signed-in synthetic owner role on the calendar. The profile tests never change the booking.
+Main `4cb141d068fda8f82d93bbeb2a74708b5c5b837a` and candidate `c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf`. The original dark main header in [profileBase.jsonl](profileBase.jsonl) records revision, browser, network, viewport and CPU. Dark theme, default DPR 1 and the `/business` calendar path are method notes from the original probe, absent from that header. Route keys appear in the trial rows. The matched runs below retain their original revision metadata. Reuse the same [production probe](../../../scripts/profile-motion.mjs) from outside the checkout for the older revision. Run each group separately. Set the synthetic Colombo court to futsal explicitly. Seed one confirmed reservation at 08:00 on 7 January 2030 Colombo time and reset the SQL clock to 1 January UTC. Use the same signed-in synthetic owner role on the calendar. The profile tests never change the booking.
 
 - Three independent 360 × 800 Chromium contexts per route and preference, mobile touch, 4× CPU slowdown, 150 ms latency, 204,800 B/s down, cache disabled. Dark uses DPR 1 with 93,750 B/s up. Light uses DPR 2 and 102,400 B/s up with no reduced motion. The light calendar selects the venue before a real reload. The checkbox is set at DOM ready. Neither profile uses a hosted venue.
 - Each six-second window starts at navigation. Count distinct local CDP request IDs and completed encoded transfer bytes, with scripts a subset. LCP and the maximum non-input layout shift session use PerformanceObserver. Each shift includes affected node types where available. Browser values are lab samples.
@@ -27,6 +27,12 @@ Main `4cb141d068fda8f82d93bbeb2a74708b5c5b837a` and candidate `c91e07a0ef4bbf20b
 - The supplemental Lighthouse runs use the locked mobile settings and a fresh browser context with only the local owner cookie for the calendar. The script checks the intended DOM and discards raw audits. They measure navigation without the input exercise. Medians are calculated independently for each metric.
 
 An intermediate [shift probe](shift-check.jsonl) on `9d546c5` recorded affected element classes and rectangles after the footer fix. The anonymous date text bounds are inside the stable input rectangle. Desk tools occupied the bottom 58 px before the timetable arrived. The [subsequent correction](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf) reserves space during this read and exercises both modes with the response held.
+
+## Portable score replay
+
+[Review request](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47#issuecomment-7797811563) · [Corrected probe `2a9208aee477fb4a00ccf3ea2bfc63ceb197479e`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/2a9208aee477fb4a00ccf3ea2bfc63ceb197479e) · [Separate Linux run](scoresReplay.jsonl)
+
+Only the two dynamic imports changed. The probe now converts the resolved Lighthouse and Puppeteer paths to file URLs. The application build is unchanged from `c91e07a`. Run `pnpm build` then `node scripts/profile-motion.mjs --scores` from the repository root. Keep the default trial counts, settings and thresholds. The new sample is separate from the historical comparison. Node 24.22.3 on Linux round-tripped two simulated drive paths containing spaces. Native Windows execution is NOT RUN here.
 
 ## Region captures
 

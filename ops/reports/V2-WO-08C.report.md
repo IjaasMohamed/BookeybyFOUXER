@@ -2,7 +2,7 @@ STATE: READY_FOR_REVIEW
 
 # WO-08C · Measured sport motion and interface polish
 
-[Draft #47](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47) · [Handoff](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/46#issuecomment-7797016821) · [Sole ownership](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/46#issuecomment-7797049561) · [Tested source `c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf)
+[Draft #47](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47) · [Handoff](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/46#issuecomment-7797016821) · [Sole ownership](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/46#issuecomment-7797049561) · [Application source `c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf)
 
 Verified clean checkout, canonical fetch and push, no competing assignment, [green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49986932950) `4cb141d068fda8f82d93bbeb2a74708b5c5b837a` and ops scope `2025c1aacb26dbbd1f4cd7fda5b78e352f43c29a`. Measured main before implementation. Fast-forwarded the assignment to `3c800328fbea6c787dca934ef1559464bf0b7120`. Rebuilt the same main in this checkout for the [additional login control](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/46#issuecomment-7797260575) and supplementary scores.
 
@@ -32,6 +32,8 @@ Verified clean checkout, canonical fetch and push, no competing assignment, [gre
 
 ## Matched mobile measurements
 
+The original dark main header omits theme, device scale and calendar URL. Dark, DPR 1 and `/business` are method notes from the probe. The original samples and their recorded revisions are unchanged.
+
 Three cold trials per cell, median main → candidate. A single value means unchanged. Times in ms from navigation, bytes from local CDP transfers. Synthetic Colombo discovery, guest date and authenticated owner timetable use the same inventory and day. Active allows motion. Light repeats the Tech Lead profile on Chromium, including a signed-in reload of `/business/login`. The [method](../evidence/S-06-motion/README.md#comparison-method) lists the inputs, observed DOM results, profile differences and separate Lighthouse settings.
 
 | Route | Preference | Requests | Transfer B | Script B | LCP ms | CLS | Input ms | Result ms |
@@ -52,13 +54,17 @@ Three cold trials per cell, median main → candidate. A single value means unch
 | booking | 100 → 99 | 811 → 814 | 0.01657 → 0 |
 | calendar | 79 → 100 | 789 → 761 | 0.46257 → 0 |
 
-Evidence checks passed. 34/34 SHA-256 digests and 1,319 internal Markdown targets verified. This evidence directory uses 113,493 / 2,000,000 bytes including its manifest. All sprint evidence totals 11,116,042 bytes.
+Evidence checks passed. 35/35 SHA-256 digests and 1,323 internal Markdown targets verified. This evidence directory uses 115,725 / 2,000,000 bytes including its manifest. All sprint evidence totals 11,118,274 bytes.
 
 The existing home and DEMO search checks both scored 99 on the candidate, with LCP 800 and 861 ms and zero CLS. The supplemental main budget failed on the calendar. The candidate passed every median gate (score ≥85, LCP <2,500 ms, CLS <0.1). [Existing Lighthouse job on main](../evidence/S-06-motion/main-perf.txt) · [Candidate](../evidence/S-06-motion/perf.txt).
 
 The two footer shifts on main contributed 0.13548 and 0.27222. A further 0.07346 occurred around timetable readiness. After reserving the workspace, an intermediate reduced trial still reached 0.10392 when desk tools moved twice. The [element bounds](../evidence/S-06-motion/shift-check.jsonl) identified the tools. Reserving the timetable during reads eliminated the remaining calendar shift in all nine trials. Reusing the guest instruction line removed the form and footer movement. A residual 0.00013 occurred inside the native date input when filled, also present on main and under reduced motion.
 
 The active search and booking trials transferred 3,899 more script bytes than reduced mode. Calendar navigation triggered no extra animated total. The median first booking input was accepted earlier on every matched profile. Light calendar input took 65 ms longer and dark reduced calendar input 23 ms longer. Three observations cannot establish a causal timing difference. The gated import test verifies checkout independence directly.
+
+## Review correction
+
+The [Tech Lead](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47#issuecomment-7797811563) reproduced a Windows drive-path import failure. [Probe `2a9208aee477fb4a00ccf3ea2bfc63ceb197479e`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/2a9208aee477fb4a00ccf3ea2bfc63ceb197479e) converts both resolved module paths to file URLs. No changes to the application, settings, gates, counts or assertions. Node syntax and scoped lint passed. Two Windows-format paths with spaces round-tripped on Linux. [Separate score replay](../evidence/S-06-motion/scoresReplay.jsonl) passed 9/9 trials on Linux with identical settings. Median score / LCP / CLS by route was discovery 99 / 807 ms / 0, booking 100 / 809 ms / 0, calendar 99 / 763 ms / 0. Native Windows execution was NOT RUN here and awaits independent replay.
 
 ## RISKS AND NOT RUN
 
