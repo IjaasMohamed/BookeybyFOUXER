@@ -1,3 +1,4 @@
+import {Editorial} from "@/components/editorial";
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { VenueDirectory } from "@/components/venue-directory";
 import { buttonVariants } from "@/components/ui/primitives";
@@ -27,6 +28,7 @@ export default function Home() {
             <strong>Floodlight Five</strong><span className="feature-city"><MapPin size={13} aria-hidden="true" />Colombo · Futsal</span></figcaption>
         </figure>
       </section>
+      <Editorial />
       <VenueDirectory />
     </main>
   </>;

@@ -50,3 +50,8 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 - Compute authorized aggregates once per request. Feed the same formatted rows to the dashboard, UTF-8 CSV and paginated PDF. Per-request reads preserve role changes and new reversals.
 - Pin PDFKit 0.21.0 and its type package with Fontsource Noto Sans Sinhala and Tamil 5.3.1. Native server loading and local fonts provide real file downloads without an external rendering service or browser print dialog.
 - Restrict simulated inference to numeric features and an allowlist of suggestion codes. A deterministic [observation](ANALYTICS.md) remains available with inference off.
+
+## WO-08B · Delivery boundaries
+
+- Commit the inbox with the source event. Keep external transport independent. Persist dispatch intent before the synchronous Mock effect and block unsafe ambiguous resends.
+- Extend claim, case and announcement records. Derive rights from the current source on each read and immediately before dispatch. Keep public rehearsal behind an operator-only disposable row. [Decision details](NOTIFICATIONS.md)

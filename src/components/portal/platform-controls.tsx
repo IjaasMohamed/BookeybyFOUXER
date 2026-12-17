@@ -1,13 +1,14 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {AuditPage} from "@/lib/portal/audit-csv";
+import {Editor} from "./editor";
 import {Field,Form,portal,PortalRequestError,type Business} from "./forms";
 import {timestamp} from "./calendar-types";
 
-type Decision={revision:number;actor:string;recorded_at:string;decision:string;reason:string;body:string|null};
+type Decision={visible_from?:string;visible_until?:string;revision:number;actor:string;recorded_at:string;decision:string;reason:string;body:string|null};
 type Listing={id:string;name:string;published:boolean;visible:boolean;history:Decision[]};
-type Room={venues:Listing[];notice:Decision|null;live:boolean;flag:Decision|null};
-type Change={kind:"listing"|"notice"|"calendar_link";target:string;decision:string;revision:number;body?:string;reason:string};
+type Room={history:Decision[];venues:Listing[];notice:Decision|null;live:boolean;flag:Decision|null};
+type Change={starts?:string;ends?:string;kind:"listing"|"notice"|"calendar_link";target:string;decision:string;revision:number;body?:string;reason:string};
 type Save=(change:Change)=>Promise<void>;
 
 function Provenance({item}:{item:Decision}){
@@ -44,6 +45,9 @@ function Publishing({audience,business,room,save,fail}:{audience:string;business
   <section className="notice-controls"><p className="eyebrow">{audience}</p><h3>Private announcement</h3>
    <p>Only active members of this business can read a published message. {live?"A message is live.":"Nothing is live."}</p>
    {notice&&<Provenance item={notice}/>}
+   {notice?.visible_from&&notice.visible_until&&<p>Colombo · {timestamp(notice.visible_from)} – {timestamp(notice.visible_until)}</p>}
+   <details><summary>Announcement history</summary>{room.history.map(n=><article key={n.revision}>
+    <Provenance item={n}/><p>{n.body}</p></article>)}</details>
    {notice?.body&&<blockquote><strong>{draft?"Draft preview":"Published message"}</strong><p>{notice.body}</p></blockquote>}
    {draft&&<Form button="Publish preview" fail={fail} submit={f=>save({...base,decision:"publish",reason:f.reason})}>
     <Field name="reason" label="Publication reason"/>
@@ -51,7 +55,11 @@ function Publishing({audience,business,room,save,fail}:{audience:string;business
    {notice&&notice.decision!=="archive"&&<Form button="Archive announcement" fail={fail} submit={f=>save({...base,decision:"archive",reason:f.reason})}>
     <Field name="reason" label="Archive reason"/>
    </Form>}
-   <Form button="Save draft" fail={fail} submit={f=>save({...base,decision:"draft",body:f.body,reason:f.reason})}>
+   <Form button="Save draft" fail={fail} submit={f=>save({...base,decision:"draft",body:f.body,reason:f.reason,
+    starts:f.starts?new Date(f.starts+"Z").toISOString():undefined,ends:f.ends?new Date(f.ends+"Z").toISOString():undefined})}>
+    <p>Enter both UTC times or leave both blank for seven days from drafting. Maximum 90 days.</p>
+    <Field name="starts" type="datetime-local" label="Visible from (UTC)" required={false}/>
+    <Field name="ends" type="datetime-local" label="Visible until (UTC)" required={false}/>
     <label>Announcement text<textarea name="body" maxLength={800} required defaultValue={draft?notice.body??"":""}/></label>
     <Field name="reason" label="Draft reason"/>
    </Form>
@@ -134,6 +142,7 @@ function Controls({business,audience}:{business:string;audience:string}){
   {uncertain&&<button onClick={send}>Retry decision</button>}
   {room&&<>
    <Moderation audience={audience} selected={selected} select={select} venues={room.venues} save={save} fail={notify}/>
+   {room.venues.length>0&&<Editor venue={room.venues.find(v=>v.id===selected)??room.venues[0]}/>}
    <Publishing audience={audience} business={business} room={room} save={save} fail={notify}/>
    <Audit audience={audience} business={business}/>
   </>}

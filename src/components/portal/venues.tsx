@@ -1,4 +1,5 @@
 "use client";
+import {BusinessInbox} from "../messages";
 import {Analytics} from "./analytics";
 import {CommunitySection} from "@/components/community/panel";
 import {useEffect,useState} from "react";
@@ -52,6 +53,8 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
     {tenant.status==="past_due"&&<><p>Account past due. Contact support.</p><CompanyLinks/></>}
     <label>Venue<select aria-label="Selected venue" value={venue?.id??"new"} onChange={e=>{setVenue(e.target.value);setResource("");}}>{tenant.venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}{owner&&<option value="new">New venue</option>}</select></label>
     <BusinessUpdates onAccess={onAccess} key={"updates-"+tenant.id} business={tenant.id} calendar={!!venue}/>
+    {venue?<BusinessInbox key={"messages-"+venue.id} venue={venue.id} schedule={owner||venue.canSchedule}/>:
+     owner&&<BusinessInbox key={"messages-"+tenant.id} business={tenant.id} schedule={false}/>}
     {owner&&<Statement key={tenant.id} business={tenant.id} ownerWorkspace={{manualPastDue:tenant.status==="past_due"}}/>}
     {owner&&<StaffAccess key={"team-"+tenant.id} business={tenant}/>}
     {!owner&&venue&&<p className="access-role">{venue.manager?"Manager":venue.canSchedule?"Scheduling Staff":"Restricted Staff"} · {venue.name}</p>}

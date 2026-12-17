@@ -145,6 +145,14 @@ The gateway reads only the public venue projection. Portal projections scope vis
 
 The [report contract](ANALYTICS.md) lists date attribution, cohort limits and reproducible examples. Public sport insights read only a thresholded aggregate through the gateway. The server's optional suggestion cache never substitutes for authorization. [Evidence](../ops/evidence/S-06-analytics/README.md)
 
+### Notification, case and editorial boundaries
+
+[Migration 037](../supabase/migrations/20261217003700_notifications.sql) records versioned source events and unique recipient/channel copies inside source transactions. Private RLS tables deny direct app access. Inbox visibility reuses verified claims, memberships and venue assignments. A separate no-login worker role can claim and fence attempts. The [runbook](NOTIFICATIONS.md) describes the last consent and source checks, ambiguous acknowledgements and external delivery gates.
+
+[Migration 038](../supabase/migrations/20261217003800_refund_review.sql) keeps offline refund review separate from the move or cancellation. Reuse the ledger summary and reservation lock at dispatch and restrict the live amount to the claimant and current owner. No money operation is added.
+
+The existing dispute assignment revision also controls private notes and requester replies. Existing notice decisions gain timed visibility. A no-store gateway projection rechecks current listing visibility and the private rehearsal gate for every spotlight read. No new public storage or external communication path.
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

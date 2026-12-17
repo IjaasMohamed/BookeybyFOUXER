@@ -20,7 +20,9 @@ const schema=z.discriminatedUnion("action",[
   z.strictObject({action:z.literal("businessUpdates"),business:z.uuid(),observe:z.literal(true).optional()}),
   z.strictObject({action:z.literal("controlChange"),business:z.uuid(),target:z.uuid(),...change,revision,
     kind:z.enum(["listing","calendar_link","notice"]),decision:z.enum(["hold","release","enable","disable","draft","publish","archive"]),
-    body:z.string().trim().min(1).max(800).optional()}),
+    starts:z.iso.datetime().optional(),ends:z.iso.datetime().optional(),
+    body:z.string().trim().min(1).max(800).optional()}).refine(v=>
+     (!v.starts&&!v.ends)||(v.kind==="notice"&&v.decision==="draft"&&!!v.starts&&!!v.ends&&Date.parse(v.starts)<Date.parse(v.ends))),
   z.strictObject({action:z.literal("scopedAudit"),...filters}),
   z.strictObject({action:z.literal("exportAudit"),...filters}),
   z.strictObject({action:z.literal("platformRoster")}),
@@ -44,7 +46,9 @@ export async function platformAction(actor:Actor,access:string,input:{action:str
     switch(data.action){
       case "controlRoom":return read("select bookey_ops.control_room($1) result",[data.business]);
       case "businessUpdates":return read("select bookey_ops.business_updates($1) result",[data.business]);
-      case "controlChange":return read("select bookey_ops.control_change($1,$2,$3,$4,$5,$6,$7,$8) result",
+      case "controlChange":
+        if(data.starts)await db.query("select set_config('bookey.starts',$1,true),set_config('bookey.ends',$2,true)",[data.starts,data.ends]);
+        return read("select bookey_ops.control_change($1,$2,$3,$4,$5,$6,$7,$8) result",
         [data.business,data.target,data.kind,data.decision,data.revision,data.reason,data.operation,data.body??null]);
       case "scopedAudit":case "exportAudit":{
         const page:AuditPage=await read("select bookey_ops.scoped_audit($1,$2,$3) result",[data.business,data.days,data.limit]);

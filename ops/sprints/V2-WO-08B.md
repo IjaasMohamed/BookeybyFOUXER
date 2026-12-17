@@ -1,10 +1,26 @@
 # WO-08B · Reliable notifications, support and publishing controls
 
-**DRAFT.** Dispatch after WO-08A acceptance and healthy main. Branch `sprint/S-06-notifications`. [Parent scope](V2-WO-08.md) · [Owner directive §5.5, 6.4, 6.7, 7](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49975553413) at `87bd1e8be6630aa67cfcc503390079b4b17dc006` after [WO-08A acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/44#issuecomment-7795151547). Branch `sprint/S-06-notifications`. [Parent scope](V2-WO-08.md) · [Owner directive §5.5, 6.4, 6.7, 7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Customers and businesses receive accurate in-app updates, staff can investigate failures, and authorized FOUXER editors can maintain public content. Persist events with the transaction that causes them. Reuse accepted identity, lifecycle, invoice, role, audit and private-data contracts. A queued or disabled external message is never presented as delivered.
+
+## One Developer, three connected parts
+
+Keep one draft PR. Build on the [existing platform controls](../../docs/PLATFORM_CONTROLS.md), [case permissions](../../docs/PLATFORM_ACCESS.md), [business assignments](../../docs/BUSINESS_ACCESS.md), [account claims](../../docs/CUSTOMER_ACCOUNT.md) and [invoice events](../../docs/SUBSCRIPTION_BILLING.md). Extend the existing user flows and records. Preserve the accepted account recovery and billing behavior.
+
+1. Connect the transactional outbox, worker and in-app centres. Record the event, audience, authorization at delivery, retry policy and visible status for each journey. Keep all external channels disabled by default. Use named mocks on disposable services.
+2. Connect the existing assigned support queue to customer and business requests. Show the authorized response, private notes, observed failures and health. Recheck current rights after a case or venue assignment changes.
+3. Complete the public content and announcement lifecycle with audit, preview, audience, time limits and scoped flags. Demonstrate changes using only local, fictional content.
+
+### Independent review cases
+
+- Use two customers, two venues in one business and a second business. Roll back one booking transaction and replay a committed one. Expect no event for the rollback and one logical notification per eligible recipient and channel after replay. Mark one customer's copy read and verify the other recipient's unread count. Move then cancel a booking. An older reminder must stay suppressed even after a lease expires.
+- Race two workers for one job. Simulate an acknowledgement lost after provider acceptance. For an idempotent mock, verify the same key and a single external effect. For a mock with no safe retry, show the unknown outcome, keep a second automatic send at zero and allow unrelated in-app updates to continue. Revoke optional consent before sending and show zero deliveries. Keep real outbound traffic at zero in every case.
+- With a case already open, reassign it to another Support user. Verify that the former assignee's next read and write are denied, and that recipient views exclude private notes. Test stale publishing edits, draft and archived content, an expired targeted announcement and a now-hidden venue after warming the public view. Recheck the audience on the next read.
+
+Include actual event and attempt counts, the test clock and sanitized evidence in the report. Keep the real League programme disabled and leave protected rehearsal, real mail, provider connections, gateway and publication for their existing gates.
 
 ## Transactional outbox and delivery
 

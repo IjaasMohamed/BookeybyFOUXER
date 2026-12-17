@@ -50,3 +50,7 @@ Run `pnpm test:db` and the [production HTTP and browser replay](../ops/evidence/
 ### WO-08A analytics
 
 Follow the [replay and evidence matrix](../ops/evidence/S-06-analytics/README.md). Compare the same calendar days, resource, invoice and settlement cohort across PostgreSQL, authenticated HTTP, browser and both downloaded formats. Test aggregation, precision, sparse data, access loss after downloads, source loss after approval, small cohorts and bounded simulated inference. CI uses the shared production build and Poppler.
+
+### WO-08B notifications and publishing
+
+Use the [replay matrix](../ops/evidence/S-06-notifications/README.md) to verify [delivery states](NOTIFICATIONS.md), concurrent claims, ambiguous provider outcomes, current consent and assignments, case reassignment, read isolation and the current audience on warmed routes. Verify the [paid move and cancellation](../tests/db/refund-review.mjs) across the claimant, owner and restricted staff. Verify partial and final settlement against already leased copies. Preserve scheduled invoice and account recovery regressions.

@@ -1,6 +1,6 @@
 # WO-08A · Reconciled analytics and grounded insights
 
-**READY.** WO-07B accepted. Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49804743053) at `ee0619409e8331d60b771534046eb8c2c8044900`. Branch `sprint/S-06-analytics`. [Parent scope](V2-WO-08.md) · [Owner directive §5.4, 6.5–6.6, 7](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `cde4c4de26fe763f52a47b01690370911bd312ec`, integrated main `87bd1e8be6630aa67cfcc503390079b4b17dc006`. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/44#issuecomment-7795151547) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49812945984) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49975553413) · [Report](../reports/V2-WO-08A.report.md) · [Parent scope](V2-WO-08.md) · [Owner directive §5.4, 6.5–6.6, 7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 

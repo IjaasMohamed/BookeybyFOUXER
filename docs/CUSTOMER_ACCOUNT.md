@@ -30,7 +30,7 @@ From 034 onward the original server quote is captured separately at initial tick
 | 5.7 history | [Bookings](../src/app/account/bookings.tsx) | PostgreSQL page boundaries and deterministic order. Cancelled first by state, past by completion, no-show or elapsed end, otherwise upcoming. Display in Colombo time. Five per page. |
 | 5.7 favourites | [Save](../src/components/customer-actions.tsx) and bookings panel | HTTP idempotency and visibility, browser suspension and removal. |
 | 5.7 profile, language and security | [Workspace](../src/app/account/workspace.tsx) | Optional unverified phone, display name, language and preference. Browser save, account switch and logout-all. HTTP MockAuth and MockCustomerMail recovery and stale-token denial. Translation pending. |
-| 5.7 reviews and notifications | Privacy & updates | [Reviews and League](REVIEWS_LEAGUE.md) have separate account tabs. Inbox and transport remain in WO-08B. |
+| 5.7 reviews and notifications | Privacy & updates | [Reviews and League](REVIEWS_LEAGUE.md) have separate account tabs. The [inbox and booking requests](NOTIFICATIONS.md) use verified claims. External delivery remains disabled. |
 | 5.7 privacy | Privacy & updates | Export and deletion show pending WO-09B. No requests submitted, real data exported or accounts erased. |
 
 Checked installed auth-js 2.120.0 and official Supabase sources for [sessions](https://supabase.com/docs/guides/auth/sessions), [passwords](https://supabase.com/docs/guides/auth/passwords), [email templates](https://supabase.com/docs/guides/auth/auth-email-templates) and [server-side caching](https://supabase.com/docs/guides/auth/server-side/advanced-guide). Hosted verification, protected pilot and publication are separate gates.

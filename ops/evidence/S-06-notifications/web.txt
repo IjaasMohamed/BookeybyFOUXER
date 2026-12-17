@@ -1,0 +1,14 @@
+Open case reassigned. Previous read and write denied, view cleared, requester saw only reply.
+Claimant and owner review LKR 2250 / clear / 2300 / 1300 / clear. Both booking changes retained.
+Invoice issue and payment, failed Mock, mark all read and scoped invoice and booking passed.
+Home and destination preview, publish, archive and audience expiry passed. External requests 0. Sensitive URL or console matches 0.
+Keyboard, reduced motion, overflow and axe checks passed for 40 screen variants.
+✔ WO08B production browser, synthetic visits, MockAuth and MockCustomerMail (51138.826298ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51609.79734

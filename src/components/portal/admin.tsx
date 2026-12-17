@@ -6,6 +6,7 @@ import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
 import { company } from "@/config/company";
 import { Field,Form,portal,type Business } from "./forms";
+import {DeliveryHealth} from "../messages";
 import {PlatformAccess,type Officer} from "./platform-access";
 import { Oversight } from "./oversight";
 import {SubscriptionAdmin} from "./subscription-admin";
@@ -41,6 +42,7 @@ export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:st
     <CommunitySection mode="moderation"/>
     <CommunitySection mode="settings"/>
     <SubscriptionAdmin actor={actor} businesses={rows}/>
+    <DeliveryHealth/>
     <PlatformAccess people={people} rows={rows} refresh={async()=>{await refreshPeople();await refresh();}} enter={enter}/>
     <Oversight people={people} actor={actor} rows={rows} refresh={refresh} fail={fail}/>
     <section><h2>Register a business</h2><Form fail={fail} button="Issue credentials" submit={async f=>{

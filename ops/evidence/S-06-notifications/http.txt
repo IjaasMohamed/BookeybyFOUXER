@@ -1,0 +1,15 @@
+▶ WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail
+  ✔ no-store, strict pagination, per-recipient read state and scoped booking detail (337.888513ms)
+  ✔ offline refund prompts use current ledger only for claimant and owner, independent of booking history (916.389975ms)
+  ✔ separate customer and business requests for the same booking (303.640264ms)
+  ✔ allowlisted image and generated link, current visibility on warmed home and destination (587.573419ms)
+  ✔ announcement scope and expiry, client flags cannot enable access (186.793435ms)
+✔ WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail (5527.196544ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5738.064087
