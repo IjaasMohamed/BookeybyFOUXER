@@ -80,7 +80,7 @@ export default async function VenuePage({params,searchParams}:Props&{searchParam
   <section><h2><Required en={"Payment at the venue"}/></h2><p><Required en={"Bookey does not collect an online payment for this reservation."}/></p>
    {profile.deposit.kind==="none"?<p><Copy en={"No deposit preference has been configured."}/></p>:<p><Copy en={"The venue's deposit preference is"}/> {profile.deposit.kind==="fixed"?formatLkrMinor(profile.deposit.value):(profile.deposit.value/100).toFixed(2)+"%"}<Copy en={". Confirm arrangements with the venue; this is not a payment record."}/></p>}
   </section>
-  <Favourite venue={profile.id}/>
+  {process.env.BOOKEY_CUSTOMER_AUTH&&<Favourite venue={profile.id}/>}
   <Games resource={parsed.data} venue={profile.id} state={await searchParams}/>
   <div id="reviews"><PublicReviews unit={parsed.data} data={reviews}/>
   </div>

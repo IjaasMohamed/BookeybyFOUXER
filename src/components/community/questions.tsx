@@ -5,18 +5,18 @@ import {portal,Form} from "@/components/portal/forms";
 import {useWords} from "@/i18n/provider";
 export type Pair={question:string;answer:string};
 type Row=Pair&{status:string;revision:number;id:string;venue:string};
-export function Questions({venue,pairs}:{venue:string;pairs:Pair[]|null}){
+export function Questions({venue,pairs,accounts}:{venue:string;pairs:Pair[]|null;accounts:boolean}){
  const tr=useWords(),[status,show]=useState("");
  return <section><h2>{tr("Questions and answers")}</h2>
  {pairs?.map(({question,answer},i)=><div key={i}><strong>{question}</strong><p>{answer}</p></div>)}
  {!pairs&&<p>{tr("Questions unavailable")}</p>}
- <p>{tr("Verified accounts only. Omit names and contact details. Questions and answers require review.")}</p>
+ {accounts&&<><p>{tr("Verified accounts only. Omit names and contact details. Questions and answers require review.")}</p>
  <Form button={tr("Submit question")} fail={show} submit={async v=>{
   const {scope}=await account<AccountState>("session");
   if(!scope){show(tr("Sign in to ask a question."));return;}
   await account("community",scope,{request:{cmd:"ask",venue,body:v.body}});show(tr("Submitted for review."));
  }}><label>{tr("Ask the venue")}<textarea name="body" maxLength={240} required/></label></Form>
- <p role="status">{status}</p></section>;
+ <p role="status">{status}</p></>}</section>;
 }
 export function QuestionDesk({venue}:{venue?:string}){
  const [page,setPage]=useState(0),[rows,set]=useState<Row[]>(),[status,show]=useState("");

@@ -28,7 +28,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <h1><Required en="Find a place to play"/></h1>
       {!items&&<SearchForm destination={destination} sport={sport} criteria={parsed.data}/>}
       {!parsed.success?<p role="alert"><Copy en="Check the date, time, price range and party. Teams cannot exceed players."/></p>:
-       items?<Results c={parsed.data} rows={items}/>:<p role="status"><Required en="Live inventory is unavailable. Please try your search again."/></p>}
+       items?<Results c={parsed.data} rows={items} accounts={!!process.env.BOOKEY_CUSTOMER_AUTH}/>:<p role="status"><Required en="Live inventory is unavailable. Please try your search again."/></p>}
     </main>;
   }
   let units: Unit[] = [];

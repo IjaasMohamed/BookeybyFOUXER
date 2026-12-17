@@ -192,6 +192,12 @@ test('WO10A multi-viewport keyboard, location refusal, filters, favourites and l
  await field(p,'Facility').fill('Parking');await p.getByRole('combobox',{name:'View',exact:true}).selectOption('grid');await press(p,'Search units');
  await expect(p.locator('.found.grid li')).toHaveCount(2);
  const href=await card.getByRole('link',{name:'View venue details'}).getAttribute('href');
+ await p.goto(f.url+href);
+ await field(p,'Ask the venue').fill('DEMO Is equipment available?');
+ await press(p,'Submit question');
+ await expect(p.locator('main')).toContainText('Submitted for review.');
+ assert.equal((await f.db.query("select from bookey_community.questions where venue=$1 and status='asked'",[venue])).rowCount,1);
+ await p.reload();await expect(p.locator('main')).not.toContainText('DEMO Is equipment available?');
  for(const [width,height] of [[360,800],[768,1024],[1440,960],[3840,2160]]){
   await p.setViewportSize({width,height});
   for(const [view,path] of [['grid',search+'&view=grid'],['games',href],['reserve','/reserve?resource='+second+'&slots=2&'+search.slice(8)]]){
@@ -289,3 +295,31 @@ test('WO10A second gallery image waits for delayed decoding and rejects missing 
   }
  }finally{await browser.close();}
 }));
+
+test('WO10A guest-only results and profile never request a session, public answers and booking remain available',()=>customerFixture(async f=>{
+ await seed(f);
+ const author=randomUUID();
+ await f.db.query('insert into auth.users(id,email_confirmed_at) values($1,now())',[author]);
+ await f.db.query("insert into bookey_community.questions(id,revision,venue,author,editor,question,answer,status) values($1,1,$2,$3,$4,'DEMO Public question','DEMO Published answer','approved')",[randomUUID(),venue,author,actors.admin]);
+ const browser=await chromium.launch({executablePath:chromiumPath()});
+ try{
+  const p=await browser.newPage(),errors=[],reads=[];
+  p.on('request',r=>{if(new URL(r.url()).pathname==='/api/customer')reads.push(r.method());});
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.type());});
+  p.on('pageerror',e=>errors.push(e.name));
+  await p.goto(f.url+search);
+  const card=p.locator('.found li').filter({hasText:'DEMO Court B'});
+  await press(card,'Next photo');await expectSecondPhoto(card);
+  await expect(p.getByRole('button',{name:'Save to favourites'})).toHaveCount(0);
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await card.getByRole('link',{name:'View venue details'}).press('Enter');
+  await expect(p.locator('main')).toContainText('DEMO Published answer');
+  await expect(p.getByRole('button',{name:'Save to favourites'})).toHaveCount(0);
+  await expect(p.getByRole('button',{name:'Submit question'})).toHaveCount(0);
+  await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await p.getByRole('link',{name:'Reserve DEMO Court B · 10:00'}).press('Enter');
+  await expect(field(p,'Start time (Colombo)').locator('option:checked')).toHaveText('10:00');
+  await expect(p.getByRole('button',{name:'Send verification code'})).toBeEnabled();
+  assert.deepEqual(reads,[]);assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+},{BOOKEY_CUSTOMER_AUTH:''}));

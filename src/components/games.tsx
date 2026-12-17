@@ -44,7 +44,7 @@ export async function Games({resource,venue,state}:{resource:string;venue:string
  {!c.day&&+c.units===1&&<a className="button button-primary" href={reserve(row,c)}><Required en="Choose a slot"/></a>}
  </section>
  <MapView rows={units} c={c}/>
- <Questions venue={venue} pairs={pairs}/>
+ <Questions venue={venue} pairs={pairs} accounts={!!process.env.BOOKEY_CUSTOMER_AUTH}/>
  {similar.size>0&&<section><h2><Copy en="Same sport nearby in this city"/></h2>
  {[...similar.values()].slice(0,4).map(u=><p key={u.resource_id}><a href={"/venue/"+u.resource_id+"?"+params(c)}>{u.venue}</a></p>)}</section>}
  </>;
