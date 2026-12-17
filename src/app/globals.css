@@ -540,3 +540,24 @@ html[data-locked] body { visibility:hidden; }
 .policy-review {overflow-wrap:anywhere;}
 .policy-review summary {cursor:pointer;padding-block:.85rem;font-weight:600;}
 .policy-review textarea {width:100%;min-height:12rem;resize:vertical;}
+
+.find-options {flex-basis:100%;min-width:0}
+.find-options summary,.find-links summary {cursor:pointer;font-weight:600;padding-block:.65rem}
+.find-options>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:.7rem}
+.find-options label {min-width:0}
+.find-options label.check,.find-links,.find-links details[open] a {display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin-block:.8rem}
+.find-links a,.country button,.found button,.find-links button,.games a {display:inline-block;color:inherit;padding:.6rem .8rem;border:1px solid currentColor;border-radius:.7rem;background:transparent}
+.find-links [aria-current],.country .pin {background:#0B2545;color:#FBF6EC}
+.country .pan {overflow:auto;max-height:30rem}
+.country .pin {position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:.35rem .7rem;border:2px solid #E8A838}
+.country .pin:focus {z-index:2}
+.unit-list.found.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:1rem}
+.unit-list.found:not(.grid) {display:grid;grid-template-columns:minmax(0,1fr)}
+.found li {min-width:0;overflow-wrap:anywhere}
+.found img {width:100%;height:13rem;object-fit:contain}
+.venue-profile .find-links {position:sticky;top:0;z-index:3;background:Canvas;color:CanvasText;flex-wrap:nowrap;overflow:auto;padding:.4rem}
+.venue-profile .find-links a {white-space:nowrap}
+.venue-profile [id] {scroll-margin-top:9rem}
+.games {width:100%;table-layout:fixed;text-align:left}
+.games td,.games th {padding:.5rem;vertical-align:top;border-bottom:1px solid currentColor;overflow-wrap:anywhere}
+.games a {margin:.25rem}

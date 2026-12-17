@@ -1,0 +1,44 @@
+"use client";
+import {useWords} from "@/i18n/provider";
+import {type Criteria} from "@/lib/find";
+import {useEffect,useState} from "react";
+import sports from "@/data/sports.json";
+
+export function Filters({c}:{c:Criteria}){
+ const tr=useWords();
+ const field=(key:keyof Criteria,title:string,type="number",max=10000)=><label>{tr(title)}
+  <input name={key} type={type} className="input" defaultValue={c[key]} {...(type==="number"?{min:key.endsWith("Price")?0:1,max,step:key.endsWith("Price")?".01":"1",required:["players","units"].includes(key)}:{})}/></label>;
+ const select=(key:keyof Criteria,title:string,options:string[])=><label>{tr(title)}
+  <select name={key} className="input" defaultValue={c[key]}>{options.map(o=><option key={o} value={o}>{tr(o||"Any")}</option>)}</select></label>;
+ return <details className="find-options" open={Boolean(c.day||c.km)}>
+  <summary>{tr("Time, players and filters")}</summary>
+  <div>{field("day","Play date","date")}{field("at","Start in Colombo","time")}{field("minutes","Duration (minutes)","number",1440)}
+   {field("players","Players")}{field("teams","Teams")}{field("units","Units needed","number",100)}
+   {field("minPrice","Minimum LKR","number",9999999999)}{field("maxPrice","Maximum LKR","number",9999999999)}
+   {field("rating","Minimum rating","number",5)}{field("facility","Facility","text")}{field("km","Within km","number",20000)}
+   {select("period","Time of day",["","morning","afternoon","evening"])}
+   {select("sort","Sort by",["top","price","rating","distance","popularity"])}
+   {select("view","View",["list","grid","map"])}
+  </div>
+  {(["open","cancel","pay"] as const).map((key,i)=><label className="check" key={key}><input type="checkbox" name={key} value="1" defaultChecked={!!c[key]}/>{tr(["Open now","Free cancellation within deadline","Pay at venue"][i])}</label>)}
+  <small>{tr("Choose a date for times, price filters, cancellation or multiple units. Prices include service fees.")}</small>
+ </details>;
+}
+const key="bookey-recent-search";
+export function Recent({c}:{c?:Criteria}){
+ const [items,set]=useState<string[]>([]);
+ const tr=useWords();
+ useEffect(()=>{
+  try{
+   const values:unknown=JSON.parse(localStorage.getItem(key)??"[]");
+   const safe=Array.isArray(values)?values.filter((x):x is string=>typeof x==="string"&&Object.hasOwn(sports,x)):[];
+   // Persist catalogue IDs only. Destination and facility inputs can contain personal text.
+   const list=c?.sport?[...new Set([c.sport,...safe])].slice(0,4):safe;
+   localStorage.setItem(key,JSON.stringify(list));queueMicrotask(()=>set(list));
+  }catch{}
+ },[c]);
+ return <div className="find-links">{items.length>0&&<>{tr("Recent searches")}{items.map(id=><a key={id} href={"/search?sport="+id}>{sports[id as keyof typeof sports]}</a>)}
+ <button onClick={()=>{set([]);try{localStorage.removeItem(key);}catch{}}}>{tr("Clear searches")}</button></>}
+ {!c&&<details><summary>{tr("Explore by sport")}</summary>{Object.entries(sports).map(([id,label])=><a key={id} href={"/search?sport="+id}>{label}</a>)}
+ <a href="/search?sort=popularity">{tr("Popular destinations and deals")}</a></details>}</div>;
+}

@@ -5,14 +5,26 @@ import {account,AccountError,type AccountState} from "@/lib/customer/client";
 
 export function Favourite({venue}:{venue:string}){
  const [status,setStatus]=useState("");
+ const [saved,setSaved]=useState(false);
+ useEffect(()=>{
+  let active=true;
+  async function read(){
+   const {scope}=await account<AccountState>("session");
+   const rows=scope?await account<{venue:string}[]>("favourites",scope):[];
+   if(active)setSaved(rows.some(x=>x.venue===venue));
+  }
+  const refresh=()=>void read().catch(()=>{});
+  refresh();window.addEventListener("focus",refresh);window.addEventListener("bookey-saved",refresh);
+  return ()=>{active=false;window.removeEventListener("focus",refresh);window.removeEventListener("bookey-saved",refresh);};
+ },[venue]);
  async function save(){
   try{
    const {scope}=await account<AccountState>("session");
    if(!scope){setStatus("Sign in to save venues.");return;}
-   await account("save",scope,{venue});setStatus("Saved to favourites.");
+   await account(saved?"remove":"save",scope,{venue});setSaved(!saved);setStatus(saved?"Removed from favourites.":"Saved to favourites.");window.dispatchEvent(new Event("bookey-saved"));
   }catch(e){setStatus((e as Error).message);}
  }
- return <div><button className="button button-quiet" onClick={()=>void save()}><Required en={"Save to favourites"}/></button>
+ return <div><button className="button button-quiet" onClick={()=>void save()}>{saved?"Remove favourite":<Required en={"Save to favourites"}/>}</button>
   {status&&<p role="status"><Feedback text={status}/> <a href="/account"><Required en={"My account"}/></a></p>}</div>;
 }
 

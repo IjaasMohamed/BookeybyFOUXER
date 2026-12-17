@@ -58,6 +58,7 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,o
     <div><dt><Copy en={"Venue amount including add-ons"}/></dt><dd>{cash(detail.venueMinor??"0")}</dd></div><div><dt><Required en={"Saved service fee"}/></dt><dd>{cash(detail.feeMinor??"0")}</dd></div>
     {detail.completedAt&&<div><dt>Completed at</dt><dd>{timestamp(detail.completedAt)}{detail.completedBy&&<span className="audit-actor"> · Actor {detail.completedBy}</span>}</dd></div>}
    </dl>
+   {detail.teams&&<p>{detail.teams} teams</p>}
    {detail.requests&&<p data-sensitive>Customer requests · {detail.requests}</p>}
    {detail.note&&<p>Note · {detail.note}</p>}{detail.reason&&<p>Reason · {detail.reason}</p>}
    <div className="drawer-actions">

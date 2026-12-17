@@ -2,6 +2,7 @@
 import {Copy,useWords,Required} from "@/i18n/provider";
 import {Policies,PrivacyQueue} from "./policy";
 import {Analytics} from "./analytics";
+import {QuestionDesk} from "@/components/community/questions";
 import {CommunitySection} from "@/components/community/panel";
 import { useEffect, useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
@@ -42,6 +43,7 @@ export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:st
       {b.phase && <button onClick={async()=>{try{fail("");setCard(await portal<Card>("issue",{business:b.id,operation:b.pending??crypto.randomUUID()}));await refresh();}catch(e){fail((e as Error).message);}}}>{tr(b.pending?"Retry issuance":"Reissue credentials")}</button>}
     </article>)}</section>
     <Analytics businesses={rows}/>
+    <QuestionDesk/>
     <CommunitySection mode="moderation"/>
     <CommunitySection mode="settings"/>
     <SubscriptionAdmin actor={actor} businesses={rows}/>
