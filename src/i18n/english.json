@@ -319,7 +319,7 @@
   "Choose Near me to compare distance.": ["src/components/discover.tsx"],
   "Choose a business": ["src/components/portal/platform-access.tsx","src/components/portal/platform-controls.tsx","src/components/portal/venue-service-fee.tsx"],
   "Choose a date for times, price filters, cancellation or multiple units. Prices include service fees.": ["src/components/find-controls.tsx"],
-  "Choose a date in Sri Lanka time.": ["src/app/reserve/guest-hold.tsx"],
+  "Choose a date in Sri Lanka time.": ["src/app/reserve/guest-hold.tsx","src/components/find-controls.tsx"],
   "Choose a date to see times.": ["src/components/games.tsx"],
   "Choose a different password": ["src/lib/portal/accounts.ts"],
   "Choose a duration before creating a new reservation.": ["src/app/reserve/guest-hold.tsx"],

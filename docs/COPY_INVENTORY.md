@@ -50,7 +50,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/customer-actions.tsx](../src/components/customer-actions.tsx) | 11 | 0 | 5 | 0 | 0 | 10 | 6 |
 | [src/components/discover.tsx](../src/components/discover.tsx) | 4 | 0 | 42 | 0 | 0 | 18 | 28 |
 | [src/components/editorial.tsx](../src/components/editorial.tsx) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
-| [src/components/find-controls.tsx](../src/components/find-controls.tsx) | 0 | 0 | 32 | 0 | 0 | 23 | 9 |
+| [src/components/find-controls.tsx](../src/components/find-controls.tsx) | 0 | 0 | 33 | 0 | 0 | 24 | 9 |
 | [src/components/games.tsx](../src/components/games.tsx) | 23 | 0 | 0 | 0 | 0 | 7 | 16 |
 | [src/components/installation.tsx](../src/components/installation.tsx) | 5 | 0 | 6 | 0 | 0 | 10 | 1 |
 | [src/components/messages.tsx](../src/components/messages.tsx) | 35 | 0 | 25 | 0 | 0 | 10 | 50 |
