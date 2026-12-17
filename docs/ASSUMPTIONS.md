@@ -29,3 +29,6 @@
 | A-025 | Require three distinct eligible reviewers per venue and sport. | Avoid small-cohort inference. | Update the gateway, fallback and warm-read tests together. |
 | A-026 | Bound the selected range at 31 days and venue map pages at 20 rows. | Keep the 24 hourly buckets per day and file downloads bounded. | Retest report sizes and query latency before expanding. |
 | A-027 | Use recorded transitions only for opening cohort status. | Missing lifecycle history cannot prove an opening status. | Revisit after an independently validated history backfill. |
+| A-028 | Remind one hour before start. Hide after start or a move. | A single lead time avoids multiple prompts. | Adjust enqueue timing and clock tests in [037](../supabase/migrations/20261217003700_notifications.sql). |
+| A-029 | An untimed notice lasts seven days, a custom interval at most 90 days. | Prevent indefinite announcements. | Change the draft window validation and [operator guide](NOTIFICATIONS.md). |
+| A-030 | Use the existing pitch image and a generated venue link for DEMO spotlights. | No permission for real venue publication or a new upload surface. | Review new image and destination choices before extending the allowlist. |

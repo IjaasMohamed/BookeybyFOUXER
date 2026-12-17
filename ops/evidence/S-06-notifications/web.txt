@@ -1,0 +1,19 @@
+Open case reassigned. Previous read and write denied, view cleared, requester saw only reply.
+Invoice issue and payment, failed Mock, mark all read and scoped invoice and booking passed.
+Home and destination preview, publish, archive and audience expiry passed. External requests 0. Sensitive URL or console matches 0.
+Keyboard, reduced motion, overflow and axe checks passed for 32 screen variants.
+✔ WO08B production browser, synthetic visits, MockAuth and MockCustomerMail (48685.03268ms)
+▶ WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail
+  ✔ no-store, strict pagination, per-recipient read state and scoped booking detail (212.130683ms)
+  ✔ separate customer and business requests for the same booking (114.954421ms)
+  ✔ allowlisted image and generated link, current visibility on warmed home and destination (230.513924ms)
+  ✔ announcement scope and expiry, client flags cannot enable access (79.115813ms)
+✔ WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail (3485.72793ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53140.070801

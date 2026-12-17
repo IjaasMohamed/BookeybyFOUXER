@@ -1,0 +1,20 @@
+  ✔ rollback, replay, claim, private read state and denied roles (560.92128ms)
+  ✔ concurrent claim, durable crash, same key, unsafe ambiguity and consent withdrawal (350.419662ms)
+  ✔ backoff, dead letter, audited retry and observed timeout (197.074457ms)
+  ✔ disabled customer between claim and effect, necessary inbox independent of provider (125.252953ms)
+  ✔ venue scope, closure keeps only affected inventory, expired lease then move and cancel (373.125388ms)
+  ✔ lifecycle owner notification survives reinstatement without stale suspension effects (147.176148ms)
+  ✔ assigned support, private notes and immediate reassignment fence (427.410708ms)
+  ✔ editor rehearsal gate, stale write, hidden venue and archive (233.328717ms)
+✔ WO08B on disposable PostgreSQL (4388.588038ms)
+ℹ Roll back 0 events. Replay 2 events including reminder, 16 unique copies, 2 recipients.
+ℹ Two workers 1 winner. Keyed 2 attempts / 1 effect. Once 1 attempt / 1 effect / unknown. Withdrawn 0 effects.
+ℹ UTC 2030-01-01 to 2030-01-07. Events 15, jobs 92, claims 28, network sends 0.
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4517.113734
