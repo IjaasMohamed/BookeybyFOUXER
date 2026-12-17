@@ -1,0 +1,10 @@
+ℹ Independent dashboard poll and public occupancy observed the walk-in after 4052 ms
+ℹ MockAuth interrupted issuance recovered; one-time card, forced change and authenticated workspace passed
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 405073.844739

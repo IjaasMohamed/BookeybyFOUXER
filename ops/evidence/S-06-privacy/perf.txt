@@ -1,0 +1,3 @@
+Done running Lighthouse!
+Home mobile medians { performance: 0.99, lcpMs: 802.3613, cls: 0 }
+Search mobile medians { performance: 0.97, lcpMs: 806.56305, cls: 0 }

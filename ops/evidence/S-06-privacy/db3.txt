@@ -1,0 +1,20 @@
+▶ WO09B isolated privacy controls
+  ✔ private tables, gate, scoped roles and approval history (143.672304ms)
+  ✔ independent choices, stale correction and material renewal (321.42015ms)
+  ✔ fresh session, bounded attempts, concurrent confirmation and retry (245.132724ms)
+  ✔ reviewed closure preserves original obligation, ledger and other tenant through rollback (949.17449ms)
+  ✔ confirmed tickets preserve each edition across publication and replay (138.317074ms)
+✔ WO09B isolated privacy controls (3892.710657ms)
+ℹ LKR minor {"original":455000,"remaining":355000,"entries":2,"notices":1}
+ℹ LKR minor {"original":455000,"remaining":0,"entries":3,"notices":0}
+ℹ LKR minor {"original":455000,"remaining":0,"entries":3,"notices":0}
+ℹ LKR minor {"original":455000,"remaining":0,"entries":3,"notices":0}
+ℹ Support 1 → 0. Six unauthorized roles denied. Two sessions revoked. Partial write rolled back. Two retries, one completion. Original history and second tenant unchanged.
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4056.637504

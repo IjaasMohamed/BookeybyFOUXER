@@ -2,6 +2,8 @@
 
 Run from the repository root on Node 24 LTS. The pinned pair is Node 24.22.3 and pnpm 11.25.0. The npm registry listed Next 16.5.0 as the highest stable 16.x release at scaffold time on 7 December 2026. The project pins Next, React 19.3.1 and direct dependencies in the manifest and resolves transitive packages in the pnpm lock.
 
+WO-09B rechecked Node 24.22.3, pnpm 11.25.0, Docker server 29.9.2 and disposable PostgreSQL. The bundled Chromium shell was absent. Playwright launched system Chromium 156.0.8078.79 via `scripts/chromium.mjs`. Use `pnpm install --frozen-lockfile --store-dir .cache/pnpm-store` for this checkout. The default user store was unwritable. The [official 16.5.2 release](https://github.com/vercel/next.js/releases/tag/v16.5.2) was accessible through GitHub. The Next.js blog returned proxy 403. Next and eslint-config-next both resolved to 16.5.2. Turbopack built the App Router with inline CSS and explicit private route headers. The release version deployed on any host remains UNVERIFIED.
+
 | Cloud probe | Observed result |
 | --- | --- |
 | Node, pnpm, Corepack | 24.22.3, 11.25.0, 0.36.0 on Debian 13 x86-64 |

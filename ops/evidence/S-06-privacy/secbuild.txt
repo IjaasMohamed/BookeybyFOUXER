@@ -1,0 +1,11 @@
+$ next build
+▲ Next.js 16.5.2 (Turbopack)
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
