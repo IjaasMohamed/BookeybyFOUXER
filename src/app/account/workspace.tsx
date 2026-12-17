@@ -8,6 +8,7 @@ import {Trophy,Star,CalendarDays,Heart,UserRound,ShieldCheck,MessageSquareText} 
 import {account,AccountError,localDate,type Profile,type AccountState} from "@/lib/customer/client";
 import {Form} from "@/components/portal/forms";
 import {company} from "@/config/company";
+import {PrivacyRequests} from "@/components/private-file";
 import {Access} from "./access";
 import {History,Favourites,Claim} from "./bookings";
 
@@ -18,7 +19,6 @@ const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Reviews",Star],
 function Privacy({profile,save}:{profile:Profile;save:(p:Profile)=>void}){
  const [status,setStatus]=useState("");
  const tr=useWords();
- const [request,setRequest]=useState("");
  return <><h2><Required en={"Privacy & updates"}/></h2>
   <a href="/legal">{profile.renew?tr("Review the updated policy"):tr("Policies")} · {profile.policy?"v"+profile.policy:tr("Awaiting approval")}</a>
   <p><Required en="Essential booking notices stay on. Tracking is off."/></p>
@@ -30,9 +30,7 @@ function Privacy({profile,save}:{profile:Profile;save:(p:Profile)=>void}){
    <label><input name="updates" type="checkbox" defaultChecked={profile.updates}/> <Required en="Marketing updates"/></label>
    <label><input name="analytics" type="checkbox" defaultChecked={profile.analytics}/> <Required en="Optional analytics"/></label>
   </Form><p role="status">{status}</p>
-  <h3>Privacy requests</h3><div className="account-actions">
-   {["Export my data","Delete my account"].map(label=><button key={label} onClick={()=>setRequest(label)}>{label}</button>)}</div>
-  {request&&<p role="status">{request} <Copy en={"· Pending privacy workflow (WO-09B). No request was sent or data changed."}/> <a href={company.mailto}><Required en={"Contact"}/> {company.name}</a> for help.</p>}
+  <PrivacyRequests key={profile.revision} scope={profile.scope}/><a href={company.mailto}><Required en="Contact"/> {company.name}</a>
  </>;
 }
 function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:(all:boolean,reset:boolean)=>Promise<void>}){

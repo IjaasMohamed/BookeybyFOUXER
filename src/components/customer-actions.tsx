@@ -67,7 +67,7 @@ export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:bool
    onChange={e=>choose({...choice,required:false,save:e.target.checked})}/> <Required en={"Save this booking to my account on confirmation"}/></label>}
   {terms&&<><h3><Required en="Booking terms"/> · v{terms.version}</h3><p lang="en">{terms.body}</p>
    <label><input type="checkbox" checked={agree} onChange={e=>setAgree(e.target.checked)}/> <Required en="I agree to these booking terms"/></label></>}
-  {terms!==null&&<button className="button button-quiet" disabled={busy} onClick={()=>{setAgree(false);refreshTerms(n=>n+1);}}><Required en="Refresh terms"/></button>}
-  <button className="button button-primary" disabled={busy||choice.required||terms===undefined||!!terms&&!agree} onClick={()=>void submit()}><Required en={"Confirm pay-at-venue booking"}/></button>
+  {terms!==null&&<button className="button button-quiet" disabled={busy} onClick={()=>{setAgree(false);setTerms(undefined);refreshTerms(n=>n+1);}}><Required en="Refresh terms"/></button>}
+  {terms!==undefined&&<button className="button button-primary" disabled={busy||choice.required||!!terms&&!agree} onClick={()=>void submit()}><Required en={"Confirm pay-at-venue booking"}/></button>}
  </>;
 }

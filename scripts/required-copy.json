@@ -23,11 +23,15 @@
       "Required Venue unavailable"
     ],
     "src/app/account/workspace.tsx": [
+      "Form Save choices",
       "Form Save profile",
       "Required Checking your session…",
       "Required Contact",
       "Required Customer account",
       "Required Display name",
+      "Required Essential booking notices stay on. Tracking is off.",
+      "Required Marketing updates",
+      "Required Optional analytics",
       "Required Preferred language",
       "Required Privacy & updates",
       "Required Profile",
@@ -43,6 +47,16 @@
     ],
     "src/app/contact/page.tsx": [
       "Required Contact"
+    ],
+    "src/app/legal/page.tsx": [
+      "Required Awaiting approval",
+      "Required Booking terms",
+      "Required Cookies",
+      "Required Merchant terms",
+      "Required Policies",
+      "Required Policies unavailable",
+      "Required Privacy",
+      "Required Privacy & updates"
     ],
     "src/app/manage/manage-booking.tsx": [
       "Required -minute duration, party and add-ons remain unchanged. The destination base uses current pricing; recorded payments carry over.",
@@ -147,6 +161,7 @@
       "Required Base price",
       "Required Booking",
       "Required Booking receipt",
+      "Required Booking terms",
       "Required Current booking total",
       "Required Download receipt",
       "Required Keep your private manage link safe. The check-in QR contains only the booking reference.",
@@ -175,9 +190,12 @@
       "Required Verified reviews"
     ],
     "src/components/customer-actions.tsx": [
+      "Required Booking terms",
       "Required Confirm pay-at-venue booking",
       "Required Continue as guest",
+      "Required I agree to these booking terms",
       "Required My account",
+      "Required Refresh terms",
       "Required Save this booking to my account on confirmation",
       "Required Save to favourites",
       "Required Your sign-in changed. Your hold is still open. Choose again before confirming."
@@ -356,6 +374,10 @@
     "src/components/portal/platform-controls.tsx": [
       "Required Retry decision"
     ],
+    "src/components/portal/policy.tsx": [
+      "Required Policies",
+      "Required Review drafts"
+    ],
     "src/components/portal/staff-access.tsx": [
       "Required Reason for change",
       "Required Retry issuance"
@@ -401,6 +423,27 @@
       "tr Account access unavailable",
       "tr Temporary credentials expired"
     ],
+    "src/components/private-file.tsx": [
+      "Form Download once",
+      "Form Send verification code",
+      "Required Delete my account",
+      "Required Download once",
+      "Required Email",
+      "Required Export my data",
+      "Required Guest booking export",
+      "Required Phone",
+      "Required Privacy requests",
+      "Required Refresh status",
+      "Required Review first. Bookings and refunds remain. Completion removes your profile, ends sessions and disables links. Accounting and audit history remain.",
+      "Required Sign in within five minutes of requesting a file or deletion.",
+      "Required Start again",
+      "Required Verification code",
+      "tr Delete my account",
+      "tr Expires",
+      "tr Export my data",
+      "tr Prepare file",
+      "tr Request deletion review"
+    ],
     "src/components/public-shell.tsx": [
       "Required About",
       "Required Account",
@@ -409,6 +452,7 @@
       "Required Contact",
       "Required Email",
       "Required Phone",
+      "Required Policies",
       "Required Skip to content",
       "Required Venues",
       "Required Website",

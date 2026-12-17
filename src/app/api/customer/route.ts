@@ -5,11 +5,19 @@ import {NextResponse} from "next/server";
 import {z} from "zod";
 import {readJson} from "@/lib/booking/body";
 import {tokenHash,BookingError} from "@/lib/booking/security";
-import {identify,authClient,PortalError} from "@/lib/portal/server";
+import {transaction,identify,authClient,PortalError} from "@/lib/portal/server";
 import {credentials,configuration,authenticate,customer,scope} from "@/lib/customer/server";
 
 const id=z.uuid(),operation=z.uuidv4(),start=z.iso.datetime({offset:true});
+const purpose=z.enum(["export","deletion"]);
+const privacy=z.discriminatedUnion("cmd",[
+ z.strictObject({cmd:z.literal("start"),purpose}),
+ z.strictObject({cmd:z.literal("confirm"),purpose,id}),
+ z.strictObject({cmd:z.literal("download"),id}),
+ z.strictObject({cmd:z.literal("status")})
+]);
 const commands=z.discriminatedUnion("action",[
+ z.strictObject({action:z.literal("privacy"),request:privacy}),
  z.strictObject({action:z.enum(["community","messages"]),request:z.unknown()}),
  z.strictObject({action:z.enum(["session","logout","logoutAll","favourites"])}),
  z.strictObject({action:z.literal("profile"),revision:z.int().nonnegative(),policy:z.int().nonnegative(),name:z.string().trim().max(70),phone:z.string().regex(/^([+]94\d{9})?$/),
@@ -52,6 +60,13 @@ export async function POST(request:Request){
   const key=scope(actor);
   if(action!=="session"&&request.headers.get("x-account-scope")!==key)
    throw new PortalError(401,"Session changed. Sign in again.");
+  if(action==="privacy"){
+   if(!actor.emailVerified)throw new PortalError(403,"Verify your email.");
+   const value=await transaction(actor,async db=>(await db.query("select bookey_ops.customer_privacy($1) result",[data.request])).rows[0].result);
+   if(data.request.cmd==="download")return Response.json(value,{headers:{...headers,"X-Content-Type-Options":"nosniff",
+    "Content-Disposition":'attachment; filename="bookey-data.json"'}});
+   return reply(value);
+  }
   if(action==="messages")return reply(await messages(actor,data,"customer"));
   if(action==="community")return reply(await community(actor,data,"customer"));
   if(action==="claim"||action==="confirmSave"){
@@ -76,6 +91,8 @@ export async function POST(request:Request){
   if(error instanceof PortalError)return reply({error:error.message},error.status);
   if(error instanceof z.ZodError||error instanceof BookingError)return reply({error:"Check the submitted fields."},error instanceof BookingError?error.status:400);
   const code=(error as {code?:string}).code;
+  if(code==="BK401")return reply({error:"Sign in again to verify this request."},428);
+  if(code==="BK429")return reply({error:"Too many requests. Retry in ten minutes."},429);
   if(code==="BK403")return reply({error:"Access unavailable for this account."},403);
   if(code==="BK404")return reply({error:"Booking or venue unavailable."},404);
   if(code==="BK409"||code==="BK422"||code==="23P01")return reply({error:"Check the current booking policy, price and availability."},409);

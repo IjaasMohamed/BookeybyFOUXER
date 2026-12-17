@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 
 const statements = {
+  guestFile:"select bookey_private.guest_file($1,$2,$3,$4,$5) as result",
   notices:"select bookey_private.notices() as result",
   confirmTerms:"select bookey_private.confirm_terms($1,$2,$3,$4) as result",
   editorial:"select bookey_private.editorial($1) as result",

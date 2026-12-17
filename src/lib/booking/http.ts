@@ -9,6 +9,7 @@ const addons=z.array(z.strictObject({id:z.uuid(),quantity:z.int().min(1).max(99)
 const phone = z.string().regex(/^\+94[0-9]{9}$/);
 const command = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("hold"), ...slot, durationMinutes:z.int().min(1).max(11520).optional(),players:z.int().min(1).max(10000).optional(),addons:addons.optional(), phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
+  z.strictObject({action:z.literal("guestFile"),id:z.uuid(),proof:z.uuid(),code:z.string().regex(/^\d{6}$/)}),
   z.strictObject({ action: z.literal("ticket"), id: z.uuid() }),
   z.strictObject({ action: z.literal("confirm"), id:z.uuid(), termsVersion:z.int().positive().optional() }),
   z.strictObject({ action: z.literal("cancel"), id: z.uuid() }),
@@ -79,6 +80,14 @@ export async function book(request: Request) {
     }
     const token = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.headers.get("Authorization") ?? "")?.[1];
     if (!token) throw new BookingError(401, "manage_credential_required");
+    if(input.action==="guestFile"){
+      const sid=session(request);
+      if(!sid)throw new BookingError(403,"verification_required");
+      const file=await bookingQuery("guestFile",[input.id,tokenHash(token),input.proof,identity("session",sid),identity(input.proof,input.code)]);
+      if(!file)throw new BookingError(403,"invalid_or_expired_code");
+      return Response.json({booking:file},{headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
+       "Content-Disposition":'attachment; filename="bookey-visit.json"'}});
+    }
     if(input.action === "ticket") {
       const row=await bookingQuery<Receipt>("ticket",[input.id,tokenHash(token)]);
       return row.state === "expired" ? json(410,{error:"expired",booking:row}) : json(200,{booking:row});
