@@ -73,6 +73,24 @@ test('WO09B scoped production downloads',async t=>customerFixture(async({url,db,
   await send('customer',{action:'logout'},A);
   await request(A,'download',final,401);
  });
+ function checkGuestFile(r,bid,supplied,privateValues=[]){
+  assert.equal(r.headers.get('content-disposition'),'attachment; filename="bookey-visit.json"');
+  assert.equal(r.headers.get('x-content-type-options'),'nosniff');
+  const report=r.data.booking;
+  assert.deepEqual(Object.keys(report).sort(),['bookings','format','limitPerCategory','questions','supplied']);
+  assert.equal(report.format,1);assert.equal(report.limitPerCategory,100);
+  assert.deepEqual(report.questions,[]);
+  assert.deepEqual(report.supplied,supplied);
+  assert.equal(report.bookings.length,1);
+  const [visit]=report.bookings;
+  assert.equal(visit.id,bid);
+  assert.deepEqual(Object.keys(visit).sort(),['desk_status','ends','id','payment','starts','state','terms_version']);
+  assert.deepEqual(Object.keys(visit.payment).sort(),['balanceMinor','collectedMinor','collectionMode','currency',
+   'refundDueMinor','refundedMinor','status','totalMinor']);
+  const raw=JSON.stringify(r.data);
+  assert.ok(!/PRIVATE_SENTINEL|digest|hash|token|secret|@|session|otp|staff|created_by|actor|proof|cookie/i.test(raw));
+  assert.ok(privateValues.every(v=>!raw.includes(v)));
+ }
  await t.test('fresh matching guest verification and capability, no replay or contact-only access',async()=>{
   const phone='+94700000000',email='guest@example.invalid';
   async function issue(email){
@@ -93,9 +111,44 @@ test('WO09B scoped production downloads',async t=>customerFixture(async({url,db,
   const check=await issue(email);
   await file(check,null,401);await file({...check,cookie:original.cookie},key);
   const r=await file(check,key,200);
-  assert.deepEqual(Object.keys(r.data.booking).sort(),['bookings','format','limitPerCategory']);
-  assert.equal(r.data.booking.bookings[0].id,booking.id);
+  checkGuestFile(r,booking.id,[],[manageToken,original.proof,check.proof]);
   await file(check,key);
+ });
+ await t.test('matching phone and email do not link guest files, staff fields or account questions',async()=>{
+  const email='person2@example.invalid',phone='+94700000010',question='DEMO private account question';
+  await send('customer',{action:'community',request:{cmd:'ask',venue:id(2,1),body:question}},B);
+  assert.equal((await db.query('select from bookey_community.questions where question=$1',[question])).rowCount,1);
+  const issue=async()=>{
+   await db.query("update bookey_test_meta.clock set at=at+interval '61 seconds'");
+   const {data:{proof},cookie}=await send('guest-code',{email,phone});
+   return {cookie,proof,code:await readFile(join(mailbox,proof),'utf8')};
+  };
+  async function create(start,label){
+   const v=await issue(),name='DEMO visitor '+label,requests='DEMO bench '+label;
+   const {data:{booking,manageToken}}=await send('bookings',{action:'hold',phone,resource:id(3,2),start,slots:2,
+    durationMinutes:60,players:1,details:{name,requests,teams:1},proof:v.proof,code:v.code},v,201,{'Idempotency-Key':randomUUID()});
+   const authorization='Bearer '+manageToken;
+   await send('bookings',{action:'confirm',id:booking.id},{},200,{authorization,'Idempotency-Key':randomUUID()});
+   await db.query("update bookey_private.reservations set staff_note='PRIVATE_SENTINEL' where id=$1",[booking.id]);
+   return {bid:booking.id,authorization,manageToken,name,requests};
+  }
+  const a=await create('2030-01-07T07:30:00Z','A'),b=await create('2030-01-07T09:30:00Z','B');
+  const download=(who,v,authorization,status=403)=>send('bookings',{action:'guestFile',id:who.bid,proof:v.proof,code:v.code},v,status,
+   {'Idempotency-Key':randomUUID(),authorization});
+  const expired=await issue();
+  await db.query("update bookey_test_meta.clock set at=at+interval '5 minutes'");
+  await download(a,expired,a.authorization);
+  for(const [who,other] of [[a,b],[b,a]]){
+   const v=await issue();
+   await download(who,v,other.authorization);
+   await download(who,{...v,cookie:expired.cookie},who.authorization);
+   await download(who,{...v,code:v.code==='000000'?'111111':'000000'},who.authorization);
+   const r=await download(who,v,who.authorization,200);
+   checkGuestFile(r,who.bid,[{booking_id:who.bid,supplied_name:who.name,supplied_phone:phone,
+    contact_provenance:'supplied_unverified',players:1,teams:1,requests:who.requests}],
+    [other.bid,other.name,other.requests,question,who.manageToken,other.manageToken,v.proof,...privateRows]);
+   await download(who,v,who.authorization);
+  }
  });
  await t.test('direct administrative endpoint checks',async()=>{
   const {signIn,call}=invoicePortal(url);
