@@ -1,6 +1,7 @@
 import {createClient} from '@supabase/supabase-js';
 import {invoicePortal,createInvoiceBookingFixture} from './subscription-portal.mjs';
 import {MockTransport,tick} from '../../scripts/notification-worker.mjs';
+import {refundFixture} from '../db/refund-review.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -11,7 +12,7 @@ import {chromium,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {chromiumPath} from '../../scripts/chromium.mjs';
 import {customerFixture} from './customer-fixture.mjs';
-import {visit,unit,business,venue} from '../db/community-helpers.mjs';
+import {unit,business,venue} from '../db/community-helpers.mjs';
 
 test('WO08B production browser, synthetic visits, MockAuth and MockCustomerMail',{timeout:480000},async()=>
  customerFixture(async({fixture,db,url,auth,mail})=>{
@@ -32,7 +33,7 @@ test('WO08B production browser, synthetic visits, MockAuth and MockCustomerMail'
   return {id,email,cookie:(await api.signIn(email,auth.password)).cookie};
  }
  const old=await agent(),next=await agent();
- const first=await visit(fixture,{complete:false});
+ const first=await refundFixture(fixture);
  const browser=await chromium.launch({executablePath:chromiumPath()});
  const dir=process.env.BOOKEY_NOTIFICATIONS_CAPTURE;
  const sharp=dir?createRequire(createRequire(import.meta.url).resolve('next/package.json'))('sharp'):null;
@@ -122,14 +123,42 @@ test('WO08B production browser, synthetic visits, MockAuth and MockCustomerMail'
   await expect(detail).toHaveCount(0,{timeout:10000});
   assert.equal((await call({action:'caseDetail',caseId:row.id},next.cookie)).messages.length,2);
   console.log('Open case reassigned. Previous read and write denied, view cleared, requester saw only reply.');
+  const tenant=await login('/business','tenant@example.invalid');
+  await tenant.getByRole('combobox',{name:'Selected venue',exact:true}).selectOption(venue);
+  await tenant.getByText('Notifications and support',{exact:true}).press('Enter');
+  await press(user,'Privacy & updates');
+  const businessInbox=tenant.locator('.inbox');
+  const review=async amount=>{
+   for(const panel of [inbox,businessInbox]){
+    await press(panel,'Refresh inbox');
+    const prompt=panel.locator('.refund-review');
+    if(amount){
+     await expect(prompt).toContainText('LKR '+amount+'.00 requires offline refund review. Bookey has not sent a refund.');
+     await expect(prompt).toHaveCount(1);
+    }else await expect(prompt).toHaveCount(0,{timeout:9000});
+   }
+  };
+  await first.pay(455000,'collection');await review(null);
+  await first.move();await review('2,250');
+  await capture(user,'.inbox','refund-customer');
+  await first.pay(225000);await review(null);
+  await first.cancel();await review('2,300');
+  await first.pay(100000);await review('1,300');
+  await capture(tenant,'.inbox','refund-owner');
+  await first.pay(130000);await review(null);
+  for(const panel of [inbox,businessInbox]){
+   await expect(panel).toContainText('Booking cancelled');await expect(panel).toContainText('Booking moved');
+  }
+  await tenant.getByText('Notifications and support',{exact:true}).press('Enter');
+  console.log('Claimant and owner review LKR 2250 / clear / 2300 / 1300 / clear. Both booking changes retained.');
   const owner=await api.register(adminCookie,'Notification Club');
   const registered=await createInvoiceBookingFixture(api.call,owner,adminCookie);
   const plan=randomUUID(),period='2030-12';
   await call({action:'saveBillingPlan',plan,operation:randomUUID(),expectedRevision:0,effectiveMonth:'2028-01',
    name:'DEMO Monthly',monthlyAmount:'3500.00',dueDays:7,graceDays:3});
   const assignment={business:owner.business,plan,effectiveOn:'2030-12-01',partialMonth:'full_month'};
-  const review=await call({action:'reviewBillingAssignment',...assignment});
-  await call({action:'assignBillingPlan',...assignment,review:review.review,operation:randomUUID()});
+  const planReview=await call({action:'reviewBillingAssignment',...assignment});
+  await call({action:'assignBillingPlan',...assignment,review:planReview.review,operation:randomUUID()});
   const draft=await call({action:'billingDraft',business:owner.business,period});
   await db.query("insert into bookey_mail.mock_routes values('sms','MockOnce')");
   const issued=await call({action:'issueBillingInvoice',business:owner.business,period,operation:randomUUID(),review:draft.review});
@@ -174,7 +203,7 @@ test('WO08B production browser, synthetic visits, MockAuth and MockCustomerMail'
    const refreshed=guest.waitForResponse(r=>r.url().includes('/api/editorial'));
    await guest.reload();await refreshed;await expect(guest.locator('.editorial')).toHaveCount(0);
   }
-  const tenant=await login('/business','tenant@example.invalid');
+  await db.query("update bookey_test_meta.clock set at='2030-01-07T02:30Z'");
   const panel=controls.locator('.notice-controls');
   await label(panel,'Visible from (UTC)').fill('2030-01-07T02:00');
   await label(panel,'Visible until (UTC)').fill('2030-01-07T03:00');

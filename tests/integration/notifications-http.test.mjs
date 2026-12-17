@@ -1,13 +1,14 @@
+import {refundFixture} from '../db/refund-review.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {customerFixture} from './customer-fixture.mjs';
-import {venue,unit,business,visit} from '../db/community-helpers.mjs';
+import {venue,unit,business} from '../db/community-helpers.mjs';
 import {id} from '../db/policy-matrix.mjs';
 
 test('WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail',async t=>customerFixture(async({url,auth,db,fixture,mail})=>{
 
- const first=await visit(fixture,{complete:false});
+ const first=await refundFixture(fixture);
  const send=async(area,body,session={},expected=200,headers={})=>{
   const r=await fetch(url+'/api/'+area,{method:'POST',headers:{'content-type':'application/json',origin:url,
    ...(session.cookie?{cookie:session.cookie}:{}),...(session.scope?{'x-account-scope':session.scope}:{}),...headers},body:JSON.stringify(body)});
@@ -43,6 +44,32 @@ test('WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail',asyn
   await send('portal',{action:'bookingDetail',booking,venue},foreign,403);
   await request(owner,{cmd:'readAll',venue});assert.equal((await request(owner,mine)).unread,0);
   await request(owner,{cmd:'health'},400);assert.equal((await request(admin,{cmd:'health'})).health,'unknown');
+ });
+ await t.test('offline refund prompts use current ledger only for claimant and owner, independent of booking history',async()=>{
+  const restricted=await login('staff@example.invalid');
+  await db.query('insert into public.staff_venues(business_id,venue_id,user_id,can_schedule) values($1,$2,$3,false)',[business,venue,id(9,3)]);
+  const record=async(amount,kind='refund',operation=randomUUID())=>
+   (await send('portal',{action:'recordPayment',venue,booking,operation,kind,amount,method:'cash',reference:'DEMO desk'},owner)).data;
+  const reviews=async amount=>{
+   for(const [who,d] of [[A,all],[owner,mine],[B,all],[restricted,mine]]){
+    const rows=(await request(who,d)).items;
+    const expected=amount&&(who===A||who===owner);
+    assert.deepEqual(rows.filter(r=>r.kind==='Refund review pending').map(r=>r.refundDueMinor),expected?[amount]:[]);
+    if(!expected)assert.ok(!JSON.stringify(rows).includes('refundDueMinor'));
+   }
+  };
+  await record('4550.00','collection');await reviews(0);
+  await first.move();await first.move();await reviews(225000);
+  await request(A,{...all,refundDueMinor:1},400);
+  await record('2250.00');await reviews(0);
+  await first.cancel();await first.cancel();await reviews(230000);
+  const key=randomUUID();
+  await record('1000.00','refund',key);await record('1000.00','refund',key);await reviews(130000);
+  await record('1300.00');await reviews(0);
+  for(const [who,d] of [[A,all],[owner,mine],[restricted,mine]]){
+   const kinds=(await request(who,d)).items.map(i=>i.kind);
+   assert.ok(kinds.includes('Booking moved')&&kinds.includes('Booking cancelled'));
+  }
  });
  await t.test('separate customer and business requests for the same booking',async()=>{
   const create={cmd:'request',booking,body:'DEMO private request'},list={cmd:'requests',booking};
@@ -82,6 +109,7 @@ test('WO08B production HTTP with PostgreSQL, MockAuth and MockCustomerMail',asyn
   await request(admin,{cmd:'archive',...base,revision:2});assert.equal(await read(''),null);
  });
  await t.test('announcement scope and expiry, client flags cannot enable access',async()=>{
+  await db.query("update bookey_test_meta.clock set at='2030-01-07T02:30Z'");
   const draft={action:'controlChange',business,target:business,operation:randomUUID(),reason:'DEMO',
    kind:'notice',decision:'draft',revision:0,body:'DEMO short update',starts:'2030-01-07T02:00:00Z',ends:'2030-01-07T03:00:00Z'};
   await send('portal',{...draft,calendarLink:true},admin,400);

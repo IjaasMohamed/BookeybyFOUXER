@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {formatLkrMinor} from "@/lib/pricing";
 import {account,localDate} from "@/lib/customer/client";
 import {Form,portal} from "./portal/forms";
 import type {Detail} from "./portal/calendar-types";
@@ -8,7 +9,7 @@ import {InvoiceView} from "./portal/invoice-view";
 
 export type Comment={body:string;kind:string;at:string};
 type Ticket={id:string;subject:string;status:string;messages:Comment[]};
-type Item={id:string;kind:string;booking:string|null;invoice:string|null;notice:string|null;time:string;
+type Item={id:string;refundDueMinor?:number;kind:string;booking:string|null;invoice:string|null;notice:string|null;time:string;
  relevant:string|null;read:boolean;past:boolean;channels:Record<string,string>|null};
 type Page={items:Item[];more:boolean;unread:number};
 function send<T>(request:object,scope?:string){
@@ -100,6 +101,7 @@ export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?
   {data?.items.map(item=><article key={item.id} className={item.read?"":"unread"}>
    <small>{localDate(item.time)} · {item.read?"Read":"Unread"}{item.past?" · Earlier update":""}</small>
    <h4>{item.kind.replaceAll("_"," ")}</h4>
+   {!!item.refundDueMinor&&<p className="refund-review"><strong>{formatLkrMinor(item.refundDueMinor)}</strong> requires offline refund review. Bookey has not sent a refund.</p>}
    {item.notice&&<p>{item.notice}</p>}
    {item.relevant&&<p>{item.booking?"Booking time":"Billing date"} · {item.booking?localDate(item.relevant):localDate(item.relevant).split(",")[0]}</p>}
    {item.channels&&<p className="channels">{Object.entries(item.channels).map(([name,state])=>

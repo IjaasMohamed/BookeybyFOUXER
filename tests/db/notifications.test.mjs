@@ -5,6 +5,7 @@ import {actors,id} from './policy-matrix.mjs';
 import {withTestDatabase,migrateAndSeed} from './fixture.mjs';
 import {installClock,hold,holdArgs,manage,baseline} from './booking-helpers.mjs';
 import {portalAs,result} from './portal-helpers.mjs';
+import {refundFixture} from './refund-review.mjs';
 import {business,unit,venue} from './community-helpers.mjs';
 import {claim,processClaim,tick,MockTransport} from '../../scripts/notification-worker.mjs';
 
@@ -146,6 +147,51 @@ test('WO08B on disposable PostgreSQL',async t=>withTestDatabase(async f=>{
    assert.equal((await inbox(actors.owner,venue)).items[0].kind,'Business active');
    assert.equal(MockOnce.effects.at(-1).kind,'Business active');
   });
+  await t.test('claimed offline refund review survives partial return, settlement fences already leased copies',async()=>{
+   await db.query("delete from bookey_mail.mock_routes");
+   await db.query("insert into public.staff_venues(business_id,venue_id,user_id,can_schedule) values($1,$2,$3,false)",[business,venue,actors.staff]);
+   const paid=await refundFixture(f);await account(a,paid.claim);
+   const pending=async(who,vid)=>(await inbox(who,vid)).items.filter(j=>j.kind==='Refund review pending');
+   const both=async amount=>{
+    for(const [who,vid] of [[a,undefined],[actors.owner,venue]]){
+     const list=await pending(who,vid);
+     assert.deepEqual(list.map(item=>item.refundDueMinor),amount?[amount]:[]);
+    }
+    assert.deepEqual(await pending(b),[]);
+    assert.deepEqual(await pending(actors.staff,venue),[]);
+    assert.deepEqual(await pending(actors.foreignOwner,id(2,2)),[]);
+   };
+   await paid.pay(455000,'collection');await both(0);
+   await db.query("insert into bookey_mail.mock_routes values('email','MockKeyed')");
+   await db.query('begin');await paid.move();await db.query('rollback');await both(0);
+   await paid.move();await paid.move();await both(225000);
+   const staleId=(await pending(a))[0].id;
+   await assert.rejects(call(b,{cmd:'read',id:staleId}),denied);
+   const leased=[];
+   for(let j=await claim(first);j;j=await claim(first))leased.push(j);
+   const keys=(await db.query("select j.id from bookey_mail.jobs j join bookey_mail.events e on j.event=e.seq where e.booking=$1 and e.kind='Refund review pending' and j.channel='email'",[paid.booking])).rows;
+   assert.equal(keys.length,2);
+   const mock=new MockTransport('MockKeyed');
+   await paid.pay(225000);await both(0);
+   for(const j of leased){
+    const isReview=keys.some(row=>row.id===j.key);
+    assert.equal(await processClaim(first,j,{MockKeyed:mock}),isReview?'suppressed':'accepted');
+   }
+   assert.equal(mock.effects.some(m=>m.kind==='Refund review pending'),false);
+   assert.ok(mock.effects.some(m=>m.kind==='Booking moved'));
+   await assert.rejects(call(a,{cmd:'read',id:staleId}),denied);
+   await paid.cancel();await paid.cancel();await both(230000);
+   const key=randomUUID();await paid.pay(100000,'refund',key);await paid.pay(100000,'refund',key);await both(130000);
+   await tick(first,{MockKeyed:mock});
+   const reviews=mock.effects.filter(e=>e.kind==='Refund review pending');
+   assert.equal(reviews.length,2);
+   for(const e of reviews)assert.deepEqual(Object.keys(e).sort(),['channel','key','kind','version']);
+   await paid.pay(130000);await both(0);
+   assert.ok((await inbox(a)).items.some(i=>i.kind==='Booking cancelled'&&i.booking===paid.booking));
+   const counts=await db.query("select count(distinct e.seq) events,count(*) jobs from bookey_mail.events e join bookey_mail.jobs j on e.seq=j.event where e.booking=$1 and e.kind='Refund review pending'",[paid.booking]);
+   assert.deepEqual(counts.rows[0],{events:'2',jobs:'16'});
+   t.diagnostic('Review LKR 0 / 2250 / 0 / 2300 / 1300 / 0. Two obligations, 16 jobs. Settled leases 2 suppressed, 0 effects.');
+  });
  }finally{await first.end();await second.end();}
  await t.test('assigned support, private notes and immediate reassignment fence',async()=>{
   await call(a,{cmd:'request',booking,body:'DEMO question'});
@@ -174,4 +220,20 @@ test('WO08B on disposable PostgreSQL',async t=>withTestDatabase(async f=>{
   await admin({...publish,cmd:'archive',revision:2});assert.equal(await read(),null);
  });
  t.diagnostic('UTC 2030-01-01 to 2030-01-07. Events '+await count('events')+', jobs '+await count('jobs')+', claims '+(await db.query("select from bookey_mail.attempts where outcome='processing'")).rowCount+', network sends 0.');
+}));
+
+test('037 upgrade recovers unresolved review in-app only and preserves booking and payment history',async()=>withTestDatabase(async f=>{
+ const db=f.admin;
+ await migrateAndSeed(db,{through:'20261217003700'});await installClock(db);
+ const paid=await refundFixture(f);await paid.pay(455000,'collection');await paid.move();
+ const history=async()=>(await db.query("select to_jsonb(r) as reservation,to_jsonb(p) as payment from bookey_private.reservations r join bookey_private.payment_entries p on p.booking_id=r.id where r.id=$1",[paid.booking])).rows;
+ const before=await history();
+ await db.query("insert into bookey_mail.mock_routes values('sms','MockOnce')");
+ assert.deepEqual(await migrateAndSeed(db,{seedDemo:false}),['20261217003800_refund_review.sql']);
+ assert.deepEqual(await history(),before);
+ const owner=()=>portalAs(f,actors.owner,c=>result(c,'select bookey_ops.messages($1,false) as value',[{cmd:'inbox',venue}]));
+ const prompt=(await owner()).items.find(j=>j.kind==='Refund review pending');
+ assert.equal(prompt.refundDueMinor,225000);assert.equal(prompt.channels,null);
+ await paid.pay(225000);
+ assert.equal((await owner()).items.some(j=>j.kind==='Refund review pending'),false);
 }));
