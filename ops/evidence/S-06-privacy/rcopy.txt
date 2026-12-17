@@ -1,0 +1,3 @@
+Rejected three missing pairs and three plain-text bypasses
+391 required JSX uses and 41 feedback bindings checked
+117 files, 1651 English candidates, 443 paired draft entries

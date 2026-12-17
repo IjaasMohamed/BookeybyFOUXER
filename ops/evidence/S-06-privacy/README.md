@@ -23,3 +23,14 @@ Use Node 24.22.3, pnpm 11.25.0, a disposable local database and no hosted bindin
 - Local capture review covered all 60 masked WebPs as five contact sheets. Admin draft, legal, guest export, account choices and review queue each have 12 combinations. Native language quality remains unreviewed. The [workflow](../../../.github/workflows/bookey.yml) regenerates masked private panels in the seven-day browser artifact. No captures or raw downloads in Git under the [Owner boundary](../../owner/OWNER_DECISIONS.md).
 - The database test checks the financial snapshot after cancellation, partial return, repeated return, settlement, forced failure and concurrent retry. The original obligation equals the collection on this full cancellation. Balances are LKR minor units. The sole pending review clears only on settlement. Application session and download denials are separate from provider erasure.
 - Verify with `sha256sum -c SHA256SUMS` inside this directory. Run `python3 scripts/check-evidence.py` at repository root.
+
+## First review
+
+Corrected source [`492a3112c2bcd2d1034d5780ff29668fb7bd0052`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/492a3112c2bcd2d1034d5780ff29668fb7bd0052). The initial 60 captures retain their original source. The correction changes the terms conflict state on the existing checkout.
+
+| Command | Output |
+| --- | --- |
+| `pnpm lint`, `node scripts/check-copy.mjs`, `pnpm test`, `pnpm build`, `pnpm typecheck` | [Lint](rlint.txt) · [Copy](rcopy.txt) · [Unit](runit.txt) · [Build](rbuild.txt) · [Types](rtypes.txt) |
+| `node --test tests/integration/privacy-terms.test.mjs` | [Five conflict and recovery journeys](rterms.txt) |
+| `node --test --test-concurrency=1 tests/db/privacy.test.mjs tests/integration/privacy-http.test.mjs tests/integration/customer-http.test.mjs` | [18 database and HTTP checks](rchecks.txt) |
+| `node --test --test-concurrency=1 tests/integration/localization-*.test.mjs` | [Five language and offline checks](roffline.txt) |

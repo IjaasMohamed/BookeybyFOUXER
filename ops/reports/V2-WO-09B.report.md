@@ -4,7 +4,15 @@ STATE: READY_FOR_REVIEW
 
 [Draft #49](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49) · [Dispatch](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7802393510) · [Sole receipt](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7802462173) · [Checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49/checks)
 
-Verified canonical fetch and push, [green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50019298746) `1f49565b1d2844b5f3b58ec2373daf690fe368d2`, clean scope `5495aabedca8c29dfa90df2867e316acffc640cd` and fast-forward to `f51c08f1f60fb44a1fdc5397106bd61a15d696de`. Tested source [`5daea516d55f577d89e1e2003b95249e13e8ae0f`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/5daea516d55f577d89e1e2003b95249e13e8ae0f). Closeout adds only documentation and redacted evidence. Require green CI for the actual submitted head before acceptance.
+Verified canonical fetch and push, [green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50019298746) `1f49565b1d2844b5f3b58ec2373daf690fe368d2`, clean scope `5495aabedca8c29dfa90df2867e316acffc640cd` and fast-forward to `f51c08f1f60fb44a1fdc5397106bd61a15d696de`. Original tested source [`5daea516d55f577d89e1e2003b95249e13e8ae0f`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/5daea516d55f577d89e1e2003b95249e13e8ae0f). Closeout adds only documentation and redacted evidence. Require green CI for the actual submitted head before acceptance.
+
+## First review correction
+
+[Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7803333065) · [Corrected tested source `492a3112c2bcd2d1034d5780ff29668fb7bd0052`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/492a3112c2bcd2d1034d5780ff29668fb7bd0052) · [Results](../evidence/S-06-privacy/README.md#first-review)
+
+Both endpoints return a distinct terms conflict. Checkout invalidates the old acceptance and presents an in-place refresh even when the first edition appeared during the hold. No automatic submission. [Five production browser replays](../evidence/S-06-privacy/rterms.txt) passed. Guest and account cases covered first and replacement publication, Sinhala and Tamil prompts, keyboard operation, unchanged non-first instant and amount, no stale writes and one final operation key. Guest claims stayed at zero. Saving made exactly one claim for the active account. A fifth replay lost the committed response and recovered that claim with the same key.
+
+On the correction, lint, typecheck, build, 88 units, 18 database and HTTP checks, five language and offline checks and five terms replays passed. Copy now covers 391 required uses, 41 feedback bindings and 443 draft pairs. The table below records the original local run. The independent delayed-download result is the Tech Lead’s observation on the previous head. The correction leaves the file and worker paths unchanged.
 
 ## DONE
 
@@ -27,7 +35,7 @@ Verified canonical fetch and push, [green main](https://github.com/IjaasMohamed/
 | Booking HTTP and Playwright | 50/50 and 38/38. |
 | [Customer, notification and privacy HTTP](../evidence/S-06-privacy/finalhttp.txt) | 18/18 including no-store JSON, replay, oversize and administrative denial. |
 | Production journeys | [5/5 offline and language](../evidence/S-06-privacy/offline.txt), [1/1 customer with 72 fit/axe checks](../evidence/S-06-privacy/customer.txt), [1/1 privacy with real file digest, keyboard and 60 fit/axe checks](../evidence/S-06-privacy/browser.txt). Zero scoped violations at 360 and 1440 px in both themes across English, Sinhala and Tamil. |
-| Evidence and links | 1,561 internal links resolved. All 19 text evidence hashes checked. Privacy 25,265 bytes of 2,000,000. All sprints 11,162,230 bytes. |
+| Evidence and links | 1,572 internal links resolved. All 27 text evidence hashes checked. Privacy 31,550 bytes of 2,000,000. All sprints 11,168,515 bytes. |
 | Mobile Lighthouse | Three samples per route. Home 99, search 97. Both CLS 0. |
 
 The full booking HTTP, Playwright and database runs preceded the final customer form key, expiry display and stale agreement feedback adjustments. The final local build passed the targeted customer, notification, privacy and offline checks. The first coverage run fell below 90%. Added guest proof and stale terms tests. The browser replay exposed duplicate choice controls after save. Distinct component keys fixed withdrawal.

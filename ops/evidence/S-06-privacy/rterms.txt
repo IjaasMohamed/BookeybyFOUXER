@@ -1,0 +1,18 @@
+Guest v0 → v1 si direct 409 → held, zero writes → keyboard refresh + fresh acceptance → 200, unchanged instant and total, one key, claims 0
+✔ Guest v0 → v1 during an open non-first slot (6757.647397ms)
+Account v0 → v1 ta direct 409 → held, zero writes → keyboard refresh + fresh acceptance → 200, unchanged instant and total, one key, claims 1
+✔ Account v0 → v1 during an open non-first slot (7830.924411ms)
+Guest v1 → v2 ta direct 409 → held, zero writes → keyboard refresh + fresh acceptance → 200, unchanged instant and total, one key, claims 0
+✔ Guest v1 → v2 during an open non-first slot (6081.756358ms)
+Account v1 → v2 si direct 409 → held, zero writes → keyboard refresh + fresh acceptance → 200, unchanged instant and total, one key, claims 1
+✔ Account v1 → v2 during an open non-first slot (5580.089758ms)
+Account v1 → v2 si lost response retried 409 → held, zero writes → keyboard refresh + fresh acceptance → 200, unchanged instant and total, one key, claims 1
+✔ Account v1 → v2 with a lost confirmation response (5607.065867ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32428.506199
