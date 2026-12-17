@@ -195,6 +195,11 @@ jobs:
         run: node --test --test-concurrency=1 tests/integration/privacy-*.test.mjs
         env:
           BOOKEY_PRIVACY_CAPTURE: artifacts/privacy
+      - name: Verify discovery, Q&A and the selected guest booking
+        timeout-minutes: 7
+        run: node --test --test-concurrency=1 tests/integration/discovery-*.test.mjs
+        env:
+          BOOKEY_DISCOVERY_CAPTURE: artifacts/discovery
       - name: Verify sport effects, booking independence, focus and progress
         timeout-minutes: 10
         run: node --test tests/integration/motion-browser.test.mjs
@@ -244,6 +249,7 @@ jobs:
           path: |
             artifacts/localization/
             artifacts/privacy/
+            artifacts/discovery/
             artifacts/guest-hold/
             artifacts/tickets/
             artifacts/calendar/
