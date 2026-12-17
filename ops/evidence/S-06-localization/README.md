@@ -1,6 +1,6 @@
 # WO-09A · Local production evidence
 
-[Source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/3c7b89dd388ed66b842934b976bfacf110d0dd06) · [Report](../../reports/V2-WO-09A.report.md) · [Trace](../../../docs/LOCALIZATION.md) · [Integrity](SHA256SUMS)
+[Source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/efbb83ab929c07b5ec7681957571dd212d7f41f5) · [Report](../../reports/V2-WO-09A.report.md) · [Trace](../../../docs/LOCALIZATION.md) · [Integrity](SHA256SUMS)
 
 ## Replay
 
@@ -13,6 +13,8 @@ Use the [pinned environment](../../../docs/ENVIRONMENT.md) with hosted keys, pub
 | `BOOKEY_LOCALIZATION_CAPTURE=/tmp/bookey-language node --test --test-concurrency=1 tests/integration/localization-*.test.mjs` | [Browser and server](browser.txt), [capture metadata](captures.json) |
 | `node --test tests/integration/customer-browser.test.mjs`, `node --test tests/integration/motion-browser.test.mjs` | [Customer](customer.txt), [motion](motion.txt) |
 | `pnpm e2e`, `pnpm perf` | [Playwright](e2e.txt), [mobile Lighthouse](perf.txt) |
+
+The [first submission](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50007451146) failed in calendar navigation. Reproduced locally on both layouts. After the sign-out correction, `node --test tests/integration/calendar-browser.test.mjs` [passed both](calendar.txt). The two-tab test cleared both sessions without reloading the sender. Build, typecheck, lint, Vitest, copy, calendar and WO-09A tests were rerun locally. Other local tails are from `3c7b89dd388ed66b842934b976bfacf110d0dd06`. The new 26 captures exactly match the reviewed bytes.
 
 ## Capture review
 

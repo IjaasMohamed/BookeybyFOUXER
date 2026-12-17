@@ -1,6 +1,6 @@
 # Bookey development progress
 
-[WO-09A draft #48](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48) · Tested source `3c7b89dd388ed66b842934b976bfacf110d0dd06` · [Report](../ops/reports/V2-WO-09A.report.md) · [Trace](LOCALIZATION.md) · [Evidence](../ops/evidence/S-06-localization/README.md)
+[WO-09A draft #48](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48) · Tested source `efbb83ab929c07b5ec7681957571dd212d7f41f5` · [Report](../ops/reports/V2-WO-09A.report.md) · [Trace](LOCALIZATION.md) · [Evidence](../ops/evidence/S-06-localization/README.md)
 
 Implemented draft language selection, private offline boundaries and public listing metadata on accepted WO-08C. Next is CI and independent Tech Lead review. Keep the PR draft. Human translation review, exact legal texts, hosted settings and release remain pending.
 
