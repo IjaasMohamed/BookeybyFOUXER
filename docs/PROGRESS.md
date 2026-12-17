@@ -1,10 +1,10 @@
 # Bookey development progress
 
-[WO-10B draft #51](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/51) · Tested source [bb6436a4b0efb6f922f93585f5666a44c4c618a1](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/bb6436a4b0efb6f922f93585f5666a44c4c618a1) · [Report](../ops/reports/V2-WO-10B.report.md) · [Contract](BOOKING_EXTRAS.md) · [Evidence](../ops/evidence/S-07-booking-extras/README.md)
+[WO-10C.1 draft #53](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/53) · [Tested source 3e215861a1e8d9181659c8071adec00e087d538b](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/3e215861a1e8d9181659c8071adec00e087d538b) · [Report](../ops/reports/V2-WO-10C-1.report.md) · [Masked capture index](../ops/evidence/V2-WO-10C-1/captures.txt)
 
-WO-10A accepted on main 80293b4. WO-10B connects both search and venue pages to atomic plans, shared guest checkout, contributions, weekly changes, a mock opening inbox, vouchers and private transfer review. Next is final-head CI and independent review. Keep hosted services, real payments, live benefits, delivery and publication gated.
+Home search through reloaded ticket passed locally at 360×800 and 1440×900. Next is independent review of this draft and its seven checks. WO-10B's separate open finding and the remaining WO-10C orders are outside this slice. Hosted work and release remain gated.
 
-Resume with `git fetch origin sprint/S-07-booking-extras && git switch sprint/S-07-booking-extras && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 51`. Reproduce with `pnpm build && pnpm test:db && node --test --test-concurrency=1 tests/integration/discovery-*.test.mjs` with zbarimg on PATH.
+Resume with `git fetch origin sprint/S-07-acceptance && git switch sprint/S-07-acceptance && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 53`. With zbarimg on PATH, reproduce using `pnpm build && env -u BOOKEY_TEST_POSTGRES_URL node --test tests/integration/discovery-home.test.mjs`.
 
 ## Pending integrations
 

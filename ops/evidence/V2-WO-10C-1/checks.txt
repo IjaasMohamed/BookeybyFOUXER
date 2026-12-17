@@ -1,0 +1,28 @@
+Search bottom px 688.15625
+✔ Home to one reloaded court ticket 360 (15860.446029ms)
+Search bottom px 683.28125
+✔ Home to one reloaded court ticket 1440 (11570.820074ms)
+Search bottom px 688.15625
+Search bottom px 683.28125
+✔ Home search keeps unavailable inventory editable (7592.835873ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35652.821617
+
+  20 passed (33.9s)
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+$ eslint . --max-warnings 0
+Rejected three missing pairs and three plain-text bypasses
+431 required JSX uses and 41 feedback bindings checked
+129 files, 1880 English candidates, 483 paired draft entries
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
