@@ -95,7 +95,8 @@ for(const collected of [false,true])test('WO10A displayed cancellation policy ma
  const card=html.split('data-resource="'+secondResource+'"')[1].split('</li>')[0];
  assert.match(card,/3,050.00/);assert.match(card,/Cancel by the deadline and owe nothing/);
  assert.match(card,/including the service fee/);assert.match(card,/Bookey does not send the refund/);
- const target=new URL(card.match(/href="(\/reserve[^"]+)"/)[1].replaceAll('&amp;','&'),url).searchParams;
+ // Match the single booking link explicitly. /reserve/plan has a separate atomic contract.
+ const target=new URL(card.match(/href="(\/reserve\?[^"]+)"/)[1].replaceAll('&amp;','&'),url).searchParams;
  assert.equal(target.get('resource'),secondResource);assert.equal(target.get('at'),'10:00');
  const post=async(path,body,headers={})=>{
   const r=await fetch(url+path,{method:'POST',headers:{origin:url,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
