@@ -49,6 +49,12 @@ The [Windows review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issu
 
 [Local output](../evidence/S-07-discovery/gallery.txt) · 8/8 discovery cases passed. Normal gallery continued through actual QR check-in. The 550 ms fixture decoded at 112 × 70 and the missing-image fixture returned 404 with width zero and failed the same assertion as expected. The 29 masked capture checks remain intact. Scoped lint and typecheck passed. Evidence check passed with 1,620 links, 14,379 sprint bytes and 11,182,894 aggregate bytes. Windows rerun by Developer NOT RUN.
 
+## CI follow-up · guest export boundary
+
+[Run 50053932728](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50053932728/job/154307729122) passed configuration evidence, then stopped on the earlier three-key guest export assertion. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7806517895) confirms the Windows gallery replay passed independently. [Test correction 9d4b602](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/9d4b602b1579996f42fd072d78fcfa53124fe8c3) keeps application and SQL authority unchanged. [New head workflow](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks) must complete before acceptance.
+
+[Production HTTP test](../evidence/S-07-discovery/guest-file.txt) passed 6/6 including the parent. Scoped lint and typecheck passed. Exact keys are bookings, format, limitPerCategory, questions and supplied. Legacy arrays are empty. Two confirmed bookings used identical email and phone but different supplied names and requests. Each file contained exactly the proved booking and its own unverified details. No account questions, staff notes, other booking IDs or credentials. Wrong cookie, mismatched capability, bad code, expired proof and replay remained denied. Final evidence check passed with 1,621 links, 15,232 sprint bytes and 11,183,747 aggregate bytes.
+
 ## RISKS
 
 - The public gateway currently computes matching inventory before display pagination. Large-catalogue load, real GPS accuracy, human language review and real devices are NOT RUN. The map is a country overview. Missing points use the complete list. A new page requires a new explicit location request.
