@@ -103,3 +103,9 @@ WO-06B is now accepted on corrected head `21cbe39`, merged `50a27b8`. The seven-
 The Tech Lead accepted [WO-07A](../sprints/V2-WO-07A.md) at corrected `59e6dd1` and merged `b304981`, with the same tree and seven successful jobs on both. Optional account access, explicit booking ownership, profile and session controls, private history, favourites, server-priced rebooking and receipts passed review on synthetic services. Hosted identity and inbox delivery remain release checks. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/40#issuecomment-7770048397) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49290649932)
 
 The remaining customer work includes [verified reviews, League and business customer history](../sprints/V2-WO-07B.md), [notifications](../sprints/V2-WO-08B.md) and [privacy requests](../sprints/V2-WO-09B.md).
+
+## Reviews and League · 16 December 2026
+
+The Tech Lead accepted [WO-07B](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42#issuecomment-7771883203) on submitted `a17dc56` and merged `ee06194`. Both revisions have the same tree and seven successful checks. Verified reviews, venue replies and customer histories passed independent review. Synthetic League accounting passed with one award and one reversal. Commercial benefits stay disabled. [Independent verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/42#issuecomment-7771883203) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49800047294/attempts/2) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49804743053)
+
+[WO-08A](../sprints/V2-WO-08A.md) groups business analytics, FOUXER metrics and their filtered exports and insights. [WO-08B](../sprints/V2-WO-08B.md) covers notifications, support and content. [WO-08C](../sprints/V2-WO-08C.md) covers measured motion. Hosted verification comes after the agreed software scope.

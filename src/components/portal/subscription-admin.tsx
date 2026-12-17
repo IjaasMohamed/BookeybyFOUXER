@@ -1,4 +1,5 @@
 "use client";
+import {Analytics} from "./analytics";
 import {useEffect, useReducer, useState} from "react";
 import {billingDate, billingMonth, currentColomboDate, type AssignmentReview, type DraftResult, type IssuedInvoice, type PartialMonth, type PlanVersion} from "@/lib/billing-view";
 import {formatLkrMinor, lkrInput} from "@/lib/pricing";
@@ -316,6 +317,7 @@ export function Finance({actor}:{actor:string}){
     <p className="eyebrow">{company.name} · Finance</p>
     <h2>Subscriptions and invoices</h2>
     <p role="status">{message}</p>
+    <Analytics businesses={businesses} finance/>
     <label>Billing business<select aria-label="Billing business" value={business} onChange={e=>setBusiness(e.target.value)}>
       <option value="">Choose a registered business</option>
       {businesses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}

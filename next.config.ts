@@ -12,6 +12,8 @@ function brandAsset(name: string) {
 const config: NextConfig = {
   // The delivery protocol reserves AGENTS.md for the Tech Lead and the Commands section.
   agentRules: false,
+  serverExternalPackages:["pdfkit"],
+  outputFileTracingIncludes:{"/api/portal":["./node_modules/@fontsource/*/files/*-400-normal.woff"]},
   async headers(){
     return ["/account","/api/customer/:path*","/manage","/ticket"].map(source=>({source,headers:[
       {key:"Cache-Control",value:"private, no-store"},

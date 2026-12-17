@@ -26,3 +26,6 @@
 | A-022 | Use whole points and retain the award through fee-only and partial returns in the approved synthetic example. | Offline entries record amounts without a component split. | Require an explicit allocation policy before any live programme. |
 | A-023 | Use “Verified player” for everyone and publish the current authorized venue reply with its approved review. | No customer profile data is needed. Moderators can suppress the entire exchange. | Revisit alias and independent reply moderation with privacy policy. |
 | A-024 | Record an irreversible eligibility correction separately from attendance. | Completion and ledger records are immutable. | A future attendance dispute process needs its own authority and audit trail. |
+| A-025 | Require three distinct eligible reviewers per venue and sport. | Avoid small-cohort inference. | Update the gateway, fallback and warm-read tests together. |
+| A-026 | Bound the selected range at 31 days and venue map pages at 20 rows. | Keep the 24 hourly buckets per day and file downloads bounded. | Retest report sizes and query latency before expanding. |
+| A-027 | Use recorded transitions only for opening cohort status. | Missing lifecycle history cannot prove an opening status. | Revisit after an independently validated history backfill. |

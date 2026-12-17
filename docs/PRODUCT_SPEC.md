@@ -36,7 +36,7 @@ The calendar provides Month, Day, Week and List, resource timetables, seven expl
 
 Business account issuance, forced password change, expiry and suspension foundations are implemented with synthetic Auth/Storage verification. Hosted issuance/refresh, tenant/channel isolation and storage proof remain separate. FOUXER can record offline subscription payments and reversals. Scheduled overdue enforcement is opt-in for DEMO businesses. [Finance contract](SUBSCRIPTION_BILLING.md)
 
-Grounded AI insights, analytics, notifications, promotions, recurring/group bookings, richer discovery, PWA and localisation follow the delivery map. League tiers are Bronze, Silver, Gold, Platinum and Diamond; real points and perks remain disabled. AI must disclose a real data basis and remain unavailable when evidence is insufficient.
+[Analytics, exports and deterministic insights](ANALYTICS.md) use authorized aggregates. Notifications, promotions, recurring/group bookings, richer discovery, PWA and localisation follow the delivery map. League tiers are Bronze, Silver, Gold, Platinum and Diamond; real points and perks remain disabled. AI must disclose a real data basis and remain unavailable when evidence is insufficient.
 
 Guest delivery uses MockMailbox for disposable local synthetic fixtures. An optional single-recipient protected-Preview transport is present but disabled/unconfigured; Production, mixed and incomplete settings fail closed. Its tests intercept external requests. Real received-inbox proof, provider authorization/revocation and hosted rehearsal remain outstanding. No notification is described as sent merely because a fixture or provider acceptance succeeded.
 

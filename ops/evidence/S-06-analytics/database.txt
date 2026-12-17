@@ -1,0 +1,17 @@
+▶ 08A range and authorization
+  ✔ calendar parity and hour denominators (465.467765ms)
+  ✔ current scopes and no direct reads (147.419495ms)
+  ✔ full and partial returns, current schedule and frozen amounts (81.807559ms)
+  ✔ three verified reviewers, withdrawal on edit, new once and prior across resources (282.508372ms)
+  ✔ issued cohort, partial reversal, void, and current plan version (476.256577ms)
+✔ 08A range and authorization (3138.215945ms)
+ℹ 2030-01-07 / 3 / 615000 / 30000 / 180 / 1680 / 60 / 60 / 60 / 0
+ℹ 2030-01-08 / 2 / 405000 / -20000 / 180 / 1440 / 60 / 0 / 0 / 120
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3339.954303

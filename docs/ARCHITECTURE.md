@@ -139,6 +139,12 @@ The [customer route](../src/app/api/customer/route.ts) uses an independent HTTP-
 
 The gateway reads only the public venue projection. Portal projections scope visits by selected venue and finance permission. Completion, claim, correction and refund triggers reconcile append-only points against reservation and payment history. Commercial enablement is absent. See [policy, trace and worked example](REVIEWS_LEAGUE.md).
 
+### Analytics and insight access
+
+[Migration 036](../supabase/migrations/20261216003600_analytics.sql) reuses calendar resource windows, billing assignment precedence, immutable monetary records and verified claims. It adds indexes and scoped functions without client table access. Portal POSTs check the session, validate the bounded filters, then recheck the role and scope inside PostgreSQL. Each CSV or PDF obtains fresh figures. Finance receives only the invoice cohort. View-as and Support have no report access.
+
+The [report contract](ANALYTICS.md) lists date attribution, cohort limits and reproducible examples. Public sport insights read only a thresholded aggregate through the gateway. The server's optional suggestion cache never substitutes for authorization. [Evidence](../ops/evidence/S-06-analytics/README.md)
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

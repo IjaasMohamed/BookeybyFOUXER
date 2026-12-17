@@ -1,12 +1,32 @@
 # WO-08A · Reconciled analytics and grounded insights
 
-**DRAFT.** Dispatch after WO-07B acceptance and healthy main. Branch `sprint/S-06-analytics`. [Parent scope](V2-WO-08.md) · [Owner directive §5.4, 6.5–6.6, 7](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** WO-07B accepted. Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49804743053) at `ee0619409e8331d60b771534046eb8c2c8044900`. Branch `sprint/S-06-analytics`. [Parent scope](V2-WO-08.md) · [Owner directive §5.4, 6.5–6.6, 7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Owners can understand utilization, bookings and actually recorded money; FOUXER can understand subscriptions and business activity. Every displayed number and insight must be traceable to authorized records, a defined date range and a named calculation. Use the existing calendar projections, billing ledger, verified customer relationship and chart/table components.
 
 The accepted [calendar contract](../../docs/CALENDAR.md) supplies the baseline: half-open Colombo days; booked span without buffers; distinct bookings over multi-day ranges; booked value once on the booking start date; collections/refunds on immutable recorded timestamps; currently configured listed-resource opening minutes as denominator; closures/blocks separately disclosed. Historical configuration changes are not a reconstruction of past opening hours. Do not silently redefine these in analytics.
+
+## Three connected slices for one Developer
+
+Keep one branch and one review. Before publishing implementation, post the metric dictionary on the PR and specify which historical dates the existing data can actually support.
+
+1. Reconcile the owner’s range, comparison, heatmap, booking channels, visit counts and recorded money. Reuse the calendar fixture, booking snapshots and customer claims. Compare the same resources and days in the calendar and analytics.
+2. Reconcile FOUXER’s global and selected-business figures with actual plan versions, invoice cohorts, reversals and recorded activity. Apply the current permissions on every drill-down and export. Test the same selection as an owner, a different business, Finance and Support.
+3. Deliver the filtered CSV and PDF and the public and owner insights using those same definitions. Check both downloaded files against visible totals and show how an approved review, a revision awaiting moderation and an unavailable source affect the public summary. Use the local deterministic path and simulated inference outcomes.
+
+Start with the existing [two-date calendar fixture](../../tests/db/calendar-fixture.mjs) and [calendar checks](../../tests/db/calendar-views.test.mjs). The following expected results are a basis for independent comparison. Amounts are LKR minor units.
+
+| Colombo period | Bookings intersecting period | Booked / open resource-minutes | Booked value | Collections | Refunds | Net recorded |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 7 Jan 2030 | 3 | 180 / 1,680 | 615,000 | 30,000 | 0 | 30,000 |
+| 8 Jan 2030 | 2 | 180 / 1,440 | 405,000 | 0 | 20,000 | −20,000 |
+| Both dates | 4 distinct | 360 / 3,120 | 1,020,000 | 30,000 | 20,000 | 10,000 |
+
+The overnight reservation counts on both dates and once over the combined period. The booking start determines when its value appears. Both days have 60 booked minutes outside current opening hours. Overall occupancy is 11.54% using the summed minutes. Reconcile the exact amounts before display rounding. Keep commercial League benefits disabled and use the same mock-only delivery and payment boundaries.
+
+For the [settlement case](../../tests/db/settlement.test.mjs), a 350,000 invoice paid in full and then reversed by 50,000 has 300,000 net recorded, 50,000 outstanding and an amount collection rate of 85.71% for that single invoice. It is no longer fully paid. A later full reversal followed by a void removes the invoice from the eligible amount. With no other eligible invoices, the rate is unavailable. Keep recurring plan value separate throughout.
 
 ## Business analytics and finance
 

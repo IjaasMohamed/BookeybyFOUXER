@@ -65,3 +65,9 @@ Use `unset NEXT_PUBLIC_SUPABASE_URL` in the local build shell to exclude inherit
 ## WO-07B reviews and League
 
 Verified installed dependencies, `node -v` 24.22.3, `pnpm -v` 11.25.0, Docker server 29.9.2 and embedded `postgres --version` 17.12. Playwright launched Chromium 156.0.8078.79. Used the installed Next.js 16.5.0 route handler documentation. The [local replay](../ops/evidence/S-06-reviews-league/README.md) clears inherited public Supabase settings before the production build. Isolated PostgreSQL, loopback MockAuth and in-memory MockCustomerMail supplied the fixtures. No hosted preflight or provider credentials required.
+
+## WO-08A · Analytics
+
+Verified `node -v` 24.22.3, `pnpm -v` 11.25.0, existing dependencies, Docker server 29.9.2, embedded PostgreSQL 17.12 and Playwright Chromium 156.0.8078.79 with the repository launcher. Used Poppler `pdftotext -layout` to read the downloaded PDFs. The default pnpm store differed from the checkout. Installing pinned dependencies with `--store-dir .cache/pnpm-store` reused the established local store.
+
+Checked the installed Next.js 16.5.0 Route Handler, tracing and external package docs, PDFKit types and Supabase client source. The [replay](../ops/evidence/S-06-analytics/README.md) runs against isolated PostgreSQL and loopback MockAuth. The built app excludes inherited public Supabase URL and publishable key.
