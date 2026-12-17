@@ -1,8 +1,23 @@
 # Protected hosted execution plan
 
-DRAFT · 12 December 2026, Sri Lanka. The hosted booking rehearsal is NOT RUN. Recheck the accepted source and complete migration suffix immediately before execution.
+DRAFT · 17 December 2026, Sri Lanka. The hosted booking rehearsal is NOT RUN. Recheck the accepted source and complete migration suffix immediately before execution.
 
-## Current protected preflight · 12 December 2026, Sri Lanka
+## Read-only check · 17 December 2026, Sri Lanka
+
+The full agreed product comes first. The protected build is a release check. Hosted onboarding, controlled inbox receipt and deployed check-in remain **NOT RUN**. No migration, grant or deployment was changed.
+
+| Target | Verified state |
+| --- | --- |
+| Production | Vercel lists the production deployment at `380a823f8d3e0c9c94b4391961da0a953b50ebf8`. |
+| Protected candidate | Vercel lists `20b0213fe69f8478b04a68dc8535e4e5b49d6537` as ready. Its 22 SQL files match the #29 baseline. The ten-file suffix below remains 015–024 for this build only. |
+| Hosted source | The twelve recorded versions and names through 014 matched Git. Each stored a single SQL body. SHA-256 digests and byte counts matched for all twelve. The source and suffix manifests below independently reproduced from Git. |
+| Application development | [WO-08B](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45#issuecomment-7796595295) reaches migration 038. The reviewed files through 024 are identical. Reconcile every subsequent migration against the actual final release build and a private restore before proposing a hosted upgrade. |
+
+The writer still has EXECUTE on `auth.uid()` and lacks USAGE on schema `auth`. It has neither superuser nor BYPASSRLS privileges. Retain the schema-owner, original ownership, ACL, default-grant and effective-access checks below on the disposable restore.
+
+**First prerequisite.** Configure a trusted private runner with a backup-capable, verified-TLS `STAGING_DATABASE_URL` in its secret store and a separate, reachable disposable restore destination. The checked Windows runner had no such bindings. Other private runner bindings were unverified. Never put login material, source rows or archives in chat, public artifacts or this repository. The 3,791 synthetic comparisons establish the restore procedure only. [Read-only record and open checks](https://linear.app/fouxer/issue/FOU-13/bookey-first-real-venue-and-customer-booking-pilot#comment-6ecade53-d68e-4252-bcf3-7b9ec34220fd)
+
+## Protected preflight baseline · 12 December 2026, Sri Lanka
 
 The rehearsal schema and original accepted application baseline come from `5c3fae28bef1dd4e52a5fb22355e16a26ac7441b`, with reviewed [PR #29](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/29) and seven [merged-main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/48880375004). After [PR #33 acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/33#issuecomment-7652209999), the Tech Lead prepared `20b0213fe69f8478b04a68dc8535e4e5b49d6537` as a direct child of that baseline for the protected staging branch. A recursive comparison across all 381 tracked files identified only `src/components/portal/forms.tsx` and `src/components/portal/venue-service-fee.tsx`. Both match their accepted Git blobs. All 22 migration files match the original baseline. The current protected build serves `20b0213fe69f8478b04a68dc8535e4e5b49d6537`. The earlier protected deployment at `5c3fae2` is available as the rollback reference. The production alias last served `380a823`. [Candidate comparison](https://github.com/IjaasMohamed/BookeybyFOUXER/compare/5c3fae28bef1dd4e52a5fb22355e16a26ac7441b...20b0213fe69f8478b04a68dc8535e4e5b49d6537) · [Earlier deployment](https://vercel.com/ijaas-projects/bookey/37PQTmiguUTshD3CEsqiXbaoNhwh)
 

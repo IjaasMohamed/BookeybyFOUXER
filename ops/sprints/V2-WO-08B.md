@@ -1,6 +1,6 @@
 # WO-08B · Reliable notifications, support and publishing controls
 
-**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49975553413) at `87bd1e8be6630aa67cfcc503390079b4b17dc006` after [WO-08A acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/44#issuecomment-7795151547). Branch `sprint/S-06-notifications`. [Parent scope](V2-WO-08.md) · [Owner directive §5.5, 6.4, 6.7, 7](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `26a627037e2b3cf1cc83663a23923286316d51e2`, integrated main `4cb141d068fda8f82d93bbeb2a74708b5c5b837a`. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45#issuecomment-7796595295) · [Merged review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45#issuecomment-7797007652) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49983988058) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49986932950) · [Report](../reports/V2-WO-08B.report.md) · [Parent scope](V2-WO-08.md) · [Owner directive §5.5, 6.4, 6.7, 7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
