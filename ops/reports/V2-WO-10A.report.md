@@ -4,7 +4,7 @@ STATE: READY_FOR_REVIEW
 
 [Draft #50](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50) · [Assignment](../sprints/V2-WO-10A.md) · [Ownership](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7804644278) · [Review evidence](../evidence/S-07-discovery/README.md) · [Trace](../../docs/DISCOVERY.md)
 
-Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded through the Tech Lead acknowledgment `1926e95`. Tested source [`1f4c270bf72c31403787010aa97636196e0fa319`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319). Closeout adds documentation and redacted records only. Review requires all seven [checks on the actual draft head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks).
+Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded through the Tech Lead acknowledgment `1926e95`. Tested source [`1f4c270bf72c31403787010aa97636196e0fa319`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319). The application is unchanged since that source. The CI correction below affects test capture encoding only. Review requires all seven [checks on the actual draft head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks).
 
 ## DONE
 
@@ -28,6 +28,10 @@ Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded throu
 | scripts/check-evidence.py | PASS · 1,617 internal links, 10,157 / 2,000,000 bytes for this directory, 11,178,672 bytes across sprints |
 
 [Output tails](../evidence/S-07-discovery/checks.txt) · [All three measurement batches](../evidence/S-07-discovery/mobile.txt) · [Reviewed capture hashes](../evidence/S-07-discovery/captures.txt). The first DB matrix omitted the new table, and axe flagged pin labels. Both were corrected and rerun. The post-change batch concurrent with DB and browser workers missed the results score budget at 72. Isolated medians passed. One isolated checkout LCP reached 3244 ms.
+
+## CI evidence correction
+
+[First closeout](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50048106229/job/154287868695) passed the configuration cases but failed the redacted evidence index. Subsequent browser steps were skipped. Reproduced locally with four passing cases and 60 images totalling 2,113,580 bytes against 1,900,000 allowed. Encoded the same masked PNG captures with the existing Sharp mozjpeg encoder. All four cases passed again, all 60 dimensions matched and the unmodified checker passed at 1,351,294 bytes. Scoped ESLint and typecheck passed. No raw captures added.
 
 ## RISKS
 

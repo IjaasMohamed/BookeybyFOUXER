@@ -3,6 +3,7 @@ import test from 'node:test';
 import {mkdtemp,mkdir,readdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {createRequire} from 'node:module';
 import {chromium,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {chromiumPath} from '../../scripts/chromium.mjs';
@@ -13,6 +14,7 @@ import {withMockAuth} from './mock-auth.mjs';
 import {productionServer} from './production-server.mjs';
 import {syntheticPng} from './image-fixture.mjs';
 
+const sharp=createRequire(createRequire(import.meta.url).resolve('next/package.json'))('sharp');
 const requested=process.env.BOOKEY_CONFIGURATION_CASE;
 const cases=['dark','light'].flatMap(theme=>[['mobile',360,800],['desktop',1440,1000]].map(([layout,width,height])=>({theme,layout,width,height})));
 if(requested&&!cases.some(c=>c.layout+'-'+c.theme===requested))throw Error('Unknown configuration browser case');
@@ -59,8 +61,9 @@ test('WO05B '+layout+' '+theme+' owner configuration, gallery and configured boo
     if(process.env.BOOKEY_CONFIGURATION_CAPTURE){
      const dir=process.env.BOOKEY_CONFIGURATION_CAPTURE,prefix=layout+'-'+theme+'-'+name;await mkdir(dir,{recursive:true});
      // Keep all 60 full-resolution regions within the existing evidence budget as the venue profile grows.
-     await bounded('capture '+name,()=>subject.screenshot({path:join(dir,prefix+'.jpg'),quality:34,timeout:15000,
+     const pixels=await bounded('capture '+name,()=>subject.screenshot({type:'png',timeout:15000,
       mask:[screen.locator('[data-sensitive],input[type=email],input[type=tel],input[type=password],input[autocomplete=one-time-code],.audit-actor,a[href^="tel:"],a[href^="mailto:"],a[href^="https://wa.me/"]')]}));
+     await sharp(pixels).jpeg({quality:30,mozjpeg:true}).toFile(join(dir,prefix+'.jpg'));
      await writeFile(join(dir,prefix+'.json'),JSON.stringify({viewport:{width,height},theme,region,fixture:'DEMO multi-sport venue; generated pixels; synthetic 2030 dates and amounts; private supplied fields masked'}));
     }
    }
