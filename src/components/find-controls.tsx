@@ -1,26 +1,32 @@
 "use client";
 import {useWords} from "@/i18n/provider";
 import {type Criteria} from "@/lib/find";
-import {useEffect,useState} from "react";
+import {useEffect,useId,useRef,useState} from "react";
 import sports from "@/data/sports.json";
 
-export function PlayTime({c}:{c:Criteria}){
+type TimeProps={c:Criteria;missing:boolean};
+export function PlayTime({c,missing}:TimeProps){
+ const prompt=useId();
+ const date=useRef<HTMLInputElement>(null);
+ useEffect(()=>{if(missing)date.current?.focus();},[missing]);
  const tr=useWords();
  return <>
-  <label>{tr("Play date")}<input className="input" name="day" type="date" defaultValue={c.day}/></label>
+  {missing&&<span role="alert" style={{gridColumn:"1 / -1"}} id={prompt}>{tr("Choose a date in Sri Lanka time.")}</span>}
+  <label>{tr("Play date")}<input ref={date} className="input" name="day" type="date" defaultValue={c.day}
+   aria-invalid={missing||undefined} aria-describedby={missing?prompt:undefined}/></label>
   <label>{tr("Start in Colombo")}<input className="input" name="at" type="time" defaultValue={c.at}/></label>
  </>;
 }
 
-export function Filters({c}:{c:Criteria}){
+export function Filters({c,missing}:TimeProps){
  const tr=useWords();
  const field=(key:keyof Criteria,title:string,type="number",max=10000)=><label>{tr(title)}
   <input name={key} type={type} className="input" defaultValue={c[key]} {...(type==="number"?{min:key.endsWith("Price")?0:1,max,step:key.endsWith("Price")?".01":"1",required:["players","units"].includes(key)}:{})}/></label>;
  const select=(key:keyof Criteria,title:string,options:string[])=><label>{tr(title)}
   <select name={key} className="input" defaultValue={c[key]}>{options.map(o=><option key={o} value={o}>{tr(o||"Any")}</option>)}</select></label>;
- return <details className="find-options" open={Boolean(c.km)}>
+ return <details className="find-options" open={Boolean(c.km||c.at&&!c.day)}>
   <summary>{tr("Time, players and filters")}{c.day&&" · "+[c.day,c.at,c.minutes&&c.minutes+" min",c.players+" "+tr("Players")].filter(Boolean).join(" · ")}</summary>
-  <div><PlayTime c={c}/>{field("minutes","Duration (minutes)","number",1440)}
+  <div><PlayTime c={c} missing={missing}/>{field("minutes","Duration (minutes)","number",1440)}
    {field("players","Players")}{field("teams","Teams")}{field("units","Units needed","number",100)}
    {field("minPrice","Minimum LKR","number",9999999999)}{field("maxPrice","Maximum LKR","number",9999999999)}
    {field("rating","Minimum rating","number",5)}{field("facility","Facility","text")}{field("km","Within km","number",20000)}

@@ -4,7 +4,7 @@ import type {Unit} from "./discovery";
 const num=(max:number)=>z.string().regex(/^[1-9]\d*$/).refine(n=>Number(n)<=max);
 const optional=(schema:z.ZodString|z.ZodType<string>)=>z.union([z.literal(""),schema]).default("");
 const money=z.string().regex(/^\d{1,10}(\.\d{1,2})?$/);
-export const query=z.object({
+const fields=z.object({
  destination:z.string().trim().max(160).default(""),sport:optional(z.string().refine(v=>Object.hasOwn(sports,v))),
  day:optional(z.iso.date().refine(v=>v>="2000-01-01"&&v<"2100")),at:optional(z.iso.time({precision:-1})),
  minutes:optional(num(1440)),players:num(10000).default("1"),teams:optional(num(10000)),units:num(100).default("1"),
@@ -13,8 +13,14 @@ export const query=z.object({
  period:z.enum(["","morning","afternoon","evening"]).default(""),
  sort:z.enum(["top","price","rating","distance","popularity"]).default("top"),
  view:z.enum(["list","grid","map"]).default("list"),page:num(10000).default("1")
-}).refine(x=>(x.day||!(x.at||x.minutes||x.period||x.cancel||+x.units>1||x.minPrice||x.maxPrice||x.sort==="price"))&&
+}).refine(x=>
  (!x.maxPrice||+x.maxPrice>=+x.minPrice)&&+x.teams<=+x.players&&(!x.at||!x.period||period(x.at)===x.period));
+export const query=fields.refine(x=>x.day||!(x.at||x.minutes||x.period||x.cancel||+x.units>1||x.minPrice||x.maxPrice||x.sort==="price"));
+// Form recovery only. Inventory still requires the complete query.
+export function missingDateCriteria(params:Params){
+ const result=fields.safeParse(params);
+ if(result.success&&result.data.at&&!result.data.day)return result.data;
+}
 export type Criteria=z.infer<typeof query>;
 export type Params=Record<string,string|string[]|undefined>;
 export type Position={latitude:number|null;longitude:number|null};

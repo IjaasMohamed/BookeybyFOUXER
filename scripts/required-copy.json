@@ -242,6 +242,7 @@
       "tr Zoom out"
     ],
     "src/components/find-controls.tsx": [
+      "tr Choose a date in Sri Lanka time.",
       "tr Near me",
       "tr Play date",
       "tr Start in Colombo",
