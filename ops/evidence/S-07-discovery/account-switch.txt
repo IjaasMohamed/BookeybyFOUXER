@@ -1,0 +1,89 @@
+450caf0 · synthetic local production server and disposable PostgreSQL · all commands exited 0
+360px · A responses held on both pages until B received empty favourites.
+Late reads restored 0 prior states. Missed broadcast question and replayed save returned 401.
+After stale actions: A 1 favourite, B 0, questions 0. After fresh B actions: 1 favourite each, B 1 question.
+B question completion after logout showed no success. No scope, cookie or request body retained.
+Roll check 900 ms, 0 shifts. Discovery captures 29 local only. Customer axe and fit checks 72.
+
+node scripts/check-copy.mjs --write --record-bindings
+Rejected three missing pairs and three plain-text bypasses
+422 required JSX uses and 41 feedback bindings checked
+123 files, 1753 English candidates, 483 paired draft entries
+
+pnpm lint
+$ eslint . --max-warnings 0
+
+pnpm typecheck
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+
+pnpm build
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+pnpm test · 88 passed in 18 files
+=============================== Coverage summary ===============================
+Statements   : 85.59% ( 202/236 )
+Branches     : 83.33% ( 180/216 )
+Functions    : 90.47% ( 19/21 )
+Lines        : 91.11% ( 164/180 )
+================================================================================
+
+node --test --test-concurrency=1 tests/integration/discovery-*.test.mjs
+✔ WO10A independent discovery, exact second court, requote, replay, policy, receipt, QR and scoped details (14927.750196ms)
+✔ WO10A multi-viewport keyboard, location refusal, filters, favourites and language fallback (43216.719654ms)
+✔ WO10A radius retains ordered IDs under keyboard switches with one volatile fix (6616.514824ms)
+✔ WO10A second gallery image waits for delayed decoding and rejects missing pixels (7159.012125ms)
+✔ WO10A guest-only results and profile never request a session, public answers and booking remain available (6086.697923ms)
+✔ WO10A favourites and unsent questions stay isolated across account changes and late replies (8935.968157ms)
+✔ WO10A anonymous SSR interval overlap, adjacency, closure, fees, capacity, visibility and paged ties (6847.090072ms)
+✔ WO10A verified Q&A, owner isolation, audited moderation and stale rejection (3191.82362ms)
+✔ WO10A displayed cancellation policy matches unpaid booking (3070.038908ms)
+✔ WO10A displayed cancellation policy matches full offline collection (3106.585082ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104437.325073
+
+node --test tests/integration/motion-browser.test.mjs
+Bronze to Silver once, 10 to 0 after no-show, one ledger announcement, no replay
+✔ Fictional completed visit earns one tier, including refresh, reopen and reversal (11960.843385ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66715.16438
+
+node --test --test-concurrency=1 tests/integration/customer-{http,browser}.test.mjs
+PASS private session retry preserves operation and restores receipt, sign-out removes it, open checkout requires fresh guest or switched-account choice
+PASS private journey, keyboard and focus, lost response replay, scoped receipt, move, fresh quote, favourites, profile, logout-all, second account denied, recovery
+PASS 72 focused axe and fit checks, reduced motion, 360 and 1440 px, both themes, URL/console/cache inspection
+✔ WO07A private customer journey • production build, MockAuth, MockCustomerMail and guest MockMailbox (69072.432524ms)
+▶ WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMail and guest MockMailbox
+  ✔ MockAuth lost first confirmation, fresh MockCustomerMail recovery before login and real denials (338.500895ms)
+  ✔ no redirects, injected identities, CSRF or unauthenticated access (253.942592ms)
+  ✔ guest proof is specific, race-safe and receipt remains private after an interrupted response (355.618326ms)
+  ✔ favourites and current visibility, revoked provider session fails closed (86.998632ms)
+  ✔ local and all-session revocation survive still-valid Auth JWTs and provider failure (161.412555ms)
+  ✔ recovery requires fresh provider code, invalidates old sessions and limits requests (267.845834ms)
+✔ WO07A production HTTP • disposable PostgreSQL, MockAuth, MockCustomerMail and guest MockMailbox (4151.692581ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73837.142193

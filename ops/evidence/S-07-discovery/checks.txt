@@ -1,0 +1,96 @@
+copy · exit 0
+Rejected three missing pairs and three plain-text bypasses
+418 required JSX uses and 41 feedback bindings checked
+122 files, 1752 English candidates, 479 paired draft entries
+
+types · exit 0
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+
+lint · exit 0
+$ eslint . --max-warnings 0
+
+build · exit 0
+Route (pages)
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+unit · 18 files, 88 passed · exit 0
+ lib/booking       |   85.28 |    83.33 |   90.47 |   90.85 |
+  body.ts          |   95.23 |      100 |     100 |   93.75 | 20
+  client.ts        |      90 |    66.66 |     100 |     100 | 13
+  http.ts          |   73.72 |    78.57 |   71.42 |   84.26 | 116-120,131-139
+  security.ts      |   98.36 |     91.3 |     100 |   97.77 | 53
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 85.59% ( 202/236 )
+Branches     : 83.33% ( 180/216 )
+Functions    : 90.47% ( 19/21 )
+Lines        : 91.11% ( 164/180 )
+================================================================================
+
+db · exit 0
+ℹ tests 1492
+ℹ suites 0
+ℹ pass 1492
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199661.519973
+
+dhttp · exit 0
+✔ WO10A anonymous SSR interval overlap, adjacency, closure, fees, capacity, visibility and paged ties (13348.853398ms)
+✔ WO10A verified Q&A, owner isolation, audited moderation and stale rejection (7089.399416ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20710.636761
+
+journey · exit 0
+✔ WO10A independent discovery, exact second court, requote, replay, policy, receipt, QR and scoped details (13854.836918ms)
+✔ WO10A multi-viewport keyboard, location refusal, filters, favourites and language fallback (81541.829718ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95939.950866
+
+e2e · exit 0
+  38 passed (1.2m)
+
+http · exit 0
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23760.069889
+
+reg · exit 0
+✔ mobile guest ticket QR checks in the same booking at the venue desk (7632.391995ms)
+ℹ Rendered mobile QR decoded to its booking reference; no manage credential.
+✔ desktop guest ticket QR checks in the same booking at the venue desk (8926.540037ms)
+ℹ Rendered desktop QR decoded to its booking reference; no manage credential.
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 288623.24113

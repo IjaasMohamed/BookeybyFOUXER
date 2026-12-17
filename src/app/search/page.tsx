@@ -7,6 +7,10 @@ import { SearchForm } from "@/components/search-form";
 import { demoPath } from "@/components/venue-directory";
 import { demoSearch, type Unit } from "@/lib/discovery";
 import { publicSearch } from "@/lib/discovery-server";
+import {query,type Listing} from "@/lib/find";
+import {PublicAccount} from "@/components/public-account";
+import {Results} from "@/components/discover";
+import {bookingQuery} from "@/lib/booking/gateway";
 import sports from "@/data/sports.json";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -18,6 +22,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const demo = params.source === "demo";
   const invalid = Object.values(params).some(Array.isArray) || destination.length > 160 ||
     (sport !== "" && !Object.hasOwn(sports, sport)) || (params.source !== undefined && !demo);
+  if(!demo&&!invalid&&process.env.BOOKEY_BOOKING_DATABASE_URL){
+    const parsed=query.safeParse(params);
+    const items=parsed.success?await bookingQuery<Listing[]>("discovery",[parsed.data]).catch(()=>null):null;
+    return <main id="main" tabIndex={-1} className="frame information discovery">
+      <h1><Required en="Find a place to play"/></h1>
+      {!items&&<SearchForm destination={destination} sport={sport} criteria={parsed.data}/>}
+      {!parsed.success?<p role="alert"><Copy en="Check the date, time, price range and party. Teams cannot exceed players."/></p>:
+       items?<PublicAccount enabled={!!process.env.BOOKEY_CUSTOMER_AUTH}><Results c={parsed.data} rows={items}/></PublicAccount>:<p role="status"><Required en="Live inventory is unavailable. Please try your search again."/></p>}
+    </main>;
+  }
   let units: Unit[] = [];
   let unavailable = false;
   if (!invalid) {

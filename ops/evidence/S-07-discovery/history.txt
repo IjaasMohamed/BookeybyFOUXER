@@ -1,0 +1,81 @@
+ab859c1 · synthetic local production build · all commands exited 0
+History px arrays = row height, list y, footer y, clear button x, sport strip x (CSS pixels).
+Original motion roll 133–1054 ms, 0 shifts. Independent windows below in ms. No change to observer.
+Each width checks all four links by Tab and Enter on Clear searches, including removal from storage.
+
+node scripts/check-copy.mjs --write --record-bindings
+Rejected three missing pairs and three plain-text bypasses
+422 required JSX uses and 41 feedback bindings checked
+123 files, 1753 English candidates, 483 paired draft entries
+
+pnpm lint
+$ eslint . --max-warnings 0
+
+pnpm typecheck
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+
+pnpm build
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+pnpm test · 88 passed in 18 files
+=============================== Coverage summary ===============================
+Statements   : 85.59% ( 202/236 )
+Branches     : 83.33% ( 180/216 )
+Functions    : 90.47% ( 19/21 )
+Lines        : 91.11% ( 164/180 )
+================================================================================
+
+node --test --test-concurrency=1 tests/integration/discovery-*.test.mjs
+✔ WO10A multi-viewport keyboard, location refusal, filters, favourites and language fallback (45929.642857ms)
+✔ WO10A radius retains ordered IDs under keyboard switches with one volatile fix (7804.095878ms)
+✔ WO10A second gallery image waits for delayed decoding and rejects missing pixels (9779.265294ms)
+✔ WO10A guest-only results and profile never request a session, public answers and booking remain available (6184.365695ms)
+✔ WO10A favourites and unsent questions stay isolated across account changes and late replies (10979.128076ms)
+History px {"width":360,"lines":2,"initial":[143.578125,947.71875,1476.03125,203.1875,20],"hydrated":[143.578125,947.71875,1476.03125,203.1875,20],"cleared":[143.578125,947.71875,1476.03125,203.1875,20]}
+History px {"width":3840,"lines":1,"initial":[88,757.984375,1261.5,1489.0625,1636.96875],"hydrated":[88,757.984375,1261.5,1489.0625,1636.96875],"cleared":[88,757.984375,1261.5,1489.0625,1636.96875]}
+✔ WO10A prior searches, wrapped labels and keyboard clearing leave results in place (7171.074438ms)
+✔ WO10A anonymous SSR interval overlap, adjacency, closure, fees, capacity, visibility and paged ties (6211.967032ms)
+✔ WO10A verified Q&A, owner isolation, audited moderation and stale rejection (3229.401516ms)
+✔ WO10A displayed cancellation policy matches unpaid booking (2974.639728ms)
+✔ WO10A displayed cancellation policy matches full offline collection (4036.522733ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121517.446905
+
+node --test --test-name-pattern=Populated tests/integration/motion-browser.test.mjs
+History roll windows, zero shifts 360 [[270,1194],[334,1265],[233,1165],[249,1164],[262,1192],[284,1199],[223,1151],[241,1172]]
+History roll windows, zero shifts 3840 [[195,1120],[162,1128],[171,1096],[154,1084],[191,1095],[211,1144],[122,1058],[140,1069]]
+✔ Populated recent searches stay still through repeated catalogue rolls (33093.392045ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33692.615681
+
+node --test tests/integration/motion-browser.test.mjs
+History roll windows, zero shifts 360 [[845,1763],[277,1189],[269,1199],[383,1311],[254,1184],[298,1216],[318,1232],[265,1179]]
+History roll windows, zero shifts 3840 [[217,1190],[156,1081],[202,1157],[256,1175],[158,1087],[214,1131],[139,1099],[147,1073]]
+✔ Populated recent searches stay still through repeated catalogue rolls (35061.521249ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108102.567913

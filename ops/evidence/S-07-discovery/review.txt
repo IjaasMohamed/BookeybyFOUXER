@@ -1,0 +1,81 @@
+config · exit 0
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273654.263196
+
+config index · exit 1
+Error: Configuration captures leave no room for the text evidence index
+
+config2 · exit 0
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278939.815562
+
+config2 index · exit 0
+Configuration captures: 60; image bytes: 1351294
+
+copy · exit 0
+Rejected three missing pairs and three plain-text bypasses
+421 required JSX uses and 41 feedback bindings checked
+122 files, 1753 English candidates, 483 paired draft entries
+
+types · exit 0
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+
+revlint · exit 0
+$ eslint . --max-warnings 0
+
+build · exit 0
+Route (pages)
+┌   /_app
+└ ○ /500 (333 ms)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+revunit · exit 0
+=============================== Coverage summary ===============================
+Statements   : 85.59% ( 202/236 )
+Branches     : 83.33% ( 180/216 )
+Functions    : 90.47% ( 19/21 )
+Lines        : 91.11% ( 164/180 )
+================================================================================
+
+policy · exit 0
+✔ WO10A anonymous SSR interval overlap, adjacency, closure, fees, capacity, visibility and paged ties (4957.009387ms)
+✔ WO10A verified Q&A, owner isolation, audited moderation and stale rejection (3496.545281ms)
+✔ WO10A displayed cancellation policy matches unpaid booking (6772.519407ms)
+✔ WO10A displayed cancellation policy matches full offline collection (5390.530037ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20760.693071
+
+revbrowser · exit 0
+✔ WO10A independent discovery, exact second court, requote, replay, policy, receipt, QR and scoped details (20384.134469ms)
+✔ WO10A multi-viewport keyboard, location refusal, filters, favourites and language fallback (37628.536001ms)
+✔ WO10A radius retains ordered IDs under keyboard switches with one volatile fix (4772.111492ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63332.973115

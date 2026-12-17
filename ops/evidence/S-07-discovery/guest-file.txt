@@ -1,0 +1,17 @@
+9d4b602 · node --test tests/integration/privacy-http.test.mjs · exit 0
+▶ WO09B scoped production downloads
+  ✔ two similar profiles, distinct businesses, JSON safety and stale correction (355.829772ms)
+  ✔ download denial after correction, suspension, expiry and sign-out (228.402297ms)
+  ✔ fresh matching guest verification and capability, no replay or contact-only access (234.016673ms)
+  ✔ matching phone and email do not link guest files, staff fields or account questions (382.557884ms)
+  ✔ direct administrative endpoint checks (119.359536ms)
+✔ WO09B scoped production downloads (4677.97763ms)
+ℹ Scoped JSON SHA256 98ba49a6e7b4c2ee55c8ab16b68e42af4045e7e1cb5be25e5916b73330e9279c · own 1 / other 0 / forbidden 0
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4876.122794

@@ -2,6 +2,7 @@
 import {Copy,useWords,Required} from "@/i18n/provider";
 import {BusinessInbox} from "../messages";
 import {Analytics} from "./analytics";
+import {QuestionDesk} from "@/components/community/questions";
 import {CommunitySection} from "@/components/community/panel";
 import {useEffect,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
@@ -62,6 +63,7 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
     {!owner&&venue&&<p className="access-role">{venue.manager?"Manager":venue.canSchedule?"Scheduling Staff":"Restricted Staff"} · {venue.name}</p>}
     {owner&&venue&&<Analytics key={"analysis"+venue.id} venue={venue}/>}
     {venue&&(configure||venue.canSchedule)&&<CommunitySection key={"customers"+venue.id} mode="customers" venue={venue.id}/>}
+    {venue&&configure&&<QuestionDesk key={venue.id} venue={venue.id}/>}
     {venue&&configure&&<CommunitySection key={"reviews"+venue.id} mode="deskReviews" venue={venue.id}/>}
     {venue&&<Calendar onAccess={onAccess} key={venue.id} venue={venue} actor={actor} fail={fail}/>}
     <details className="venue-configuration" open={!venue||!venue.resources.length}><summary>Venue settings</summary>

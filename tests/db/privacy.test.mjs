@@ -89,6 +89,11 @@ test('WO09B isolated privacy controls',async t=>withTestDatabase(async f=>{
   assert.equal((await publicReviews()).count,1);
   const paid=await refundFixture(f);
   await A(paid.claim);
+  await db.query("insert into bookey_private.booking_details(booking_id,supplied_name,supplied_phone,players,channel) values($1,'DEMO player','+94700000009',2,'online')",[paid.booking]);
+  await db.query("insert into bookey_community.questions(id,revision,venue,author,editor,question,status) values($1,1,(select venue_id from public.resources where id=$2),$3,$3,'DEMO question','asked')",[randomUUID(),unit,a]);
+  const privateFile=async who=>(await db.query('select bookey_privacy.file_data($1,null) data',[who])).rows[0].data;
+  assert.equal((await privateFile(a)).supplied.length,1);
+  assert.equal((await privateFile(b)).supplied.length,0);
   await paid.pay(455000,'collection');
   const ref=await request(A);
   assert.equal((await start(A2,'deletion')),ref);
@@ -148,11 +153,14 @@ test('WO09B isolated privacy controls',async t=>withTestDatabase(async f=>{
    create trigger interrupted before update of manage_hash on bookey_private.reservations for each row execute function bookey_test_meta.break_step()`);
   assert.equal((await processCase(ref)).state,'failed');
   await check(0,3,0);await A2({action:'session'});assert.ok(await pending()>0);
+  assert.equal((await privateFile(a)).supplied.length,1);
   await db.query('drop trigger interrupted on bookey_private.reservations');
   const retried=await Promise.all([processCase(ref),processCase(ref)]);
   for(const r of retried)assert.equal(r.state,'completed');
   assert.equal(retried[1].history.filter(e=>e.event==='completed').length,1);
   await check(0,3,0);
+  assert.deepEqual((await privateFile(a)).questions,[]);
+  assert.deepEqual((await privateFile(a)).supplied,[]);
   assert.deepEqual(await historical(),original);assert.deepEqual(await unrelated(),before);
   for(const session of [A,A2])await assert.rejects(session({action:'session'}),denied);
   await assert.rejects(download(),denied);

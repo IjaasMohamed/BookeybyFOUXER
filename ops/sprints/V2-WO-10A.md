@@ -1,10 +1,24 @@
 # WO-10A · Complete customer discovery, venue pages and guest details
 
-**DRAFT.** Dispatch after WO09B acceptance and healthy main. Branch `sprint/S-07-discovery`. [Parent scope](V2-WO-10.md) · [Owner directive §5.1–5.3, 5.5–5.6](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50039304234) at `8e0b38cb389bb7d8f63526a18fae3c0ce5183261` after [WO-09B acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7804024656). Branch `sprint/S-07-discovery`. [Parent scope](V2-WO-10.md) · [Owner directive §5.1–5.3, 5.5–5.6](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Finish the customer's search → compare → venue → details → verified reservation journey using actual approved inventory and the accepted quote, hold, account and private booking-details contracts. Extend existing search, venue-directory, reserve, ticket and manage surfaces; do not restart them. Preserve the guest's ability to book without registration.
+
+## One Developer, three connected parts
+
+1. Connect the search inputs, results, filters, sorting, favourites and accessible map/list fallback. Reuse the existing public projection. Prove query and pagination stability with ties, unavailable coordinates, a closure, one hidden venue and a selected non-first time. Count distinct bookable units in the requested interval, respecting buffers, durations and capacity.
+2. Complete the server-rendered venue page and its navigation, current rates, published gallery, Q&A and eligible reviews. Resolve a venue with two units to one canonical. Verify the surviving sibling and origin after the original canonical unit is withdrawn. Reconcile rendered metadata, public search, sitemap and the exact resource the customer selected. A change in canonical URL cannot silently change the reservation.
+3. Carry a verified guest from that resource into the existing hold, confirmation, ticket and manage path. Include supplied contact, party, add-ons, policy version, exact quote, receipt, calendar, directions and safe sharing. Keep previously authorized private details out of another profile, the public projection and the browser's offline responses. Keep multi-unit confirmation unavailable until the atomic group contract in WO-10B.
+
+### Map and location review
+
+For a no-spend geographic overview, a local Sri Lanka extract of [Natural Earth country vectors](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/) is an option. Its [terms of use](https://www.naturalearthdata.com/about/terms-of-use/) identify public-domain map data. Record the precise source and version, preserve geographic position, support keyboard selection and zoom, and make the list equally useful. Country boundaries cannot supply street-level directions. If using OpenStreetMap, follow the [attribution terms](https://www.openstreetmap.org/copyright) and [tile service policy](https://operations.osmfoundation.org/policies/tiles/). Avoid prefetch and offline tile downloads. Keep private links, booking details and exact customer location out of URLs, recent searches and third-party requests.
+
+### Evidence for independent review
+
+Use two fictional businesses, with two venues in the first business and one in the other. Test an assigned staff member and a separate restricted one. Trace a selected second start through a rate edit before and after the hold, a delayed reply, reconnect, reload and actual ticket decode. Compare displayed LKR minor units with the stored quote, receipt and calendar event. A failed race must leave the losing customer without a ghost booking or extra fee. Check the controls, validation, accessible names and fallback copy across all three language settings. Never request real location, mail, venue data or a paid service.
 
 ## Search and results
 

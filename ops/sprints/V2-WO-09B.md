@@ -1,6 +1,6 @@
 # WO-09B · Privacy requests, consent and reviewable legal pages
 
-**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50019298746) at `1f49565b1d2844b5f3b58ec2373daf690fe368d2` after [WO-09A acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7801238408). Branch `sprint/S-06-privacy`. [Parent scope and dated legal checkpoint](V2-WO-09.md) · [Owner directive §5.7, 8](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `1c7937b94fdcf038ffb143d2be522a9e64b970fa`, integrated main `8e0b38cb389bb7d8f63526a18fae3c0ce5183261`. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7804024656) · [Integrated review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/49#issuecomment-7804609801) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50035284022) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50039304234) · [Report](../reports/V2-WO-09B.report.md) · [Parent scope and dated legal checkpoint](V2-WO-09.md) · [Owner directive §5.7, 8](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 

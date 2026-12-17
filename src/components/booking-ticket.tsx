@@ -8,19 +8,33 @@ import {Requests} from "./messages";
 import {TicketQr} from "./ticket-qr";
 import {BrandLogo} from "./brand";
 import {company} from "@/config/company";
-import {money,privateManageLink,type Booking,type Access} from "@/lib/booking/client";
+import {bookingAction,money,privateManageLink,type Booking,type Access} from "@/lib/booking/client";
 const dateTime=(value:string,locale="en-GB")=>new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Colombo"}).format(new Date(value));
+function calendar(b:Booking){
+ const stamp=(date:string)=>new Date(date).toISOString().replace(/[-:]/g,"").replace(/\.000Z$/,"Z");
+ // UID is the check-in reference. Never include a manage URL, credentials or notes.
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//"+company.brandName+"//Reservation//EN","BEGIN:VEVENT",
+  "UID:"+b.id+"@bookey","DTSTAMP:"+stamp(new Date().toISOString().slice(0,19)+"Z"),
+  "DTSTART:"+stamp(b.start),"DTEND:"+stamp(b.end),"SUMMARY:"+company.brandName+" reservation",
+  "END:VEVENT","END:VCALENDAR",""].join("\r\n");
+}
 export function BookingTicket({booking:b,credential}:{booking:Booking;credential:Access}){
  const tr=useWords();
   const format=dateLocale(useLanguage().locale);
  const [error,setError]=useState("");
- async function download(){
-  if(!("scope" in credential))return;
+ async function download(event=false){
   try{
-   const data=await account("receipt",credential.scope,{id:b.id});
+   let data:unknown;
+   if(!event&&"scope" in credential)data=await account("receipt",credential.scope,{id:b.id});
+   else{
+    const latest=await bookingAction(credential,"ticket",crypto.randomUUID());
+    if(latest.state!==b.state||latest.id!==b.id||Date.parse(latest.start)!==Date.parse(b.start))throw Error();
+    const {id,resource,state,venueName,resourceName,start,end,players,baseMinor,addonsMinor,feeMinor,payment,termsVersion}=latest;
+    data=event?calendar(latest):{id,resource,state,venueName,resourceName,start,end,players,baseMinor,addonsMinor,feeMinor,payment,termsVersion};
+   }
    const link=document.createElement("a");
-   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-   link.download="bookey-receipt.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+   link.href=URL.createObjectURL(new Blob([event?String(data):JSON.stringify(data,null,2)],{type:event?"text/calendar":"application/json"}));
+   link.download=event?"bookey.ics":"bookey-receipt.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
   }catch{setError("Receipt unavailable. Check your session and try again.");}
  }
  return <section className="booking-ticket"><BrandLogo/><h2><Required en={"Your booking ticket"}/></h2>
@@ -38,6 +52,14 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   <p><Required en={"Payment status:"}/> <PaymentStatus status={b.payment.status}/></p>
   {b.payment.refundDueMinor>0&&<p role="status">{money(b.payment.refundDueMinor)} <Required en={"requires an offline refund review. No refund has been sent by Bookey."}/></p>}
   {b.payment.refundedMinor>0&&<p><Required en={"Offline refund recorded:"}/> {money(b.payment.refundedMinor)}.</p>}
+  {b.state==="confirmed"&&<div className="account-actions">
+   <p>{tr("Check-in PIN")} · {tr("Use the full reference as your check-in code.")}</p>
+   <button onClick={()=>void download(true)}>{tr("Download calendar")}</button>
+   <a href={"/venue/"+b.resource+"#location"}>{tr("Directions")}</a>
+  </div>}
+  {"token" in credential&&<><p>{tr("Current booking total")} {money(b.payment.totalMinor)}</p>
+   <button onClick={()=>void download()}>{tr("Download receipt")}</button>
+   {error&&<p role="alert">{tr(error)}</p>}</>}
   {"token" in credential&&<GuestFile credential={credential}/>}
   {"token" in credential?<><p><a className="button button-primary" href={privateManageLink(credential)}><Required en={"Manage booking"}/></a></p>
   <p><Required en={"Keep your private manage link safe. The check-in QR contains only the booking reference."}/></p>

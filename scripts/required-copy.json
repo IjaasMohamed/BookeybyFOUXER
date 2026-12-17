@@ -107,7 +107,9 @@
       "Required Verify and hold slot",
       "Required Your ten-minute hold",
       "Required minutes remaining",
+      "tr Add-ons",
       "tr Amounts in LKR.",
+      "tr Base price",
       "tr Booking quote",
       "tr Checking for a pending reservation…",
       "tr Choose a date in Sri Lanka time.",
@@ -117,13 +119,19 @@
       "tr Choose another time",
       "tr DEMO quote",
       "tr Duration",
+      "tr Guest name",
       "tr Its result is not yet known. Retry this original request; availability changes do not replace it.",
       "tr Players",
       "tr Resend code",
       "tr Send verification code",
+      "tr Service fee",
+      "tr Special requests",
       "tr Start time (Colombo)",
+      "tr Teams",
       "tr That reservation attempt was rejected. Retry or choose a new time below.",
-      "tr This hold was cancelled because the venue closed. Reopening does not restore it. Choose a new available slot."
+      "tr This hold was cancelled because the venue closed. Reopening does not restore it. Choose a new available slot.",
+      "tr Total",
+      "tr players"
     ],
     "src/app/reserve/page.tsx": [
       "Required Guest verification is currently unavailable.",
@@ -132,6 +140,8 @@
     "src/app/search/page.tsx": [
       "Required Choose a slot",
       "Required Find a place to play",
+      "Required Find a place to play",
+      "Required Live inventory is unavailable. Please try your search again.",
       "Required Live inventory is unavailable. Please try your search again.",
       "Required No matching units. Try another city or choose all sports.",
       "Required View venue details"
@@ -143,7 +153,6 @@
       "Required About the venue",
       "Required Bookey does not collect an online payment for this reservation.",
       "Required Cancellation information",
-      "Required Choose a slot",
       "Required Facilities",
       "Required Find a venue",
       "Required House rules",
@@ -179,11 +188,20 @@
       "Required minutes",
       "Required requires an offline refund review. No refund has been sent by Bookey.",
       "tr Booking check-in QR code",
+      "tr Current booking total",
+      "tr Directions",
+      "tr Download calendar",
+      "tr Download receipt",
       "tr Saved add-ons"
     ],
     "src/components/community/panel.tsx": [
       "Required Reason for change",
       "Required Retry loading"
+    ],
+    "src/components/community/questions.tsx": [
+      "tr Ask the venue",
+      "tr Questions and answers",
+      "tr Submit question"
     ],
     "src/components/community/ratings.tsx": [
       "Required No approved reviews yet.",
@@ -199,7 +217,28 @@
       "Required Refresh terms",
       "Required Save this booking to my account on confirmation",
       "Required Save to favourites",
+      "Required Save to favourites",
       "Required Your sign-in changed. Your hold is still open. Choose again before confirming."
+    ],
+    "src/components/discover.tsx": [
+      "tr Cancel by the deadline and owe nothing. Any amount collected is due back from the venue, including the service fee. Bookey does not send the refund.",
+      "tr Cancellation deadline (minutes before play)",
+      "tr Choose a slot",
+      "tr Near me",
+      "tr Next photo",
+      "tr Previous photo",
+      "tr Remove distance filter and show all matching venues",
+      "tr View venue details",
+      "tr Zoom in",
+      "tr Zoom out"
+    ],
+    "src/components/find-controls.tsx": [
+      "tr Near me",
+      "tr Time, players and filters",
+      "tr map"
+    ],
+    "src/components/games.tsx": [
+      "Required Choose a slot"
     ],
     "src/components/installation.tsx": [
       "Required Apply update",

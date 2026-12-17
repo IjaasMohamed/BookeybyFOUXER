@@ -8,7 +8,7 @@ const slot = { resource: z.uuid(), start: z.iso.datetime({ offset: true }), slot
 const addons=z.array(z.strictObject({id:z.uuid(),quantity:z.int().min(1).max(99)})).max(16);
 const phone = z.string().regex(/^\+94[0-9]{9}$/);
 const command = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("hold"), ...slot, durationMinutes:z.int().min(1).max(11520).optional(),players:z.int().min(1).max(10000).optional(),addons:addons.optional(), phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
+  z.strictObject({ action: z.literal("hold"), ...slot, details:z.strictObject({name:z.string().trim().max(120),requests:z.string().trim().max(1000),teams:z.int().positive().max(10000).optional(),revision:z.string().regex(/^[a-f0-9]{32}$/).optional()}).optional(), durationMinutes:z.int().min(1).max(11520).optional(),players:z.int().min(1).max(10000).optional(),addons:addons.optional(), phone, proof:z.uuid().optional(), code:z.string().regex(/^\d{6}$/).optional(), challenge: z.string().min(1).max(2048).optional() }),
   z.strictObject({action:z.literal("guestFile"),id:z.uuid(),proof:z.uuid(),code:z.string().regex(/^\d{6}$/)}),
   z.strictObject({ action: z.literal("ticket"), id: z.uuid() }),
   z.strictObject({ action: z.literal("confirm"), id:z.uuid(), termsVersion:z.int().positive().optional() }),
@@ -61,6 +61,7 @@ export async function book(request: Request) {
     }
     const ip = await rate("ip", clientIp(request.headers));
     if (input.action === "hold") {
+      if((input.details?.teams??0)>(input.players??1))throw new BookingError(400,"invalid_request");
       const number = await rate("phone", input.phone);
       await verifyChallenge(input.challenge, key.data);
       const customer = await customerId(request.headers.get("Authorization"));
@@ -73,7 +74,7 @@ export async function book(request: Request) {
         if(!input.proof || !sid) throw new BookingError(403,"verification_required");
         token=manageToken(key.data,identity("guest-manage",sid+input.proof));
         row=await bookingQuery<Receipt|null>("configuredGuestHold",[key.data,tokenHash(token),number,ip,input.resource,input.start,input.slots,
-          input.proof,identity("session",sid),input.code?identity(input.proof,input.code):null,input.players??null,JSON.stringify(input.addons??[]),input.durationMinutes??null]);
+          input.proof,identity("session",sid),input.code?identity(input.proof,input.code):null,input.players??null,JSON.stringify(input.addons??[]),input.durationMinutes??null,input.details?{...input.details,phone:input.phone}:null]);
         if(!row) throw new BookingError(403,"invalid_or_expired_code");
       }
       return row.state === "expired" ? json(410, { error: "expired", booking: row }) : json(201, { booking: row, manageToken: token });
