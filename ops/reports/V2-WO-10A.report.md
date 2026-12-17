@@ -4,7 +4,7 @@ STATE: READY_FOR_REVIEW
 
 [Draft #50](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50) · [Assignment](../sprints/V2-WO-10A.md) · [Ownership](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7804644278) · [Review evidence](../evidence/S-07-discovery/README.md) · [Trace](../../docs/DISCOVERY.md)
 
-Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded through the Tech Lead acknowledgment `1926e95`. Original tested source [`1f4c270bf72c31403787010aa97636196e0fa319`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319). Corrected tested source [`9230f440cd2b841bfd6c37ab169672075d553d13`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/9230f440cd2b841bfd6c37ab169672075d553d13). Review requires all seven [checks on the actual draft head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks).
+Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded through the Tech Lead acknowledgment `1926e95`. Original tested source [`1f4c270bf72c31403787010aa97636196e0fa319`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/1f4c270bf72c31403787010aa97636196e0fa319). First correction [`9230f440cd2b841bfd6c37ab169672075d553d13`](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/9230f440cd2b841bfd6c37ab169672075d553d13). Review requires all seven [checks on the actual draft head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50/checks).
 
 ## DONE
 
@@ -13,6 +13,12 @@ Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded throu
 - Added verified questions, tenant-only replies, audited moderation and revision conflicts. Reused the private details, scoped export and deletion contracts for supplied guest data.
 - Reconciled a 10:00 second-court booking, refreshed server quote, late configuration edit, reload, explicit agreement, ticket, receipt, QR, calendar, sharing and desk check-in. The final fixture total is LKR 4,052.00.
 - Moved initial checkout options into SSR after the first three mobile checkout runs produced median 70, 3837 ms LCP and 0.292 CLS. Kept polling, OTP, idempotency and transactional checks.
+
+## Final guest-only correction
+
+[Workflow 50057610016](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50057610016/job/154320136420) passed privacy and discovery but failed the original venue activation console assertion. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7807194042). Reproduced two 503 responses from automatic favourite session reads without customer Auth. [Tested source 7165e2b](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/7165e2ba65c0b0356dd6321c8d344b877bcbf0a8) omits private favourite and question controls when that binding is absent. Public approved answers and guest booking remain available. No changes to activation fixtures, endpoint authorization or console assertions.
+
+[Local checks](../evidence/S-07-discovery/guest-only.txt) passed. Production portal 1/1 including decoded reloaded QR, same-venue attendance, unchanged held fee and later guest hold. Activation index 32 captures, 887,049 bytes. Guest hold 4/4, Playwright 38/38, discovery HTTP and browser 9/9, unit 88/88, build, lint, typecheck and copy. The disabled case asserts zero account requests through focus events and booking entry. The enabled case saves and removes a favourite and submits an unpublished question. Evidence passed at 1,622 links, 18,413 sprint bytes and 11,186,928 aggregate bytes. The earlier mobile timings and capture hashes refer to their named revisions.
 
 ## First review
 
@@ -45,7 +51,7 @@ Correction checks passed locally for build, lint, typecheck, 421 required copy u
 
 ## Second review · gallery test only
 
-The [Windows review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7806011949) saw width zero on one of seven cases after the second alt text appeared. A retry passed. The reviewer reproduced the race by delaying only the local second asset for 550 ms. [Test revision 98ff2d2](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/98ff2d25dc6f34dafb1bc1551f1f3830554e8632) now waits up to ten seconds for the exact second image, current source, successful decode and positive intrinsic dimensions. The injected delay is confined to the fixture response. No application changes since 9230f44.
+The [Windows review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7806011949) saw width zero on one of seven cases after the second alt text appeared. A retry passed. The reviewer reproduced the race by delaying only the local second asset for 550 ms. [Test revision 98ff2d2](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/98ff2d25dc6f34dafb1bc1551f1f3830554e8632) now waits up to ten seconds for the exact second image, current source, successful decode and positive intrinsic dimensions. The injected delay is confined to the fixture response. That gallery correction changed only the test.
 
 [Local output](../evidence/S-07-discovery/gallery.txt) · 8/8 discovery cases passed. Normal gallery continued through actual QR check-in. The 550 ms fixture decoded at 112 × 70 and the missing-image fixture returned 404 with width zero and failed the same assertion as expected. The 29 masked capture checks remain intact. Scoped lint and typecheck passed. Evidence check passed with 1,620 links, 14,379 sprint bytes and 11,182,894 aggregate bytes. Windows rerun by Developer NOT RUN.
 
