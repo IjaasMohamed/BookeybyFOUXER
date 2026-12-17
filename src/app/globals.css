@@ -487,5 +487,7 @@ main[data-workspace="business"] { min-height:100svh; }
 .pixel-light { filter:drop-shadow(0 0 4px var(--accent)); }
 .venue-sport { display:flex; flex-wrap:wrap; align-items:center; gap:0 1rem; margin-block:.8rem; }
 .venue-sport .sport-scene { max-width:12rem; }
+/* Keep desk tools below the incoming timetable during initial and date reads. */
+.calendar-loading { min-height:min(70svh,36rem); }
 .calendar > p[aria-live="polite"] { min-height:1lh; }
 .feedback-value { display:inline-block; font-variant-numeric:tabular-nums; }

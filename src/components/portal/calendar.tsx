@@ -146,7 +146,7 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
   <label className="calendar-sound"><span><input type="checkbox" checked={sound} onChange={async event=>{const enabled=event.target.checked;
    if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> Sound for new bookings</span></label>
   <p role="status" aria-live="polite"><span className="feedback-value" ref={arrival}>{notice}</span></p>
-  {loading?<p role="status">Loading calendar…</p>:view==="Month"?month&&<>
+  {loading?<p className="calendar-loading" role="status">Loading calendar…</p>:view==="Month"?month&&<>
    <header className="month-navigation"><button aria-label="Previous month" onClick={()=>navigate(civilMonth(day,-1))}>← Previous</button>
     <h3>{new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(month.month+"T00:00:00Z"))}</h3>
     <button aria-label="Next month" onClick={()=>navigate(civilMonth(day,1))}>Next →</button></header>

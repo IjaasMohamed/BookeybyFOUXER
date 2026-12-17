@@ -206,9 +206,20 @@ scenario('Exact calendar updates, keyboard focus and Escape during a delayed sav
  const total=page=>page.locator('.calendar-figures dd[aria-live]');
  for(const page of [p,quiet]){
   await page.context().addCookies([{name:'bookey_portal',value:cookie.slice(cookie.indexOf('=')+1),url,httpOnly:true}]);
-  await page.goto(url+'/business');
+  const calendar=Promise.withResolvers();
+  await page.route('**/api/portal',async r=>{
+   if(r.request().postDataJSON().action==='calendar')await calendar.promise;
+   await r.continue();
+  });
+  await page.goto(url+'/business/login');
   await label(page,'Calendar date').fill(day);
+  await expect(page.locator('.calendar-loading')).toBeVisible();
+  await expect(button(page,'Add booking')).toBeEnabled();
+  await expect(page.locator('.desk-tools')).not.toBeInViewport();
+  await expect(page.locator('.site-footer')).not.toBeInViewport();
+  calendar.resolve();
   await expect(page.locator('.day-title')).toContainText(day);
+  await page.unroute('**/api/portal');
   await expect(total(page)).toHaveText('0');
   await total(page).scrollIntoViewIfNeeded();
   assert.deepEqual(await names(page),[]);
