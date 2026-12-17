@@ -1,3 +1,4 @@
+import {SportScene} from "@/components/sport-scene";
 import Link from "next/link";
 import {DiscoveryClosures} from "@/components/public-closures";
 import { MapPin } from "lucide-react";
@@ -36,6 +37,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {!demo&&<DiscoveryClosures resources={units.map(u=>u.resource_id)}/>}
         <ul className="unit-list">{units.map(u => <li className="card" key={u.resource_id}>
           <div className="unit-city"><MapPin size={15} aria-hidden="true" />{u.city}{u.is_demo && " · DEMO"}</div>
+          <SportScene id={u.sport_id}/>
           <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label ?? "Sport not specified"}</p>
           {!demo && <div className="discovery-actions">
             <Link className="discovery-link" prefetch={false} href={"/venue/"+u.resource_id}>View venue details</Link>

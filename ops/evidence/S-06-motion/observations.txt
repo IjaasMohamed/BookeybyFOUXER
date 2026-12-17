@@ -1,0 +1,13 @@
+Kick paused on simulated document.hidden and real scroll independently, resumed twice, preference cancelled without replay
+discovery 8 focused axe and fit checks, both themes at 360/768/1440/3840
+Roll timing {"start":94,"end":1016,"ms":900,"shifts":0}
+venue 8 focused axe and fit checks, both themes at 360/768/1440/3840
+10 sport pairs, future label, reduced initial zero imports and aborted chunk with usable booking
+4x CPU / 150ms / 1.6384 Mbps, chunk gated through email + OTP, one hold, clock advanced at fixed total, one confirm, one persisted reservation, ticket reopened
+Native modal, inert background, Escape blocked during single save, Escape to recorded booking, reduced exact totals without effects
+Counter and arrival shifts 0
+Calendar timings [{"name":"arrival","ms":220,"start":4583,"end":4822},{"name":"counter","ms":180,"start":4583,"end":4772},{"name":"drawer","ms":200,"start":5342,"end":5556},{"name":"drawer","ms":200,"start":5626,"cancelled":true}]
+calendar 8 focused axe and fit checks, both themes at 360/768/1440/3840
+league 8 focused axe and fit checks, both themes at 360/768/1440/3840
+Tier timing [{"name":"tier","ms":280,"start":236,"end":525}]
+Bronze to Silver once, 10 to 0 after no-show, one ledger announcement, no replay

@@ -1,0 +1,3 @@
+Test Files  17 passed (17)
+Tests  81 passed (81)
+Duration  2.67s (import 43%, tests 27%, worker 18%, transform 12%)

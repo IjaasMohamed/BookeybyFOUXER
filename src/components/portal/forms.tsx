@@ -31,5 +31,5 @@ export function Form({children,submit,button,fail}:{children:ReactNode;submit:(v
 export type Business={id:string;name:string;status:string;phase:string|null;pending:string|null;demo:boolean};
 
 export function Choice({name,label,options,value}:{name:string;label:string;options:string[];value?:string}){
-  return <label>{label}<select name={name} aria-label={label} defaultValue={value}>{options.map(o=><option key={o} value={o}>{o.replaceAll("_"," ")}</option>)}</select></label>;
+  return <label>{label}<select name={name} aria-label={label} defaultValue={value}>{options.map(o=><option key={o} value={o}>{o==="walk_in"?"Walk-in":o.replaceAll("_"," ")}</option>)}</select></label>;
 }

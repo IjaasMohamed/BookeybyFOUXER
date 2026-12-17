@@ -1,4 +1,5 @@
 "use client";
+import {useDrawerFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import type {Venue} from "./venues";
 import {portal} from "./forms";
@@ -16,6 +17,7 @@ export function OwnerBooking({venue,seed,close,write,saved,pending,recover,aband
  const [extras,setExtras]=useState<{id:string;quantity:number}[]>([]);
  const [name,setName]=useState(""),[phone,setPhone]=useState(""),[channel,setChannel]=useState("phone"),[requests,setRequests]=useState("");
  const [busy,setBusy]=useState(false),[message,setMessage]=useState("");
+ useDrawerFeedback(dialog,busy||resolving);
  useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>d?.close();},[]);
  useEffect(()=>{
   let active=true;const bounded=resource===seed.resource&&day===seed.day;
@@ -71,7 +73,7 @@ export function OwnerBooking({venue,seed,close,write,saved,pending,recover,aband
      <div><dt>Service fee</dt><dd>{cash(quote.feeMinor)}</dd></div><div><dt>Due at venue</dt><dd>{cash(quote.totalMinor)}</dd></div></dl>
     {quote.addons.length>0&&<ul>{quote.addons.map(a=><li key={a.id}>{a.name} × {a.quantity}{a.basis==="player"?" × "+a.players+" players":""} · {cash(a.totalMinor)}</li>)}</ul>}
     <p>No online payment or customer message will be sent.</p></section>}
-   <button type="submit" disabled={!start}>{busy?"Saving…":quote?"Create booking":"Review booking quote"}</button>
+   <button type="submit" disabled={!start}>{busy?(quote?"Saving…":"Checking quote…"):quote?"Create booking":"Review booking quote"}</button>
   </fieldset></form>
  </dialog>;
 }

@@ -75,3 +75,7 @@ Checked the installed Next.js 16.5.0 Route Handler, tracing and external package
 ## WO-08B · Notifications
 
 Verified Node 24.22.3, pnpm 11.25.0, existing dependencies, Docker server 29.9.2, disposable PostgreSQL 17.12 and Chromium 156.0.8078.79. Checked bundled Next.js 16.5.0 Route Handler and Image docs and the installed Auth admin createUser implementation. Production tests used loopback bindings and named mocks. No hosted preflight or provider changes. [Local replay](../ops/evidence/S-06-notifications/README.md)
+
+## WO-08C · Production motion checks
+
+Verified Node 24.22.3, pnpm 11.25.0, Docker server 29.9.2, disposable PostgreSQL 17.12 and Playwright Chromium 156.0.8078.79. Reviewed installed Next.js 16.5.0 and Motion 15.0.1 docs or declarations. Used the locked Lighthouse engine with loopback sessions and synthetic fixtures. No hosted preflight or credential exports. [Replay](MOTION.md#replay).

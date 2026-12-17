@@ -32,3 +32,4 @@
 | A-028 | Remind one hour before start. Hide after start or a move. | A single lead time avoids multiple prompts. | Adjust enqueue timing and clock tests in [037](../supabase/migrations/20261217003700_notifications.sql). |
 | A-029 | An untimed notice lasts seven days, a custom interval at most 90 days. | Prevent indefinite announcements. | Change the draft window validation and [operator guide](NOTIFICATIONS.md). |
 | A-030 | Use the existing pitch image and a generated venue link for DEMO spotlights. | No permission for real venue publication or a new upload surface. | Review new image and destination choices before extending the allowlist. |
+| A-031 | Use indoor dice for an unknown or unassigned sport and keep the supplied label. | A new catalogue entry must remain bookable before art exists. | Extend the [scene map](../src/components/sport-scene.tsx) and catalogue browser cases. |

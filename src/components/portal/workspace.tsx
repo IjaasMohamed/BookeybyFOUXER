@@ -57,7 +57,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     setSession({state:"signingOut"});setMessage("Signing out…");
     await portal("logout");setSession({state:"login"});setMessage("");
   };
-  return <main id="main" className="frame portal" tabIndex={-1}><header><h1>{heading}</h1>
+  return <main id="main" className="frame portal" data-workspace={area} tabIndex={-1}><header><h1>{heading}</h1>
     {(platform||["business","change","paused","challenge","signout"].includes(state))&&<button onClick={()=>logout().catch(()=>incomplete("Sign-out incomplete. Retry Sign out before leaving."))}>Sign out</button>}</header>
     <p role="status" aria-live="polite">{message}</p>
     {state==="loading" && <p>Checking session…</p>}

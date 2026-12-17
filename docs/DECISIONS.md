@@ -55,3 +55,9 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 
 - Commit the inbox with the source event. Keep external transport independent. Persist dispatch intent before the synchronous Mock effect and block unsafe ambiguous resends.
 - Extend claim, case and announcement records. Derive rights from the current source on each read and immediately before dispatch. Keep public rehearsal behind an operator-only disposable row. [Decision details](NOTIFICATIONS.md)
+
+## WO-08C · Optional effects
+
+- Keep the selected activity with the public profile. Reuse the catalogue and existing visibility checks.
+- Ship original inline scenes and lazy Motion mini. Keep the static result through preference changes and failed imports. Skip stale operational feedback.
+- Use final values for live regions and the existing once-only League notice. Native dialogs open independently of motion.

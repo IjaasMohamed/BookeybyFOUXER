@@ -1,0 +1,10 @@
+Route (pages)
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully

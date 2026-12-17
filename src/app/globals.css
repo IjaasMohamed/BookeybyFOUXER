@@ -475,3 +475,19 @@ h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); line-height: 1.05; letter-spacing: -
 .editorial img,.editor img { max-width:100%; height:auto; border-radius:var(--radius); }
 @media(min-width:720px) { .editorial { grid-template-columns: minmax(12rem,28%) 1fr; } }
 @media print { .requests,.inbox,.delivery { display:none; } }
+
+/* Reserve the workspace through session, permissions and timetable loading. */
+main[data-workspace="business"] { min-height:100svh; }
+.sport-scene {
+  display:block; width:100%; height:4.5rem; margin-block:.6rem;
+  background:radial-gradient(ellipse at 55% 100%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 80%),var(--canvas);
+  border:1px solid var(--line); border-radius:var(--radius);
+}
+.sport-scene [data-effect] { transform-box:fill-box; transform-origin:center; }
+.pixel-light { filter:drop-shadow(0 0 4px var(--accent)); }
+.venue-sport { display:flex; flex-wrap:wrap; align-items:center; gap:0 1rem; margin-block:.8rem; }
+.venue-sport .sport-scene { max-width:12rem; }
+/* Keep desk tools below the incoming timetable during initial and date reads. */
+.calendar-loading { min-height:min(70svh,36rem); }
+.calendar > p[aria-live="polite"] { min-height:1lh; }
+.feedback-value { display:inline-block; font-variant-numeric:tabular-nums; }

@@ -1,0 +1,3 @@
+Done running Lighthouse!
+http://127.0.0.1:3102/ mobile medians { performance: 0.99, lcpMs: 807.48195, cls: 0 }
+http://127.0.0.1:3102/search?source=demo&destination=Colombo&sport=futsal mobile medians { performance: 1, lcpMs: 801.9181, cls: 0 }
