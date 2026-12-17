@@ -90,3 +90,7 @@ Verified Node 24.22.3, pnpm 11.25.0, Docker server 29.9.2, disposable PostgreSQL
 ### WO-09A local rehearsal
 
 Leave `BOOKEY_PUBLIC_ORIGIN` blank on development and preview deployments. The [index test](../tests/integration/localization-index.test.mjs) supplies a loopback origin only to its child server. Install no network fonts. The [browser harness](../tests/integration/localization-browser.test.mjs) uses loopback MockAuth, a temporary mailbox and disposable PostgreSQL. `BOOKEY_LOCALIZATION_CAPTURE` selects an optional local directory for reviewed regions.
+
+### WO-10B local rehearsal
+
+Rechecked Node 24.22.3, pnpm 11.25.0, Docker server 29.9.2 and Playwright Chromium 156.0.8078.79. No system pg_config. The disposable runner reported PostgreSQL 17.12. Production build uses Next.js 16.5.2. Checked installed route handler documentation and Storage client types. Put zbarimg on PATH for both discovery suites. Set BOOKEY_DISCOVERY_CAPTURE to a private scratch directory. No hosted bindings required.

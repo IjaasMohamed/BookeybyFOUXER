@@ -65,3 +65,7 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 ## WO-09A · Presentation and publication
 
 Render the guest language on the server. Change labels in place so a form survives an update. Keep account preferences out of public storage. Allow offline help only after opt-in and refuse offline mutations. Use a deployment-supplied canonical origin with indexing disabled by default. See [trace and operating rules](LOCALIZATION.md).
+
+## WO-10B · Atomic plans
+
+Keep the exclusion constraint and immutable payment entries authoritative. Index plan items by weekly occurrence and selection order. Acquire locks in UUID order independently of fee order. A plan has one guest proof and one shared expiry. Only the organizer can manage it. Track invited shares separately from identity and from money actually recorded. Give the browser an authenticated attachment response with no object key or signed URL. [Contract](BOOKING_EXTRAS.md).
