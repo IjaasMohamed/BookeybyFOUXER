@@ -1,6 +1,6 @@
 # WO-08C · Measured sport motion and interface polish
 
-**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49986932950) at `4cb141d068fda8f82d93bbeb2a74708b5c5b837a` after [WO-08B acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45#issuecomment-7796595295). Branch `sprint/S-06-motion`. [Parent scope](V2-WO-08.md) · [Owner directive §5.9, 6.8, 7](../owner/V2_MASTER_DIRECTIVE.md)
+**ACCEPTED.** Submitted `85f1c1520f37e852d386b93c85b0e72ba9a8ad43`, integrated main `3ed805ae24b40d5569012305502d257eb60a2641`. [Verdict](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47#issuecomment-7798391003) · [Merged review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47#issuecomment-7798796178) · [Submitted checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49996276142) · [Main checks](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49999249243) · [Report](../reports/V2-WO-08C.report.md) · [Parent scope](V2-WO-08.md) · [Owner directive §5.9, 6.8, 7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
