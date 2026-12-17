@@ -2,7 +2,7 @@ import {Required} from "@/i18n/provider";
 import {Editorial} from "@/components/editorial";
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { VenueDirectory } from "@/components/venue-directory";
-import { buttonVariants } from "@/components/ui/primitives";
+import { SearchForm } from "@/components/search-form";
 import { BrandLoading } from "@/components/brand-loading";
 import { PressFeedback } from "@/components/press-feedback";
 
@@ -21,7 +21,8 @@ export default function Home() {
           <p className="eyebrow"><MapPin size={15} aria-hidden="true" /><Required en={"Sri Lanka"}/></p>
           <h1 id="hero-title"><Required en={"Find your"}/><br /><em><Required en={"next game."}/></em></h1>
           <p className="intro"><Required en={"Search by city and sport to find a place to play."}/></p>
-          <PressFeedback><a href="#venues" className={buttonVariants()}><Required en={"Explore venues"}/> <ArrowDownRight size={18} aria-hidden="true" /></a></PressFeedback>
+          <SearchForm home />
+          <PressFeedback><a href="#venues" className="discovery-link"><Required en={"Explore venues"}/> <ArrowDownRight size={18} aria-hidden="true" /></a></PressFeedback>
         </div>
         <figure className="feature">
           <BrandLoading />

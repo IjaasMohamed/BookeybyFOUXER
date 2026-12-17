@@ -4,6 +4,14 @@ import {type Criteria} from "@/lib/find";
 import {useEffect,useState} from "react";
 import sports from "@/data/sports.json";
 
+export function PlayTime({c}:{c:Criteria}){
+ const tr=useWords();
+ return <>
+  <label>{tr("Play date")}<input className="input" name="day" type="date" defaultValue={c.day}/></label>
+  <label>{tr("Start in Colombo")}<input className="input" name="at" type="time" defaultValue={c.at}/></label>
+ </>;
+}
+
 export function Filters({c}:{c:Criteria}){
  const tr=useWords();
  const field=(key:keyof Criteria,title:string,type="number",max=10000)=><label>{tr(title)}
@@ -12,7 +20,7 @@ export function Filters({c}:{c:Criteria}){
   <select name={key} className="input" defaultValue={c[key]}>{options.map(o=><option key={o} value={o}>{tr(o||"Any")}</option>)}</select></label>;
  return <details className="find-options" open={Boolean(c.km)}>
   <summary>{tr("Time, players and filters")}{c.day&&" · "+[c.day,c.at,c.minutes&&c.minutes+" min",c.players+" "+tr("Players")].filter(Boolean).join(" · ")}</summary>
-  <div>{field("day","Play date","date")}{field("at","Start in Colombo","time")}{field("minutes","Duration (minutes)","number",1440)}
+  <div><PlayTime c={c}/>{field("minutes","Duration (minutes)","number",1440)}
    {field("players","Players")}{field("teams","Teams")}{field("units","Units needed","number",100)}
    {field("minPrice","Minimum LKR","number",9999999999)}{field("maxPrice","Maximum LKR","number",9999999999)}
    {field("rating","Minimum rating","number",5)}{field("facility","Facility","text")}{field("km","Within km","number",20000)}

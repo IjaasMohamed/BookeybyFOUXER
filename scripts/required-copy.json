@@ -111,6 +111,8 @@
       "tr Amounts in LKR.",
       "tr Base price",
       "tr Booking quote",
+      "tr Cancel by the deadline and owe nothing. Any amount collected is due back from the venue, including the service fee. Bookey does not send the refund.",
+      "tr Cancellation deadline (minutes before play)",
       "tr Checking for a pending reservation…",
       "tr Choose a date in Sri Lanka time.",
       "tr Choose a new available slot to continue.",
@@ -241,6 +243,8 @@
     ],
     "src/components/find-controls.tsx": [
       "tr Near me",
+      "tr Play date",
+      "tr Start in Colombo",
       "tr Time, players and filters",
       "tr map"
     ],
