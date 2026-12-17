@@ -314,3 +314,31 @@ scenario('Fictional completed visit earns one tier, including refresh, reopen an
  assert.equal((await db.query('select count(*)::int n from bookey_community.announced')).rows[0].n,1);
  console.log('Bronze to Silver once, 10 to 0 after no-show, one ledger announcement, no replay');
 });
+
+scenario('Populated recent searches stay still through repeated catalogue rolls',async({url,db,open})=>{
+ const path=url+'/search?destination=Colombo&sport=';
+ for(const [width,height] of [[360,800],[3840,2160]]){
+  const p=await open();
+  await p.setViewportSize({width,height});
+  await p.goto(path+'futsal');
+  await expect.poll(()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bookey-recent-search'))?.[0])).toBe('futsal');
+  const timings=[];
+  for(let i=0;i<8;i++){
+   const sport=i%2?'8-ball':'snooker';
+   await db.query('update public.resources set sport_id=$1 where id=$2',[sport,unit]);
+   await p.goto(path+sport);
+   await expect(p.locator('.recent a')).toHaveCount(i?3:2);
+   await p.locator('.sport-scene').scrollIntoViewIfNeeded();
+   await expect.poll(async()=>(await samples(p)).some(s=>s.name==='roll'&&s.end)).toBe(true);
+   const timing=await p.evaluate(()=>{
+    const {start,end}=window.samples.find(s=>s.name==='roll');
+    return {start,end,shifts:window.shifts.filter(t=>t>=start&&t<=end).length,total:window.shifts.length};
+   });
+   assert.equal(timing.shifts,0);
+   assert.equal(timing.total,0);
+   timings.push([timing.start,timing.end]);
+  }
+  console.log('History roll windows, zero shifts',width,JSON.stringify(timings));
+  await p.close();
+ }
+});

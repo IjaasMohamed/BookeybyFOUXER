@@ -437,3 +437,62 @@ test('WO10A favourites and unsent questions stay isolated across account changes
   await expect(buttons(results,save)).toHaveCount(2);
  }finally{reads.resolve();completion.resolve();await browser.close();}
 }));
+
+test('WO10A prior searches, wrapped labels and keyboard clearing leave results in place',{timeout:90000},()=>customerFixture(async f=>{
+ await f.db.query("update public.resources set sport_id='futsal' where id=$1",[first]);
+ const browser=await chromium.launch({executablePath:chromiumPath()});
+ try{
+  for(const [width,height] of [[360,800],[3840,2160]]){
+   const p=await browser.newPage({viewport:{width,height},colorScheme:'light'});
+   p.setDefaultTimeout(12000);
+   for(const sport of ['indoor-badminton','indoor-table-tennis','swimming-pool']){
+    await p.goto(f.url+'/search?sport='+sport);
+    await expect.poll(()=>p.evaluate(()=>JSON.parse(localStorage.getItem('bookey-recent-search'))?.[0])).toBe(sport);
+   }
+   // Delay scripts, leaving the server document and CSS intact for measurement.
+   const scripts=Promise.withResolvers();
+   await p.route('**/*',async route=>{
+    if(route.request().resourceType()==='script')await scripts.promise;
+    await route.continue();
+   });
+   const row=p.locator('.find-links.recent');
+   const measure=()=>p.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    return [rect('.recent').height,rect('.found').top+scrollY,rect('.site-footer').top+scrollY,rect('.recent button').left,rect('.recent-sports').left];
+   });
+   let initial;
+   try{
+    await p.goto(f.url+'/search?destination=Colombo&sport=futsal',{waitUntil:'commit'});
+    await p.locator('.found li').first().waitFor();
+    await p.evaluate(()=>document.fonts.ready);
+    initial=await measure();
+   }finally{scripts.resolve();}
+   await p.waitForLoadState('load');
+   await expect(row.getByRole('link')).toHaveCount(4);
+   await expect(p.getByRole('button',{name:'Save to favourites'}).first()).toBeVisible();
+   const hydrated=await measure();
+   assert.deepEqual(hydrated,initial);
+   const clear=row.getByRole('button',{name:'Clear searches'});
+   await clear.focus();
+   for(const link of await row.getByRole('link').all()){
+    await p.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ratio:0.99});
+   }
+   const lines=await row.getByRole('link',{name:'Indoor table tennis'}).evaluate(a=>{
+    const range=document.createRange();range.selectNodeContents(a);
+    return range.getClientRects().length;
+   });
+   if(width===360)assert.ok(lines>=2);
+   await clear.press('Enter');
+   await expect(row.getByRole('link')).toHaveCount(0);
+   await expect(clear).toBeDisabled();
+   assert.equal(await p.evaluate(()=>localStorage.getItem('bookey-recent-search')),null);
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   const cleared=await measure();
+   assert.deepEqual(cleared,initial);
+   console.log('History px',JSON.stringify({width,lines,initial,hydrated,cleared}));
+   await p.close();
+  }
+ }finally{await browser.close();}
+}));

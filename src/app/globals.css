@@ -553,8 +553,18 @@ html[data-locked] body { visibility:hidden; }
 .country .pin:focus {z-index:2}
 .unit-list.found.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:1rem}
 .unit-list.found:not(.grid) {display:grid;grid-template-columns:minmax(0,1fr)}
-.find-links.recent {flex-wrap:nowrap;white-space:nowrap;overflow-x:auto}
-.find-links.recent:not(:empty) {padding:.35rem}
+/* Keep the results still as browser-only history hydrates or clears. */
+.find-links.recent {display:grid;grid-template-columns:auto auto minmax(0,1fr)}
+.recent-count {display:inline-block;inline-size:1em}
+.recent-sports {display:contents}
+.recent .recent-sports {display:flex;align-items:center;gap:.65rem;overflow:auto;block-size:5.5rem;padding:.4rem;scroll-padding:.4rem}
+.recent-sports a {flex:none}
+.recent button:disabled {opacity:.65}
+@media (max-width:40rem) {
+  .find-links.recent {grid-template-columns:1fr auto}
+  .recent .recent-sports {grid-column:1/-1}
+  .recent-sports a {max-inline-size:8.5rem}
+}
 .found li {min-width:0;overflow-wrap:anywhere}
 .found img {width:100%;height:13rem;object-fit:contain}
 .venue-profile .find-links {position:sticky;top:0;z-index:3;background:var(--surface);color:var(--ink);flex-wrap:nowrap;overflow:auto;padding:.4rem}

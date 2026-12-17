@@ -37,8 +37,11 @@ export function Recent({c}:{c?:Criteria}){
    localStorage.setItem(key,JSON.stringify(list));queueMicrotask(()=>set(list));
   }catch{}
  },[c]);
- return <div className={c?"find-links recent":"find-links"}>{items.length>0&&<>{tr("Recent searches")}{items.map(id=><a key={id} href={"/search?sport="+id}>{sports[id as keyof typeof sports]}</a>)}
- <button onClick={()=>{set([]);try{localStorage.removeItem(key);}catch{}}}>{tr("Clear searches")}</button></>}
+ return <div className={c?"find-links recent":"find-links"}
+  onFocus={c?e=>e.target.scrollIntoView({block:"nearest",inline:"nearest"}):undefined}>{(c||items.length>0)&&<>
+ <span aria-live="polite">{tr("Recent searches")} · <span className="recent-count">{items.length}</span></span>
+ <button disabled={!items.length} onClick={()=>{set([]);try{localStorage.removeItem(key);}catch{}}}>{tr("Clear searches")}</button>
+ <span className="recent-sports">{items.map(id=><a key={id} href={"/search?sport="+id}>{sports[id as keyof typeof sports]}</a>)}</span></>}
  {!c&&<details><summary>{tr("Explore by sport")}</summary>{Object.entries(sports).map(([id,label])=><a key={id} href={"/search?sport="+id}>{label}</a>)}
  <a href="/search?view=map">{tr("Near me")} · {tr("map")}</a>
  <a href="/search?sort=popularity">{tr("Popular destinations and deals")}</a></details>}</div>;
