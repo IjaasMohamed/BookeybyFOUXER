@@ -1,0 +1,10 @@
+{"revision":"4cb141d068fda8f82d93bbeb2a74708b5c5b837a","chromium":"Chrome/156.0.8078.79","settings":{"onlyCategories":["performance"],"formFactor":"mobile","screenEmulation":{"mobile":true,"width":360,"height":800,"deviceScaleFactor":2,"disabled":false},"throttlingMethod":"simulate","throttling":{"rttMs":150,"throughputKbps":1638.4,"cpuSlowdownMultiplier":4}}}
+{"route":"discovery","trial":1,"performance":0.99,"lcp":817.4471,"cls":0}
+{"route":"discovery","trial":2,"performance":0.99,"lcp":799.115,"cls":0}
+{"route":"discovery","trial":3,"performance":0.99,"lcp":806.66655,"cls":0}
+{"route":"booking","trial":1,"performance":1,"lcp":811.6009,"cls":0.01656666666666666}
+{"route":"booking","trial":2,"performance":1,"lcp":810.7177,"cls":0.01656666666666666}
+{"route":"booking","trial":3,"performance":1,"lcp":805.81505,"cls":0.01656666666666666}
+{"route":"calendar","trial":1,"performance":0.79,"lcp":807.69945,"cls":0.46257393663194435}
+{"route":"calendar","trial":2,"performance":0.78,"lcp":788.53525,"cls":0.46257393663194435}
+{"route":"calendar","trial":3,"performance":0.79,"lcp":758.41265,"cls":0.46257393663194435}

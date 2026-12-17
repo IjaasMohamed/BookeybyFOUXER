@@ -18,10 +18,13 @@ WO05A owner operations entered main through [PR26](https://github.com/IjaasMoham
 
 [PR #44](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/44) accepted and merged at `87bd1e8be6630aa67cfcc503390079b4b17dc006`. [Analytics](ANALYTICS.md) · [Report](../ops/reports/V2-WO-08A.report.md)
 
+[PR #45](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45) accepted and merged at `4cb141d068fda8f82d93bbeb2a74708b5c5b837a`. [Notifications](NOTIFICATIONS.md) · [Report](../ops/reports/V2-WO-08B.report.md)
+
 ## Pending integrations
 
 | Integration and interface | Current behavior | Verification still required |
 | --- | --- | --- |
+| [Motion](MOTION.md) | Local production builds, original art, simulated sessions and fictional policy. | Hosted migration and device acceptance remain separate. No live benefit. |
 | [Notifications](NOTIFICATIONS.md) | In-app centres and named disposable mocks. Real publication disabled. | Provider approval, consent, retention, receipt reconciliation, hosted scheduling and operational monitoring. |
 | [Analytics](ANALYTICS.md) | Local calculations and deterministic recommendations. No provider settlement, bank payout or inference endpoint. | Separate provider approval, budget and hosted verification before any live use. |
 | [Bookey League](REVIEWS_LEAGUE.md) | Private synthetic programme only. Live awards and benefits are disabled. | Owner values, refund allocation and activation review. Privacy export and erasure remain WO-09B. |

@@ -40,6 +40,8 @@ Business account issuance, forced password change, expiry and suspension foundat
 
 Guest delivery uses MockMailbox for disposable local synthetic fixtures. An optional single-recipient protected-Preview transport is present but disabled/unconfigured; Production, mixed and incomplete settings fail closed. Its tests intercept external requests. Real received-inbox proof, provider authorization/revocation and hosted rehearsal remain outstanding. No notification is described as sent merely because a fixture or provider acceptance succeeded.
 
+[Sport cues and operational feedback](MOTION.md) accompany public discovery, venue detail, drawer entry, arrivals, exact booking counts and a newly earned fictional tier. Static content retains the same choices, status and totals.
+
 ## Local operation, safety and consent
 
 Store instants in UTC and display Asia/Colombo time; canonical Sri Lankan phone input uses +94. Design from 360px upward, with accessible labels, keyboard/touch operation, reduced motion and measured mobile performance. English is implemented; Sinhala/Tamil and the complete PWA/offline contract remain scheduled.

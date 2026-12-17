@@ -153,6 +153,12 @@ The [report contract](ANALYTICS.md) lists date attribution, cohort limits and re
 
 The existing dispute assignment revision also controls private notes and requester replies. Existing notice decisions gain timed visibility. A no-store gateway projection rechecks current listing visibility and the private rehearsal gate for every spotlight read. No new public storage or external communication path.
 
+### Sport identity and operational motion
+
+[039](../supabase/migrations/20261217003900_resource_sport.sql) joins the selected resource to the sport catalogue inside the existing public profile projection. Search and direct venue links display the same activity. Missing sport data leaves the venue accessible. Authorization, booking writes and the tier ledger are unchanged.
+
+[Motion](MOTION.md) is a progressive enhancement. Inline SVG and semantic text render first. Visible components request the existing Motion mini entry point asynchronously. The hook observes intersection, document visibility and reduced-motion changes. The workspace reserves a viewport during session and venue reads. The loading timetable also reserves space for rows so that the desk tools do not jump through the viewport. Guest recovery uses one instruction line. Native focus and request recovery operate independently of animation completion.
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

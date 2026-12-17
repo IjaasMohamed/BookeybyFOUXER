@@ -1,0 +1,3 @@
+  ✓  38 [desktop] › tests/e2e/support.spec.ts:45:1 › landing exposes approved company data, DEMO labels and original brand assets (965ms)
+
+  38 passed (48.6s)

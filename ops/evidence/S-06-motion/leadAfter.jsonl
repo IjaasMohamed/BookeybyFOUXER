@@ -1,0 +1,10 @@
+{"revision":"c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf","chromium":"156.0.8078.79","network":{"offline":false,"latency":150,"downloadThroughput":204800,"uploadThroughput":102400},"viewport":{"width":360,"height":800},"cpu":4,"dpr":2,"theme":"light","calendar":"/business/login"}
+{"route":"discovery","preference":"no-preference","trial":1,"requests":16,"bytes":239197,"js":164731,"lcp":416,"cls":0,"shifts":[],"input":418,"result":474}
+{"route":"discovery","preference":"no-preference","trial":2,"requests":16,"bytes":239197,"js":164731,"lcp":436,"cls":0,"shifts":[],"input":442,"result":504}
+{"route":"discovery","preference":"no-preference","trial":3,"requests":16,"bytes":239197,"js":164731,"lcp":420,"cls":0,"shifts":[],"input":421,"result":470}
+{"route":"booking","preference":"no-preference","trial":1,"requests":19,"bytes":257263,"js":182781,"lcp":424,"cls":0.00013,"shifts":[{"ms":2210,"score":0.00013,"nodes":[null]}],"input":2202,"result":2532}
+{"route":"booking","preference":"no-preference","trial":2,"requests":19,"bytes":257263,"js":182781,"lcp":468,"cls":0.00013,"shifts":[{"ms":2234,"score":0.00013,"nodes":[null]}],"input":2224,"result":2519}
+{"route":"booking","preference":"no-preference","trial":3,"requests":19,"bytes":257263,"js":182781,"lcp":424,"cls":0.00013,"shifts":[{"ms":2239,"score":0.00013,"nodes":[null]}],"input":2229,"result":2516}
+{"route":"calendar","preference":"no-preference","trial":1,"requests":23,"bytes":291302,"js":215411,"lcp":392,"cls":0,"shifts":[],"input":2479,"result":2725}
+{"route":"calendar","preference":"no-preference","trial":2,"requests":23,"bytes":291302,"js":215411,"lcp":404,"cls":0,"shifts":[],"input":2453,"result":2716}
+{"route":"calendar","preference":"no-preference","trial":3,"requests":23,"bytes":291302,"js":215411,"lcp":376,"cls":0,"shifts":[],"input":2593,"result":2838}
