@@ -149,6 +149,8 @@ The [report contract](ANALYTICS.md) lists date attribution, cohort limits and re
 
 [Migration 037](../supabase/migrations/20261217003700_notifications.sql) records versioned source events and unique recipient/channel copies inside source transactions. Private RLS tables deny direct app access. Inbox visibility reuses verified claims, memberships and venue assignments. A separate no-login worker role can claim and fence attempts. The [runbook](NOTIFICATIONS.md) describes the last consent and source checks, ambiguous acknowledgements and external delivery gates.
 
+[Migration 038](../supabase/migrations/20261217003800_refund_review.sql) keeps offline refund review separate from the move or cancellation. Reuse the ledger summary and reservation lock at dispatch and restrict the live amount to the claimant and current owner. No money operation is added.
+
 The existing dispute assignment revision also controls private notes and requester replies. Existing notice decisions gain timed visibility. A no-store gateway projection rechecks current listing visibility and the private rehearsal gate for every spotlight read. No new public storage or external communication path.
 
 ### Pending integrations

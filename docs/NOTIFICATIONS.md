@@ -7,6 +7,7 @@
 | Source and purpose | Audience and current check | Availability |
 | --- | --- | --- |
 | §5.5 and §6.7 · Confirmation, approval, move, cancellation and closure | Verified [claim](CUSTOMER_ACCOUNT.md) holder, owner and staff currently assigned at the venue. Only overlapping reservations on the closed resources get the keep notice. | Same commit. A later guest claim attaches the current events. Old entries stay labelled as history. No contact, QR, OTP or management capability in the queue. |
+| Refund review pending | Verified claimant and current owner only. No staff copies. The [ledger](../supabase/migrations/20261211001700_ticket_payments.sql) determines the current amount in each authorized inbox. | A cheaper move or cancellation may open a review. Partial returns update the same prompt. Full settlement hides it and blocks delivery, including leased work. Booking history remains. |
 | Booking reminder | Same scope. Recheck current confirmed slot, attendance, start and replacement event. | One hour before the saved UTC start, or immediately for shorter lead times. Ends at start. Moving replaces the reminder. Cancellation removes it. |
 | §6.4 · [Invoice](SUBSCRIPTION_BILLING.md) issue, settlement, due, grace, grace ended | Current owner only, including businesses with no venue. Recheck invoice scope, policy, date and balance for scheduled prompts. | Issue and ledger events immediately. Existing evaluation emits each stage once. Effective dates use Colombo midnight. No changes to payment or delivery receipts. |
 | Business status | Enabled owners. Check again after membership blocking or reinstatement. | Historical status is private. Only current status can reach a transport. Suspended users cannot open the centre. |
@@ -14,6 +15,8 @@
 | §7 · Business announcement | Active selected membership, latest published decision and current visibility window. | In-app only. No external jobs. Staff assignments still restrict venue data. |
 
 Customers open **Privacy & updates**. Business users select a venue and open **Notifications and support**. Ten entries per page, current-scope unread totals, one/all read actions and filters. Each detail reuses the private ticket, calendar or invoice endpoint. The ticket’s manual WhatsApp composer includes the brand, venue, Colombo time and state only. It opens on deliberate action and records no send.
+
+[Migration 038](../supabase/migrations/20261217003800_refund_review.sql) restores outstanding reviews in-app on upgrade. Amounts, collection history and payment references stay out of the event and provider payload. The booking lock orders dispatch against settlement. A mock that has already accepted a request cannot be recalled. The notice asks for offline review and offers no payout guarantee.
 
 ## Disposable worker runbook
 

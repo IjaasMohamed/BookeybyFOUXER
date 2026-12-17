@@ -5,4 +5,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 31206.065985
+ℹ duration_ms 26428.456434

@@ -1,2 +1,2 @@
 
-  38 passed (52.2s)
+  38 passed (46.0s)

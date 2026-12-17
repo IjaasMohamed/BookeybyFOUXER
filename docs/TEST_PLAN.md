@@ -53,4 +53,4 @@ Follow the [replay and evidence matrix](../ops/evidence/S-06-analytics/README.md
 
 ### WO-08B notifications and publishing
 
-Use the [replay matrix](../ops/evidence/S-06-notifications/README.md) to verify [delivery states](NOTIFICATIONS.md), concurrent claims, ambiguous provider outcomes, current consent and assignments, case reassignment, read isolation and the current audience on warmed routes. Preserve scheduled invoice and account recovery regressions.
+Use the [replay matrix](../ops/evidence/S-06-notifications/README.md) to verify [delivery states](NOTIFICATIONS.md), concurrent claims, ambiguous provider outcomes, current consent and assignments, case reassignment, read isolation and the current audience on warmed routes. Verify the [paid move and cancellation](../tests/db/refund-review.mjs) across the claimant, owner and restricted staff. Verify partial and final settlement against already leased copies. Preserve scheduled invoice and account recovery regressions.
