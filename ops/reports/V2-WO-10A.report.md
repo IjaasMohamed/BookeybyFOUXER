@@ -43,6 +43,12 @@ Correction checks passed locally for build, lint, typecheck, 421 required copy u
 
 [First closeout](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50048106229/job/154287868695) passed the configuration cases but failed the redacted evidence index. Subsequent browser steps were skipped. Reproduced locally with four passing cases and 60 images totalling 2,113,580 bytes against 1,900,000 allowed. Encoded the same masked PNG captures with the existing Sharp mozjpeg encoder. All four cases passed again, all 60 dimensions matched and the unmodified checker passed at 1,351,294 bytes. Scoped ESLint and typecheck passed. No raw captures added.
 
+## Second review · gallery test only
+
+The [Windows review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7806011949) saw width zero on one of seven cases after the second alt text appeared. A retry passed. The reviewer reproduced the race by delaying only the local second asset for 550 ms. [Test revision 98ff2d2](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/98ff2d25dc6f34dafb1bc1551f1f3830554e8632) now waits up to ten seconds for the exact second image, current source, successful decode and positive intrinsic dimensions. The injected delay is confined to the fixture response. No application changes since 9230f44.
+
+[Local output](../evidence/S-07-discovery/gallery.txt) · 8/8 discovery cases passed. Normal gallery continued through actual QR check-in. The 550 ms fixture decoded at 112 × 70 and the missing-image fixture returned 404 with width zero and failed the same assertion as expected. The 29 masked capture checks remain intact. Scoped lint and typecheck passed. Evidence check passed with 1,620 links, 14,379 sprint bytes and 11,182,894 aggregate bytes. Windows rerun by Developer NOT RUN.
+
 ## RISKS
 
 - The public gateway currently computes matching inventory before display pagination. Large-catalogue load, real GPS accuracy, human language review and real devices are NOT RUN. The map is a country overview. Missing points use the complete list. A new page requires a new explicit location request.
