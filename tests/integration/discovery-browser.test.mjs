@@ -16,6 +16,16 @@ import {ownerResource as first,secondResource as second,ownerVenue as venue,owne
 const field=(p,name)=>p.getByLabel(name,{exact:true});
 const press=(p,name)=>p.getByRole('button',{name,exact:true}).press('Enter');
 const capture=process.env.BOOKEY_DISCOVERY_CAPTURE;
+async function expectSecondPhoto(card,timeout=10000){
+ const image=card.getByAltText('DEMO hall 2',{exact:true});
+ await expect(image).toBeVisible();
+ await image.scrollIntoViewIfNeeded();
+ await expect.poll(()=>image.evaluate(async img=>{
+  if(!img.complete||img.currentSrc!==img.src||!img.naturalWidth||!img.naturalHeight)return false;
+  try{await img.decode();}catch{return false;}
+  return img.complete&&img.currentSrc===img.src&&img.naturalWidth>0&&img.naturalHeight>0;
+ }),{timeout,message:'Second gallery photo must decode with positive dimensions'}).toBe(true);
+}
 async function audit(p,stage){
  const {width}=p.viewportSize();
  const theme=await p.locator('html').evaluate(el=>getComputedStyle(el).colorScheme);
@@ -46,8 +56,7 @@ test('WO10A independent discovery, exact second court, requote, replay, policy, 
  await expect(p.locator('.found li')).toHaveCount(4);
  await press(p,'Near me');await expect(card).toContainText('1.0 km');
  await press(p,'Zoom in');await press(p,'Zoom out');
- await press(card,'Next photo');await expect(card.getByAltText('DEMO hall 2')).toBeVisible();
- assert.ok(await card.locator('img').evaluate(i=>i.naturalWidth>0));
+ await press(card,'Next photo');await expectSecondPhoto(card);
  assert.doesNotMatch(p.url()+await p.evaluate(()=>JSON.stringify(localStorage)),/6\.93|79\.87/);
  await audit(p,'map');
  await card.getByRole('link',{name:'View venue details'}).press('Enter');
@@ -243,5 +252,40 @@ test('WO10A radius retains ordered IDs under keyboard switches with one volatile
   await expect(p.locator('main')).toContainText('Location unavailable');
   await expect(p.locator('main')).not.toContainText('No matching units');
   await recovery.press('Enter');await expect(p.locator('.found li')).toHaveCount(2);
+ }finally{await browser.close();}
+}));
+
+test('WO10A second gallery image waits for delayed decoding and rejects missing pixels',{timeout:60000},()=>customerFixture(async f=>{
+ await seed(f);
+ const {id}=(await f.db.query('select id from bookey_private.gallery_assets where venue_id=$1 and position=2',[venue])).rows[0];
+ const secondUrl=f.url+'/api/gallery/'+id;
+ const browser=await chromium.launch({executablePath:chromiumPath()});
+ try{
+  for(const missing of [false,true]){
+   const p=await browser.newPage({viewport:{width:360,height:800}});
+   p.setDefaultTimeout(10000);
+   await p.route(secondUrl,async route=>{
+    if(missing)return route.fulfill({status:404,body:''});
+    // Inject network latency only. Success always depends on the decoded image.
+    await new Promise(resolve=>setTimeout(resolve,550));
+    await route.continue();
+   });
+   await p.goto(f.url+search);
+   const card=p.locator('.found li').filter({hasText:'DEMO Court B'});
+   const response=p.waitForResponse(secondUrl);
+   await press(card,'Next photo');
+   const image=card.getByAltText('DEMO hall 2',{exact:true});
+   await expect(image).toHaveAttribute('src','/api/gallery/'+id);
+   if(missing){
+    assert.equal((await response).status(),404);
+    await assert.rejects(expectSecondPhoto(card,1200),/Second gallery photo must decode with positive dimensions/);
+    assert.equal(await image.evaluate(i=>i.naturalWidth),0);
+   }else{
+    await expectSecondPhoto(card);
+    assert.equal((await response).status(),200);
+    assert.deepEqual(await image.evaluate(i=>[i.complete,i.naturalWidth,i.naturalHeight]),[true,112,70]);
+   }
+   await p.close();
+  }
  }finally{await browser.close();}
 }));
