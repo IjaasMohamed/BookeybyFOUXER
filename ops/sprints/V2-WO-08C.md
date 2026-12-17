@@ -1,10 +1,23 @@
 # WO-08C · Measured sport motion and interface polish
 
-**DRAFT.** Dispatch after WO-08B acceptance and healthy main. Branch `sprint/S-06-motion`. [Parent scope](V2-WO-08.md) · [Owner directive §5.9, 6.8, 7](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49986932950) at `4cb141d068fda8f82d93bbeb2a74708b5c5b837a` after [WO-08B acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45#issuecomment-7796595295). Branch `sprint/S-06-motion`. [Parent scope](V2-WO-08.md) · [Owner directive §5.9, 6.8, 7](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Add the requested sport identity and calm feedback while preserving clear booking decisions, fast input and the original Bookey brand. Reuse `src/hooks/use-bookey-motion.ts`, `src/components/motion-features.ts`, existing press feedback, tokens and the installed Motion library. A new animation or 3D dependency needs a measured purpose; decorative complexity is not a requirement.
+
+## One Developer, three connected parts
+
+1. Map the ten entries in the [current sport catalogue](../../src/data/sports.json) to original effects and useful static presentations. Show the chosen activity on discovery and venue pages. Missing optional assets and a new catalogue value must preserve the action and text.
+2. Connect operational feedback to real state transitions. Use the [existing preference hook](../../src/hooks/use-bookey-motion.ts) and [motion boundary](../../src/components/motion-features.ts). Verify the active and reduced-motion paths of drawers, counters, roster or calendar updates, venue labels and one-time synthetic League progress. Keep pricing, status, focus and the booking clock stable during changes.
+3. Compare the approved starting main and the candidate in the same production-mode setup. Retain the [mobile thresholds](../../scripts/performance.mjs) of at least 85 performance, LCP below 2,500 ms and CLS below 0.1. Attribute any layout shift and separately verify that motion causes none.
+
+### Evidence for independent review
+
+- Record the revision, route, synthetic scenario, network and CPU settings, viewport and motion preference for each comparison. Reuse the same fixtures for discovery, booking and the owner calendar. Measure before and after request counts, transferred bytes, LCP, CLS and the time at which a real input is accepted. List the first interaction and resulting DOM or server state.
+- On a slow connection, hold back the optional effect chunk. Enter a booking value and submit once while that chunk is pending. Verify that the input survives, the server receives one operation and the ticket still reopens. Exercise an outright asset failure separately.
+- Change the motion preference while an effect is running. Verify final accessible content and absence of unnecessary motion. Check the hidden tab and off-screen states separately. Test Escape and focus restoration with a save in progress. Record timing samples or a trace as well as stills. Avoid exposing private fixture values in the evidence.
+- Use the fictional League policy only. Show one genuine crossing of a tier, then reload, reopen and reverse the qualifying event. No replayed level-up or paid entitlement. Keep customer publication, real delivery, hosted settings and gateway unchanged.
 
 ## Scope
 
