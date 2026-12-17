@@ -159,6 +159,14 @@ The existing dispute assignment revision also controls private notes and request
 
 [Motion](MOTION.md) is a progressive enhancement. Inline SVG and semantic text render first. Visible components request the existing Motion mini entry point asynchronously. The hook observes intersection, document visibility and reduced-motion changes. The workspace reserves a viewport during session and venue reads. The loading timetable also reserves space for rows so that the desk tools do not jump through the viewport. Guest recovery uses one instruction line. Native focus and request recovery operate independently of animation completion.
 
+### Language, offline scope and public search
+
+[WO-09A](LOCALIZATION.md) uses a server-read language cookie and a shared React provider. Profile language is opt-in for that account. Switching language updates labels without recreating the booking form. Calendar input, quote and operation identities retain their existing types.
+
+The optional [worker](../public/sw.js) installs a versioned six-file shell. Only exact public asset requests can read it. Other navigations require a network response or get a static no-store 503. Login state never enters the worker. Private responses carry no-store and crawler restrictions. Session changes clear scoped session storage and retained pages revalidate before becoming visible.
+
+[Migration 040](../supabase/migrations/20261217004000_public_index.sql) returns only eligible canonical resource IDs to the gateway. The venue request reads the public profile and reviews once for both HTML and structured data. No admin client, visitor-supplied host or persistent listing cache participates.
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

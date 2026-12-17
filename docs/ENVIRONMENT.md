@@ -79,3 +79,7 @@ Verified Node 24.22.3, pnpm 11.25.0, existing dependencies, Docker server 29.9.2
 ## WO-08C · Production motion checks
 
 Verified Node 24.22.3, pnpm 11.25.0, Docker server 29.9.2, disposable PostgreSQL 17.12 and Playwright Chromium 156.0.8078.79. Reviewed installed Next.js 16.5.0 and Motion 15.0.1 docs or declarations. Used the locked Lighthouse engine with loopback sessions and synthetic fixtures. No hosted preflight or credential exports. [Replay](MOTION.md#replay).
+
+### WO-09A local rehearsal
+
+Leave `BOOKEY_PUBLIC_ORIGIN` blank on development and preview deployments. The [index test](../tests/integration/localization-index.test.mjs) supplies a loopback origin only to its child server. Install no network fonts. The [browser harness](../tests/integration/localization-browser.test.mjs) uses loopback MockAuth, a temporary mailbox and disposable PostgreSQL. `BOOKEY_LOCALIZATION_CAPTURE` selects an optional local directory for reviewed regions.

@@ -1,0 +1,12 @@
+✔ role, origin, target and exact ordinary LKR validation (277.541324ms)
+  ✔ receipt replay, explicit zero, positive amount, stale edits and strict isolation (187.75395ms)
+  ✔ a newly registered synthetic non-DEMO account still requires separate payment-mode authorization (278.917702ms)
+✔ admin customer service fee over the production HTTP route (4486.376613ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32064.825177

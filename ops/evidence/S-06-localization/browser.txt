@@ -1,0 +1,20 @@
+✔ Three scripts, local glyphs, keyboard, calendar, refund review and administrator (25409.531729ms)
+Offline hid free slots and disabled search. Reconnected with a new availability read and kept the same instant.
+Install+icons passed. Upgrade during committed hold, dropped reply, same key and inputs. One confirm. Ticket 12 fit and 6 axe checks.
+Static offline responses checked. Testing request bypass.
+Offline requests failed closed. Checking with the worker bypassed.
+Cold client denied offline. Reconnecting.
+Signed back in with second account and matching shell.
+Failed release retained v2. Two accounts, logout, Back, reload, private link, API, HTTP cache and six exact static payloads verified. One confirmed reservation, operation and claim.
+✔ Installed shell, lost reply, worker upgrade and failed update, private Back and account switch (18608.837916ms)
+SSR and rendered data agree, three approved reviews. Two units, tracking, pending, suspended, unpublished and delisted checked.
+Unknown origin, invalid origin, warm moderation withdrawal and index outage fail closed
+✔ SSR, hydrated profile, public review projection, canonicals and index withdrawal (8204.235406ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53578.174071

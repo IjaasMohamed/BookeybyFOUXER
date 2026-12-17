@@ -1,0 +1,162 @@
+{
+  "source": "3c7b89dd388ed66b842934b976bfacf110d0dd06",
+  "localBytes": 341324,
+  "captures": [
+    {
+      "file": "calendar-en-1440.webp",
+      "dimensions": "1068x178",
+      "bytes": 7840,
+      "sha256": "fac9d091aed0ab853a2d561cba55c1f4bf3350990120b1a8b8fb6ddfc257da2f"
+    },
+    {
+      "file": "calendar-en-360.webp",
+      "dimensions": "260x290",
+      "bytes": 6650,
+      "sha256": "dd7de15cda39f6c670471ce6448910b14d7e357ae261c45d8cadfdba223475e4"
+    },
+    {
+      "file": "calendar-si-1440.webp",
+      "dimensions": "1068x189",
+      "bytes": 8716,
+      "sha256": "63dcbdb8d498e96c4db0c717f7cd4ce3ee7947f9888319d180e719ab8b3a1b39"
+    },
+    {
+      "file": "calendar-si-360.webp",
+      "dimensions": "260x445",
+      "bytes": 7572,
+      "sha256": "992942f3f509103437b19c448f971b36181613d21b840c73b003ac8720b5607f"
+    },
+    {
+      "file": "calendar-ta-1440.webp",
+      "dimensions": "1068x189",
+      "bytes": 8618,
+      "sha256": "ce345161c4631dad34fd2e4c5c7e90885596f7f7ec8ef3db5f34ec423fe7e88b"
+    },
+    {
+      "file": "calendar-ta-360.webp",
+      "dimensions": "260x444",
+      "bytes": 7776,
+      "sha256": "a6bc1f278519955e43985cfdf0ab6c13dc689f1e1013e39c6cdabf4a00245d0b"
+    },
+    {
+      "file": "confirmation-en-1440.webp",
+      "dimensions": "640x1033",
+      "bytes": 28002,
+      "sha256": "82f8a667e55e75801fa6ee10500066524f099b9f58e821719d3c7bd81a2e168c"
+    },
+    {
+      "file": "confirmation-en-360.webp",
+      "dimensions": "320x1147",
+      "bytes": 28236,
+      "sha256": "b92c155371c59b41aaa85f8dfd07a95709f5bd20a1ac1893be9ba92ea87eeed8"
+    },
+    {
+      "file": "confirmation-si-1440.webp",
+      "dimensions": "640x1110",
+      "bytes": 37104,
+      "sha256": "b8542d61991ce4eb0b3e7c00209bc7996ddb1bd158df8add2e837bed3361438e"
+    },
+    {
+      "file": "confirmation-si-360.webp",
+      "dimensions": "320x1246",
+      "bytes": 32246,
+      "sha256": "da96ffdaf80a495cdb8c8aa8a785b65fc78a35e9e5eaeaa7ea5f3ca77906b876"
+    },
+    {
+      "file": "confirmation-ta-1440.webp",
+      "dimensions": "640x1083",
+      "bytes": 35240,
+      "sha256": "d2abcd6f9b1068441a2c85929bfdf0715e24ab8b588ec428d9596f3ed969334e"
+    },
+    {
+      "file": "confirmation-ta-360.webp",
+      "dimensions": "320x1246",
+      "bytes": 31860,
+      "sha256": "e0b6cb7cfb1eda67b8892d93ab8a37e7b280f46613bea244630fd4493524568c"
+    },
+    {
+      "file": "installation-1440.webp",
+      "dimensions": "576x175",
+      "bytes": 6086,
+      "sha256": "d993cebb24f421c2857cb68ec8ef066f1b13b5ec10e28e06facd4259a91a6b20"
+    },
+    {
+      "file": "installation-360.webp",
+      "dimensions": "320x175",
+      "bytes": 6256,
+      "sha256": "18265679fd34e5cc65449b717aacdfbaeae4dcb7a1a00ed5ae2be10ddf32d801"
+    },
+    {
+      "file": "language-1440.webp",
+      "dimensions": "1440x132",
+      "bytes": 3798,
+      "sha256": "1dfbb3a7b42b4c6e239f6f40767832d3ee092934469a65803dadb7a1c85b4105"
+    },
+    {
+      "file": "language-360.webp",
+      "dimensions": "360x163",
+      "bytes": 3054,
+      "sha256": "b1fe5057b588828e3c5f84e8d4e10bbc3ef3ecba090e3f6ecf8dd902a981851e"
+    },
+    {
+      "file": "offline-1440.webp",
+      "dimensions": "560x583",
+      "bytes": 24664,
+      "sha256": "b10680bc97da31ca60dda5771f995cb49fc94f6853c33681acd9e1ed09c8e577"
+    },
+    {
+      "file": "offline-360.webp",
+      "dimensions": "360x746",
+      "bytes": 24762,
+      "sha256": "3f9707c3d6c8f52b20b12f92f1605cfea4a654c62ea66fba1fce62bfffc80aac"
+    },
+    {
+      "file": "refund-en-1440.webp",
+      "dimensions": "546x25",
+      "bytes": 3588,
+      "sha256": "ab88e03be95d403464cfc69e7eebdf2aee0edaf2ed2c2053796bb2fcadef4c6b"
+    },
+    {
+      "file": "refund-en-360.webp",
+      "dimensions": "215x97",
+      "bytes": 3516,
+      "sha256": "59af0c612dcad16792ffa00527531213108cf32ab8add7d04b45cae93f25df04"
+    },
+    {
+      "file": "refund-si-1440.webp",
+      "dimensions": "621x27",
+      "bytes": 4780,
+      "sha256": "34115100ccef7d3c8c3a520d35f12404e9d7cde1d584ddcf7cbe1456ad625b81"
+    },
+    {
+      "file": "refund-si-360.webp",
+      "dimensions": "215x106",
+      "bytes": 4560,
+      "sha256": "3afba9039c9a5d461283d32febe7b781444c0486c0f2a8b478357507b42cc07e"
+    },
+    {
+      "file": "refund-ta-1440.webp",
+      "dimensions": "893x27",
+      "bytes": 6430,
+      "sha256": "6cdaa0f3828686923230260598920c7a54afade3921269777ced8222114ad6d5"
+    },
+    {
+      "file": "refund-ta-360.webp",
+      "dimensions": "215x133",
+      "bytes": 6002,
+      "sha256": "a4726abb885abd28c62c6a5f2832c7228a17e413e355668cf86b790c2876fd37"
+    },
+    {
+      "file": "update-1440.webp",
+      "dimensions": "512x81",
+      "bytes": 1974,
+      "sha256": "d3a161b7a55d35db86f04cdee9e7c120c104ba39fb67d8f736f1003a79a39066"
+    },
+    {
+      "file": "update-360.webp",
+      "dimensions": "328x81",
+      "bytes": 1994,
+      "sha256": "f195b36c984c9732da54c16b1ded1eb38edeec326671ff375a222d1bfe62ff4e"
+    }
+  ]
+}

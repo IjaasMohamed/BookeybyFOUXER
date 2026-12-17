@@ -1,12 +1,10 @@
 # Bookey development progress
 
-[WO-08C draft #47](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47) · Application source `c91e07a0ef4bbf20bf328fc2c9e9407eb26623cf` · [Report](../ops/reports/V2-WO-08C.report.md) · [Trace](MOTION.md) · [Evidence](../ops/evidence/S-06-motion/README.md)
+[WO-09A draft #48](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48) · Tested source `3c7b89dd388ed66b842934b976bfacf110d0dd06` · [Report](../ops/reports/V2-WO-09A.report.md) · [Trace](LOCALIZATION.md) · [Evidence](../ops/evidence/S-06-localization/README.md)
 
-PR #46 merged only assignment records. Implemented catalogue scenes, state-driven feedback and stable loading layouts. Score import fix `2a9208aee477fb4a00ccf3ea2bfc63ceb197479e`. Next is exact-head CI and independent Windows replay by the Tech Lead. Keep the PR draft. Hosted changes, live benefits, external sends, gateway and publication remain off.
+Implemented draft language selection, private offline boundaries and public listing metadata on accepted WO-08C. Next is CI and independent Tech Lead review. Keep the PR draft. Human translation review, exact legal texts, hosted settings and release remain pending.
 
-Resume with `git fetch origin sprint/S-06-motion && git switch sprint/S-06-motion && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 47` and run `pnpm build && node --test tests/integration/motion-browser.test.mjs && node scripts/profile-motion.mjs --scores`.
-
-[PR #45](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/45) accepted and merged at `4cb141d068fda8f82d93bbeb2a74708b5c5b837a`. [Green main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49986932950) · [Notifications](NOTIFICATIONS.md)
+Resume with `git fetch origin sprint/S-06-localization-pwa && git switch sprint/S-06-localization-pwa && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 48` and run `node scripts/check-copy.mjs && pnpm build && node --test --test-concurrency=1 tests/integration/localization-*.test.mjs`.
 
 ## Pending integrations
 

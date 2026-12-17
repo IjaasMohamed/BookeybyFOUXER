@@ -1,0 +1,6 @@
+✓  36 [desktop] › tests/e2e/landing.spec.ts:115:3 › without JavaScript › renders the filtered units and submits the search with no scripts (1.5s)
+  ✓  35 [desktop] › tests/e2e/support.spec.ts:18:5 › 404 provides accessible company support in light (2.7s)
+  ✓  37 [desktop] › tests/e2e/support.spec.ts:18:5 › 500 provides accessible company support in light (2.5s)
+  ✓  38 [desktop] › tests/e2e/support.spec.ts:45:1 › landing exposes approved company data, DEMO labels and original brand assets (1.1s)
+
+  38 passed (59.2s)
