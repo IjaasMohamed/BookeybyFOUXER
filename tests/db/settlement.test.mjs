@@ -106,9 +106,16 @@ test('upgrade, serialized subscription ledger and scheduled authority',async t=>
     const jobs=await ordered(evaluate,[bid],evaluate,[bid],true,true);
     assert.equal(jobs.error,undefined);
     assert.equal((await billingCall(f,'policyState',[bid])).reminders.length,1);
+    const reminder=await f.admin.query("select j.channel,j.state,e.relevant=(i.grace_through+1)::timestamp at time zone 'Asia/Colombo' as exact from bookey_mail.events e join bookey_mail.jobs j on j.event=e.seq join bookey_ops.subscription_invoices i on i.id=e.invoice where e.invoice=$1 and e.kind='Invoice grace ended'",[issued.id]);
+    assert.equal(reminder.rowCount,4);
+    assert.ok(reminder.rows.every(j=>j.exact&&j.state===(j.channel==='inbox'?'available':'disabled')));
     const override=await ordered(evaluate,[bid],"select bookey_ops.lifecycle($1,'active','DEMO reinstatement')",[bid],true);
     assert.equal(override.error,undefined);
     await f.admin.query(evaluate,[bid]);
+    const inbox=await portalAs(f,owner.id,c=>result(c,'select bookey_ops.messages($1,false) as value',[{cmd:'inbox',business:bid}]),owner.epoch);
+    assert.ok(inbox.items.some(item=>item.kind==='Business active'));
+    // Reinstatement disarms automatic suspension. The unpaid balance still qualifies for a reminder.
+    assert.ok(inbox.items.some(item=>item.kind==='Invoice grace ended'&&item.invoice===issued.id));
     const current=await billingCall(f,'policyState',[bid]);
     assert.equal(current.status,'active');assert.equal(current.autoSuspend,false);
     assert.equal((await f.admin.query("select from bookey_ops.audit where principal='bookey_billing_job'")).rowCount,1);

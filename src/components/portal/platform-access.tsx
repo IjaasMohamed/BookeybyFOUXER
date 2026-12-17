@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {Conversation,type Comment} from "../messages";
 import {CompanyLinks} from "@/components/public-shell";
 import {company} from "@/config/company";
 import {Field,Form,portal,type Business} from "./forms";
@@ -7,7 +8,7 @@ import {clock,dayFormat,timestamp} from "./calendar-types";
 
 export type Officer={user:string;email:string;role:"finance"|"support"|"revoked";revision:number};
 export type CaseRow={id:string;business:string;opened:string;revision:number;assignee:string|null};
-type CaseDetail={id:string;revision:number;business:string;venue:string;reason:string;contact:string|null;state:string;start:string;invoiceStatus:string};
+type CaseDetail={messages:Comment[];id:string;revision:number;business:string;venue:string;reason:string;contact:string|null;state:string;start:string;invoiceStatus:string};
 export type ViewScope={entry:string;name:string};
 type ReadView=ViewScope&{status:string;venues:{name:string;city:string;published:boolean;
  bookings:{resource:string;state:string;start:string;end:string}[]}[]};
@@ -76,7 +77,7 @@ function Resolution({item,fail,refresh}:{item:Pick<CaseRow,"id"|"revision">;fail
 }
 
 export function Support(){
- const [rows,setRows]=useState<CaseRow[]>(),[selected,select]=useState("");
+ const [rows,setRows]=useState<CaseRow[]>(),[selected,select]=useState(""),[draft,newDraft]=useState(0);
  const [detail,show]=useState<CaseDetail|null>(null),[message,notify]=useState("");
  useEffect(()=>{
   let active=true,timer:ReturnType<typeof setTimeout>;
@@ -109,6 +110,17 @@ export function Support(){
    <p data-sensitive>{detail.reason}</p>
    <p data-sensitive>Booking phone · {detail.contact??"Not supplied"}</p>
    <p>Latest invoice · {detail.invoiceStatus.replaceAll("_"," ")}</p>
+   <Conversation messages={detail.messages}/>
+   <Form key={draft} button="Save case message" fail={notify} submit={async f=>{
+    try{
+     await portal("messages",{request:{cmd:"comment",id:detail.id,revision:detail.revision,...f}});
+     newDraft(n=>n+1);notify("Case message saved.");
+    }catch{show(null);select("");notify("Case unavailable. Check current assignment.");}
+   }}>
+    <label>Visibility<select name="kind"><option value="note">Private staff note</option>
+     <option value="reply">Reply to requester</option></select></label>
+    <label>Case message<textarea name="body" required maxLength={500}/></label>
+   </Form>
    <Resolution item={detail} fail={s=>{notify(s);if(s){show(null);select("");}}} refresh={async()=>{show(null);select("");setRows(undefined);}}/>
   </section>}
   <details><summary>Help</summary><CompanyLinks/></details>

@@ -24,7 +24,7 @@ test('WO06B-4 private SQL after enrollment on a populated upgrade',async t=>with
  const topic=(c,v=venue)=>read(c,'bookey_private.current_topic($1)',[v]);
  const previous=await topic(staff);
  assert.ok(previous);
- assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261213003200_authenticator.sql','20261213003300_assurance_recovery.sql','20261213003400_customer_accounts.sql','20261216003500_reviews_league.sql','20261216003600_analytics.sql']);
+ assert.deepEqual(await migrateAndSeed(f.admin,{seedDemo:false}),['20261213003200_authenticator.sql','20261213003300_assurance_recovery.sql','20261213003400_customer_accounts.sql','20261216003500_reviews_league.sql','20261216003600_analytics.sql','20261217003700_notifications.sql']);
  assert.ok(previous===await topic(staff));
  const factor=async c=>{
   const fid=randomUUID();

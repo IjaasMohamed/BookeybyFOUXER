@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {Inbox} from "@/components/messages";
 import {Community} from "@/components/community/panel";
 import {Trophy,Star,CalendarDays,Heart,UserRound,ShieldCheck,MessageSquareText} from "lucide-react";
 import {account,AccountError,localDate,pendingKey,type Profile,type AccountState} from "@/lib/customer/client";
@@ -15,7 +16,7 @@ const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Reviews",Star],
 function Privacy(){
  const [request,setRequest]=useState("");
  return <><h2>Privacy & updates</h2>
-  <h3>Notifications</h3><p>Inbox and delivery are planned for WO-08B. Save your preference in Profile.</p>
+  <p>Manage optional updates in Profile. Essential booking notices stay in your inbox.</p>
   <h3>Privacy requests</h3><div className="account-actions">
    {["Export my data","Delete my account"].map(label=><button key={label} onClick={()=>setRequest(label)}>{label}</button>)}</div>
   {request&&<p role="status">{request} · Pending privacy workflow (WO-09B). No request was sent or data changed. <a href={company.mailto}>Contact {company.name}</a> for help.</p>}
@@ -59,14 +60,14 @@ function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:
      <p>Phone unverified. Changing it never adds bookings.</p>
      <label>Preferred language<select name="language" defaultValue={profile.language}>
       <option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option></select></label>
-     <label><input type="checkbox" name="updates" defaultChecked={profile.updates}/> Receive booking notifications when available</label>
+     <label><input type="checkbox" name="updates" defaultChecked={profile.updates}/> Receive booking tips and optional marketing updates</label>
     </Form></>}
     {section==="Security"&&<><h2>Security</h2><h3>Current session</h3>
      <p>Verified email · Signed in {localDate(profile.started)}. Access expires {localDate(profile.expires)} (Colombo).</p>
      <p>Sign out ends this session. Sign out everywhere ends all customer sessions for this account. Separately saved guest ticket links still work.</p>
      <div className="account-actions"><button disabled={busy} onClick={()=>void logout(true)}>Sign out everywhere</button>
      <button disabled={busy} onClick={()=>void logout(false,true)}>Sign out and reset password</button></div></>}
-    {section==="Privacy & updates"&&<Privacy/>}
+    {section==="Privacy & updates"&&<><Privacy/><Inbox scope={scope} open={id=>{open({id,scope});select("Bookings");}}/></>}
    </section>
   </div>
  </>;

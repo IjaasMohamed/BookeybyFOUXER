@@ -148,7 +148,7 @@ test('WO06B-2 private onboarding, platform portal and live role boundaries',{tim
    t.diagnostic('Finance issued, printed and collected, then replayed one reversal without duplicating the ledger entry.');
 
    const details=await request(detail(one.id),agent);
-   assert.deepEqual(Object.keys(details).sort(),['business','contact','id','invoiceStatus','reason','revision','start','state','venue']);
+   assert.deepEqual(Object.keys(details).sort(),['business','contact','id','invoiceStatus','messages','reason','revision','start','state','venue']);
    assert.ok(details.contact);assert.equal(details.invoiceStatus,'unpaid');
    const support=await login(first),supportDesk=support.locator('.support-desk');
    await enter(supportDesk,'Open case 1');await expect(supportDesk.locator('.support-case')).toBeVisible();

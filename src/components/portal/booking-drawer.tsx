@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {Requests} from "../messages";
 import type {BookingQuote} from "@/lib/booking/client";
 import type {Venue} from "./venues";
 import {Field,Form,portal,PortalRequestError} from "./forms";
@@ -32,6 +33,7 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,o
    <p className="calendar-state" data-state={detail.display}>{detail.display}</p>
    <p><strong>{detail.name}</strong> · {timestamp(detail.start)}–{timestamp(detail.end)} (Colombo)</p>
    <p className="booking-reference">Booking code <code>{detail.id}</code></p>
+   {venue.canSchedule&&["cancelled","confirmed","walk_in"].includes(detail.state)&&<Requests key={booking} booking={booking}/>}
    <dl className="drawer-facts">
     <div><dt>Reserved inventory</dt><dd>{detail.state.replaceAll("_"," ")}</dd></div>
     <div><dt>Attendance</dt><dd>{detail.desk?.replaceAll("_"," ")??"Not recorded"}</dd></div>

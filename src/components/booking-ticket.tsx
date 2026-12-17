@@ -1,6 +1,7 @@
 "use client";
 import {account,localDate,openClaim} from "@/lib/customer/client";
 import {useState} from "react";
+import {Requests} from "./messages";
 import {TicketQr} from "./ticket-qr";
 import {BrandLogo} from "./brand";
 import {company} from "@/config/company";
@@ -42,6 +43,11 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
    <div className="account-actions"><button onClick={()=>window.print()}>Print receipt</button>
    <button onClick={()=>void download()}>Download receipt</button></div>{error&&<p role="alert">{error}</p>}
   </section>}
+  {["confirmed","cancelled"].includes(b.state)&&<p>
+   <a target="_blank" rel="noreferrer" href={new URL("/?text="+encodeURIComponent(
+    company.brandName+" · "+b.venueName+" · "+dateTime(b.start)+" (Colombo) · "+b.state),company.whatsapp).href}>
+    Open WhatsApp composer</a> · Review the venue, time and status before sharing.</p>}
+  {"scope" in credential&&<Requests key={b.id} booking={b.id} scope={credential.scope}/>}
   <p>Need help? <a href={company.tel}>{company.phone}</a> · <a href={company.mailto}>Email FOUXER</a></p>
  </section>;
 }
