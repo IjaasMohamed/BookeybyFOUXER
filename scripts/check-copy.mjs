@@ -3,7 +3,36 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import drafts from '../src/i18n/drafts.json' with {type:'json'};
 
-const sources=new Map(),rows=[];
+const sources=new Map(),rows=[],bindings={},feedback={};
+// Check rendered call sites separately from the wider inventory. A matching
+// constant, comment or server-side string cannot satisfy a JSX requirement.
+function rendered(f,path,result=bindings,errors=feedback,translations=drafts){
+ const used=[];
+ function visit(n){
+  if(ts.isJsxSelfClosingElement(n)&&n.tagName.getText(f)==='Feedback'){
+   (errors[path]??=[]).push(n.attributes.getText(f));
+  }
+  if(ts.isStringLiteralLike(n)){
+   const key=n.text.trim();
+   let parent=n.parent;
+   while(ts.isConditionalExpression(parent))parent=parent.parent;
+   const call=ts.isCallExpression(parent)&&parent.expression.getText(f)==='tr';
+   if(call&&ts.isJsxExpression(parent.parent)&&Object.hasOwn(drafts,key))used.push('tr '+key);
+   if(ts.isJsxExpression(parent))parent=parent.parent;
+   if(ts.isJsxAttribute(parent)){
+    const attr=parent.name.getText(f),tag=parent.parent.parent.tagName.getText(f);
+    if(tag==='Required'&&attr==='en'){
+     assert.ok(Object.hasOwn(translations,key),'Missing required draft in '+path+' '+key);
+     used.push('Required '+key);
+    }
+    if((tag==='Field'&&attr==='label'||tag==='Form'&&attr==='button')&&Object.hasOwn(drafts,key))used.push(tag+' '+key);
+   }
+  }
+  ts.forEachChild(n,visit);
+ }
+ visit(f);
+ if(used.length)result[path]=used.sort();
+}
 function file(path){
  const source=readFileSync(path,'utf8'),tags=new Map();
  function add(value,kind){
@@ -21,6 +50,7 @@ function file(path){
   for(const m of source.matchAll(/'(Booking [^'\n]+|Invoice [^'\n]+|Payment [^'\n]+|Venue [^'\n]+|Upcoming [^'\n]+|Refund [^'\n]+|[A-Z][a-z]+ [a-z]+[^'\n]*)'/g))add(m[1],'template');
  }else{
   const f=ts.createSourceFile(path,source,ts.ScriptTarget.Latest,true);
+  if(path.endsWith('.tsx'))rendered(f,path);
   function visit(n){
    if(ts.isJsxText(n))add(n.text,'visible');
    if(ts.isStringLiteralLike(n)){
@@ -52,6 +82,45 @@ for(const path of ['20261217003700_notifications.sql','20261217003800_refund_rev
 file('scripts/notification-worker.mjs');
 file('public/offline.html');
 file('src/data/sports.json');
+const contract='scripts/required-copy.json';
+if(process.argv.includes('--record-bindings'))writeFileSync(contract,JSON.stringify({bindings,feedback},null,2)+'\n');
+const required=JSON.parse(readFileSync(contract,'utf8'));
+function checkBindings(actual,expected){
+ for(const [path,items] of Object.entries(expected)){
+  const remaining=[...(actual[path]??[])];
+  for(const item of items){
+   const index=remaining.indexOf(item);
+   assert.ok(index>=0,'Missing or bypassed language binding in '+path+' '+item);
+   remaining.splice(index,1);
+  }
+ }
+}
+checkBindings(bindings,required.bindings);
+checkBindings(feedback,required.feedback);
+// Prove the guard against both a missing pair and a hard-coded bypass that
+// leaves the English text in the file. These are in-memory negative fixtures.
+for(const [path,key] of [
+ ['src/app/account/access.tsx','Request another code'],
+ ['src/app/account/workspace.tsx','Retry session check'],
+ ['src/app/venue/[resource]/page.tsx','This venue is not currently available to view.']
+]){
+ const parse=s=>ts.createSourceFile(path,s,ts.ScriptTarget.Latest,true);
+ const original=readFileSync(path,'utf8'),missing={...drafts};
+ delete missing[key];
+ assert.throws(()=>rendered(parse(original),path,{},{},missing),/Missing required draft/);
+ const plain=original.replace(/<Required en=\{[^}]*\}\/>/g,tag=>tag.includes(key)?key:tag);
+ const actual={};
+ rendered(parse(plain),path,actual,{});
+ assert.throws(()=>checkBindings(actual,{[path]:required.bindings[path]}),/Missing or bypassed/);
+}
+console.log('Rejected three missing pairs and three plain-text bypasses');
+for(const key of ['Sign-in unsuccessful. Contact account support if access has changed.',
+ 'Code invalid or expired. Request a new code.','Confirmation could not be verified. Check your ticket or retry the same choice.',
+ 'Availability could not refresh. Check again before booking.','Booking cancelled.',
+ 'The request was not completed. Retry the same action.','Request unconfirmed. Retry the same action.']){
+ assert.ok(Object.hasOwn(drafts,key)&&sources.has(key),'Missing critical error or confirmation '+key);
+}
+console.log(Object.values(required.bindings).flat().length+' required JSX uses and '+Object.values(required.feedback).flat().length+' feedback bindings checked');
 const slots=s=>[...s.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).sort();
 const unused=[];
 for(const [label,pair] of Object.entries(drafts)){
@@ -67,7 +136,7 @@ assert.deepEqual(unused,[],'Unused draft labels: '+unused.join(', '));
 const patterns=['{count} matching unit','{count} matching units','{minutes}m {seconds}s remaining'];
 for(const key of patterns)assert.ok(drafts[key],key);
 for(const key of sources.keys())if(slots(key).length&&Object.hasOwn(drafts,key))assert.ok(patterns.includes(key),key);
-for(const key of ['Language','Booking calendar','Your booking ticket','Verify and hold slot','Sign out',
+for(const key of ['unpaid','paid','partially paid','refunded','refund pending','Language','Booking calendar','Your booking ticket','Verify and hold slot','Sign out',
  'requires offline refund review. Bookey has not sent a refund.'])assert.ok(drafts[key],key);
 const en=Object.fromEntries([...sources.keys()].sort().map(k=>[k,[...sources.get(k)]]));
 const inventory=['# WO-09A · Source copy inventory','',

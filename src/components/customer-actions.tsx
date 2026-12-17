@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback} from "@/i18n/provider";
+import {Feedback,Required} from "@/i18n/provider";
 import {useState,useEffect,useCallback,useRef} from "react";
 import {account,AccountError,type AccountState} from "@/lib/customer/client";
 
@@ -12,8 +12,8 @@ export function Favourite({venue}:{venue:string}){
    await account("save",scope,{venue});setStatus("Saved to favourites.");
   }catch(e){setStatus((e as Error).message);}
  }
- return <div><button className="button button-quiet" onClick={()=>void save()}><Copy en={"Save to favourites"}/></button>
-  {status&&<p role="status"><Feedback text={status}/> <a href="/account"><Copy en={"My account"}/></a></p>}</div>;
+ return <div><button className="button button-quiet" onClick={()=>void save()}><Required en={"Save to favourites"}/></button>
+  {status&&<p role="status"><Feedback text={status}/> <a href="/account"><Required en={"My account"}/></a></p>}</div>;
 }
 
 type Choice={scope:string;save:boolean;required:boolean};
@@ -50,11 +50,11 @@ export function ConfirmBooking({enabled,busy,confirm}:{enabled:boolean;busy:bool
  }
  return <>
   {choice.required&&<div role="alert">
-   <p><Copy en={"Your sign-in changed. Your hold is still open. Choose again before confirming."}/></p>
-   <button className="button button-quiet" disabled={busy} onClick={()=>choose({...choice,required:false,save:false})}><Copy en={"Continue as guest"}/></button>
+   <p><Required en={"Your sign-in changed. Your hold is still open. Choose again before confirming."}/></p>
+   <button className="button button-quiet" disabled={busy} onClick={()=>choose({...choice,required:false,save:false})}><Required en={"Continue as guest"}/></button>
   </div>}
   {choice.scope&&<label><input type="checkbox" disabled={busy} checked={choice.save}
-   onChange={e=>choose({...choice,required:false,save:e.target.checked})}/> <Copy en={"Save this booking to my account on confirmation"}/></label>}
-  <button className="button button-primary" disabled={busy||choice.required} onClick={()=>void submit()}><Copy en={"Confirm pay-at-venue booking"}/></button>
+   onChange={e=>choose({...choice,required:false,save:e.target.checked})}/> <Required en={"Save this booking to my account on confirmation"}/></label>}
+  <button className="button button-primary" disabled={busy||choice.required} onClick={()=>void submit()}><Required en={"Confirm pay-at-venue booking"}/></button>
  </>;
 }

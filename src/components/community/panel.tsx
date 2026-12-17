@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback} from "@/i18n/provider";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {useFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {account,localDate} from "@/lib/customer/client";
@@ -67,7 +67,7 @@ function Settings({data,save,fail}:{data:Policy;save:Save;fail:(s:string)=>void}
    <label>{tier} perk<input name={tier+"Label"} required maxLength={80} defaultValue={data.perks?.[i].label??""}/></label>
    <label><input name={tier+"Enabled"} type="checkbox" defaultChecked={data.perks?.[i].enabled}/> Show {tier} perk</label>
   </div>)}
-  <label>Reason for change<input name="reason" required minLength={3} maxLength={240}/></label>
+  <label><Required en={"Reason for change"}/><input name="reason" required minLength={3} maxLength={240}/></label>
  </Form>;
 }
 function League({value:v}:{value:Progress}){
@@ -153,7 +153,7 @@ export function Community({mode,scope,venue}:{mode:Mode;scope?:string;venue?:str
   {["moderation","deskReviews"].includes(mode)&&<p>{replyRule}</p>}
   {mode==="customers"&&<p><Copy en={"Up to five recent visits per account at this venue. Unclaimed visits stay separate. Contacts are supplied details only."}/></p>}
   <p role="status"><Feedback text={notice}/></p>
-  {error&&<p role="alert"><Feedback text={error}/> <button onClick={()=>refresh()}>Retry loading</button></p>}
+  {error&&<p role="alert"><Feedback text={error}/> <button onClick={()=>refresh()}><Required en={"Retry loading"}/></button></p>}
   {content}
   {data&&<button onClick={()=>refresh()}>Refresh {mode==="league"?headings[mode]:headings[mode].toLowerCase()}</button>}
  </section>;

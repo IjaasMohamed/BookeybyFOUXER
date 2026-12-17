@@ -1,5 +1,5 @@
 "use client";
-import {Copy} from "@/i18n/provider";
+import {Copy,Required} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 import {Field,Form,portal,type Business} from "./forms";
 import {PlatformControls} from "./platform-controls";
@@ -32,10 +32,10 @@ export function Oversight({actor,rows,fail,refresh,people}:{people:Officer[];act
   };
   return <section><h2>Operations</h2><PlatformControls rows={rows}/><VenueServiceFee actor={actor} businesses={rows} venues={venues} listError={venueListError} refresh={refreshVenues}/><p><Copy en={"Manual status changes override automatic subscription suspension until an administrator enables it again."}/></p><Form button="Update status" fail={fail} submit={async f=>{
     const r=await portal<{failed:number}>("lifecycle",f);await refresh();fail(r.failed?"Status saved. Auth synchronization needs retry.":"Status saved.");
-  }}><label><Copy en={"Business"}/><select aria-label="Business" name="business" required>{rows.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+  }}><label><Required en={"Business"}/><select aria-label="Business" name="business" required>{rows.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
   <label>Status<select aria-label="Status" name="target">{["active","past_due","suspended","revoked"].map(s=><option key={s} value={s}>{s.replace("_"," ")}</option>)}</select></label><Field name="reason" label="Reason"/></Form>
   {data?.sync.map(s=><article key={s.business_id+s.phase}>{rows.find(b=>b.id===s.business_id)?.name} · Auth {s.phase}
-  <button onClick={()=>portal("sync",{business:s.business_id}).then(refresh).catch(e=>fail(e.message))}>Retry Auth sync</button></article>)}
+  <button onClick={()=>portal("sync",{business:s.business_id}).then(refresh).catch(e=>fail(e.message))}><Required en={"Retry Auth sync"}/></button></article>)}
   <details><summary>Private registration documents</summary><Form fail={fail} button="Load documents" submit={async f=>{
     setDocs([]);const links=await portal<string[]>("media",{venue:f.venue,kind:"registration"});setDocs(links);if(!links.length)fail("No registration documents.");
   }}><label>Venue<select name="venue" required aria-label="Review venue">{(venues??[]).map(v=><option key={v.id} value={v.id}>{v.business} · {v.name}</option>)}</select></label></Form>

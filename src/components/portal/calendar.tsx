@@ -1,5 +1,5 @@
 "use client";
-import {Copy,useWords} from "@/i18n/provider";
+import {Copy,useWords,Required} from "@/i18n/provider";
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
 import {useFeedback} from "@/hooks/use-bookey-motion";
 import type {Venue} from "./venues";
@@ -16,11 +16,11 @@ function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
  useFeedback(total,"counter",String(metrics.bookingCount));
  return <><dl className="calendar-figures">
   <div><dt>{tr(month?"Distinct bookings":"Bookings intersecting day")}</dt><dd aria-live="polite" aria-atomic="true"><span className="feedback-value" ref={total}>{metrics.bookingCount}</span></dd></div>
-  <div><dt><Copy en={"Booked occupancy"}/></dt><dd>{metrics.occupancy===null?"Unavailable":metrics.occupancy+"%"}<small>{metrics.bookedMinutes} / {metrics.openMinutes} resource-minutes</small></dd></div>
-  <div><dt><Copy en={"Booked value"}/></dt><dd>{cash(metrics.bookedMinor)}</dd></div>
-  <div><dt><Copy en={"Recorded collections"}/></dt><dd>{cash(metrics.collectedMinor)}</dd></div>
-  <div><dt><Copy en={"Recorded refunds"}/></dt><dd>{cash(metrics.refundedMinor)}</dd></div>
-  <div><dt><Copy en={"Net recorded"}/></dt><dd>{cash(metrics.netMinor)}</dd></div>
+  <div><dt><Required en={"Booked occupancy"}/></dt><dd>{metrics.occupancy===null?"Unavailable":metrics.occupancy+"%"}<small>{metrics.bookedMinutes} / {metrics.openMinutes} resource-minutes</small></dd></div>
+  <div><dt><Required en={"Booked value"}/></dt><dd>{cash(metrics.bookedMinor)}</dd></div>
+  <div><dt><Required en={"Recorded collections"}/></dt><dd>{cash(metrics.collectedMinor)}</dd></div>
+  <div><dt><Required en={"Recorded refunds"}/></dt><dd>{cash(metrics.refundedMinor)}</dd></div>
+  <div><dt><Required en={"Net recorded"}/></dt><dd>{cash(metrics.netMinor)}</dd></div>
  </dl>{metrics.outsideOpenMinutes>0&&<p className="calendar-warning">Schedule mismatch: {metrics.outsideOpenMinutes} <Copy en={"booked minutes fall outside configured open hours. Existing reservations are preserved."}/></p>}
  <p className="calendar-caption">Closed: {metrics.closedMinutes} resource-minutes · Blocked: {metrics.blockedMinutes} resource-minutes{!month&&<> · Active holds: {metrics.holdCount} · Cancelled/expired: {metrics.historyCount}</>}</p></>;
 }
@@ -108,7 +108,7 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
    fallbackFocus.current?.focus();lastFocused.current=fallbackFocus.current;
   }
  },[selected,ownerSeed,closing,schedule]);
- function interval(){return <><label><Copy en={"Booking resource"}/><select name="resource" aria-label={tr("Booking resource")}>{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+ function interval(){return <><label><Required en={"Booking resource"}/><select name="resource" aria-label={tr("Booking resource")}>{venue.resources.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
   <Field name="start" label="Start (Colombo)" type="datetime-local"/><Field name="slots" label="Number of slots" type="number" min="1" max="48" defaultValue="1"/></>;}
  function row(r:CalendarRow,date=day){return <button className="booking-list-row" data-booking={r.id} key={r.id} onClick={event=>open(r,event.currentTarget)}>
   <span>{intervalLabel(r,date)} · {r.name}</span><strong className="calendar-state" data-state={r.display}>{tr(r.display)}</strong>
@@ -131,23 +131,23 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
   catch(error){fail((error as Error).message);}
  }
  return <section className="desk calendar" aria-labelledby="calendar-title">
-  <header><div><p className="eyebrow"><Copy en={"Venue operations · Asia/Colombo"}/></p><h2 id="calendar-title"><Copy en={"Booking calendar"}/></h2></div>
-   <div className="calendar-primary-actions"><button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}><Copy en={"Today"}/></button>
-   {venue.canSchedule&&<><button disabled={owner.pending||owner.resolving} onClick={event=>addBooking(event.currentTarget)}><Copy en={"Add booking"}/></button>
-    <button disabled={owner.pending||owner.resolving} onClick={event=>{returnFocus.current=event.currentTarget;setClosing(true);}}><Copy en={"Closed Today"}/></button></>}</div></header>
+  <header><div><p className="eyebrow"><Copy en={"Venue operations · Asia/Colombo"}/></p><h2 id="calendar-title"><Required en={"Booking calendar"}/></h2></div>
+   <div className="calendar-primary-actions"><button ref={fallbackFocus} onClick={()=>navigate(dayFormat.format(new Date()),"Day")}><Required en={"Today"}/></button>
+   {venue.canSchedule&&<><button disabled={owner.pending||owner.resolving} onClick={event=>addBooking(event.currentTarget)}><Required en={"Add booking"}/></button>
+    <button disabled={owner.pending||owner.resolving} onClick={event=>{returnFocus.current=event.currentTarget;setClosing(true);}}><Required en={"Closed Today"}/></button></>}</div></header>
   {owner.message&&!owner.pending&&<p role="status">{owner.message}</p>}
   {owner.pending&&!ownerSeed&&!closing&&!selected&&<section className="owner-recovery" aria-labelledby="owner-recovery-title"><h3 id="owner-recovery-title">Pending owner request</h3>
    <p role="status">{owner.message}</p><p><Copy en={"Recover its completed result, or stop the pending request before reviewing fresh details. Stopping a completed request shows its result."}/></p>
-   <button disabled={owner.resolving} onClick={()=>void owner.recover()}>Check previous request</button><button disabled={owner.resolving} onClick={()=>void owner.abandon().then(()=>fallbackFocus.current?.focus())}>Stop pending request</button></section>}
-  <div className="calendar-toolbar"><label><Copy en={"Calendar date"}/><input aria-label={tr("Calendar date")} type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
+   <button disabled={owner.resolving} onClick={()=>void owner.recover()}><Required en={"Check previous request"}/></button><button disabled={owner.resolving} onClick={()=>void owner.abandon().then(()=>fallbackFocus.current?.focus())}><Required en={"Stop pending request"}/></button></section>}
+  <div className="calendar-toolbar"><label><Required en={"Calendar date"}/><input aria-label={tr("Calendar date")} type="date" value={day} onChange={event=>{if(event.target.value)navigate(event.target.value);}}/></label>
    <div className="desk-views" role="group" aria-label={tr("Calendar view")}>{["Month","Day","Week","List"].map(v=><button aria-pressed={v===view} key={v} onClick={()=>navigate(day,v)}>{tr(v)}</button>)}</div></div>
-  <details className="calendar-guide"><summary><Copy en={"How these figures are calculated"}/></summary>
+  <details className="calendar-guide"><summary><Required en={"How these figures are calculated"}/></summary>
    <p><Copy en={"Occupancy is confirmed and walk-in booked minutes divided by the selected venue’s configured open minutes across listed resources. No-show inventory stays reserved. Holds, cancellations and expired bookings are excluded. Overlapping opening hours count once. Closures and blocks are shown separately and do not reduce this denominator; no capacity means the ratio is unavailable."}/></p>
    <p><Copy en={"Bookings intersecting a day count on that day; a midnight booking appears on both dates. Month counts use distinct booking IDs. Full booked value belongs once to the Colombo start date. Collections and refunds belong to the Colombo date they were recorded. Booked value is not collected revenue. No future revenue is assumed."}/></p>
    <p><Copy en={"Completed requires a recorded completion after check-in. Elapsed time never verifies a visit. All times are Colombo civil time. Availability excludes active reservations and their configured buffers."}/></p></details>
-  <p className="calendar-caption"><Copy en={"Refreshes every 4 seconds."}/></p>
+  <p className="calendar-caption"><Required en={"Refreshes every 4 seconds."}/></p>
   <label className="calendar-sound"><span><input type="checkbox" checked={sound} onChange={async event=>{const enabled=event.target.checked;
-   if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> <Copy en={"Sound for new bookings"}/></span></label>
+   if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> <Required en={"Sound for new bookings"}/></span></label>
   <p role="status" aria-live="polite"><span className="feedback-value" ref={arrival}>{notice}</span></p>
   {loading?<p className="calendar-loading" role="status">Loading calendar…</p>:view==="Month"?month&&<>
    <header className="month-navigation"><button aria-label={tr("Previous month")} onClick={()=>navigate(civilMonth(day,-1))}>← Previous</button>
@@ -159,7 +159,7 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
     aria-describedby={"calendar-day-"+m.day} onClick={()=>navigate(m.day!,"Day")}>
      <span className="calendar-description">Open {m.day}. </span><span className="month-date">{new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",timeZone:"UTC"}).format(new Date(m.day+"T00:00:00Z"))}</span>
      <strong>{m.bookingCount} bookings</strong><span>{m.occupancy===null?"No open capacity":m.occupancy+"% occupied"}</span>
-     <span><Copy en={"Net recorded"}/><br/>{cash(m.netMinor)}</span><small>{closureLabel(m)}{(m.closedResourceCount??0)>0&&<> · {m.closedResourceCount} closed resource(s)</>}</small>
+     <span><Required en={"Net recorded"}/><br/>{cash(m.netMinor)}</span><small>{closureLabel(m)}{(m.closedResourceCount??0)>0&&<> · {m.closedResourceCount} closed resource(s)</>}</small>
      <span className="calendar-description" id={"calendar-day-"+m.day}>{m.occupancy===null?"Occupancy unavailable":m.occupancy+"% occupancy"}; net recorded {cash(m.netMinor)}; {closureLabel(m)}.</span>
     </button>)}</div>
   </>:view==="Day"?schedule&&<>
@@ -171,8 +171,8 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
      <div className="time-axis" aria-hidden="true">{Array.from({length:25},(_,h)=><span key={h} style={{left:h/24*100+"%"}}>{String(h).padStart(2,"0")}:00</span>)}</div>
      {schedule.resources.map(resource=><div className="resource-track" key={resource.id}><h4>{resource.name}</h4><div className="time-track">
       {resource.available.map((span,i)=><button key={"free"+i} style={position(span)} className="time-block available" disabled={venue.canSchedule&&(owner.pending||owner.resolving)}
-       onClick={event=>venue.canSchedule?addBooking(event.currentTarget,resource.id,span):setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+". This account has read-only calendar access.")}><span className="calendar-description">{resource.name} · </span><span><Copy en={"Available"}/></span><span className="calendar-description"> · </span><small>{intervalLabel(span,day)}</small></button>)}
-      {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span><Copy en={"Closed"}/></span><small>{intervalLabel(span,day)}</small></div>)}
+       onClick={event=>venue.canSchedule?addBooking(event.currentTarget,resource.id,span):setAvailable(resource.name+" · Available "+intervalLabel(span,day)+" on "+day+". This account has read-only calendar access.")}><span className="calendar-description">{resource.name} · </span><span><Required en={"Available"}/></span><span className="calendar-description"> · </span><small>{intervalLabel(span,day)}</small></button>)}
+      {resource.closed.map((span,i)=><div key={"closed"+i} style={position(span)} className="time-block closed"><span><Required en={"Closed"}/></span><small>{intervalLabel(span,day)}</small></div>)}
       {activeRows.filter(r=>r.resource===resource.id).map(r=><button key={r.id} data-booking={r.id} style={position(r,r.busyEnd)} className="time-block reserved" data-state={r.display}
        onClick={event=>open(r,event.currentTarget)}>
        <span className="calendar-description">{r.name} · </span><span>{tr(r.display)}</span><span className="calendar-description"> · </span><small>{intervalLabel(r,day)}</small>{r.busyEnd!==r.end&&<small>Includes booking buffer</small>}</button>)}

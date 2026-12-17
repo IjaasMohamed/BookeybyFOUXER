@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback} from "@/i18n/provider";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {useEffect,useRef,useState} from "react";
 import type {AuditPage} from "@/lib/portal/audit-csv";
 import {Editor} from "./editor";
@@ -140,7 +140,7 @@ function Controls({business,audience}:{business:string;audience:string}){
  return <>
   <button disabled={saving} onClick={()=>{pending.current=null;mark(false);notify("");setRoom(undefined);refresh(n=>n+1);}}>Refresh controls</button>
   <p role="status"><Feedback text={message}/></p>
-  {uncertain&&<button onClick={send}>Retry decision</button>}
+  {uncertain&&<button onClick={send}><Required en={"Retry decision"}/></button>}
   {room&&<>
    <Moderation audience={audience} selected={selected} select={select} venues={room.venues} save={save} fail={notify}/>
    {room.venues.length>0&&<Editor venue={room.venues.find(v=>v.id===selected)??room.venues[0]}/>}

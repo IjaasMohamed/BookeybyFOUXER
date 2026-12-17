@@ -1,5 +1,5 @@
 "use client";
-import {Copy} from "@/i18n/provider";
+import {Feedback,Copy,Required} from "@/i18n/provider";
 import {useState} from "react";
 import {formatLkrMinor,lkrInput,parseLkrMinor} from "@/lib/pricing";
 import {Field,Form,portal,PortalRequestError,type Business} from "./forms";
@@ -14,13 +14,13 @@ export function VenueServiceFee({actor,businesses,venues,listError,refresh}:{act
  const options=venues?.filter(v=>v.businessId===business)??[];
  const venue=options.find(v=>v.id===venueId);
  return <section aria-labelledby="venue-fee-heading"><h3 id="venue-fee-heading">Customer service fee</h3>
-  <label><Copy en={"Business"}/><select aria-label="Fee business" value={business} onChange={event=>{
+  <label><Required en={"Business"}/><select aria-label="Fee business" value={business} onChange={event=>{
    setBusiness(event.target.value);setVenueId("");
   }}><option value="">Choose a business</option>{businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
   {business&&<button type="button" disabled={refreshing} onClick={async()=>{
    setRefreshing(true);try{await refresh();}catch{/* The scoped error below keeps the retry available. */}finally{setRefreshing(false);}
   }}>Refresh venue list</button>}
-  {business&&listError&&<p role="status"><Copy en={"The venue list could not be refreshed. Try again."}/></p>}
+  {business&&listError&&<p role="status"><Required en={"The venue list could not be refreshed. Try again."}/></p>}
   {business&&(!venues?(listError?null:<p>Loading venues…</p>):options.length===0?<p><Copy en={"After the owner adds a venue, refresh this list to configure its fee."}/></p>:
    <label>Venue<select aria-label="Fee venue" value={venueId} onChange={event=>{setVenueId(event.target.value);}}>
     <option value="">Choose a venue</option>{options.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
@@ -99,6 +99,6 @@ function FeeEditor({actor,venue,refresh}:{actor:string;venue:ReviewVenue;refresh
     defaultValue={value===null?"":lkrInput(value)}/>
   </Form>
   <p><Copy en={"New bookings use the saved fee. Existing holds and confirmed bookings keep their original fee."}/></p>
-  {feedback&&<p role="status">{feedback}</p>}
+  {feedback&&<p role="status"><Feedback text={feedback}/></p>}
  </>;
 }

@@ -3,6 +3,8 @@ import type english from "./english.json";
 
 export type Locale = "en" | "si" | "ta";
 export type Message = keyof typeof english;
+export type Draft = keyof typeof drafts;
+const catalogue: Record<Draft, readonly string[]> = drafts;
 export const language = (value?: string): Locale => value === "si" || value === "ta" ? value : "en";
 
 export const dateLocale = (locale: Locale) => ({en:"en-GB",si:"si-LK",ta:"ta-LK"})[locale];
@@ -10,7 +12,7 @@ export const dateLocale = (locale: Locale) => ({en:"en-GB",si:"si-LK",ta:"ta-LK"
 export function phrase(locale: Locale, source: string) {
   const key = source.trim();
   if (locale === "en" || !Object.hasOwn(drafts,key)) return source;
-  return source.replace(key, () => drafts[key as keyof typeof drafts][locale === "si" ? 0 : 1]);
+  return source.replace(key, () => catalogue[key as Draft][locale === "si" ? 0 : 1]);
 }
 
 export function matches(locale: Locale, count: number) {

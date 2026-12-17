@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback} from "@/i18n/provider";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 import {Conversation,type Comment} from "../messages";
 import {CompanyLinks} from "@/components/public-shell";
@@ -158,9 +158,9 @@ function ViewCalendar({entry,day}:{entry:string;day:string}){
   }).catch(()=>{if(active)notify("Could not load the calendar.");});
   return ()=>{active=false;};
  },[entry,day,revision]);
- if(message)return <p role="alert"><Feedback text={message}/> <button onClick={()=>{notify("");retry(x=>x+1);}}>Retry</button></p>;
+ if(message)return <p role="alert"><Feedback text={message}/> <button onClick={()=>{notify("");retry(x=>x+1);}}><Required en={"Retry"}/></button></p>;
  if(!data)return <p role="status">Loading calendar…</p>;
- return <section><h2><Copy en={"Booking calendar"}/></h2><p>Account · {data.status.replaceAll("_"," ")}</p>
+ return <section><h2><Required en={"Booking calendar"}/></h2><p>Account · {data.status.replaceAll("_"," ")}</p>
    {!data.venues.length&&<p>No venues yet.</p>}
    {data.venues.map((venue,i)=><section key={i}><h3>{venue.name}</h3><p>{venue.city} · {venue.published?"Published":"Unpublished"}</p>
     {!venue.bookings.length&&<p><Copy en={"No bookings on this date."}/></p>}

@@ -1,6 +1,6 @@
 "use client";
 import {clearSession} from "@/lib/session-boundary";
-import {guestLanguage,Copy,Feedback,useWords,useLanguage} from "@/i18n/provider";
+import {guestLanguage,Copy,Feedback,useWords,useLanguage,Required} from "@/i18n/provider";
 import {useEffect,useRef,useState} from "react";
 import {Inbox} from "@/components/messages";
 import {Community} from "@/components/community/panel";
@@ -17,11 +17,11 @@ function clearPrivate(){
 const sections=[["Bookings",CalendarDays],["Favourites",Heart],["Reviews",Star],["League",Trophy],["Profile",UserRound],["Security",ShieldCheck],["Privacy & updates",MessageSquareText]] as const;
 function Privacy(){
  const [request,setRequest]=useState("");
- return <><h2><Copy en={"Privacy & updates"}/></h2>
+ return <><h2><Required en={"Privacy & updates"}/></h2>
   <p><Copy en={"Manage optional updates in Profile. Essential booking notices stay in your inbox."}/></p>
   <h3>Privacy requests</h3><div className="account-actions">
    {["Export my data","Delete my account"].map(label=><button key={label} onClick={()=>setRequest(label)}>{label}</button>)}</div>
-  {request&&<p role="status">{request} <Copy en={"· Pending privacy workflow (WO-09B). No request was sent or data changed."}/> <a href={company.mailto}><Copy en={"Contact"}/> {company.name}</a> for help.</p>}
+  {request&&<p role="status">{request} <Copy en={"· Pending privacy workflow (WO-09B). No request was sent or data changed."}/> <a href={company.mailto}><Required en={"Contact"}/> {company.name}</a> for help.</p>}
  </>;
 }
 function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:(all:boolean,reset:boolean)=>Promise<void>}){
@@ -38,14 +38,14 @@ function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:
   try{await leave(all,reset);}catch{setBusy(false);setNotice("Sign-out unconfirmed. Retry or check your session.");}
  }
  if(uncertain)return <section className="account-panel">
-  <h1>Session check unavailable</h1>
-  <p role="alert"><Copy en={"Your account is hidden until we can verify your sign-in. Pending requests are kept for retry."}/></p>
-  <button onClick={()=>window.dispatchEvent(new Event("account-check"))}>Retry session check</button>
+  <h1><Required en={"Session check unavailable"}/></h1>
+  <p role="alert"><Required en={"Your account is hidden until we can verify your sign-in. Pending requests are kept for retry."}/></p>
+  <button onClick={()=>window.dispatchEvent(new Event("account-check"))}><Required en={"Retry session check"}/></button>
  </section>;
  return <>
-  <header className="account-heading"><div><p className="account-kicker"><Copy en={"Customer account"}/></p>
+  <header className="account-heading"><div><p className="account-kicker"><Required en={"Customer account"}/></p>
    <h1 tabIndex={-1} ref={heading}>{profile.name||tr("My account")}</h1></div>
-   <button disabled={busy} onClick={()=>void logout()}><Copy en={"Sign out"}/></button></header>
+   <button disabled={busy} onClick={()=>void logout()}><Required en={"Sign out"}/></button></header>
   <Claim scope={scope} done={()=>{select("Bookings");reload(n=>n+1);setNotice("Booking saved to your account.");}}/>
   <div className="account-layout"><div className="account-tabs" role="group" aria-label={tr("Account sections")}>
    {sections.map(([name,Icon])=><button key={name} aria-pressed={name===section} onClick={()=>{select(name);open(undefined);setNotice("");}}>
@@ -55,23 +55,23 @@ function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:
     {section==="Reviews"&&<Community mode="mine" scope={scope}/>}
     {section==="League"&&<Community mode="league" scope={scope}/>}
     {section==="Favourites"&&<Favourites scope={scope}/>}
-    {section==="Profile"&&<><h2><Copy en={"Profile"}/></h2><Form button="Save profile" fail={setNotice} submit={async fields=>{
+    {section==="Profile"&&<><h2><Required en={"Profile"}/></h2><Form button="Save profile" fail={setNotice} submit={async fields=>{
      const next=await account<Profile>("profile",scope,{...fields,updates:fields.updates==="on"});
      setProfile(next);setNotice("Profile saved.");
     }}>
-     <label><Copy en={"Display name"}/><input name="name" autoComplete="nickname" maxLength={70} defaultValue={profile.name}/></label>
+     <label><Required en={"Display name"}/><input name="name" autoComplete="nickname" maxLength={70} defaultValue={profile.name}/></label>
      <label>Phone (+94, optional)<input name="phone" type="tel" autoComplete="tel" pattern="[+]94[0-9]{9}" defaultValue={profile.phone??""}/></label>
      <p><Copy en={"Phone unverified. Changing it never adds bookings."}/></p>
-     <label><Copy en={"Preferred language"}/><select name="language" defaultValue={profile.language}>
+     <label><Required en={"Preferred language"}/><select name="language" defaultValue={profile.language}>
       <option value="en">English</option><option value="si">සිංහල</option><option value="ta">தமிழ்</option></select></label>
      <button type="button" onClick={()=>choose(profile.language,false)}>{tr("Use saved language")}</button>
      <label><input type="checkbox" name="updates" defaultChecked={profile.updates}/> <Copy en={"Receive booking tips and optional marketing updates"}/></label>
     </Form></>}
-    {section==="Security"&&<><h2><Copy en={"Security"}/></h2><h3>Current session</h3>
+    {section==="Security"&&<><h2><Required en={"Security"}/></h2><h3>Current session</h3>
      <p><Copy en={"Verified email · Signed in"}/> {localDate(profile.started)}. Access expires {localDate(profile.expires)} (Colombo).</p>
      <p><Copy en={"Sign out ends this session. Sign out everywhere ends all customer sessions for this account. Separately saved guest ticket links still work."}/></p>
-     <div className="account-actions"><button disabled={busy} onClick={()=>void logout(true)}>Sign out everywhere</button>
-     <button disabled={busy} onClick={()=>void logout(false,true)}><Copy en={"Sign out and reset password"}/></button></div></>}
+     <div className="account-actions"><button disabled={busy} onClick={()=>void logout(true)}><Required en={"Sign out everywhere"}/></button>
+     <button disabled={busy} onClick={()=>void logout(false,true)}><Required en={"Sign out and reset password"}/></button></div></>}
     {section==="Privacy & updates"&&<><Privacy/><Inbox scope={scope} open={id=>{open({id,scope});select("Bookings");}}/></>}
    </section>
   </div>
@@ -112,7 +112,7 @@ export function CustomerAccount(){
   return ()=>{active=false;clearInterval(timer);window.removeEventListener("account-check",refresh);window.removeEventListener("focus",refresh);
    window.removeEventListener("pageshow",restore);channel.current?.close();};
  },[scope,state,choose]);
- if(!state)return <p role="status">Checking your session…</p>;
+ if(!state)return <p role="status"><Required en={"Checking your session…"}/></p>;
  return <>{state.mock&&<p className="account-kicker"><Copy en={"DEMO · MockAuth · Local delivery"}/></p>}
   {state.scope?<Dashboard key={state.scope} uncertain={uncertain} user={state as Profile} leave={async(all,recover)=>{
    const result=await account<AccountState>(all?"logoutAll":"logout",scope);

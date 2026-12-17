@@ -1,6 +1,6 @@
 "use client";
 import {clearSession} from "@/lib/session-boundary";
-import {Copy,Feedback,useWords} from "@/i18n/provider";
+import {Copy,Feedback,useWords,Required} from "@/i18n/provider";
 import { useCallback,useEffect,useRef,useState } from "react";
 import { BrandLogo,FouxerLogo } from "@/components/brand";
 import { CompanyLinks } from "@/components/public-shell";
@@ -75,10 +75,10 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     setSession({state:"login"});setMessage("");
   };
   return <main id="main" className="frame portal" data-workspace={area} tabIndex={-1}><header><h1>{heading}</h1>
-    {(platform||["business","change","paused","challenge","signout"].includes(state))&&<button onClick={()=>logout().catch(()=>incomplete("Sign-out incomplete. Retry Sign out before leaving."))}><Copy en={"Sign out"}/></button>}</header>
+    {(platform||["business","change","paused","challenge","signout"].includes(state))&&<button onClick={()=>logout().catch(()=>incomplete("Sign-out incomplete. Retry Sign out before leaving."))}><Required en={"Sign out"}/></button>}</header>
     <p role="status" aria-live="polite"><Feedback text={message}/></p>
-    {state==="loading" && <p>Checking session…</p>}
-    {state==="login" && <section><BrandLogo/><h2><Copy en={"Sign in"}/></h2><Form button="Sign in" fail={setMessage} submit={async f=>{
+    {state==="loading" && <p><Required en={"Checking session…"}/></p>}
+    {state==="login" && <section><BrandLogo/><h2><Required en={"Sign in"}/></h2><Form button="Sign in" fail={setMessage} submit={async f=>{
       const result=await portal<Session>("login",f);setEmail(f.email);setSession(result);
     }}><Field name="email" label="Email" type="email" autoComplete="username"/><Field name="password" label="Password" type="password" autoComplete="current-password"/></Form>
     <p><Copy en={"Accounts are issued by"}/> {company.name}<Copy en={". Contact us to join."}/></p><CompanyLinks/></section>}
@@ -87,7 +87,7 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     }}/>}
     {((area==="business"&&state==="business")||(area==="admin"&&platform&&state!=="view"))&&
      <Authenticator version={version} incomplete={incomplete} key={actor} status={security} refresh={checkAccess}/>}
-    {state==="change" && <section><h2><Copy en={"Change your temporary password"}/></h2><Form button="Save new password" fail={setMessage} submit={async f=>{
+    {state==="change" && <section><h2><Required en={"Change your temporary password"}/></h2><Form button="Save new password" fail={setMessage} submit={async f=>{
       await portal("change",f);setSession({state:"login"});setMessage("Password changed. Sign in again.");
     }}><Field name="email" label="Email" type="email" defaultValue={email} autoComplete="username"/>
     <Field name="password" label="Temporary password" type="password" autoComplete="current-password"/>
@@ -98,9 +98,9 @@ export function Workspace({area}:{area:"admin"|"business"}) {
     {state==="view"&&area==="admin"&&view&&<BusinessView scope={view} exit={()=>{void checkAccess();}}/>}
     {state==="business" && area==="business" && <Venues key={workspaceKey} onAccess={accessChanged} actor={actor} fail={setMessage}/>}
     {((state==="business"&&area==="admin")||(platform&&area==="business"))&&<p>Open your <a href={platform?"/admin":"/business"}>assigned workspace</a>.</p>}
-    {state==="paused"&&<section className="access-paused"><h2>Workspace access changed</h2>
-     <p role="alert"><Copy en={"The calendar is paused. Your account or venue permissions have changed."}/></p>
-     <button onClick={()=>void checkAccess()}>Check access</button><CompanyLinks/></section>}
-    {["expired","inactive","denied"].includes(state)&&<section>{state==="inactive"&&<FouxerLogo/>}<h2>{state==="expired"?"Temporary credentials expired":"Account access unavailable"}</h2><CompanyLinks/><button onClick={()=>setSession({state:"login"})}><Copy en={"Return to sign in"}/></button></section>}
+    {state==="paused"&&<section className="access-paused"><h2><Required en={"Workspace access changed"}/></h2>
+     <p role="alert"><Required en={"The calendar is paused. Your account or venue permissions have changed."}/></p>
+     <button onClick={()=>void checkAccess()}><Required en={"Check access"}/></button><CompanyLinks/></section>}
+    {["expired","inactive","denied"].includes(state)&&<section>{state==="inactive"&&<FouxerLogo/>}<h2>{tr(state==="expired"?"Temporary credentials expired":"Account access unavailable")}</h2><CompanyLinks/><button onClick={()=>setSession({state:"login"})}><Required en={"Return to sign in"}/></button></section>}
   </main>;
 }

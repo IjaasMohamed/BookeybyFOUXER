@@ -276,6 +276,7 @@ scenario('Installed shell, lost reply, worker upgrade and failed update, private
    await glyphs(p,'.booking-ticket h2',lang);
    await expect(ticket.locator('[data-testid=ticket-qr]')).toHaveAccessibleName(word(lang,'Booking check-in QR code'));
    await expect(ticket).toContainText(amount);
+   await expect(ticket).toContainText(word(lang,'unpaid'));
    await audit(p,'.booking-ticket','confirmation',lang);
   }
   console.log('Install+icons passed. Upgrade during committed hold, dropped reply, same key and inputs. One confirm. Ticket 12 fit and 6 axe checks.');
@@ -339,4 +340,134 @@ scenario('Installed shell, lost reply, worker upgrade and failed update, private
   }
   console.log('Failed release retained v2. Two accounts, logout, Back, reload, private link, API, HTTP cache and six exact static payloads verified. One confirmed reservation, operation and claim.');
  });
+});
+
+scenario('Peer sign-out and sign-in discard a live draft, late code and late hold without replay',async({p,ctx,url,db,mail,mailbox})=>{
+ await sandbox(db);
+ const a='demo-a@example.invalid',b='demo-b@example.invalid',phone='+94700000008';
+ await p.goto(url+'/account');await signup(p,a,mail);
+ const form=await ctx.newPage();
+ const actions=[];
+ form.on('request',r=>{if(r.url().endsWith('/api/bookings'))actions.push(r.postDataJSON().action);});
+ await form.goto(url+'/reserve?resource='+unit);
+ await form.locator('.install summary').press('Enter');await press(form,'Enable offline page');
+ await expect.poll(()=>form.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ const prepare=async(email,number)=>{
+  await label(form,'Date').fill(day);await press(form,'Find available times');
+  await label(form,'Start time (Colombo)').selectOption({index:1});
+  await label(form,'Email').fill(email);await label(form,'Phone (+94)').fill(number);
+ };
+ const send=async()=>{
+  const sent=form.waitForResponse(r=>r.url().endsWith('/api/guest-code'));
+  await press(form,'Send verification code');
+  const proof=(await (await sent).json()).proof,code=await readFile(join(mailbox,proof),'utf8');
+  await label(form,'Email code').fill(code);return code;
+ };
+ const secrets=[a,b,phone];
+ const clean=async()=>{
+  assert.ok(await form.evaluate(values=>{
+   const snapshot=[document.body.innerText,...Array.from(document.querySelectorAll('input'),i=>i.value),JSON.stringify(sessionStorage),JSON.stringify(localStorage)];
+   return !values.some(s=>snapshot.some(item=>item.includes(s)))&&!document.querySelector('input[type=email],input[type=tel],input[autocomplete=one-time-code],.hold-receipt,.booking-ticket');
+  },secrets));
+ };
+ const observe=()=>form.evaluate(()=>{
+  window.changed=new Promise(resolve=>window.addEventListener('bookey-customer-changed',()=>resolve(
+   !document.querySelector('input[type=email],input[type=tel],input[autocomplete=one-time-code],.hold-receipt,.booking-ticket')
+  ),{once:true}));
+ });
+ const boundary=async action=>{
+  await observe();await action();assert.ok(await form.evaluate(()=>window.changed));await clean();
+ };
+ const leave=async()=>{await press(p,'Sign out');await button(p,'Sign in').waitFor();};
+ const offline=async()=>{
+  await ctx.setOffline(true);await form.locator('.connectivity').waitFor();await clean();
+  await ctx.setOffline(false);await expect(form.locator('.connectivity')).toHaveCount(0);await clean();
+  await form.reload();await expect(label(form,'Date')).toBeEnabled();await clean();
+ };
+ await prepare(a,phone);secrets.push(await send());
+ await boundary(leave);
+ await boundary(()=>signup(p,b,mail));
+ await offline();
+ assert.equal(actions.length,0);
+ assert.equal((await db.query('select count(*)::int n from bookey_private.reservations')).rows[0].n,0);
+ console.log('Pre-verification A → signed out → B clean at dispatch, after reconnect and reload. No booking writes.');
+ // Delay actual loopback responses at the transport boundary. Never print a body.
+ async function delayed(path,trigger,transition){
+  const gate=Promise.withResolvers(),committed=Promise.withResolvers(),finished=Promise.withResolvers();
+  await form.route('**/api/'+path,async route=>{
+   const response=await route.fetch();committed.resolve(response.ok());
+   await gate.promise;await route.fulfill({response});finished.resolve();
+  },{times:1});
+  await trigger();assert.ok(await committed.promise);
+  await boundary(transition);gate.resolve();await finished.promise;
+  await form.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
+  await clean();await offline();
+ }
+ const next='+94700000009';secrets.push(next);await prepare(b,next);
+ await delayed('guest-code',()=>press(form,'Send verification code'),leave);
+ assert.equal(actions.length,0);
+ const guest='demo-guest@example.invalid',last='+94700000007';secrets.push(guest,last);
+ await prepare(guest,last);secrets.push(await send());
+ await delayed('bookings',()=>press(form,'Verify and hold slot'),()=>signup(p,'demo-c@example.invalid',mail));
+ assert.deepEqual(actions,['hold']);
+ assert.deepEqual((await db.query('select state from bookey_private.reservations')).rows,[{state:'held'}]);
+ console.log('Late code and committed hold ignored across identity boundaries. Only the requested hold, no confirmation or automatic retry.');
+});
+
+scenario('Critical copy is rendered for errors, retries and access controls in each script',async({p,url,mail})=>{
+ const check=async(key,locator=p.locator('main'))=>{
+  for(const lang of languages){
+   await choose(p,lang);await expect(locator).toContainText(word(lang,key));
+  }
+ };
+ await p.goto(url+'/venue/'+randomUUID());
+ await check('This venue is not currently available to view.');
+ for(const path of ['/business/login','/admin']){
+  await p.goto(url+path);
+  await label(p,'Email').fill('demo-denied@example.invalid');await label(p,'Password').fill(randomUUID());
+  await press(p,'Sign in');
+  await check('Sign-in unsuccessful. Contact account support if access has changed.');
+  for(const lang of languages){
+   await choose(p,lang);
+   await expect(label(p,word(lang,'Email'))).toBeVisible();
+   await expect(label(p,word(lang,'Password'))).toBeVisible();
+   await expect(button(p,word(lang,'Sign in'))).toBeEnabled();
+  }
+ }
+ const email='demo-retry@example.invalid';
+ await p.goto(url+'/account');
+ await press(p,'Create account');await label(p,'Email').fill(email);
+ await label(p,'New password (12 or more characters)').fill(randomUUID());
+ await press(p,'Create account');await label(p,'Account code').waitFor();
+ const code=mail.get(email).code;
+ await label(p,'Account code').fill(code==='000000'?'000001':'000000');
+ await press(p,'Verify email');
+ await check('Code invalid or expired. Request a new code.');
+ for(const lang of languages){
+  await choose(p,lang);
+  await expect(button(p,word(lang,'Request another code'))).toBeEnabled();
+  await expect(label(p,word(lang,'Account code'))).toBeVisible();
+ }
+ await label(p,'Account code').fill(code);await press(p,'Verify email');
+ await button(p,'Sign out').waitFor();
+ const outage=route=>route.request().postDataJSON().action==='session'
+  ?route.fulfill({status:503,headers:{'cache-control':'private, no-store'},json:{error:'Account service unavailable. Try again later.'}})
+  :route.continue();
+ await p.route('**/api/customer',outage);
+ await p.evaluate(()=>window.dispatchEvent(new Event('account-check')));
+ await button(p,'Retry session check').waitFor();
+ for(const lang of languages){
+  await choose(p,lang);
+  const alert=p.locator('main [role=alert]');
+  await expect(alert).toHaveText(word(lang,'Your account is hidden until we can verify your sign-in. Pending requests are kept for retry.'));
+  const retry=button(p,word(lang,'Retry session check'));
+  await retry.focus();await expect(retry).toBeFocused();
+  for(const width of [360,1440]){
+   await p.setViewportSize({width,height:800});
+   await capture(alert.locator('..'),['retry',lang,width].join('-'));
+  }
+ }
+ await p.unroute('**/api/customer',outage);
+ await press(p,'Retry session check');await button(p,'Sign out').waitFor();
+ console.log('Missing venue, customer OTP error/reissue, paused session and keyboard retry, business/admin sign-in rejection and names rendered in all three scripts.');
 });

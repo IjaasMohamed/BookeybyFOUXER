@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback} from "@/i18n/provider";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {Analytics} from "./analytics";
 import {useEffect, useReducer, useState} from "react";
 import {billingDate, billingMonth, currentColomboDate, type AssignmentReview, type DraftResult, type IssuedInvoice, type PartialMonth, type PlanVersion} from "@/lib/billing-view";
@@ -164,7 +164,7 @@ function Settlement({actor,invoice,updated}: {actor:string;invoice:IssuedInvoice
       </select></label>}
       {!voiding && <Field name="amount" label="Amount (LKR)" inputMode="decimal"/>}
       <Field name="occurredOn" type="date" label="Occurred on" min={invoice.issueOn} max={currentColomboDate()} defaultValue={currentColomboDate()}/>
-      {!reverse && !voiding && <label><Copy en={"Payment method"}/><select name="method">
+      {!reverse && !voiding && <label><Required en={"Payment method"}/><select name="method">
         <option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option>
         <option value="cheque">Cheque</option><option value="other">Other</option>
       </select></label>}
@@ -209,7 +209,7 @@ function OverduePolicy({business,actor}:{business:string;actor:string}) {
     <h4><Copy en={"Overdue policy · DEMO"}/></h4>
     <p><Copy en={"The synthetic job queues reminders on the due date, during grace and after grace in Colombo. Mail delivery is off. Automatic suspension starts only after the last grace day. A manual status decision turns it off."}/></p>
     {policy && <>
-      <p><strong><Copy en={"Business"}/> {policy.status.replace("_"," ")}</strong> · {policy.sync==="none"?"No Auth changes":"Auth "+policy.sync}</p>
+      <p><strong><Required en={"Business"}/> {policy.status.replace("_"," ")}</strong> · {policy.sync==="none"?"No Auth changes":"Auth "+policy.sync}</p>
       <p>{policy.autoSuspend?"Automatic suspension enabled":policy.enabled?"Reminders only":"Scheduling off"}</p>
       <Form key={String(policy.enabled)+policy.autoSuspend} button="Save overdue policy" fail={setMessage} submit={async fields=>{
         const enabled=fields.mode!=="off", autoSuspend=fields.mode==="suspend";

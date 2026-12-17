@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback,useWords} from "@/i18n/provider";
+import {Copy,Feedback,useWords,Required} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 import {formatLkrMinor} from "@/lib/pricing";
 import {account,localDate} from "@/lib/customer/client";
@@ -68,7 +68,7 @@ function Destination({item,venue,schedule}:{item:Item;venue?:string;schedule?:bo
  if(error)return <p role="alert"><Copy en={"Details unavailable. Check your permissions."}/></p>;
  if(invoice)return <InvoiceView invoice={invoice}/>;
  if(!detail)return <p>Checking access…</p>;
- return <section><h4><Copy en={"Booking details"}/></h4><p>{detail.name} · {detail.state} · {localDate(detail.start)} (Colombo)</p>
+ return <section><h4><Required en={"Booking details"}/></h4><p>{detail.name} · {detail.state} · {localDate(detail.start)} (Colombo)</p>
   {schedule&&<Requests booking={detail.id}/>}</section>;
 }
 export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?:string;business?:string;schedule?:boolean;open?:(booking:string)=>void}){
@@ -87,7 +87,7 @@ export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?
   try{await send({cmd:id?"read":"readAll",id,venue,business},scope);reload(n=>n+1);}
   catch{notify("Could not save read state. Refresh and try again.");}
  }
- return <section className="inbox" aria-label="Notification centre">
+ return <section className="inbox" aria-label={tr("Notification centre")}>
   <header><h3>Notifications</h3>{data&&<strong role="status">{data.unread} unread</strong>}</header>
   <div className="inbox-tools">
    <label>Show updates<select value={filter} onChange={e=>{choose(e.target.value);go(0);select("");}}>
@@ -95,7 +95,7 @@ export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?
     {!scope&&<><option value="invoice">Invoices</option><option value="announcement">Announcements</option></>}
    </select></label>
    <button onClick={()=>reload(n=>n+1)}>Refresh inbox</button>
-   <button disabled={!data?.unread} onClick={()=>mark()}><Copy en={"Mark all read"}/></button>
+   <button disabled={!data?.unread} onClick={()=>mark()}><Required en={"Mark all read"}/></button>
   </div>
   <p><Copy en={"Colombo time · External delivery is off or simulated. Acceptance alone cannot confirm delivery."}/></p>
   {error&&<p role="alert"><Feedback text={error}/></p>}
@@ -103,7 +103,7 @@ export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?
   {data?.items.map(item=><article key={item.id} className={item.read?"":"unread"}>
    <small>{localDate(item.time)} · {tr(item.read?"Read":"Unread")}{item.past?" · Earlier update":""}</small>
    <h4>{tr(item.kind.replaceAll("_"," "))}</h4>
-   {!!item.refundDueMinor&&<p className="refund-review"><strong>{formatLkrMinor(item.refundDueMinor)}</strong> <Copy en={"requires offline refund review. Bookey has not sent a refund."}/></p>}
+   {!!item.refundDueMinor&&<p className="refund-review"><strong>{formatLkrMinor(item.refundDueMinor)}</strong> <Required en={"requires offline refund review. Bookey has not sent a refund."}/></p>}
    {item.notice&&<p>{item.notice}</p>}
    {item.relevant&&<p>{tr(item.booking?"Booking time":"Billing date")} · {item.booking?localDate(item.relevant):localDate(item.relevant).split(",")[0]}</p>}
    {item.channels&&<p className="channels">{Object.entries(item.channels).map(([name,state])=>
@@ -143,7 +143,7 @@ export function DeliveryHealth(){
    {health.issues.map(j=><article key={j.id}><h3>{j.channel} · {j.state}</h3>
     <p>Attempt {j.attempts} · {j.outcome} · {localDate(j.at)}</p><small data-sensitive>Correlation {j.id}</small>
     {j.state==="unknown"?<p><Copy en={"Reconcile with the provider before any further action. Resend blocked."}/></p>:
-     j.state==="dead"?<button onClick={()=>check(j.id)}>Retry failed job</button>:<p><Copy en={"Check the next worker tick."}/></p>}
+     j.state==="dead"?<button onClick={()=>check(j.id)}><Required en={"Retry failed job"}/></button>:<p><Copy en={"Check the next worker tick."}/></p>}
    </article>)}
   </>}
  </section>;

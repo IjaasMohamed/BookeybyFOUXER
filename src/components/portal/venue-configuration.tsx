@@ -1,5 +1,5 @@
 "use client";
-import {Feedback,Copy} from "@/i18n/provider";
+import {Feedback,Copy,Required} from "@/i18n/provider";
 import Image from "next/image";
 import {useState,type ReactNode} from "react";
 import {Form,Field,Choice,portal,type Values} from "./forms";
@@ -34,7 +34,7 @@ export function VenueConfiguration({venue,owner,depositAllowed,refresh}:{venue:V
     <Field name="latitude" label="Latitude" type="number" min="-90" max="90" step="0.000001" required={false} defaultValue={c.latitude===null?"":String(c.latitude)}/>
     <Field name="longitude" label="Longitude" type="number" min="-180" max="180" step="0.000001" required={false} defaultValue={c.longitude===null?"":String(c.longitude)}/>
     <label><Copy en={"Facilities (one per line)"}/><textarea name="facilities" maxLength={2400} defaultValue={c.facilities.join("\n")}/></label>
-    <label><Copy en={"Cancellation information"}/><textarea name="cancellationDisclosure" maxLength={3000} defaultValue={c.cancellationDisclosure}/></label>
+    <label><Required en={"Cancellation information"}/><textarea name="cancellationDisclosure" maxLength={3000} defaultValue={c.cancellationDisclosure}/></label>
     <p><Copy en={"This text explains the venue's terms. Existing bookings keep their recorded change deadline and service fee."}/></p>
    </SettingsForm>
   </details>}
@@ -56,7 +56,7 @@ export function VenueConfiguration({venue,owner,depositAllowed,refresh}:{venue:V
     </SettingsForm>:<p>Photo order: {photo.position}</p>}
    </article>)}</div>}
   </details>
-  {owner&&<details><summary><Copy en={"Optional add-ons"}/></summary><p><Copy en={"Add-on prices are fixed amounts in LKR. Per-player items multiply by the reservation's player count. Existing bookings keep their selected name, quantity and price after an item changes or is retired."}/></p>
+  {owner&&<details><summary><Required en={"Optional add-ons"}/></summary><p><Copy en={"Add-on prices are fixed amounts in LKR. Per-player items multiply by the reservation's player count. Existing bookings keep their selected name, quantity and price after an item changes or is retired."}/></p>
    {c.addons.map(item=><details key={item.id}><summary>{item.name} · {formatLkrMinor(item.unitMinor)} · {item.basis==="player"?"per player":"per booking"}{item.enabled?"":" · Retired"}</summary>
     <AddonEditor item={item} save={fields=>save("addon",{...fields,id:item.id})}/></details>)}
    <details><summary><Copy en={"Add an optional item"}/></summary><AddonEditor save={fields=>save("addon",fields)}/></details>

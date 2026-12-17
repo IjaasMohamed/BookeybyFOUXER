@@ -1,5 +1,5 @@
 "use client";
-import {Copy} from "@/i18n/provider";
+import {Required,PaymentStatus} from "@/i18n/provider";
 import {Form,Field,Choice,portal,type Values} from "./forms";
 import {lkrInput} from "@/lib/pricing";
 import {money,type Payment} from "@/lib/booking/client";
@@ -11,11 +11,11 @@ export function PaymentRecord({venue,booking,payment,demo,canCollect,canRefund,r
   sessionStorage.setItem(storage,JSON.stringify({payload,key:operation}));
   await portal("recordPayment",{venue,booking,operation,kind,...values});refresh();fail("Offline payment record saved. No money was moved by Bookey.");
  }
- return <section><h4><Copy en={"Payment records"}/></h4>
-  <p>Collected {money(payment.collectedMinor)} · Balance {money(payment.balanceMinor)} · {payment.status.replaceAll("_"," ")}</p>
-  {payment.refundDueMinor>0&&<p><Copy en={"Offline refund pending:"}/> {money(payment.refundDueMinor)}<Copy en={". Bookey has not sent a refund."}/></p>}
-  <p>{demo?"DEMO · ":""}<Copy en={"Record money already received or returned outside Bookey."}/></p>
-  {!canCollect&&!canRefund&&payment.balanceMinor>0&&<p><Copy en={"Pay-at-venue collection recording is currently disabled."}/></p>}
+ return <section><h4><Required en={"Payment records"}/></h4>
+  <p><Required en="Collected"/> {money(payment.collectedMinor)} · <Required en="Balance"/> {money(payment.balanceMinor)} · <PaymentStatus status={payment.status}/></p>
+  {payment.refundDueMinor>0&&<p><Required en={"Offline refund pending:"}/> {money(payment.refundDueMinor)}<Required en={". Bookey has not sent a refund."}/></p>}
+  <p>{demo?"DEMO · ":""}<Required en={"Record money already received or returned outside Bookey."}/></p>
+  {!canCollect&&!canRefund&&payment.balanceMinor>0&&<p><Required en={"Pay-at-venue collection recording is currently disabled."}/></p>}
    {(canCollect||canRefund)&&<Form key={payment.balanceMinor+":"+payment.refundDueMinor+":"+canRefund} button={canRefund?"Record refund already returned":"Record payment received"} fail={fail}
     submit={f=>save(canRefund?"refund":"collection",f)}>
     <Field name="amount" label="Recorded amount (LKR)" type="number" min="0.01" step="0.01" defaultValue={lkrInput(payment.refundDueMinor||payment.balanceMinor)}/>

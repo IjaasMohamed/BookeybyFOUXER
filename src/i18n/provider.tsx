@@ -1,6 +1,6 @@
 "use client";
 import {createContext,useContext,useState,useCallback,type ReactNode} from "react";
-import {language,phrase,matches,countdown,displayError,type Locale,type Message} from "./messages";
+import {language,phrase,matches,countdown,displayError,type Locale,type Message,type Draft} from "./messages";
 
 const Context=createContext<{locale:Locale;choose:(value:string,guest?:boolean)=>void}>({locale:"en",choose:()=>{}});
 export function LanguageProvider({initial,children}:{initial:Locale;children:ReactNode}){
@@ -26,6 +26,9 @@ export function LanguageMenu(){
   <option lang="en" value="en">English</option><option lang="si" value="si">සිංහල</option><option lang="ta" value="ta">தமிழ்</option>
  </select>;
 }
+export function Required({en}:{en:Draft & Message}){
+ return phrase(useLanguage().locale,en);
+}
 export function Copy({en}:{en:Message}){
  const {locale}=useLanguage();
  const name=phrase(locale,en);
@@ -36,6 +39,14 @@ export function Feedback({text}:{text:string}){
  const en=displayError(text);
  const name=phrase(locale,en);
  return locale!=="en"&&name===en?<span lang="en">{en}</span>:name;
+}
+const paymentLabels={
+ unpaid:"unpaid", paid:"paid", partially_paid:"partially paid",
+ refunded:"refunded", refund_pending:"refund pending"
+} as const satisfies Record<string,Draft>;
+export function PaymentStatus({status}:{status:string}){
+ const en=Object.hasOwn(paymentLabels,status)?paymentLabels[status as keyof typeof paymentLabels]:"Status unavailable";
+ return <Required en={en}/>;
 }
 export function Matches({count}:{count:number}){
  return matches(useLanguage().locale,count);

@@ -1,5 +1,5 @@
 "use client";
-import {Copy,useWords} from "@/i18n/provider";
+import {Feedback,Copy,useWords,Required} from "@/i18n/provider";
 import {useDrawerFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState} from "react";
 import {portal} from "./forms";
@@ -42,10 +42,10 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
   catch(e){setMessage((e as Error).message);}finally{setBusy(false);}
  }
  return <dialog ref={dialog} className="booking-drawer portal owner-closure" aria-labelledby="owner-closure-title" onCancel={e=>{e.preventDefault();if(!busy&&!resolving)finish();}}>
-  <header><h2 tabIndex={-1} id="owner-closure-title"><Copy en={"Closed Today"}/></h2><button disabled={busy||resolving} onClick={finish} aria-label={tr("Close venue closure dialog")}><Copy en={"Close"}/></button></header>
-  <p role="status">{previewLoading?"Updating closure preview…":message||recoveryMessage}</p>{pending&&<div className="owner-recovery"><p><Copy en={"If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead."}/></p>
-   <button disabled={busy||resolving} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>
-   <button disabled={busy||resolving} onClick={()=>{setMessage("");void abandon().then(()=>dialog.current?.querySelector<HTMLHeadingElement>("h2")?.focus());}}>Stop pending request</button></div>}
+  <header><h2 tabIndex={-1} id="owner-closure-title"><Required en={"Closed Today"}/></h2><button disabled={busy||resolving} onClick={finish} aria-label={tr("Close venue closure dialog")}><Required en={"Close"}/></button></header>
+  <p role="status"><Feedback text={previewLoading?"Updating closure preview…":message||recoveryMessage}/></p>{pending&&<div className="owner-recovery"><p><Copy en={"If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead."}/></p>
+   <button disabled={busy||resolving} onClick={()=>{setMessage("");void recover();}}><Required en={"Check previous request"}/></button>
+   <button disabled={busy||resolving} onClick={()=>{setMessage("");void abandon().then(()=>dialog.current?.querySelector<HTMLHeadingElement>("h2")?.focus());}}><Required en={"Stop pending request"}/></button></div>}
   <p>Colombo date: {today||"Loading…"}<Copy en={". Confirmed bookings and recorded money stay intact. Overlapping unconfirmed holds will be cancelled and cannot be restored by reopening."}/></p>
   {groups.some(g=>!g.reopenedAt)&&<section aria-labelledby="active-owner-closures"><h3 id="active-owner-closures">Active owner closures</h3>
    <ul className="closure-groups">{groups.filter(g=>!g.reopenedAt).map(g=><li key={g.id}><p>{timestamp(g.start)}–{timestamp(g.end)}</p>
@@ -57,7 +57,7 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
     <option value="full">Full day</option><option value="from_now">From now</option><option value="from_time">From chosen time</option></select></label>
    {mode==="from_time"&&<label>Close from (Colombo)<input type="time" value={time} required onChange={e=>{setTime(e.target.value);setPreview(null);setPreviewLoading(true);setMessage("");}}/></label>}
    <label>Closure reason (optional)<textarea data-sensitive maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label>
-   {!previewLoading&&!preview&&<button onClick={retryPreview} disabled={mode==="from_time"&&!time}>Retry closure preview</button>}
+   {!previewLoading&&!preview&&<button onClick={retryPreview} disabled={mode==="from_time"&&!time}><Required en={"Retry closure preview"}/></button>}
    {preview&&<section aria-labelledby="closure-preview"><h3 id="closure-preview">Closure preview</h3>
     <p>{timestamp(preview.start)}–{timestamp(preview.end)} <Copy en={"(Colombo). All current and future resources in this venue are covered;"}/> {preview.resourceCount} currently configured.</p>
     <p>{preview.affected.filter(r=>r.state!=="held").length} <Copy en={"confirmed/manual bookings kept ·"}/> {preview.affected.filter(r=>r.state==="held").length} unconfirmed holds cancelled.</p>

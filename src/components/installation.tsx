@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {Copy,useWords} from "@/i18n/provider";
+import {useWords,Required} from "@/i18n/provider";
 import {clearSession} from "@/lib/session-boundary";
 
 type Prompt=Event&{prompt:()=>Promise<void>};
@@ -33,6 +33,7 @@ export function Installation(){
   channel.onmessage=()=>{
    if(location.pathname==="/account")return; // Account has its own scope guard.
    clearSession("customer");
+   window.dispatchEvent(new Event("bookey-customer-changed"));
    if(["/ticket","/manage"].includes(location.pathname)||document.querySelector(".booking-ticket")){
     document.documentElement.dataset.locked="true";location.replace("/account");
    }
@@ -72,13 +73,13 @@ export function Installation(){
   }catch{fail(true);}
  }
  return <>
-  {offline&&<aside className="connectivity" role="status"><Copy en="Offline. Connect to check availability and make changes."/></aside>}
-  {waiting&&<aside className="connectivity" role="status"><Copy en="Update available"/> <button type="button" onClick={()=>{
+  {offline&&<aside className="connectivity" role="status"><Required en="Offline. Connect to check availability and make changes."/></aside>}
+  {waiting&&<aside className="connectivity" role="status"><Required en="Update available"/> <button type="button" onClick={()=>{
    setUpdating(true);waiting.postMessage("apply");
-  }}><Copy en="Apply update"/></button></aside>}
-  <details className="install"><summary><Copy en="Install Bookey"/></summary>
-   {offer?<button type="button" onClick={()=>{setOffer(undefined);void offer.prompt().catch(()=>fail(true));}}><Copy en="Install Bookey"/></button>:
-    <p><Copy en="Open your browser menu and choose Install or Add to Home Screen if available."/></p>}
+  }}><Required en="Apply update"/></button></aside>}
+  <details className="install"><summary><Required en="Install Bookey"/></summary>
+   {offer?<button type="button" onClick={()=>{setOffer(undefined);void offer.prompt().catch(()=>fail(true));}}><Required en="Install Bookey"/></button>:
+    <p><Required en="Open your browser menu and choose Install or Add to Home Screen if available."/></p>}
    {supported&&<button type="button" onClick={enable}>{tr(ready?"Check for updates":"Enable offline page")}</button>}
    <p role="status">{error?tr("Offline page unavailable"):updating&&!waiting?tr("Updated. Your current form is still open."):ready?tr("Offline page ready"):""}</p>
   </details>

@@ -1,0 +1,519 @@
+{
+  "bindings": {
+    "src/app/about/page.tsx": [
+      "Required About"
+    ],
+    "src/app/account/access.tsx": [
+      "Field Email",
+      "Required Account code",
+      "Required Back to sign in",
+      "Required Create account",
+      "Required Forgot password?",
+      "Required Request another code",
+      "tr If your address is eligible, check your inbox for a one-time code.",
+      "tr Keep tickets and saved venues together. Guest booking is always available."
+    ],
+    "src/app/account/bookings.tsx": [
+      "Required Add this booking to my account",
+      "Required Explore venues",
+      "Required Favourites",
+      "Required Find a venue",
+      "Required Open ticket",
+      "Required Retry",
+      "Required Venue unavailable"
+    ],
+    "src/app/account/workspace.tsx": [
+      "Form Save profile",
+      "Required Checking your session…",
+      "Required Contact",
+      "Required Customer account",
+      "Required Display name",
+      "Required Preferred language",
+      "Required Privacy & updates",
+      "Required Profile",
+      "Required Retry session check",
+      "Required Security",
+      "Required Session check unavailable",
+      "Required Sign out",
+      "Required Sign out and reset password",
+      "Required Sign out everywhere",
+      "Required Your account is hidden until we can verify your sign-in. Pending requests are kept for retry.",
+      "tr Account sections",
+      "tr Use saved language"
+    ],
+    "src/app/contact/page.tsx": [
+      "Required Contact"
+    ],
+    "src/app/manage/manage-booking.tsx": [
+      "Required -minute duration, party and add-ons remain unchanged. The destination base uses current pricing; recorded payments carry over.",
+      "Required Any collected amount stays on the record. Amounts due back after cancellation or a lower-price move require an offline refund review; Bookey does not send refunds.",
+      "Required Booking policy",
+      "Required Cancel booking",
+      "Required Changes and cancellation are available until",
+      "Required Find new times",
+      "Required New base price",
+      "Required New date",
+      "Required New start time",
+      "Required New total",
+      "Required Offline refund review",
+      "Required Reschedule",
+      "Required Reschedule quote",
+      "Required Saved add-ons",
+      "Required Saved service fee",
+      "Required minutes before the booked start. A move keeps this policy and service fee, and uses the destination venue price.",
+      "tr Move to selected time",
+      "tr Reschedule quote",
+      "tr Review reschedule quote"
+    ],
+    "src/app/page.tsx": [
+      "Required DEMO · Featured court",
+      "Required Explore venues",
+      "Required Find your",
+      "Required Search by city and sport to find a place to play.",
+      "Required Sri Lanka",
+      "Required next game."
+    ],
+    "src/app/reserve/guest-hold.tsx": [
+      "Required Choose another slot",
+      "Required Confirm now and pay the total at the venue. No online payment is taken.",
+      "Required Date",
+      "Required Duration",
+      "Required Email",
+      "Required Email code",
+      "Required Find available times",
+      "Required Hold ended",
+      "Required Hold expires",
+      "Required No payment collected.",
+      "Required Optional add-ons",
+      "Required Pending reservation:",
+      "Required Phone (+94)",
+      "Required Players",
+      "Required Reservation details",
+      "Required Start time (Colombo)",
+      "Required Verify and hold slot",
+      "Required Your ten-minute hold",
+      "Required minutes remaining",
+      "tr Amounts in LKR.",
+      "tr Booking quote",
+      "tr Checking for a pending reservation…",
+      "tr Choose a date in Sri Lanka time.",
+      "tr Choose a new available slot to continue.",
+      "tr Choose a time and request a new code",
+      "tr Choose an available time",
+      "tr Choose another time",
+      "tr DEMO quote",
+      "tr Duration",
+      "tr Its result is not yet known. Retry this original request; availability changes do not replace it.",
+      "tr Players",
+      "tr Resend code",
+      "tr Send verification code",
+      "tr Start time (Colombo)",
+      "tr That reservation attempt was rejected. Retry or choose a new time below.",
+      "tr This hold was cancelled because the venue closed. Reopening does not restore it. Choose a new available slot."
+    ],
+    "src/app/reserve/page.tsx": [
+      "Required Guest verification is currently unavailable.",
+      "Required Reserve a unit"
+    ],
+    "src/app/search/page.tsx": [
+      "Required Choose a slot",
+      "Required Find a place to play",
+      "Required Live inventory is unavailable. Please try your search again.",
+      "Required No matching units. Try another city or choose all sports.",
+      "Required View venue details"
+    ],
+    "src/app/ticket/page.tsx": [
+      "Required Booking confirmation"
+    ],
+    "src/app/venue/[resource]/page.tsx": [
+      "Required About the venue",
+      "Required Bookey does not collect an online payment for this reservation.",
+      "Required Cancellation information",
+      "Required Choose a slot",
+      "Required Facilities",
+      "Required Find a venue",
+      "Required House rules",
+      "Required Location",
+      "Required Payment at the venue",
+      "Required This venue is not currently available to view.",
+      "Required Venue information is temporarily unavailable. Please try again.",
+      "Required Venue photos",
+      "Required Venue profile"
+    ],
+    "src/components/booking-ticket.tsx": [
+      "Required Add this booking to my account",
+      "Required Add-ons",
+      "Required Balance at venue",
+      "Required Base price",
+      "Required Booking",
+      "Required Booking receipt",
+      "Required Current booking total",
+      "Required Download receipt",
+      "Required Keep your private manage link safe. The check-in QR contains only the booking reference.",
+      "Required Manage booking",
+      "Required Need help?",
+      "Required Offline refund recorded:",
+      "Required Open WhatsApp composer",
+      "Required Payment status:",
+      "Required Print receipt",
+      "Required Recorded collection",
+      "Required Reference",
+      "Required Service fee",
+      "Required Venue price",
+      "Required Your booking ticket",
+      "Required minutes",
+      "Required requires an offline refund review. No refund has been sent by Bookey.",
+      "tr Booking check-in QR code",
+      "tr Saved add-ons"
+    ],
+    "src/components/community/panel.tsx": [
+      "Required Reason for change",
+      "Required Retry loading"
+    ],
+    "src/components/community/ratings.tsx": [
+      "Required No approved reviews yet.",
+      "Required Verified reviews"
+    ],
+    "src/components/customer-actions.tsx": [
+      "Required Confirm pay-at-venue booking",
+      "Required Continue as guest",
+      "Required My account",
+      "Required Save this booking to my account on confirmation",
+      "Required Save to favourites",
+      "Required Your sign-in changed. Your hold is still open. Choose again before confirming."
+    ],
+    "src/components/installation.tsx": [
+      "Required Apply update",
+      "Required Install Bookey",
+      "Required Install Bookey",
+      "Required Offline. Connect to check availability and make changes.",
+      "Required Open your browser menu and choose Install or Add to Home Screen if available.",
+      "Required Update available",
+      "tr Check for updates",
+      "tr Enable offline page"
+    ],
+    "src/components/messages.tsx": [
+      "Required Booking details",
+      "Required Mark all read",
+      "Required Retry failed job",
+      "Required requires offline refund review. Bookey has not sent a refund.",
+      "tr Booking time",
+      "tr Notification centre",
+      "tr Read",
+      "tr Unread"
+    ],
+    "src/components/portal/admin.tsx": [
+      "Field Billing terms",
+      "Field Business name",
+      "Field Business type",
+      "Field City",
+      "Field Commission (%)",
+      "Field Contact person",
+      "Field District",
+      "Field Owner email",
+      "Field Phone (+94)",
+      "Form Issue credentials",
+      "Required Businesses",
+      "Required Credential handover",
+      "Required Email",
+      "Required Register a business",
+      "Required Temporary password",
+      "tr Reissue credentials",
+      "tr Retry issuance"
+    ],
+    "src/components/portal/authenticator.tsx": [
+      "Required Account security",
+      "Required Authenticator code",
+      "Required Cancel setup",
+      "Required Confirm removal",
+      "Required Enter the current six-digit code from your authenticator app to open your workspace.",
+      "Required Keep authenticator",
+      "Required Remove authenticator",
+      "Required Set up authenticator",
+      "Required Setup key",
+      "tr Authenticator app",
+      "tr Private authenticator setup QR code",
+      "tr Verify and continue",
+      "tr Verify and turn on",
+      "tr Verify your sign-in"
+    ],
+    "src/components/portal/booking-drawer.tsx": [
+      "Field Reason for change",
+      "Form Cancel booking",
+      "Form Decline booking",
+      "Required Base price",
+      "Required Booking code",
+      "Required Booking details",
+      "Required Booking resource",
+      "Required Channel",
+      "Required Close",
+      "Required Customer",
+      "Required Duration",
+      "Required Move quote",
+      "Required New total",
+      "Required Offline refund review",
+      "Required Payment balance",
+      "Required Players",
+      "Required Saved add-ons",
+      "Required Saved add-ons",
+      "Required Saved service fee",
+      "tr Cancel or decline booking",
+      "tr Close booking details",
+      "tr Move quote"
+    ],
+    "src/components/portal/calendar.tsx": [
+      "Field Number of slots",
+      "Required Add booking",
+      "Required Available",
+      "Required Booked occupancy",
+      "Required Booked value",
+      "Required Booking calendar",
+      "Required Booking resource",
+      "Required Calendar date",
+      "Required Check previous request",
+      "Required Closed",
+      "Required Closed Today",
+      "Required How these figures are calculated",
+      "Required Net recorded",
+      "Required Net recorded",
+      "Required Recorded collections",
+      "Required Recorded refunds",
+      "Required Refreshes every 4 seconds.",
+      "Required Sound for new bookings",
+      "Required Stop pending request",
+      "Required Today",
+      "tr Booking resource",
+      "tr Bookings intersecting day",
+      "tr Calendar date",
+      "tr Calendar states",
+      "tr Calendar view",
+      "tr Distinct bookings",
+      "tr Month dates",
+      "tr Next month",
+      "tr Previous month",
+      "tr Resource timetable",
+      "tr Resource timetable, scroll horizontally"
+    ],
+    "src/components/portal/invoice-view.tsx": [
+      "Required Contact",
+      "Required Payment history",
+      "Required Retry subscription status",
+      "Required Subscription status is unavailable. Try loading the statement again.",
+      "tr Payment history"
+    ],
+    "src/components/portal/oversight.tsx": [
+      "Required Business",
+      "Required Retry Auth sync"
+    ],
+    "src/components/portal/owner-booking.tsx": [
+      "Required Add booking",
+      "Required Add-ons",
+      "Required Base price",
+      "Required Booking channel",
+      "Required Booking date",
+      "Required Booking quote",
+      "Required Booking resource",
+      "Required Booking start (Colombo)",
+      "Required Check previous request",
+      "Required Close",
+      "Required Customer name",
+      "Required Customer phone (+94)",
+      "Required Due at venue",
+      "Required Number of slots",
+      "Required Optional add-ons",
+      "Required Players",
+      "Required Service fee",
+      "Required Stop pending request",
+      "tr Booking resource",
+      "tr Close add booking",
+      "tr Owner booking quote"
+    ],
+    "src/components/portal/owner-closure.tsx": [
+      "Required Check previous request",
+      "Required Close",
+      "Required Closed Today",
+      "Required Retry closure preview",
+      "Required Stop pending request",
+      "tr Close venue closure dialog"
+    ],
+    "src/components/portal/payment-record.tsx": [
+      "Field Payment record reference",
+      "Field Recorded amount (LKR)",
+      "Form Record payment received",
+      "Form Record refund already returned",
+      "Required . Bookey has not sent a refund.",
+      "Required Balance",
+      "Required Collected",
+      "Required Offline refund pending:",
+      "Required Pay-at-venue collection recording is currently disabled.",
+      "Required Payment records",
+      "Required Record money already received or returned outside Bookey."
+    ],
+    "src/components/portal/platform-access.tsx": [
+      "Required Booking calendar",
+      "Required Retry"
+    ],
+    "src/components/portal/platform-controls.tsx": [
+      "Required Retry decision"
+    ],
+    "src/components/portal/staff-access.tsx": [
+      "Required Reason for change",
+      "Required Retry issuance"
+    ],
+    "src/components/portal/subscription-admin.tsx": [
+      "Required Business",
+      "Required Payment method"
+    ],
+    "src/components/portal/venue-configuration.tsx": [
+      "Required Cancellation information",
+      "Required Optional add-ons"
+    ],
+    "src/components/portal/venue-service-fee.tsx": [
+      "Required Business",
+      "Required The venue list could not be refreshed. Try again."
+    ],
+    "src/components/portal/venues.tsx": [
+      "Field City",
+      "Required Business",
+      "Required My venues",
+      "Required Sport",
+      "tr Selected business",
+      "tr Selected resource",
+      "tr Selected venue",
+      "tr Sport"
+    ],
+    "src/components/portal/workspace.tsx": [
+      "Field Email",
+      "Field Email",
+      "Field New password (14 or more characters)",
+      "Field Password",
+      "Field Temporary password",
+      "Form Save new password",
+      "Form Sign in",
+      "Required Change your temporary password",
+      "Required Check access",
+      "Required Checking session…",
+      "Required Return to sign in",
+      "Required Sign in",
+      "Required Sign out",
+      "Required The calendar is paused. Your account or venue permissions have changed.",
+      "Required Workspace access changed",
+      "tr Account access unavailable",
+      "tr Temporary credentials expired"
+    ],
+    "src/components/public-shell.tsx": [
+      "Required About",
+      "Required Account",
+      "Required Business login",
+      "Required Contact",
+      "Required Contact",
+      "Required Email",
+      "Required Phone",
+      "Required Skip to content",
+      "Required Venues",
+      "Required Website",
+      "tr Light theme",
+      "tr Main navigation"
+    ],
+    "src/components/search-form.tsx": [
+      "Required Destination",
+      "Required Search units",
+      "Required Sport",
+      "tr All sports",
+      "tr Any city"
+    ],
+    "src/components/venue-directory.tsx": [
+      "Required Explore demo inventory",
+      "Required Find a place to play"
+    ]
+  },
+  "feedback": {
+    "src/app/account/access.tsx": [
+      "text={message}"
+    ],
+    "src/app/account/bookings.tsx": [
+      "text={error}",
+      "text={error}",
+      "text={error}"
+    ],
+    "src/app/account/workspace.tsx": [
+      "text={notice}"
+    ],
+    "src/app/manage/manage-booking.tsx": [
+      "text={message}"
+    ],
+    "src/app/reserve/guest-hold.tsx": [
+      "text={message}",
+      "text={message||playerHint}"
+    ],
+    "src/components/booking-ticket.tsx": [
+      "text={error}"
+    ],
+    "src/components/community/panel.tsx": [
+      "text={notice}",
+      "text={error}"
+    ],
+    "src/components/customer-actions.tsx": [
+      "text={status}"
+    ],
+    "src/components/messages.tsx": [
+      "text={status}",
+      "text={error}",
+      "text={error}"
+    ],
+    "src/components/portal/analytics.tsx": [
+      "text={error}"
+    ],
+    "src/components/portal/authenticator.tsx": [
+      "text={error}"
+    ],
+    "src/components/portal/booking-drawer.tsx": [
+      "text={message}",
+      "text={error}"
+    ],
+    "src/components/portal/editor.tsx": [
+      "text={status}"
+    ],
+    "src/components/portal/invoice-view.tsx": [
+      "text={message}"
+    ],
+    "src/components/portal/owner-booking.tsx": [
+      "text={message||recoveryMessage}"
+    ],
+    "src/components/portal/owner-closure.tsx": [
+      "text={previewLoading?\"Updating closure preview…\":message||recoveryMessage}"
+    ],
+    "src/components/portal/platform-access.tsx": [
+      "text={message}",
+      "text={message}",
+      "text={error}",
+      "text={message}"
+    ],
+    "src/components/portal/platform-controls.tsx": [
+      "text={message}",
+      "text={message}"
+    ],
+    "src/components/portal/staff-access.tsx": [
+      "text={busy?\"Checking staff access…\":message}"
+    ],
+    "src/components/portal/subscription-admin.tsx": [
+      "text={message}",
+      "text={message}",
+      "text={message}",
+      "text={message}",
+      "text={message}",
+      "text={message}",
+      "text={message}"
+    ],
+    "src/components/portal/venue-configuration.tsx": [
+      "text={message}",
+      "text={message}"
+    ],
+    "src/components/portal/venue-service-fee.tsx": [
+      "text={feedback}"
+    ],
+    "src/components/portal/workspace.tsx": [
+      "text={message}"
+    ]
+  }
+}

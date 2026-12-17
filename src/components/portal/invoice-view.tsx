@@ -1,5 +1,5 @@
 "use client";
-import {Copy,Feedback} from "@/i18n/provider";
+import {useWords,Copy,Feedback,Required} from "@/i18n/provider";
 import {useEffect, useState} from "react";
 import {billingDate, billingMonth, billingStatus, settlementLabel, invoiceAmounts, invoicePeriod, type InvoiceDraft, type IssuedInvoice, type SubscriptionStatement} from "@/lib/billing-view";
 import {formatLkrMinor} from "@/lib/pricing";
@@ -8,6 +8,7 @@ import {CompanyLinks} from "@/components/public-shell";
 import {company} from "@/config/company";
 
 export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) {
+  const tr=useWords();
   return <article className="subscription-invoice" aria-label={invoice.state === "issued" ? "Issued subscription invoice" : "Subscription invoice draft"}>
     <header><h4>{invoice.state === "issued" ? invoice.number : "Invoice draft"}</h4>
       <p>{invoice.customer.name}</p>
@@ -36,8 +37,8 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
       <tbody>{invoice.lines.map((line, index) => <tr key={index}><td>{line.description}</td><td>{line.quantity}</td><td>{formatLkrMinor(line.unitMinor)}</td><td>{formatLkrMinor(line.amountMinor)}</td></tr>)}</tbody>
     </table>
     <dl className="invoice-amounts">{invoiceAmounts(invoice).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    {invoice.state === "issued" && invoice.history.length>0 && <section className="settlement-history" aria-label="Payment history">
-      <h5>Payment history</h5>
+    {invoice.state === "issued" && invoice.history.length>0 && <section className="settlement-history" aria-label={tr("Payment history")}>
+      <h5><Required en={"Payment history"}/></h5>
       <ol>{invoice.history.map(entry=><li key={entry.id}>{settlementLabel(entry)}
         {entry.original && <> · reverses {invoice.history.find(payment=>payment.id===entry.original)?.reference}</>}
         {entry.kind!=="void" && <strong className="invoice-money">{formatLkrMinor(entry.amountMinor)}</strong>}
@@ -58,7 +59,7 @@ function OverdueNotice({data, manualPastDue}: {data: SubscriptionStatement; manu
       {billingMonth(item.periodStart)} · Due {billingDate(item.dueOn)}
     </li>)}</ul>
     {!manualPastDue && <>
-      <p><Copy en={"Contact"}/> {company.name} about your subscription.</p>
+      <p><Required en={"Contact"}/> {company.name} about your subscription.</p>
       <CompanyLinks/>
     </>}
   </aside>;
@@ -119,8 +120,8 @@ export function Statement({business, revision = 0, ownerWorkspace}: {
   return <>
     {data && <OverdueNotice data={data} manualPastDue={ownerWorkspace.manualPastDue}/>}
     {!data && message && <div className="subscription-notice">
-      <p role="alert"><Copy en={"Subscription status is unavailable. Try loading the statement again."}/></p>
-      <button type="button" onClick={refresh}>Retry subscription status</button>
+      <p role="alert"><Required en={"Subscription status is unavailable. Try loading the statement again."}/></p>
+      <button type="button" onClick={refresh}><Required en={"Retry subscription status"}/></button>
     </div>}
     <details className="business-subscription" onToggle={event => {
       if (event.currentTarget.open) refresh();

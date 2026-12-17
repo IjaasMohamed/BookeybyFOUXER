@@ -163,7 +163,7 @@ The existing dispute assignment revision also controls private notes and request
 
 [WO-09A](LOCALIZATION.md) uses a server-read language cookie and a shared React provider. Profile language is opt-in for that account. Switching language updates labels without recreating the booking form. Calendar input, quote and operation identities retain their existing types.
 
-The optional [worker](../public/sw.js) installs a versioned six-file shell. Only exact public asset requests can read it. Other navigations require a network response or get a static no-store 503. Login state never enters the worker. Private responses carry no-store and crawler restrictions. Session changes clear scoped session storage and retained pages revalidate before becoming visible.
+The optional [worker](../public/sw.js) installs a versioned six-file shell. Only exact public asset requests can read it. Other navigations require a network response or get a static no-store 503. Login state never enters the worker. Private responses carry no-store and crawler restrictions. Session changes clear scoped session storage and retained pages revalidate before becoming visible. A customer broadcast also replaces an unfinished reservation form synchronously, so stale responses cannot populate the next account’s form or restore a private credential.
 
 [Migration 040](../supabase/migrations/20261217004000_public_index.sql) returns only eligible canonical resource IDs to the gateway. The venue request reads the public profile and reviews once for both HTML and structured data. No admin client, visitor-supplied host or persistent listing cache participates.
 

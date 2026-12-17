@@ -1,5 +1,5 @@
 "use client";
-import {Copy,useWords} from "@/i18n/provider";
+import {Copy,useWords,Required} from "@/i18n/provider";
 import {BusinessInbox} from "../messages";
 import {Analytics} from "./analytics";
 import {CommunitySection} from "@/components/community/panel";
@@ -51,7 +51,7 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
     if(kind==="venue")setVenue(saved.id);if(kind==="resource")setResource(saved.id);
     setTenants(await portal<Tenant[]>("workspace"));fail("Settings saved.");
   }
-  return <><section><h2><Copy en={"My venues"}/></h2>{tenant&&<><label><Copy en={"Business"}/><select aria-label={tr("Selected business")} value={tenant.id} onChange={e=>{setBusiness(e.target.value);setVenue("");setResource("");}}>{tenants.map(t=><option key={t.id} value={t.id}>{t.demo?"DEMO · ":""}{t.name}</option>)}</select></label>
+  return <><section><h2><Required en={"My venues"}/></h2>{tenant&&<><label><Required en={"Business"}/><select aria-label={tr("Selected business")} value={tenant.id} onChange={e=>{setBusiness(e.target.value);setVenue("");setResource("");}}>{tenants.map(t=><option key={t.id} value={t.id}>{t.demo?"DEMO · ":""}{t.name}</option>)}</select></label>
     {tenant.status==="past_due"&&<><p><Copy en={"Account past due. Contact support."}/></p><CompanyLinks/></>}
     <label>Venue<select aria-label={tr("Selected venue")} value={venue?.id??"new"} onChange={e=>{setVenue(e.target.value);setResource("");}}>{tenant.venues.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}{owner&&<option value="new">New venue</option>}</select></label>
     <BusinessUpdates onAccess={onAccess} key={"updates-"+tenant.id} business={tenant.id} calendar={!!venue}/>
@@ -76,10 +76,10 @@ export function Venues({fail,actor,onAccess}:{fail:Fail;actor:string;onAccess:()
       <Flag name="approval" label="Require booking approval" value={venue?.approval}/><Flag name="published" label="Publish venue" value={venue?.published}/>
     </Form></details>}
     {venue&&<><VenueConfiguration key={venue.id} venue={venue} owner={configure} depositAllowed={owner} refresh={refresh}/><Media key={venue.id} owner={owner} venue={venue} fail={fail}/>
-    <label>Resource<select aria-label="Selected resource" value={resource?.id??"new"} onChange={e=>setResource(e.target.value)}>{venue.resources.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}{configure&&<option value="new">New resource</option>}</select></label>
+    <label>Resource<select aria-label={tr("Selected resource")} value={resource?.id??"new"} onChange={e=>setResource(e.target.value)}>{venue.resources.map(r=><option value={r.id} key={r.id}>{r.name}</option>)}{configure&&<option value="new">New resource</option>}</select></label>
     {configure&&<details key={resource?.id??"new-resource"} open={!resource}><summary>Resource setup</summary><Form fail={fail} button="Save resource" submit={f=>save("resource",f)}><Field name="name" label="Resource name" defaultValue={resource?.name}/>
       <Choice name="kind" label="Resource type" options={["court","table","pool","lane","console","pc","room","area"]} value={resource?.kind}/><Field name="capacity" label="Maximum players (exclusive reservation)" type="number" defaultValue={String(resource?.capacity??1)}/>
-      <label><Copy en={"Sport"}/><select name="sportId" aria-label={tr("Sport")} defaultValue={resource?.sportId??""}><option value="">Sport not specified</option>
+      <label><Required en={"Sport"}/><select name="sportId" aria-label={tr("Sport")} defaultValue={resource?.sportId??""}><option value="">Sport not specified</option>
         {Object.entries(sports).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
       <Flag name="listed" label="List resource" value={resource?.listed}/></Form></details>}
     {resource&&<><h3>Published schedule</h3>{resource.hours.map(h=><p key={h.day+h.opens}>{["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][h.day-1]} · {h.opens}–{h.closes}</p>)}
