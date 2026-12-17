@@ -173,7 +173,11 @@ scenario('voucher limit, private transfer, lost acceptance and attributed revers
  const submit=async buffer=>{
   await upload.setInputFiles({name:'unsafe-name.png',mimeType:'image/png',buffer});
   const sent=p.waitForResponse(r=>r.url().endsWith('/api/receipts')&&r.request().headers()['x-command']==='submit');
-  await press(p,'Submit receipt');return (await sent).status();
+  await press(p,'Submit receipt');
+  const response=await sent;
+  // The form stays disabled while it refreshes the receipt list after a successful POST.
+  await expect(p.getByRole('button',{name:'Submit receipt',exact:true})).toBeEnabled();
+  return response.status();
  };
  assert.equal(await submit(Buffer.concat([file,Buffer.from('<script>')])),422);
  f.auth.server.missingUploadOnce=true;
