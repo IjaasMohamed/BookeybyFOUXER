@@ -142,3 +142,23 @@ it("validates content, idempotency, authorization, query and size before allocat
   expect((await get("resource="+resource+"&date=2030-01-07")).status).toBe(503);
 });
 
+it("requires a bound guest session and a valid fresh proof for a no-store JSON attachment",async()=>{
+  const input={action:"guestFile",id:resource,proof:sample.proof,code:sample.code};
+  const missing=request(input,manage);missing.headers.delete("Cookie");
+  expect((await POST(missing)).status).toBe(403);
+  query.mockResolvedValueOnce(0).mockResolvedValueOnce(null);
+  expect((await POST(request(input,manage))).status).toBe(403);
+  const reply=await POST(request(input,manage));
+  expect(reply.headers.get("cache-control")).toContain("no-store");
+  expect(reply.headers.get("content-disposition")).toContain("attachment");
+  const args=query.mock.calls.at(-1)!;
+  expect(args[0]).toBe("guestFile");
+  expect(args[1][4]).toBe(identity(sample.proof,sample.code));
+});
+it("binds the displayed terms revision and reports a stale agreement",async()=>{
+  const input={action:"confirm",id:resource,termsVersion:2};
+  await POST(request(input,manage));
+  expect(query.mock.calls.at(-1)?.[1][3]).toBe(2);
+  query.mockResolvedValueOnce(0).mockRejectedValueOnce(Object.assign(new Error("terms_changed"),{code:"BK409"}));
+  expect((await POST(request(input,manage))).status).toBe(409);
+});

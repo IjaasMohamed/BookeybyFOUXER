@@ -22,6 +22,13 @@ export function PrivacyRequests({scope}:{scope:string}){
   }).catch(()=>{if(current)notify("Refresh status");});
   return ()=>{current=false;alive.current=false;};
  },[scope]);
+ useEffect(()=>{
+  const next=rows.filter(r=>r.state==="confirm"||r.state==="ready").map(r=>Date.parse(r.expires)).sort()[0];
+  if(!next)return;
+  const timer=setTimeout(()=>set(items=>items.map(r=>
+   (r.state==="confirm"||r.state==="ready")&&Date.parse(r.expires)<=Date.now()?{...r,state:"expired"}:r)),Math.max(0,next-Date.now()+100));
+  return ()=>clearTimeout(timer);
+ },[rows]);
  async function send(cmd:string,item?:Partial<Item>){
   wait(true);notify("");
   const request={cmd,id:item?.id,purpose:cmd==="download"?undefined:item?.purpose};
@@ -49,7 +56,7 @@ export function PrivacyRequests({scope}:{scope:string}){
   <p role="status">{tr(message)}</p>
   {rows.map(r=><article key={r.id}>
    <h4>{tr(r.purpose==="export"?"Export my data":"Delete my account")} · {r.state==="blocked"?tr("blocked"):tr(r.state)}</h4>
-   {r.reason&&<p>{tr(r.reason)}</p>}
+   {r.reason&&<p lang="en">{r.reason}</p>}
    {["ready","confirm"].includes(r.state)&&<p>{tr("Expires")} · {localDate(r.expires)} (Colombo)</p>}
    {r.completed&&<p>{localDate(r.completed)} (Colombo)</p>}
    {r.state==="confirm"&&<>
@@ -65,9 +72,9 @@ export function GuestFile({credential}:{credential:Credential}){
  const tr=useWords(),alive=useRef(false);
  useEffect(()=>{
   alive.current=true;
-  const channel=new BroadcastChannel("bookey-customer");
-  channel.onmessage=()=>{alive.current=false;location.reload();};
-  return ()=>{alive.current=false;channel.close();};
+  const clear=()=>{alive.current=false;};
+  window.addEventListener("bookey-customer-changed",clear);
+  return ()=>{clear();window.removeEventListener("bookey-customer-changed",clear);};
  },[]);
  return <details className="privacy"><summary><Required en="Guest booking export"/></summary>
   <p lang="en">Unclaimed tickets only. Use your original booking contacts and a fresh code within five minutes. The file contains this booking and its payment totals.</p>

@@ -95,6 +95,8 @@ export async function POST(request:Request){
   if(code==="BK429")return reply({error:"Too many requests. Retry in ten minutes."},429);
   if(code==="BK403")return reply({error:"Access unavailable for this account."},403);
   if(code==="BK404")return reply({error:"Booking or venue unavailable."},404);
+  if(code==="BK409"&&error instanceof Error&&error.message==="terms_changed")
+   return reply({error:"Booking terms changed. Refresh terms and review them before confirming."},409);
   if(code==="BK409"||code==="BK422"||code==="23P01")return reply({error:"Check the current booking policy, price and availability."},409);
   return reply({error:"Request unconfirmed. Retry the same action."},503);
  }

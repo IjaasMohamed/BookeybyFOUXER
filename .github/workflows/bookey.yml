@@ -190,6 +190,11 @@ jobs:
         run: node --test --test-concurrency=1 tests/integration/localization-*.test.mjs
         env:
           BOOKEY_LOCALIZATION_CAPTURE: artifacts/localization
+      - name: Verify private requests, revocation and fictional policy reviews
+        timeout-minutes: 8
+        run: node --test --test-concurrency=1 tests/integration/privacy-*.test.mjs
+        env:
+          BOOKEY_PRIVACY_CAPTURE: artifacts/privacy
       - name: Verify sport effects, booking independence, focus and progress
         timeout-minutes: 10
         run: node --test tests/integration/motion-browser.test.mjs
@@ -238,6 +243,7 @@ jobs:
           name: browser-report
           path: |
             artifacts/localization/
+            artifacts/privacy/
             artifacts/guest-hold/
             artifacts/tickets/
             artifacts/calendar/

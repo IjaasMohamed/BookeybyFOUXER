@@ -30,7 +30,7 @@ function Privacy({profile,save}:{profile:Profile;save:(p:Profile)=>void}){
    <label><input name="updates" type="checkbox" defaultChecked={profile.updates}/> <Required en="Marketing updates"/></label>
    <label><input name="analytics" type="checkbox" defaultChecked={profile.analytics}/> <Required en="Optional analytics"/></label>
   </Form><p role="status">{status}</p>
-  <PrivacyRequests key={profile.revision} scope={profile.scope}/><a href={company.mailto}><Required en="Contact"/> {company.name}</a>
+  <PrivacyRequests key={"requests-"+profile.revision} scope={profile.scope}/><a href={company.mailto}><Required en="Contact"/> {company.name}</a>
  </>;
 }
 function Dashboard({user,leave,uncertain}:{user:Profile;uncertain:boolean;leave:(all:boolean,reset:boolean)=>Promise<void>}){
@@ -117,8 +117,9 @@ export function CustomerAccount(){
   const restore=(e:PageTransitionEvent)=>{if(e.persisted)other();};
   channel.current=new BroadcastChannel("bookey-customer");
   channel.current.onmessage=other;
+  window.addEventListener("online",refresh);
   window.addEventListener("account-check",refresh);window.addEventListener("focus",refresh);window.addEventListener("pageshow",restore);
-  return ()=>{active=false;clearInterval(timer);window.removeEventListener("account-check",refresh);window.removeEventListener("focus",refresh);
+  return ()=>{active=false;clearInterval(timer);window.removeEventListener("online",refresh);window.removeEventListener("account-check",refresh);window.removeEventListener("focus",refresh);
    window.removeEventListener("pageshow",restore);channel.current?.close();};
  },[scope,state,choose]);
  if(!state)return <p role="status"><Required en={"Checking your session…"}/></p>;

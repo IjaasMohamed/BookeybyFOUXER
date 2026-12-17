@@ -12,7 +12,7 @@ export function Policies(){
   try{show(await portal<Review>("privacy",{request}));}
   catch{fail("Review failed. Refresh policies and check access.");}
  }
- return <section><h2><Required en="Policies"/></h2>
+ return <section className="policy-review"><h2><Required en="Policies"/></h2>
   <button onClick={()=>void send({cmd:"policies"})}><Required en="Review drafts"/></button>
   <p role="alert">{error}</p>
   {data&&<p lang="en">English wording and Sinhala and Tamil translations await human review. {data.demo?"DEMO · Fictional approvals only.":"Publication disabled."}</p>}
@@ -29,5 +29,34 @@ export function Policies(){
      {kind==="privacy"&&<label><input type="checkbox" name="material" defaultChecked={material}/> Material change requiring new choices</label>}
     </Form>
    </details>)}
+ </section>;
+}
+
+type Case={id:string;state:string;created:string;completed?:string;reason?:string;retained_until?:string;
+ history?:{seq:number;event:string;recorded:string;reason?:string}[]};
+export function PrivacyQueue({people}:{people?:{role:string;user:string;email:string}[]}){
+ const [rows,show]=useState<Case[]>(),[error,fail]=useState("");
+ async function send(request:object){
+  fail("");
+  try{show(await portal<Case[]>("privacy",{request}));}
+  catch{show(undefined);fail("Review unavailable. Retry or check access.");}
+ }
+ return <section className="privacy"><h2><Required en="Privacy requests"/></h2>
+  <button onClick={()=>void send({cmd:"queue"})}><Required en="Refresh status"/></button>
+  <p role="alert">{error}</p>
+  {rows?.length===0&&<p lang="en">No requests in this queue.</p>}
+  {rows?.map((r,i)=><article key={r.id} lang="en">
+   <h3>Deletion review {i+1} · {r.state}</h3>
+   <p>Requested {r.created} · {r.reason}{r.retained_until&&" · "+r.retained_until}</p>
+   {r.completed?<p>Completed {r.completed}</p>:people&&<>
+    <Form button="Assign support" fail={fail} submit={f=>send({cmd:"assign",id:r.id,officer:f.officer})}>
+     <label>Support officer<select name="officer" required defaultValue=""><option value="">Select</option>
+      {people.filter(p=>p.role==="support").map(p=><option key={p.user} value={p.user}>{p.email}</option>)}</select></label>
+    </Form>
+    <p>Review holds and deidentify eligible demo records. Production disabled.</p>
+    <button onClick={()=>void send({cmd:"process",id:r.id})}>Review and process demo</button>
+   </>}
+   {r.history&&<details><summary>Review history</summary><ol>{r.history.map(e=><li key={e.seq}>{e.recorded} · {e.event} {e.reason}</li>)}</ol></details>}
+  </article>)}
  </section>;
 }

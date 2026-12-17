@@ -376,6 +376,8 @@
     ],
     "src/components/portal/policy.tsx": [
       "Required Policies",
+      "Required Privacy requests",
+      "Required Refresh status",
       "Required Review drafts"
     ],
     "src/components/portal/staff-access.tsx": [
