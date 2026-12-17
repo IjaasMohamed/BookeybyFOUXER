@@ -220,10 +220,13 @@
       "Required Your sign-in changed. Your hold is still open. Choose again before confirming."
     ],
     "src/components/discover.tsx": [
+      "tr Cancel by the deadline and owe nothing. Any amount collected is due back from the venue, including the service fee. Bookey does not send the refund.",
+      "tr Cancellation deadline (minutes before play)",
       "tr Choose a slot",
       "tr Near me",
       "tr Next photo",
       "tr Previous photo",
+      "tr Remove distance filter and show all matching venues",
       "tr View venue details",
       "tr Zoom in",
       "tr Zoom out"

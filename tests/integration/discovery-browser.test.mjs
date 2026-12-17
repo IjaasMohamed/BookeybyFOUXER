@@ -204,3 +204,44 @@ test('WO10A multi-viewport keyboard, location refusal, filters, favourites and l
  assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 }));
+
+test('WO10A radius retains ordered IDs under keyboard switches with one volatile fix',()=>customerFixture(async f=>{
+ await seed(f);
+ const browser=await chromium.launch({executablePath:chromiumPath()});
+ try{
+  const ctx=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});
+  const p=await ctx.newPage(),requests=[];
+  p.setDefaultTimeout(11000);
+  p.on('request',r=>requests.push(r.url()+' '+(r.postData()??'')));
+  await p.addInitScript(()=>{
+   window.fixes=0;
+   Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(ok,fail){
+    window.fixes++;
+    if(window.deny)return fail();
+    ok({coords:{latitude:6.931234,longitude:79.875432,accuracy:25}});
+   }}});
+  });
+  await p.goto(f.url+search+'&km=5&sort=distance&cancel=1&facility=Parking');
+  const recovery=p.getByRole('link',{name:'Remove distance filter and show all matching venues'});
+  await expect(recovery).toBeVisible();await expect(p.locator('main')).not.toContainText('No matching units');
+  assert.equal(await p.evaluate(()=>window.fixes),0);
+  await press(p,'Near me');
+  const ids=()=>p.locator('.found li').evaluateAll(rows=>rows.map(row=>row.dataset.resource));
+  for(const view of ['list','map','grid','list']){
+   if(view!=='list'||new URL(p.url()).searchParams.has('view'))await p.getByRole('link',{name:view,exact:true}).press('Enter');
+   await expect(p.locator('.found.'+view+' li')).toHaveCount(2);
+   assert.deepEqual(await ids(),[first,second]);
+   await expect(p.locator('.found')).toContainText('including the service fee');
+   assert.equal(await p.evaluate(()=>window.fixes),1);
+   assert.equal(new URL(p.url()).searchParams.get('km'),'5');
+  }
+  await p.goBack();await expect(p.locator('.found.grid li')).toHaveCount(2);
+  const persisted=await p.evaluate(()=>JSON.stringify([history.state,localStorage,sessionStorage,document.cookie]));
+  assert.doesNotMatch(JSON.stringify([persisted,requests,p.url()]),/6\.931234|79\.875432/);
+  await p.reload();await expect(recovery).toBeVisible();
+  await p.evaluate(()=>window.deny=true);await press(p,'Near me');
+  await expect(p.locator('main')).toContainText('Location unavailable');
+  await expect(p.locator('main')).not.toContainText('No matching units');
+  await recovery.press('Enter');await expect(p.locator('.found li')).toHaveCount(2);
+ }finally{await browser.close();}
+}));

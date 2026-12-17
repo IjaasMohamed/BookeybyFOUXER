@@ -44,7 +44,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/community/ratings.tsx](../src/components/community/ratings.tsx) | 7 | 1 | 1 | 0 | 0 | 2 | 7 |
 | [src/components/community/scores.tsx](../src/components/community/scores.tsx) | 0 | 0 | 12 | 0 | 0 | 1 | 11 |
 | [src/components/customer-actions.tsx](../src/components/customer-actions.tsx) | 11 | 0 | 5 | 0 | 0 | 10 | 6 |
-| [src/components/discover.tsx](../src/components/discover.tsx) | 2 | 0 | 41 | 0 | 0 | 14 | 29 |
+| [src/components/discover.tsx](../src/components/discover.tsx) | 2 | 0 | 42 | 0 | 0 | 18 | 26 |
 | [src/components/editorial.tsx](../src/components/editorial.tsx) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
 | [src/components/find-controls.tsx](../src/components/find-controls.tsx) | 0 | 0 | 32 | 0 | 0 | 23 | 9 |
 | [src/components/games.tsx](../src/components/games.tsx) | 20 | 0 | 0 | 0 | 0 | 7 | 13 |

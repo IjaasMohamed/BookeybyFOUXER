@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {customerFixture} from './customer-fixture.mjs';
@@ -84,4 +86,39 @@ test('WO10A verified Q&A, owner isolation, audited moderation and stale rejectio
  assert.equal((await admin({...review,revision:3,decision:'hidden'})).status,200);
  assert.ok(!(await publicPage()).includes(question));
  assert.equal((await db.query("select count(*) n from bookey_ops.audit where event like 'question_%'")).rows[0].n,'2');
+}));
+
+for(const collected of [false,true])test('WO10A displayed cancellation policy matches '+(collected?'full offline collection':'unpaid booking'),()=>customerFixture(async f=>{
+ await seed(f);
+ const {url,db,mailbox,auth}=f;
+ const html=(await (await fetch(url+search+'&facility=Parking&cancel=1')).text()).split('</main>')[0];
+ const card=html.split('data-resource="'+secondResource+'"')[1].split('</li>')[0];
+ assert.match(card,/3,050.00/);assert.match(card,/Cancel by the deadline and owe nothing/);
+ assert.match(card,/including the service fee/);assert.match(card,/Bookey does not send the refund/);
+ const target=new URL(card.match(/href="(\/reserve[^"]+)"/)[1].replaceAll('&amp;','&'),url).searchParams;
+ assert.equal(target.get('resource'),secondResource);assert.equal(target.get('at'),'10:00');
+ const post=async(path,body,headers={})=>{
+  const r=await fetch(url+path,{method:'POST',headers:{origin:url,'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
+  assert.ok(r.ok,path+' '+r.status);return r;
+ };
+ const phone='+94700000003';
+ const issued=await post('/api/guest-code',{email:'cancel@example.invalid',phone});
+ const {proof}=await issued.json(),code=await readFile(join(mailbox,proof),'utf8');
+ const held=await post('/api/bookings',{action:'hold',resource:target.get('resource'),start:'2030-01-07T04:30:00Z',
+  slots:+target.get('slots'),durationMinutes:+target.get('minutes'),players:+target.get('players'),phone,proof,code},
+  {cookie:issued.headers.get('set-cookie').split(';')[0],'Idempotency-Key':randomUUID()});
+ const {booking,manageToken}=await held.json();
+ assert.equal(booking.baseMinor,300000);assert.equal(booking.feeMinor,5000);
+ const act=async action=>(await (await post('/api/bookings',{action,id:booking.id},{authorization:'Bearer '+manageToken,'Idempotency-Key':randomUUID()})).json()).booking;
+ assert.equal((await act('confirm')).payment.totalMinor,305000);
+ if(collected){
+  const {call,signIn}=invoicePortal(url);
+  const owner=await signIn('tenant@example.invalid',auth.password);
+  const record=await call({action:'recordPayment',venue,booking:booking.id,kind:'collection',operation:randomUUID(),amount:'3050.00',method:'cash',reference:'DEMO collection'},owner.cookie);
+  assert.equal(record.status,200);
+ }
+ const {payment,state}=await act('cancel');
+ assert.equal(state,'cancelled');assert.equal(payment.balanceMinor,0);
+ assert.equal(payment.refundDueMinor,collected?305000:0);assert.equal(payment.refundedMinor,0);
+ assert.equal((await db.query("select from bookey_private.payment_entries where kind='refund'")).rowCount,0);
 }));

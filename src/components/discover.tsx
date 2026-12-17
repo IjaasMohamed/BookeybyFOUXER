@@ -1,7 +1,9 @@
 "use client";
 import Image from "next/image";
-import {useRef,useState} from "react";
-import {compare,located,params,reserve,type Listing,type Criteria,type Position} from "@/lib/find";
+import {useSearchParams} from "next/navigation";
+import {SearchForm} from "./search-form";
+import {useRef,useState,type MouseEvent} from "react";
+import {compare,located,params,query,reserve,type Listing,type Criteria,type Position} from "@/lib/find";
 import lanka from "@/data/lanka.json";
 import {useWords} from "@/i18n/provider";
 import {formatLkrMinor as money} from "@/lib/pricing";
@@ -37,7 +39,15 @@ export function Rates({u}:{u:Listing}){
  return <>{u.rates.map((r,i)=><p key={i}>{money(r.price)} / {tr(r.basis==="player_hour"?"player hour":"hour")} · {r.category}</p>)}
  {!u.rates.length&&<p>{tr("No current rate published")}</p>}</>;
 }
-export function Results({rows,c}:{rows:Listing[];c:Criteria}){
+function switchView(e:MouseEvent<HTMLAnchorElement>){
+ if(e.button!==0||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey)return;
+ e.preventDefault();
+ window.history.pushState(null,"",e.currentTarget.href);
+}
+export function Results({rows,c:initial}:{rows:Listing[];c:Criteria}){
+ // The router tracks public view/page history. The browser fix stays in this instance.
+ const current=useSearchParams();
+ const c=current?query.parse({...initial,view:current.get("view")??"list",page:current.get("page")??"1"}):initial;
  const tr=useWords(),[pos,locate]=useState<Position>(),[notice,msg]=useState("");
  const {items,closed,page,pages,total}=compare(rows,pos&&c.sort==="top"?{...c,sort:"distance"}:c,pos);
  const popular=new Map<string,number>(),seen=new Set<string>();
@@ -52,18 +62,20 @@ export function Results({rows,c}:{rows:Listing[];c:Criteria}){
   },fail,{timeout:8000,maximumAge:0});
  }
  return <>
+ <SearchForm key={c.view} destination={c.destination} sport={c.sport} criteria={c}/>
  <Recent c={c}/><div className="find-links"><button onClick={near}>{tr("Near me")}</button>
- {(["list","grid","map"] as const).map(view=><a key={view} href={"/search?"+params(c,{view})} aria-current={view===c.view?"page":undefined}>{tr(view)}</a>)}</div>
+ {(["list","grid","map"] as const).map(view=><a onClick={switchView} key={view} href={"/search?"+params(c,{view})} aria-current={view===c.view?"page":undefined}>{tr(view)}</a>)}</div>
  <p role="status">{tr(notice||((c.km||c.sort==="distance")&&!pos?"Choose Near me to compare distance.":""))}</p>
  <details><summary>{tr("Popular destinations and deals")}</summary>
  {[...popular].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([city,n])=><p key={city}>{city} · {n} {tr("verified visits in 30 days")}</p>)}
  {!popular.size&&<p>{tr("No verified visits in the last 30 days.")}</p>}<p>{tr("No published deals.")}</p></details>
  {+c.units>1&&<p role="status">{tr("Comparison only. Group booking is unavailable.")}</p>}
+ {c.km&&!pos?<p><a className="discovery-link" href={"/search?"+params(c,{km:"",sort:"top",page:"1"})}>{tr("Remove distance filter and show all matching venues")}</a></p>:<>
  {c.view==="map"&&<MapView rows={items.map(x=>x.u)} c={c}/>}
  {!c.day&&<DiscoveryClosures resources={items.map(x=>x.u.resource_id)}/>}
  {closed.map(({u})=><p key={u.resource_id}>{u.venue} · {u.unit} · {tr(c.at?"Closed by owner":"Owner closure on this day")}</p>)}
  <h2>{total?total+" "+tr("matching units"):tr("No matching units. Try another city or choose all sports.")}</h2>
- <ul className={"unit-list found "+c.view}>{items.map(({u,km,count,choice},i)=><li className="card" key={u.resource_id}>
+ <ul className={"unit-list found "+c.view}>{items.map(({u,km,count,choice},i)=><li className="card" data-resource={u.resource_id} key={u.resource_id}>
  <div className="unit-city">{c.view==="map"&&(i+1)+". "}{u.city} · {u.profile.area} {u.is_demo&&"DEMO"}</div>
  <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label??tr("Sport not specified")}</p>
  {u.profile.gallery.length?<Photos images={u.profile.gallery}/>:<SportScene id={u.sport_id}/>}
@@ -71,13 +83,14 @@ export function Results({rows,c}:{rows:Listing[];c:Criteria}){
  <p>{u.profile.facilities.join(" · ")}</p>
  {u.visits>0&&<p>{u.visits} {tr("verified visits in 30 days")}</p>}
  {choice?<><strong>{choice.at} · {u.minutes} min · {money(choice.price)}</strong><p>{count} {tr("matching units at this time. Rechecked on hold.")}</p>
- {choice.changeable&&<p>{tr("Free cancellation until this many minutes before play")} · {u.hours}. {tr("Service fee is non-refundable on customer cancellation.")}</p>}</>:<Rates u={u}/>}
+ {choice.changeable&&<p>{tr("Cancellation deadline (minutes before play)")} · {u.hours}. {tr("Cancel by the deadline and owe nothing. Any amount collected is due back from the venue, including the service fee. Bookey does not send the refund.")}</p>}</>:<Rates u={u}/>}
  <p>{u.pay?tr("Instant confirmation · Pay at venue"):tr("Booking unavailable")}</p>
  <Favourite venue={u.profile.id}/>
  <div className="discovery-actions"><a className="discovery-link" href={"/venue/"+u.resource_id+"?"+params(c)}>{tr("View venue details")}</a>
  {+c.units===1&&<a className="discovery-link" href={reserve(u,c,choice)}>{tr("Choose a slot")}</a>}</div>
  </li>)}</ul>
- {pages>1&&<nav className="find-links">{page>1&&<a href={"/search?"+params(c,{page:String(page-1)})}>{tr("Previous")}</a>}
- {page} / {pages}{page<pages&&<a href={"/search?"+params(c,{page:String(page+1)})}>{tr("Next")}</a>}</nav>}
+ {pages>1&&<nav className="find-links">{page>1&&<a onClick={switchView} href={"/search?"+params(c,{page:String(page-1)})}>{tr("Previous")}</a>}
+ {page} / {pages}{page<pages&&<a onClick={switchView} href={"/search?"+params(c,{page:String(page+1)})}>{tr("Next")}</a>}</nav>}
+ </>}
  </>;
 }

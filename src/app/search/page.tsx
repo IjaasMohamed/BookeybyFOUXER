@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const items=parsed.success?await bookingQuery<Listing[]>("discovery",[parsed.data]).catch(()=>null):null;
     return <main id="main" tabIndex={-1} className="frame information discovery">
       <h1><Required en="Find a place to play"/></h1>
-      <SearchForm destination={destination} sport={sport} criteria={parsed.data}/>
+      {!items&&<SearchForm destination={destination} sport={sport} criteria={parsed.data}/>}
       {!parsed.success?<p role="alert"><Copy en="Check the date, time, price range and party. Teams cannot exceed players."/></p>:
        items?<Results c={parsed.data} rows={items}/>:<p role="status"><Required en="Live inventory is unavailable. Please try your search again."/></p>}
     </main>;

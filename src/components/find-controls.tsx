@@ -20,7 +20,7 @@ export function Filters({c}:{c:Criteria}){
    {select("sort","Sort by",["top","price","rating","distance","popularity"])}
    {select("view","View",["list","grid","map"])}
   </div>
-  {(["open","cancel","pay"] as const).map((key,i)=><label className="check" key={key}><input type="checkbox" name={key} value="1" defaultChecked={!!c[key]}/>{tr(["Open now","Free cancellation within deadline","Pay at venue"][i])}</label>)}
+  {(["open","cancel","pay"] as const).map((key,i)=><label className="check" key={key}><input type="checkbox" name={key} value="1" defaultChecked={!!c[key]}/>{tr(["Open now","Cancellation window still open","Pay at venue"][i])}</label>)}
   <small>{tr("Choose a date for times, price filters, cancellation or multiple units. Prices include service fees.")}</small>
  </details>;
 }
