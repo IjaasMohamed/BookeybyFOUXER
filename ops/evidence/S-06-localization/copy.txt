@@ -1,1 +1,3 @@
-112 files, 1583 English candidates, 239 paired draft entries
+Rejected three missing pairs and three plain-text bypasses
+350 required JSX uses and 41 feedback bindings checked
+112 files, 1590 English candidates, 400 paired draft entries

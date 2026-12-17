@@ -1,0 +1,16 @@
+✔ mobile synthetic non-demo ticket, private management and owner collection (28029.495879ms)
+ℹ Rendered mobile QR decoded to its booking reference; no manage credential.
+✔ desktop synthetic non-demo ticket, private management and owner collection (22772.061269ms)
+ℹ Rendered desktop QR decoded to its booking reference; no manage credential.
+✔ mobile guest ticket QR checks in the same booking at the venue desk (8894.168602ms)
+ℹ Rendered mobile QR decoded to its booking reference; no manage credential.
+✔ desktop guest ticket QR checks in the same booking at the venue desk (8003.003358ms)
+ℹ Rendered desktop QR decoded to its booking reference; no manage credential.
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68332.949299

@@ -2,9 +2,9 @@ STATE: READY_FOR_REVIEW
 
 # WO-09A · Language, offline safety and public search
 
-[Draft #48](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48) · [Handoff](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7798811250) · [Receipt](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7798873860) · [Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/efbb83ab929c07b5ec7681957571dd212d7f41f5) · [Current PR checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48/checks)
+[Draft #48](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48) · [Handoff](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7798811250) · [Receipt](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7798873860) · [Tested source](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/54e915b4523603d9003454b68f079325bc087fbc) · [Current PR checks](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48/checks)
 
-Canonical fetch and push verified. [Healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49999249243) `3ed805ae24b40d5569012305502d257eb60a2641`. Clean assignment `e230064a0eda42a80bea58eb2f5b99ff2cfc90af` advanced to the sole ownership record `eb1b7945023f5c5304fd3107a7ed211b29068a11`. Tested application and test source `efbb83ab929c07b5ec7681957571dd212d7f41f5`. The closeout adds documentation and text evidence only.
+Canonical fetch and push verified. [Healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49999249243) `3ed805ae24b40d5569012305502d257eb60a2641`. Clean assignment `e230064a0eda42a80bea58eb2f5b99ff2cfc90af` advanced to the sole ownership record `eb1b7945023f5c5304fd3107a7ed211b29068a11`. Tested application and test source `54e915b4523603d9003454b68f079325bc087fbc`. The closeout adds documentation and text evidence only.
 
 ## DONE
 
@@ -12,7 +12,7 @@ Canonical fetch and push verified. [Healthy main](https://github.com/IjaasMohame
 - The [offline page and worker](../../public/sw.js) use six fixed assets. An update does not reload the booking form. Failed installation retains the prior version. Disconnect hides available slots and reconnect refreshes them.
 - Tightened session cleanup and private response headers. Explicit guest links retain their existing online authority. No booking, ledger, permission or idempotency rules changed.
 - [Migration 040](../../supabase/migrations/20261217004000_public_index.sql) projects one eligible unit per venue. Server HTML, structured data and sitemap honor withdrawal. Indexing defaults off.
-- [CI](../../.github/workflows/bookey.yml) checks catalogue drift and replays the [production browser](../../tests/integration/localization-browser.test.mjs) and [server](../../tests/integration/localization-index.test.mjs) cases. [26 reviewed captures](../evidence/S-06-localization/captures.json) have text provenance in Git and masked replay in CI.
+- [CI](../../.github/workflows/bookey.yml) checks catalogue drift and replays the [production browser](../../tests/integration/localization-browser.test.mjs) and [server](../../tests/integration/localization-index.test.mjs) cases. [32 reviewed captures](../evidence/S-06-localization/captures.json) have text provenance in Git and masked replay in CI.
 
 ## TESTS
 
@@ -20,10 +20,10 @@ Canonical fetch and push verified. [Healthy main](https://github.com/IjaasMohame
 
 | Local check | Result |
 | --- | --- |
-| Catalogue, lint, production build and typecheck | PASS. 112 files, 1,583 English candidate literals, 239 generated draft pairs. The remaining 1,344 candidates have no draft pair. Counts include fragments and constants. |
-| Evidence | PASS 1,495 local links. 15,578 of 2,000,000 bytes for this work order. All sprints total 11,133,852 bytes. |
+| Catalogue, lint, production build and typecheck | PASS. 112 files, 1,590 English candidate literals, 400 generated draft pairs. The remaining 1,190 candidates have no draft pair. Counts include fragments and constants. |
+| Evidence | PASS 1,500 local links. 18,691 of 2,000,000 bytes for this work order. All sprints total 11,136,965 bytes. |
 | Vitest, disposable PostgreSQL and production booking HTTP | PASS 86/86, 1,486/1,486 and 50/50. Includes RLS, concurrency, populated upgrades, gateway privilege and preservation of a confirmed booking after withdrawal. |
-| Targeted language, worker and search | PASS 3/3. 36 layout checks across 360/768/1440/3840 px. 18 focused axe runs without violations. Real local glyphs in Sinhala and Tamil, keyboard selection, saved preference isolation, English fallback and QR names. |
+| Targeted language, worker and search | PASS 5/5. 36 layout checks across 360/768/1440/3840 px. 18 focused axe runs without violations. Real local glyphs in Sinhala and Tamil, keyboard selection, saved preference isolation, English fallback and QR names. |
 | Existing customer, motion and E2E | PASS 1/1 with 72 focused checks, 4/4 with 32 focused checks and 38/38 E2E. |
 | Lighthouse | PASS three mobile trials per route. Home median 99, LCP 811 ms, CLS 0. Demo search 99, LCP 806 ms, CLS 0. |
 
@@ -33,7 +33,14 @@ The local venue rehearsal checked zero reviews and missing coordinates, then thr
 
 During development, corrected the test ledger name, accounted for mandatory public sitemap revalidation, restored the guest-code header contract and fixed the browser fixture selectors. An early offline test timed out. The final harness bounds offline probes and reconnects before teardown. All above counts are from passing runs.
 
-[Initial CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50007451146) failed the calendar browser step. Reproduced on both layouts. A second BroadcastChannel in the signing-out tab caused it to reload and abort the next login. Reusing its listener fixed this. Both [calendar cases](../evidence/S-06-localization/calendar.txt) passed locally. The new two-tab assertion verifies cleanup in both tabs without interrupting navigation. All 26 redacted captures matched byte for byte. Reran lint, catalogue, production build, typecheck, 86 unit cases and 3 WO-09A cases on `efbb83ab929c07b5ec7681957571dd212d7f41f5`. Remaining local results above are from `3c7b89dd388ed66b842934b976bfacf110d0dd06`.
+## Review corrections
+
+[Initial CI](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50007451146) exposed a calendar sign-out race. Reusing the sending tab’s broadcast listener fixed that reload. [Seven checks passed](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50010335136) on `db029d1` before the [independent review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48#issuecomment-7800361685) identified two more gaps.
+
+1. A peer sign-out or sign-in now replaces the unfinished reservation form synchronously and invalidates pending replies. Before verification, no contact or code values persisted at dispatch, after reconnect or after reload. Zero booking writes. Delayed code and hold replies did not restore sensitive state. Only one deliberate hold was recorded in the delayed-hold case and no confirmation. A network or worker change preserves the same customer's recovery identity.
+2. [Required render bindings](../../scripts/required-copy.json) protect 350 JSX uses and 41 feedback sites independently of the literal inventory. Six negative checks caught missing or bypassed copy. Rendered checks in English, Sinhala and Tamil exercised unavailable venue, invalid customer code and reissue, paused session and keyboard retry, staff/admin rejection, input names and ticket payment status. No constants are counted as translated screens.
+
+Locally reran lint, catalogue, build, typecheck, 86 unit tests, 5 WO-09A tests, [2 calendar cases](../evidence/S-06-localization/calendar.txt) and [4 ticket cases](../evidence/S-06-localization/ticket.txt) on `54e915b4523603d9003454b68f079325bc087fbc`. The existing customer journey also passed after the privacy fix, before the final payment-label adjustment. Other local tails above are from `3c7b89dd388ed66b842934b976bfacf110d0dd06`.
 
 GitHub CI is recorded by the [PR checks for the submitted head](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/48/checks). Verify the head SHA and the required aggregate there before accepting. At report creation the closeout commit has not yet run in Actions.
 

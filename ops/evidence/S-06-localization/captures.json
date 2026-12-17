@@ -1,6 +1,6 @@
 {
-  "source": "efbb83ab929c07b5ec7681957571dd212d7f41f5",
-  "localBytes": 341324,
+  "source": "54e915b4523603d9003454b68f079325bc087fbc",
+  "localBytes": 424736,
   "captures": [
     {
       "file": "calendar-en-1440.webp",
@@ -52,27 +52,27 @@
     },
     {
       "file": "confirmation-si-1440.webp",
-      "dimensions": "640x1110",
-      "bytes": 37104,
-      "sha256": "b8542d61991ce4eb0b3e7c00209bc7996ddb1bd158df8add2e837bed3361438e"
+      "dimensions": "640x1083",
+      "bytes": 37948,
+      "sha256": "27f97d865b7f28d6ce1e292a312317d75b01ca2f8080e7f55fff6b5941e077ba"
     },
     {
       "file": "confirmation-si-360.webp",
       "dimensions": "320x1246",
-      "bytes": 32246,
-      "sha256": "da96ffdaf80a495cdb8c8aa8a785b65fc78a35e9e5eaeaa7ea5f3ca77906b876"
+      "bytes": 33280,
+      "sha256": "381fc1b199e213166c26e5a8e30ba7b41411fb93ab5ef9bfe1a88004873bbc30"
     },
     {
       "file": "confirmation-ta-1440.webp",
       "dimensions": "640x1083",
-      "bytes": 35240,
-      "sha256": "d2abcd6f9b1068441a2c85929bfdf0715e24ab8b588ec428d9596f3ed969334e"
+      "bytes": 37256,
+      "sha256": "c367647b16bd55951d12ae3dcbcecb12df0942f5dbfd533f16d546f7a06385ab"
     },
     {
       "file": "confirmation-ta-360.webp",
-      "dimensions": "320x1246",
-      "bytes": 31860,
-      "sha256": "e0b6cb7cfb1eda67b8892d93ab8a37e7b280f46613bea244630fd4493524568c"
+      "dimensions": "320x1272",
+      "bytes": 33688,
+      "sha256": "f112e528265fd89dce2ebc1d60d0298aaed93f1b300ccad364c89a656194edc1"
     },
     {
       "file": "installation-1440.webp",
@@ -145,6 +145,42 @@
       "dimensions": "215x133",
       "bytes": 6002,
       "sha256": "a4726abb885abd28c62c6a5f2832c7228a17e413e355668cf86b790c2876fd37"
+    },
+    {
+      "file": "retry-en-1440.webp",
+      "dimensions": "1184x240",
+      "bytes": 11670,
+      "sha256": "2f4adbd80b3224bf02992f6a7ef4a7c4d04a008721c7c7dfb54286b9aa3d7254"
+    },
+    {
+      "file": "retry-en-360.webp",
+      "dimensions": "320x270",
+      "bytes": 9604,
+      "sha256": "1f3484f127f7fdf2e948b09210cee6e70b425109e41bf52519a6262c20b6ee5b"
+    },
+    {
+      "file": "retry-si-1440.webp",
+      "dimensions": "1184x252",
+      "bytes": 15602,
+      "sha256": "54c3e486d21d8d6992995d432709b72fd2ad19431f30726357467ab64ab6ca44"
+    },
+    {
+      "file": "retry-si-360.webp",
+      "dimensions": "320x270",
+      "bytes": 10540,
+      "sha256": "92218d6e01c9deb4583f06b1bd30f7105f62dcbd35e2546a5836f24e28c88176"
+    },
+    {
+      "file": "retry-ta-1440.webp",
+      "dimensions": "1184x252",
+      "bytes": 17404,
+      "sha256": "df5aab05f60b4e95bb1f82f2a91e5ff85d7fb83221211a1c8f2e81f30d4e94c4"
+    },
+    {
+      "file": "retry-ta-360.webp",
+      "dimensions": "320x362",
+      "bytes": 12870,
+      "sha256": "3608283c7522e71f5019c514131a9b4a5aa0677680f8f9d372db7f15973b5183"
     },
     {
       "file": "update-1440.webp",

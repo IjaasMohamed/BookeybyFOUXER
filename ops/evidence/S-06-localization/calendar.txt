@@ -1,6 +1,6 @@
-✔ WO04 mobile month to timetable to authorized drawer (12219.235751ms)
+✔ WO04 mobile month to timetable to authorized drawer (15088.857555ms)
 ℹ Keyboard month/day/drawer, completion refresh, focus return, reduced motion, axe and restricted staff passed at 360px.
-✔ WO04 desktop month to timetable to authorized drawer (11844.066213ms)
+✔ WO04 desktop month to timetable to authorized drawer (11254.97604ms)
 ℹ Keyboard month/day/drawer, completion refresh, focus return, reduced motion, axe and restricted staff passed at 1440px.
 ℹ tests 2
 ℹ suites 0
@@ -9,4 +9,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 24532.784761
+ℹ duration_ms 26829.524069
