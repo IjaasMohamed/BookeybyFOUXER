@@ -14,7 +14,17 @@ Started from accepted main `8e0b38c`, scope `8e6a333`, then fast-forwarded throu
 - Reconciled a 10:00 second-court booking, refreshed server quote, late configuration edit, reload, explicit agreement, ticket, receipt, QR, calendar, sharing and desk check-in. The final fixture total is LKR 4,052.00.
 - Moved initial checkout options into SSR after the first three mobile checkout runs produced median 70, 3837 ms LCP and 0.292 CLS. Kept polling, OTP, idempotency and transactional checks.
 
-## Final guest-only correction
+## Public account review
+
+[Review request](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7807555905) · [Tested source 450caf0](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/450caf0685dfdeb8ed03651a36d6b8595b8d721a) · [Redacted checks](../evidence/S-07-discovery/account-switch.txt)
+
+At 360px, the venue and two-unit results now discard superseded reads and reset feedback and drafts on session changes. Only the original scope can submit a question or save a venue. Two authorized A responses released after B refreshed produced zero saved buttons for B. A tab missing the sign-out event sent A's scope with B's cookie and received 401. A replayed save also returned 401. PostgreSQL retained only A's favourite and zero questions. B's fresh save marked both units and one fresh question belonged to B. Its late completion after logout displayed no success. No API or database policy changes.
+
+[Previous workflow](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50063100070/job/154339240036) stopped at the motion step. Downloading the job log was forbidden. Local reproduction found one shift during the roll. Reserving the favourite slot and keeping recent sports in a single scrollable row restored zero shifts. Existing motion and account assertions are unchanged.
+
+Local checks passed on 450caf0. Discovery 10/10 with 29 masked captures, motion 4/4, customer 8/8 including 72 axe and fit checks, unit 88/88, copy, lint, typecheck and production build. The initial concurrent customer run failed at the ticket denial assertion on line 179. Its isolated replay and the unchanged full customer suite passed. Cause unverified. Evidence passed with 1,626 links, 23,247 sprint bytes and 11,191,762 aggregate bytes. Final-head CI is tracked on the draft.
+
+## Guest-only correction
 
 [Workflow 50057610016](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50057610016/job/154320136420) passed privacy and discovery but failed the original venue activation console assertion. [Review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50#issuecomment-7807194042). Reproduced two 503 responses from automatic favourite session reads without customer Auth. [Tested source 7165e2b](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/7165e2ba65c0b0356dd6321c8d344b877bcbf0a8) omits private favourite and question controls when that binding is absent. Public approved answers and guest booking remain available. No changes to activation fixtures, endpoint authorization or console assertions.
 

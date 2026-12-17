@@ -8,6 +8,8 @@ Production Next server on loopback, disposable PostgreSQL 17.12, synthetic Auth,
 
 [Correction results](review.txt) cover both cancellation paths and the 5 km keyboard view sequence. Capture hashes reflect this corrected source. The original configuration evidence exceeded its unchanged image limit. Re-encoding from masked PNG preserved all 60 dimensions while reducing the JPEG total by 762,286 bytes. No public image files were added.
 
+[Account change checks](account-switch.txt) cover pending reads on two public pages, one missed sign-out event, stale writes, fresh question attribution and a late completion after sign-out. Raw responses, scopes and images stay local.
+
 ## Independent checks
 
 - [Fixture](../../../tests/integration/discovery-fixture.mjs) selects two businesses, three published futsal venues, four units and an unpublished venue. [HTTP](../../../tests/integration/discovery-http.test.mjs) races two independent clients. One reservation, zero payment entries. At 10:30 the overlap removes Court B. At 11:00 it returns. A 30-minute buffer excludes a 09:00 start, a 13:00 owner closure is labelled, 15:00 is clear, and the other business remains visible during the race. Independent checks cover hidden, pending and suspended listings, tied pages, verified questions and moderation.
