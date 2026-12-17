@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useState,type ReactNode} from "react";
+import {useFeedback} from "@/hooks/use-bookey-motion";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {account,localDate} from "@/lib/customer/client";
 import {portal,Form,type Values} from "@/components/portal/forms";
 import {Scores,tiers,categories,calculation,replyRule} from "./scores";
@@ -69,11 +70,13 @@ function Settings({data,save,fail}:{data:Policy;save:Save;fail:(s:string)=>void}
  </Form>;
 }
 function League({value:v}:{value:Progress}){
+ const badge=useRef<HTMLHeadingElement>(null);
+ useFeedback(badge,"tier",v.enabled&&v.notice);
  const index=v.levels?.findLastIndex(n=>n<=v.points)??0,next=v.levels?.[index+1],tier=tiers[index];
  return <>
   <p role="status">{v.notice?"Level up! You reached "+tier+".":""}</p>
   {!v.enabled?<p>Bookey League is currently disabled. No new points or perks are available.</p>:<>
-   <div className="league-total"><small>DEMO · Fictional programme</small><h3>{tier}</h3><p className="league-score">{v.points} points</p>
+   <div className="league-total"><small>DEMO · Fictional programme</small><h3 ref={badge}>{tier}</h3><p className="league-score">{v.points} points</p>
     {next?<><progress value={v.points} max={next} aria-label={"Progress to "+tiers[index+1]}/>
      <p>{next-v.points} more points to {tiers[index+1]} at {next}.</p></>:<p>Highest tier reached.</p>}
    </div>

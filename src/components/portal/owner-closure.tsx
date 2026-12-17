@@ -1,4 +1,5 @@
 "use client";
+import {useDrawerFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState} from "react";
 import {portal} from "./forms";
 import {cash,clock,timestamp} from "./calendar-types";
@@ -13,6 +14,7 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
  const [mode,setMode]=useState("full"),[today,setToday]=useState(""),[time,setTime]=useState(""),[reason,setReason]=useState("");
  const [busy,setBusy]=useState(false),[previewLoading,setPreviewLoading]=useState(true),[message,setMessage]=useState(""),[retry,setRetry]=useState(0);
  const selectedStart=mode==="from_time"&&today&&/^\d{2}:\d{2}$/.test(time)?today+"T"+time+":00+05:30":null;
+ useDrawerFeedback(dialog,busy||resolving);
  useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>d?.close();},[]);
  useEffect(()=>{
   let active=true;

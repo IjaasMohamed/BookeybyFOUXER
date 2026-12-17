@@ -1,4 +1,5 @@
 "use client";
+import {useDrawerFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState} from "react";
 import {Requests} from "../messages";
 import type {BookingQuote} from "@/lib/booking/client";
@@ -7,12 +8,17 @@ import {Field,Form,portal,PortalRequestError} from "./forms";
 import {PaymentRecord} from "./payment-record";
 import {cash,timestamp,type Detail} from "./calendar-types";
 
+function bookingLabel(value:string){
+ return value==="walk_in"?"Walk-in":value==="phone"?"Phone reservation":value?.replaceAll("_"," ")||"Unknown";
+}
+
 export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,onAccess}:{onAccess:()=>void;
  booking:string;venue:Venue;revision:number;close:(restore?:boolean)=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
  const dialog=useRef<HTMLDialogElement>(null);
  const [moveQuote,setMoveQuote]=useState<BookingQuote|null>(null);
  const [message,setMessage]=useState("");
  const [detail,setDetail]=useState<Detail|null>(null),[error,setError]=useState("");
+ useDrawerFeedback(dialog);
  useEffect(()=>{const d=dialog.current;d?.showModal();return ()=>{d?.close();};},[]);
  useEffect(()=>{
   let active=true,timer:ReturnType<typeof setTimeout>;
@@ -35,14 +41,14 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,o
    <p className="booking-reference">Booking code <code>{detail.id}</code></p>
    {venue.canSchedule&&["cancelled","confirmed","walk_in"].includes(detail.state)&&<Requests key={booking} booking={booking}/>}
    <dl className="drawer-facts">
-    <div><dt>Reserved inventory</dt><dd>{detail.state.replaceAll("_"," ")}</dd></div>
+    <div><dt>Reserved inventory</dt><dd>{bookingLabel(detail.state)}</dd></div>
     <div><dt>Attendance</dt><dd>{detail.desk?.replaceAll("_"," ")??"Not recorded"}</dd></div>
     <div><dt>Booked at</dt><dd>{detail.createdAt?timestamp(detail.createdAt):"Unavailable for this earlier booking"}</dd></div>
-    <div><dt>Channel</dt><dd>{detail.channel}</dd></div>
+    <div><dt>Channel</dt><dd>{bookingLabel(detail.channel)}</dd></div>
     <div><dt>Customer</dt><dd>{detail.customer?.kind??"Restricted to scheduling staff, managers and owners"}</dd></div>
     <div><dt>Name and contact</dt><dd data-sensitive={detail.customer?.name?true:undefined}>{detail.customer?.name?<>{detail.customer.name}<br/>{detail.customer.contact}</>:detail.customer?"Not recorded; unavailable":"Restricted"}</dd></div>
     {detail.players!==null&&detail.players!==undefined&&<div><dt>Players</dt><dd>{detail.players}</dd></div>}
-    {detail.createdBy&&<div><dt>Created by</dt><dd className="audit-actor">{detail.createdBy}</dd></div>}
+    <div><dt>Created by</dt><dd>Unknown{detail.createdBy&&<small className="audit-actor">Account ID · {detail.createdBy}</small>}</dd></div>
     <div><dt>League tier</dt><dd>Not recorded; unavailable</dd></div>
     <div><dt>Duration</dt><dd>{detail.durationMinutes} minutes · {detail.slotMinutes?detail.slotMinutes+"-minute saved slots":"Historical slot size not recorded"}</dd></div>
     <div><dt>Base price</dt><dd>{cash(detail.baseMinor)}</dd></div>
@@ -80,7 +86,7 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,o
     detail.payments.length===0?<p>No payment records.</p>:<ol>{detail.payments.map(p=><li key={p.id}>{timestamp(p.recordedAt)} · {p.kind} · {cash(p.amountMinor)} · {p.method.replaceAll("_"," ")}<br/>Reference: {p.reference}</li>)}</ol>}</details>
    <details open><summary>Booking history</summary><p>Recorded changes only. Earlier events may be unavailable.</p>
     {detail.history.length===0?<p>No recorded history.</p>:<ol>{detail.history.map((h,i)=><li key={i}>{timestamp(h.at)} · {h.event.replaceAll("_"," ")}
-     <small>{h.changes.inventory} · {h.changes.attendance?.replaceAll("_"," ")??"attendance not recorded"}</small></li>)}</ol>}</details>
+     <small>{bookingLabel(h.changes.inventory)} · {h.changes.attendance?.replaceAll("_"," ")??"attendance not recorded"}</small></li>)}</ol>}</details>
    <section><h3>Customer messages and receipt delivery</h3><p>Not configured. No customer message or receipt has been sent by this screen.</p></section>
    {venue.canSchedule&&<details><summary>Open a dispute</summary><Form button="Submit dispute" fail={notify} submit={async f=>{await portal("dispute",{booking,...f});notify("Dispute opened.");}}>
     <Field name="reason" label="Dispute reason"/></Form></details>}

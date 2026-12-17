@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from "react";
+import {useFeedback} from "@/hooks/use-bookey-motion";
 import type {Venue} from "./venues";
 import {Choice,Field,Form,portal,PortalRequestError,type Values} from "./forms";
 import {BookingDrawer} from "./booking-drawer";
@@ -9,8 +10,10 @@ import {useOwnerRequests,type OwnerResult} from "./owner-requests";
 import {cash,closureLabel,civilDay,civilMonth,dayFormat,intervalLabel,type CalendarRow,type Interval,type Metrics,type Month,type Schedule} from "./calendar-types";
 
 function Figures({metrics,month=false}:{metrics:Metrics;month?:boolean}){
+ const total=useRef<HTMLSpanElement>(null);
+ useFeedback(total,"counter",String(metrics.bookingCount));
  return <><dl className="calendar-figures">
-  <div><dt>{month?"Distinct bookings":"Bookings intersecting day"}</dt><dd>{metrics.bookingCount}</dd></div>
+  <div><dt>{month?"Distinct bookings":"Bookings intersecting day"}</dt><dd aria-live="polite" aria-atomic="true"><span className="feedback-value" ref={total}>{metrics.bookingCount}</span></dd></div>
   <div><dt>Booked occupancy</dt><dd>{metrics.occupancy===null?"Unavailable":metrics.occupancy+"%"}<small>{metrics.bookedMinutes} / {metrics.openMinutes} resource-minutes</small></dd></div>
   <div><dt>Booked value</dt><dd>{cash(metrics.bookedMinor)}</dd></div>
   <div><dt>Recorded collections</dt><dd>{cash(metrics.collectedMinor)}</dd></div>
@@ -24,6 +27,8 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
  const [day,setDay]=useState(()=>dayFormat.format(new Date())),[view,setView]=useState("Day");
  const [schedule,setSchedule]=useState<Schedule|null>(null),[month,setMonth]=useState<Month|null>(null);
  const [revision,setRevision]=useState(0),[notice,setNotice]=useState(""),[loading,setLoading]=useState(true);
+ const arrival=useRef<HTMLSpanElement>(null);
+ useFeedback(arrival,"notice",notice);
  const [sound,setSound]=useState(false),[marked,setMarked]=useState<string[]>([]);
  const [selected,setSelected]=useState<string|null>(null),[available,setAvailable]=useState("");
  const [ownerSeed,setOwnerSeed]=useState<BookingSeed|null>(null),[closing,setClosing]=useState(false);
@@ -140,7 +145,7 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
   <p className="calendar-caption">Refreshes every 4 seconds.</p>
   <label className="calendar-sound"><span><input type="checkbox" checked={sound} onChange={async event=>{const enabled=event.target.checked;
    if(enabled){try{audio.current??=new AudioContext();await audio.current.resume();}catch{fail("Sound unavailable on this device");return;}}setSound(enabled);}}/> Sound for new bookings</span></label>
-  <p role="status" aria-live="polite">{notice}</p>
+  <p role="status" aria-live="polite"><span className="feedback-value" ref={arrival}>{notice}</span></p>
   {loading?<p role="status">Loading calendar…</p>:view==="Month"?month&&<>
    <header className="month-navigation"><button aria-label="Previous month" onClick={()=>navigate(civilMonth(day,-1))}>← Previous</button>
     <h3>{new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(month.month+"T00:00:00Z"))}</h3>

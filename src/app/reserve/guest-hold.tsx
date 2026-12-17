@@ -1,4 +1,5 @@
 "use client";
+import {usePress} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState} from "react";
 type Intent={resource:string;start:string;slots:number;durationMinutes?:number;players?:number;addons?:{id:string;quantity:number}[];phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
 import {bookingAction,remember,money,type Booking} from "@/lib/booking/client";
@@ -40,6 +41,7 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
   const [searchedDate,setSearchedDate]=useState(""),[closures,setClosures]=useState<PublicClosure[]>([]);
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
+  const findFeedback=usePress<HTMLButtonElement>();
   const [recovering,setRecovering]=useState(true);
   const [hold,setHold]=useState<Hold|null>(null),[left,setLeft]=useState(0),[message,msg]=useState(""),[busy,lock]=useState(false);
   const show=(data:Claimed)=>{const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
@@ -194,8 +196,7 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
       throw error;
     }
   }
-  return <section className="guest-hold">{rebook&&<p>New booking · Choose a fresh time to see today’s price. Previous payments stay on your original ticket.</p>}<p>Choose a date in Sri Lanka time.</p>
-    {recovering&&<p role="status">Checking for a pending reservation…</p>}
+  return <section className="guest-hold">{rebook&&<p>New booking · Choose a fresh time to see today’s price. Previous payments stay on your original ticket.</p>}<p role={recovering?"status":undefined}>{recovering?"Checking for a pending reservation…":"Choose a date in Sri Lanka time."}</p>
     <form onSubmit={e=>{e.preventDefault();if(intentRef.current||recovering)return;void run(async()=>{
       const r=await fetch("/api/availability?"+availabilityQuery(resource,date,duration,party,extras));if(!r.ok)throw Error();
       const data=await r.json(),free=data.slots.filter((s:Slot)=>s.occupancy==="free");
@@ -205,7 +206,7 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
       <label>Date<input type="date" required value={date} disabled={frozen} onChange={e=>{
         setDate(e.target.value);setSlots([]);setStart("");setSearchedDate("");setClosures([]);setCode("");
       }}/></label>
-      <button disabled={frozen}>Find available times</button>
+      <button {...findFeedback} disabled={frozen}>Find available times</button>
     </form>
     <ClosureNotice closures={closures}/>
     {config?.policy&&!pending&&<fieldset disabled={frozen} className="booking-options"><legend>Reservation details</legend>
