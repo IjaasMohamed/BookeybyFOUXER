@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 import {account,localDate,pendingKey} from "@/lib/customer/client";
 import {bookingAction,type Booking,type Credential} from "@/lib/booking/client";
@@ -36,10 +37,10 @@ export function Claim({scope,done}:{scope:string;done:()=>void}){
  return <section className="account-panel claim">{pending&&<>
   <h2>Link this ticket?</h2><p>{pending.booking.demo?"DEMO · ":""}{pending.booking.venueName} · {pending.booking.resourceName}</p>
   <p>{localDate(pending.booking.start)} (Colombo)</p>
-  <p>Only this account can save this ticket. The guest link will still work.</p>
-  <button className="primary" disabled={saving} onClick={()=>void save()}>Add this booking to my account</button></>}
+  <p><Copy en={"Only this account can save this ticket. The guest link will still work."}/></p>
+  <button className="primary" disabled={saving} onClick={()=>void save()}><Copy en={"Add this booking to my account"}/></button></>}
   <button disabled={saving} onClick={()=>{sessionStorage.removeItem(pendingKey);setPending(undefined);fail("");}}>Dismiss</button>
-  {error&&<p role="alert">{error}</p>}</section>;
+  {error&&<p role="alert"><Feedback text={error}/></p>}</section>;
 }
 
 type OpenBooking={id:string;scope:string};
@@ -56,12 +57,12 @@ export function History({scope,owned,open}:{scope:string;owned?:OpenBooking;open
  if(owned)return <><button onClick={()=>{open(undefined);load(filter,page);}}>Back to bookings</button><ManageBooking owned={owned}/></>;
  return <><h2>My bookings</h2><div className="account-actions">
   {["upcoming","past","cancelled"].map(key=><button key={key} aria-pressed={key===filter} onClick={()=>load(key,0)}>{key[0].toUpperCase()+key.slice(1)}</button>)}</div>
-  <p className="account-note">Colombo time. Upcoming includes sessions in progress. Ended, completed and no-show visits appear under Past. Cancelled bookings stay separate.</p>
-  {error?<p role="alert">{error} <button onClick={()=>load(filter,page)}>Retry</button></p>:!rows?<p role="status">Loading bookings…</p>:
-   rows.length===0?<p>No {filter} bookings on this page. <a href="/search">Find a venue</a></p>:rows.slice(0,5).map(row=>
+  <p className="account-note"><Copy en={"Colombo time. Upcoming includes sessions in progress. Ended, completed and no-show visits appear under Past. Cancelled bookings stay separate."}/></p>
+  {error?<p role="alert"><Feedback text={error}/> <button onClick={()=>load(filter,page)}>Retry</button></p>:!rows?<p role="status">Loading bookings…</p>:
+   rows.length===0?<p>No {filter} <Copy en={"bookings on this page."}/> <a href="/search"><Copy en={"Find a venue"}/></a></p>:rows.slice(0,5).map(row=>
    <article key={row.id} className="account-row"><div><small>{row.demo?"DEMO · ":""}{row.desk?.replaceAll("_"," ")??row.state} {row.state==="cancelled"&&" · cancelled"}</small>
     <h3>{row.name}</h3><p>{row.unit} · {localDate(row.start)}</p></div>
-    <div className="account-actions"><button onClick={()=>open({id:row.id,scope})}>Open ticket</button>
+    <div className="account-actions"><button onClick={()=>open({id:row.id,scope})}><Copy en={"Open ticket"}/></button>
     {row.resource?<a href={"/reserve?rebook=1&resource="+row.resource}>Rebook</a>:<span>Unavailable to rebook</span>}</div></article>)}
   {(page>0||(rows?.length??0)>5)&&<div className="account-actions"><button disabled={!page} onClick={()=>load(filter,page-1)}>Previous</button>
    Page {page+1}<button disabled={!rows||rows.length<=5} onClick={()=>load(filter,page+1)}>Next</button></div>}
@@ -76,9 +77,9 @@ export function Favourites({scope}:{scope:string}){
   account<Favourite[]>("favourites",scope).then(r=>{if(active)setRows(r);}).catch(e=>{if(active)fail(e.message);});
   return ()=>{active=false;};
  },[scope]);
- return <><h2>Favourites</h2>
-  {error&&<p role="alert">{error}</p>}{!rows&&!error&&<p role="status">Loading saved venues…</p>}
-  {rows?.length===0&&<p>Save a venue from its profile. <a href="/search">Explore venues</a></p>}
+ return <><h2><Copy en={"Favourites"}/></h2>
+  {error&&<p role="alert"><Feedback text={error}/></p>}{!rows&&!error&&<p role="status">Loading saved venues…</p>}
+  {rows?.length===0&&<p><Copy en={"Save a venue from its profile."}/> <a href="/search"><Copy en={"Explore venues"}/></a></p>}
   {rows?.map(row=><article key={row.venue} className="account-row">
    {row.resource?<a href={"/venue/"+row.resource}>{row.demo?"DEMO · ":""}{row.name} · {row.city}</a>:<span>Venue unavailable</span>}
    <button onClick={()=>account<Favourite[]>("remove",scope,{venue:row.venue}).then(setRows).catch(e=>fail(e.message))}>Remove favourite</button>

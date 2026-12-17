@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/dependencies
       - run: pnpm lint
+      - run: node scripts/check-copy.mjs
       - run: pnpm typecheck
       - run: python3 scripts/check-evidence.py
 
@@ -184,6 +185,11 @@ jobs:
       - name: Verify listing moderation, private updates and scoped CSV
         timeout-minutes: 5
         run: node --test tests/integration/platform-controls-browser.test.mjs
+      - name: Verify language surfaces, shell recovery and listing visibility
+        timeout-minutes: 10
+        run: node --test --test-concurrency=1 tests/integration/localization-*.test.mjs
+        env:
+          BOOKEY_LOCALIZATION_CAPTURE: artifacts/localization
       - name: Verify sport effects, booking independence, focus and progress
         timeout-minutes: 10
         run: node --test tests/integration/motion-browser.test.mjs
@@ -231,6 +237,7 @@ jobs:
         with:
           name: browser-report
           path: |
+            artifacts/localization/
             artifacts/guest-hold/
             artifacts/tickets/
             artifacts/calendar/

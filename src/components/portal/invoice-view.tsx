@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback} from "@/i18n/provider";
 import {useEffect, useState} from "react";
 import {billingDate, billingMonth, billingStatus, settlementLabel, invoiceAmounts, invoicePeriod, type InvoiceDraft, type IssuedInvoice, type SubscriptionStatement} from "@/lib/billing-view";
 import {formatLkrMinor} from "@/lib/pricing";
@@ -17,7 +18,7 @@ export function InvoiceView({invoice}: {invoice: InvoiceDraft | IssuedInvoice}) 
         <div><dt>Billed to</dt><dd>{invoice.customer.name}<br/><span data-contact>{invoice.customer.contact} · {invoice.customer.email}<br/>{invoice.customer.city}, {invoice.customer.district}</span></dd></div></dl>
     </details>}
     <dl className="invoice-dates">
-      <div><dt>Billing period · Colombo</dt><dd>{invoicePeriod(invoice.periodStart, invoice.periodEnd)}</dd></div>
+      <div><dt><Copy en={"Billing period · Colombo"}/></dt><dd>{invoicePeriod(invoice.periodStart, invoice.periodEnd)}</dd></div>
       <div><dt>{invoice.state === "issued" ? "Issued" : "Issue date"}</dt><dd>{billingDate(invoice.issueOn)}</dd></div>
       <div><dt>Due date</dt><dd>{billingDate(invoice.dueOn)}</dd></div>
       <div><dt>Grace through</dt><dd>{billingDate(invoice.graceThrough)}</dd></div>
@@ -57,7 +58,7 @@ function OverdueNotice({data, manualPastDue}: {data: SubscriptionStatement; manu
       {billingMonth(item.periodStart)} · Due {billingDate(item.dueOn)}
     </li>)}</ul>
     {!manualPastDue && <>
-      <p>Contact {company.name} about your subscription.</p>
+      <p><Copy en={"Contact"}/> {company.name} about your subscription.</p>
       <CompanyLinks/>
     </>}
   </aside>;
@@ -94,20 +95,20 @@ export function Statement({business, revision = 0, ownerWorkspace}: {
   }
   const statement = <section className="subscription-statement" aria-label="Business subscription statement">
     <h3>Subscription statement</h3>
-    {message && (data || !ownerWorkspace) && <p role="alert">{message}</p>}
+    {message && (data || !ownerWorkspace) && <p role="alert"><Feedback text={message}/></p>}
     {!data && !message && <p role="status">Loading statement…</p>}
     {data && <>
       <p>{data.businessName} · {billingDate(data.asOf)}</p>
       <dl className="invoice-amounts"><div><dt>Subscription balance</dt><dd>{formatLkrMinor(data.balanceMinor)}</dd></div>
         <div><dt>Recorded subscription payments</dt><dd>{formatLkrMinor(data.recordedMinor)}</dd></div></dl>
       <h4>Plan for {billingMonth(data.asOf)}</h4>
-      {data.periodPlan ? <p>{data.periodPlan.plan.name} · <span className="invoice-money">{formatLkrMinor(data.periodPlan.plan.monthlyMinor)}</span> per month.</p> : <p>No subscription covers this month.</p>}
+      {data.periodPlan ? <p>{data.periodPlan.plan.name} · <span className="invoice-money">{formatLkrMinor(data.periodPlan.plan.monthlyMinor)}</span> per month.</p> : <p><Copy en={"No subscription covers this month."}/></p>}
       <h4>Plan assignments</h4>
-      {data.assignments.length === 0 ? <p>No subscription plan has been assigned.</p> : <ul>{data.assignments.map(item =>
+      {data.assignments.length === 0 ? <p><Copy en={"No subscription plan has been assigned."}/></p> : <ul>{data.assignments.map(item =>
         <li key={item.id}><strong>{item.plan.name}</strong> · <span className="invoice-money">{formatLkrMinor(item.plan.monthlyMinor)}</span> per month.
-          {" "}Effective {billingDate(item.effectiveOn)}. First billed month {billingMonth(item.firstMonth)}.</li>)}</ul>}
+          {" "}Effective {billingDate(item.effectiveOn)}<Copy en={". First billed month"}/> {billingMonth(item.firstMonth)}.</li>)}</ul>}
       <h4>Issued invoices</h4>
-      {data.invoices.length === 0 ? <p>No subscription invoices have been issued.</p> : <ul className="invoice-list">{data.invoices.map(item =>
+      {data.invoices.length === 0 ? <p><Copy en={"No subscription invoices have been issued."}/></p> : <ul className="invoice-list">{data.invoices.map(item =>
         <li key={item.id}><span>{billingMonth(item.periodStart)} · {billingStatus(item.status)} · <span className="invoice-money">{formatLkrMinor(item.balanceMinor)}</span> due</span>
           <button type="button" disabled={opening} onClick={() => open(item.id)}>Open invoice {item.number}</button></li>)}</ul>}
     </>}
@@ -118,13 +119,13 @@ export function Statement({business, revision = 0, ownerWorkspace}: {
   return <>
     {data && <OverdueNotice data={data} manualPastDue={ownerWorkspace.manualPastDue}/>}
     {!data && message && <div className="subscription-notice">
-      <p role="alert">Subscription status is unavailable. Try loading the statement again.</p>
+      <p role="alert"><Copy en={"Subscription status is unavailable. Try loading the statement again."}/></p>
       <button type="button" onClick={refresh}>Retry subscription status</button>
     </div>}
     <details className="business-subscription" onToggle={event => {
       if (event.currentTarget.open) refresh();
     }}>
-      <summary>Subscription statement and invoices</summary>
+      <summary><Copy en={"Subscription statement and invoices"}/></summary>
       {statement}
     </details>
   </>;

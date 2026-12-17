@@ -5,6 +5,7 @@ const statements = {
   galleryFile:"select bookey_private.gallery_file($1,$2) as result",
   sportInsight:"select bookey_private.sport_insight($1) as result",
   reviews:"select bookey_private.public_reviews($1) as result",
+  indexUnits:"select bookey_private.index_units($1) as result",
   venueProfile:"select public.bookey_resource_profile($1) as result",
   configuredAvailability:"select bookey_private.configured_availability($1,$2,$3,$4,$5::jsonb) as result",
   configuredHold:"select bookey_private.session_hold($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12) as result",

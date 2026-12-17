@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback} from "@/i18n/provider";
 import {useState} from "react";
 import type {Venue} from "./venues";
 import type {Business} from "./forms";
@@ -21,11 +22,11 @@ function Trend({section:s}:{section:Section}){
 }
 function Places({places}:{places:Place[]}){
  const known=places.filter(p=>p.latitude!==null&&p.longitude!==null);
- if(!known.length)return <p>Coordinates unavailable for this selection.</p>;
+ if(!known.length)return <p><Copy en={"Coordinates unavailable for this selection."}/></p>;
  const xs=known.map(p=>p.longitude!),ys=known.map(p=>p.latitude!);
  const left=Math.min(...xs),top=Math.max(...ys);
  const span=Math.max(Math.max(...xs)-left,(top-Math.min(...ys))*2,0.01);
- return <><p>North up · supplied coordinates only. Numbers match table rows. Identical locations can overlap.</p>
+ return <><p><Copy en={"North up · supplied coordinates only. Numbers match table rows. Identical locations can overlap."}/></p>
   <svg className="places" role="img" aria-label="Venue positions by longitude and latitude" viewBox="0 0 400 210">
    {places.map((p,i)=>p.latitude!==null&&p.longitude!==null&&
     <g key={i} transform={"translate("+(24+352*(p.longitude-left)/span)+" "+(16+352*(top-p.latitude)/span)+")"}>
@@ -44,7 +45,7 @@ function Heat({section:s}:{section:Section}){
  const dates=[...new Set(s.rows.map(row=>row[0]))];
  const [day,select]=useState(dates[0]);
  const rows=s.rows.filter(row=>row[0]===day);
- return <><p>Reserved / open resource-minutes · Colombo time. A dash means no capacity. Values over 100% include bookings outside current hours.</p>
+ return <><p><Copy en={"Reserved / open resource-minutes · Colombo time. A dash means no capacity. Values over 100% include bookings outside current hours."}/></p>
   <label>Heatmap day<select value={day} onChange={e=>select(e.target.value)}>{dates.map(d=><option key={d}>{d}</option>)}</select></label>
   <div className="heat">{rows.map(([,h,value])=>{
    const n=parseFloat(value);
@@ -90,21 +91,21 @@ function Dashboard({venue,businesses,finance}:Props){
     <button type="submit">{report?"Refresh report":"Run report"}</button>
    </fieldset>
   </form>
-  <p>Up to 31 days · Asia/Colombo</p>
-  {error&&<p role="alert">{error}</p>}
+  <p><Copy en={"Up to 31 days · Asia/Colombo"}/></p>
+  {error&&<p role="alert"><Feedback text={error}/></p>}
   {busy&&<p role="status">Preparing report…</p>}
   {report&&<>
    <div className="report-info">
     <strong>{report.scope}</strong><p>{report.period} · compared with {report.previous}</p>
-    <p>Updated {report.stamp}. Balances and commitments reflect this observation.</p>
-    <p>Downloads recheck access and refresh the figures.</p>
+    <p>Updated {report.stamp}<Copy en={". Balances and commitments reflect this observation."}/></p>
+    <p><Copy en={"Downloads recheck access and refresh the figures."}/></p>
     <div className="report-tools">{(["csv","pdf"] as const).map(fmt=><button key={fmt} disabled={busy} onClick={()=>load(fmt)}>Download {fmt.toUpperCase()}</button>)}</div>
    </div>
    {report.insight&&<div className="observation"><h3>Observed pattern</h3><p>{report.insight}</p>
     {report.proposal&&<p><strong>Suggestion · </strong>{report.proposal}</p>}</div>}
    {report.sections.map(s=><div key={s.title} className="report-block">
     <h3>{s.title}</h3>
-    {!s.rows.length?<p>No records in this selection.</p>:s.kind==="hour"?<Heat section={s}/>:<>
+    {!s.rows.length?<p><Copy en={"No records in this selection."}/></p>:s.kind==="hour"?<Heat section={s}/>:<>
      {s.kind==="trend"&&<Trend section={s}/>}
      {s.kind==="map"&&<Places places={report.places??[]}/>}
      {s.kind==="mix"&&<div className="mix">{s.rows.map(row=><div key={row[0]}>{row[0]} · {row[2]}
@@ -115,7 +116,7 @@ function Dashboard({venue,businesses,finance}:Props){
      <button disabled={busy||!filters.page} onClick={()=>load(undefined,{...filters,page:filters.page-1})}>Previous venues</button>
      <button disabled={busy||!report.more} onClick={()=>load(undefined,{...filters,page:filters.page+1})}>More venues</button></div>}
    </div>)}
-   <details><summary>How figures are calculated</summary>{report.notes.map(n=><p key={n}>{n}</p>)}</details>
+   <details><summary><Copy en={"How figures are calculated"}/></summary>{report.notes.map(n=><p key={n}>{n}</p>)}</details>
    {venue&&<button onClick={()=>{
     const target=document.querySelector<HTMLDetailsElement>("details.business-subscription");
     if(target){target.open=true;target.querySelector("summary")?.focus();}

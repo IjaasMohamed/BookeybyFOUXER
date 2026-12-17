@@ -1,4 +1,5 @@
 "use client";
+import {Copy} from "@/i18n/provider";
 import {useRef,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
 import {portal,PortalRequestError} from "./forms";
@@ -63,13 +64,13 @@ export function StaffAccess({business}:{business:Team}){
   if(event.currentTarget.open){if(!people&&!busy)void refresh();}else{dismissals.current++;setCard(null);}
  }}>
   <summary>Staff access</summary>
-  <p>Managers can change venue settings. Scheduling Staff can run bookings and hours. Restricted Staff have a limited calendar. Only owners handle money and staff access.</p>
+  <p><Copy en={"Managers can change venue settings. Scheduling Staff can run bookings and hours. Restricted Staff have a limited calendar. Only owners handle money and staff access."}/></p>
   <button disabled={busy} onClick={()=>void refresh()}>Refresh staff</button>
   <p role="status">{busy?"Checking staff access…":message}</p>
   {card&&<div className="staff-card" aria-label="Temporary credentials" role="group">
-   <strong>Private handover · valid for seven days</strong>
+   <strong><Copy en={"Private handover · valid for seven days"}/></strong>
    <p>{card.email}</p><code>{card.password}</code>
-   <p>Sign in at /business/login and change the temporary password.</p>
+   <p><Copy en={"Sign in at /business/login and change the temporary password."}/></p>
    <button onClick={()=>navigator.clipboard.writeText([location.origin+"/business/login",card.email,card.password].join("\n"))
     .then(()=>setMessage("Credentials copied."),()=>setMessage("Clipboard unavailable. Copy manually."))}>Copy staff credentials</button>
    <button onClick={()=>setCard(null)}>Hide credentials</button>

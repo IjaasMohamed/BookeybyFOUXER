@@ -1,4 +1,5 @@
 "use client";
+import {Copy} from "@/i18n/provider";
 import {Analytics} from "./analytics";
 import {CommunitySection} from "@/components/community/panel";
 import { useEffect, useState } from "react";
@@ -28,13 +29,13 @@ export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:st
     const login=location.origin+"/business/login";
     const share=new URL("/",company.whatsapp);
     share.searchParams.set("text",company.brandName+" business login: "+login+" · "+card.email);
-    return <section className="handover"><BrandLogo/><FouxerLogo/><h2>Credential handover</h2>
-      <p>Shown once. Deliver privately to the business owner.</p><dl><dt>Login</dt><dd>{login}</dd><dt>Email</dt><dd>{card.email}</dd><dt>Temporary password</dt><dd data-sensitive>{card.password}</dd></dl>
+    return <section className="handover"><BrandLogo/><FouxerLogo/><h2><Copy en={"Credential handover"}/></h2>
+      <p><Copy en={"Shown once. Deliver privately to the business owner."}/></p><dl><dt>Login</dt><dd>{login}</dd><dt><Copy en={"Email"}/></dt><dd>{card.email}</dd><dt>Temporary password</dt><dd data-sensitive>{card.password}</dd></dl>
       <button onClick={()=>navigator.clipboard.writeText([login,card.email,card.password].join("\n")).catch(()=>fail("Clipboard unavailable"))}>Copy credentials</button>
       <button onClick={()=>window.print()}>Print card</button> <a target="_blank" rel="noreferrer" href={share.href}>Share login instructions</a>
       <CompanyLinks/><button onClick={()=>setCard(null)}>Close card</button></section>;
   }
-  return <><section><h2>Businesses</h2>{rows.length===0 && <p>No registered businesses.</p>}
+  return <><section><h2><Copy en={"Businesses"}/></h2>{rows.length===0 && <p>No registered businesses.</p>}
     {rows.map(b=><article key={b.id}><strong>{b.demo?"DEMO · ":""}{b.name}</strong><p>{b.status.replace("_"," ")} · {b.phase??"No issued account"}</p>
       {b.phase && <button onClick={async()=>{try{fail("");setCard(await portal<Card>("issue",{business:b.id,operation:b.pending??crypto.randomUUID()}));await refresh();}catch(e){fail((e as Error).message);}}}>{b.pending?"Retry issuance":"Reissue credentials"}</button>}
     </article>)}</section>
@@ -45,7 +46,7 @@ export function Admin({actor,fail,enter}:{enter:()=>void;actor:string;fail:(s:st
     <DeliveryHealth/>
     <PlatformAccess people={people} rows={rows} refresh={async()=>{await refreshPeople();await refresh();}} enter={enter}/>
     <Oversight people={people} actor={actor} rows={rows} refresh={refresh} fail={fail}/>
-    <section><h2>Register a business</h2><Form fail={fail} button="Issue credentials" submit={async f=>{
+    <section><h2><Copy en={"Register a business"}/></h2><Form fail={fail} button="Issue credentials" submit={async f=>{
       try{setCard(await portal<Card>("register",{business:crypto.randomUUID(),operation:crypto.randomUUID(),fields:{...f,demo:f.demo==="on"}}));}
       finally{await refresh();}
     }}>

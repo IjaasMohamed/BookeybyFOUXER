@@ -1,3 +1,6 @@
+import {cookies} from "next/headers";
+import {LanguageProvider} from "@/i18n/provider";
+import {language} from "@/i18n/messages";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
@@ -18,6 +21,7 @@ const sans = localFont({
 });
 
 export const metadata: Metadata = {
+  robots:{index:false,follow:false},
   title: company.brandName, description: companyDescription,
   applicationName: company.brandName, creator: company.name, publisher: company.name,
   authors: [{ name: company.name, url: company.website }],
@@ -25,6 +29,7 @@ export const metadata: Metadata = {
   other: { "support-email": company.email, "support-phone": company.tel, "support-whatsapp": company.whatsapp },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="en" className={display.variable + " " + sans.variable}><body><SiteHeader />{children}<SiteFooter /></body></html>;
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const initial=language((await cookies()).get("bookey-language")?.value);
+  return <html lang={initial} className={display.variable + " " + sans.variable}><body><LanguageProvider initial={initial}><SiteHeader />{children}<SiteFooter /></LanguageProvider></body></html>;
 }

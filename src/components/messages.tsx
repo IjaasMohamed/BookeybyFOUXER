@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback,useWords} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 import {formatLkrMinor} from "@/lib/pricing";
 import {account,localDate} from "@/lib/customer/client";
@@ -38,8 +39,8 @@ export function Requests({booking,scope}:{booking:string;scope?:string}){
   }}><label>{id?"Follow-up":"How can we help?"}<textarea name="body" maxLength={500} required/></label></Form>;
  return <details className="requests" onToggle={e=>show(e.currentTarget.open)}>
   <summary>Booking support</summary>
-  {opened&&<><p>Leave out passwords, private links and payment details.</p>
-   <button onClick={()=>reload(n=>n+1)}>Refresh requests</button><p role="status">{status}</p>
+  {opened&&<><p><Copy en={"Leave out passwords, private links and payment details."}/></p>
+   <button onClick={()=>reload(n=>n+1)}>Refresh requests</button><p role="status"><Feedback text={status}/></p>
    {rows?.map(r=><article key={r.id}><strong>{r.status}</strong><p data-sensitive>{r.subject}</p>
     <Conversation messages={r.messages}/>{r.status!=="Resolved"&&form(r.id)}</article>)}
    {rows&&form()}</>}
@@ -64,13 +65,14 @@ function Destination({item,venue,schedule}:{item:Item;venue?:string;schedule?:bo
   void load();const timer=setInterval(load,5000);
   return ()=>{active=false;clearInterval(timer);};
  },[item.booking,item.invoice,venue]);
- if(error)return <p role="alert">Details unavailable. Check your permissions.</p>;
+ if(error)return <p role="alert"><Copy en={"Details unavailable. Check your permissions."}/></p>;
  if(invoice)return <InvoiceView invoice={invoice}/>;
  if(!detail)return <p>Checking access…</p>;
- return <section><h4>Booking details</h4><p>{detail.name} · {detail.state} · {localDate(detail.start)} (Colombo)</p>
+ return <section><h4><Copy en={"Booking details"}/></h4><p>{detail.name} · {detail.state} · {localDate(detail.start)} (Colombo)</p>
   {schedule&&<Requests booking={detail.id}/>}</section>;
 }
 export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?:string;business?:string;schedule?:boolean;open?:(booking:string)=>void}){
+ const tr=useWords();
  const [filter,choose]=useState("all"),[page,go]=useState(0),[version,reload]=useState(0);
  const [data,set]=useState<Page>(),[error,notify]=useState(""),[selected,select]=useState("");
  useEffect(()=>{
@@ -93,17 +95,17 @@ export function Inbox({scope,venue,business,schedule,open}:{scope?:string;venue?
     {!scope&&<><option value="invoice">Invoices</option><option value="announcement">Announcements</option></>}
    </select></label>
    <button onClick={()=>reload(n=>n+1)}>Refresh inbox</button>
-   <button disabled={!data?.unread} onClick={()=>mark()}>Mark all read</button>
+   <button disabled={!data?.unread} onClick={()=>mark()}><Copy en={"Mark all read"}/></button>
   </div>
-  <p>Colombo time · External delivery is off or simulated. Acceptance alone cannot confirm delivery.</p>
-  {error&&<p role="alert">{error}</p>}
-  {data&&!data.items.length&&<p>No updates here yet. Try another filter.</p>}
+  <p><Copy en={"Colombo time · External delivery is off or simulated. Acceptance alone cannot confirm delivery."}/></p>
+  {error&&<p role="alert"><Feedback text={error}/></p>}
+  {data&&!data.items.length&&<p><Copy en={"No updates here yet. Try another filter."}/></p>}
   {data?.items.map(item=><article key={item.id} className={item.read?"":"unread"}>
-   <small>{localDate(item.time)} · {item.read?"Read":"Unread"}{item.past?" · Earlier update":""}</small>
-   <h4>{item.kind.replaceAll("_"," ")}</h4>
-   {!!item.refundDueMinor&&<p className="refund-review"><strong>{formatLkrMinor(item.refundDueMinor)}</strong> requires offline refund review. Bookey has not sent a refund.</p>}
+   <small>{localDate(item.time)} · {tr(item.read?"Read":"Unread")}{item.past?" · Earlier update":""}</small>
+   <h4>{tr(item.kind.replaceAll("_"," "))}</h4>
+   {!!item.refundDueMinor&&<p className="refund-review"><strong>{formatLkrMinor(item.refundDueMinor)}</strong> <Copy en={"requires offline refund review. Bookey has not sent a refund."}/></p>}
    {item.notice&&<p>{item.notice}</p>}
-   {item.relevant&&<p>{item.booking?"Booking time":"Billing date"} · {item.booking?localDate(item.relevant):localDate(item.relevant).split(",")[0]}</p>}
+   {item.relevant&&<p>{tr(item.booking?"Booking time":"Billing date")} · {item.booking?localDate(item.relevant):localDate(item.relevant).split(",")[0]}</p>}
    {item.channels&&<p className="channels">{Object.entries(item.channels).map(([name,state])=>
     <span key={name}>{name} · {state==="accepted"?"Mock accepted":state==="unknown"?"unknown, review needed":state}</span>)}</p>}
    <div className="inbox-tools">
@@ -132,16 +134,16 @@ export function DeliveryHealth(){
   catch{set(undefined);notify("Check unavailable. Review current access and retry.");}
  }
  return <section className="delivery"><h2>Delivery health</h2>
-  <button onClick={()=>check()}>Check worker</button>{error&&<p role="alert">{error}</p>}
+  <button onClick={()=>check()}>Check worker</button>{error&&<p role="alert"><Feedback text={error}/></p>}
   {!health?<p>No check yet.</p>:<>
    <p>Checked {localDate(health.checked)} (Colombo) · Worker {health.health}
-    {health.worker&&" · Last tick "+localDate(health.worker)}. Stale after two minutes.</p>
+    {health.worker&&" · Last tick "+localDate(health.worker)}<Copy en={". Stale after two minutes."}/></p>
    <p>{["email","sms","whatsapp"].map(c=>c+" · "+(health.routes[c]??"unconfigured")).join(" / ")}</p>
-   {!health.issues.length&&<p>No pending failures observed.</p>}
+   {!health.issues.length&&<p><Copy en={"No pending failures observed."}/></p>}
    {health.issues.map(j=><article key={j.id}><h3>{j.channel} · {j.state}</h3>
     <p>Attempt {j.attempts} · {j.outcome} · {localDate(j.at)}</p><small data-sensitive>Correlation {j.id}</small>
-    {j.state==="unknown"?<p>Reconcile with the provider before any further action. Resend blocked.</p>:
-     j.state==="dead"?<button onClick={()=>check(j.id)}>Retry failed job</button>:<p>Check the next worker tick.</p>}
+    {j.state==="unknown"?<p><Copy en={"Reconcile with the provider before any further action. Resend blocked."}/></p>:
+     j.state==="dead"?<button onClick={()=>check(j.id)}>Retry failed job</button>:<p><Copy en={"Check the next worker tick."}/></p>}
    </article>)}
   </>}
  </section>;

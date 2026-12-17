@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback} from "@/i18n/provider";
 import {useEffect,useRef,useState} from "react";
 import {TicketQr} from "@/components/ticket-qr";
 import {portal,PortalRequestError} from "./forms";
@@ -40,18 +41,18 @@ export function Authenticator({status,refresh,version,incomplete}:{status:Securi
  }
  const content=<section aria-labelledby="factor-heading" className="authenticator">
   <h2 ref={heading} tabIndex={-1} id="factor-heading">{challenge?"Verify your sign-in":"Authenticator app"}</h2>
-  {challenge?<p>Enter the current six-digit code from your authenticator app to open your workspace.</p>
-   :pending?<><p>Setup in progress. Verification is still off.</p>
-    {setup?<><p>Scan this QR code in your authenticator app or enter the setup key manually. Keep both private.</p>
+  {challenge?<p><Copy en={"Enter the current six-digit code from your authenticator app to open your workspace."}/></p>
+   :pending?<><p><Copy en={"Setup in progress. Verification is still off."}/></p>
+    {setup?<><p><Copy en={"Scan this QR code in your authenticator app or enter the setup key manually. Keep both private."}/></p>
      <div data-sensitive=""><TicketQr payload={setup.uri} label="Private authenticator setup QR code"/>
       <p>Setup key</p><code>{setup.secret}</code></div></>
-      :<p>Use the app you started setting up, or cancel and start again for a new key.</p>}</>
-   :status==="on"?<><p>On · Sign-in requires an authenticator code.</p>
-    {confirm?<><p>Removing your authenticator signs you out. Your next sign-in will require only your password.</p>
+      :<p><Copy en={"Use the app you started setting up, or cancel and start again for a new key."}/></p>}</>
+   :status==="on"?<><p><Copy en={"On · Sign-in requires an authenticator code."}/></p>
+    {confirm?<><p><Copy en={"Removing your authenticator signs you out. Your next sign-in will require only your password."}/></p>
      <button disabled={busy} onClick={()=>void run("remove")}>Confirm removal</button>
      <button disabled={busy} onClick={()=>setConfirm(false)}>Keep authenticator</button></>
      :<button onClick={()=>setConfirm(true)}>Remove authenticator</button>}</>
-   :<><p>Off · Add a second step to your sign-in with an authenticator app.</p>
+   :<><p><Copy en={"Off · Add a second step to your sign-in with an authenticator app."}/></p>
      <button disabled={busy} onClick={()=>void run("start")}>Set up authenticator</button></>}
   {(pending||challenge)&&<form onSubmit={e=>{e.preventDefault();void run("verify");}}>
    <label>Authenticator code<input data-sensitive="" type="password" ref={code} autoComplete="one-time-code"
@@ -59,7 +60,7 @@ export function Authenticator({status,refresh,version,incomplete}:{status:Securi
    <button type="submit" disabled={busy}>{challenge?"Verify and continue":"Verify and turn on"}</button>
    {pending&&<button type="button" disabled={busy} onClick={()=>void run("cancel")}>Cancel setup</button>}
   </form>}
-  {error&&<p role="alert">{error}</p>}
+  {error&&<p role="alert"><Feedback text={error}/></p>}
  </section>;
  return challenge?content:<details className="account-security"><summary>Account security</summary>{content}</details>;
 }

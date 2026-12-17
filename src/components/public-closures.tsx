@@ -1,4 +1,5 @@
 "use client";
+import {Copy} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 export type PublicClosure={resource:string;unit:string;venue:string;date:string;serverTime:string;closedNow:boolean;intervals:{start:string;end:string}[]};
 const format=(value:string)=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Colombo",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
@@ -24,5 +25,5 @@ export function DiscoveryClosures({resources}:{resources:string[]}){
   }
   void read();return ()=>{active=false;clearTimeout(timer);};
  },[ids]);
- return <><ClosureNotice closures={closures}/>{error&&<p role="status">Venue closure status is temporarily unavailable. Check available times before booking.</p>}</>;
+ return <><ClosureNotice closures={closures}/>{error&&<p role="status"><Copy en={"Venue closure status is temporarily unavailable. Check available times before booking."}/></p>}</>;
 }

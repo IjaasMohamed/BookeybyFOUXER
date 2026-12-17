@@ -15,11 +15,14 @@ const config: NextConfig = {
   serverExternalPackages:["pdfkit"],
   outputFileTracingIncludes:{"/api/portal":["./node_modules/@fontsource/*/files/*-400-normal.woff"]},
   async headers(){
-    return ["/account","/api/customer/:path*","/manage","/ticket"].map(source=>({source,headers:[
+    const privateRoutes=["/account","/api/:path*","/manage","/ticket","/reserve","/business/:path*","/admin/:path*"];
+    return [...privateRoutes.map(source=>({source,headers:[
       {key:"Cache-Control",value:"private, no-store"},
       {key:"X-Robots-Tag",value:"noindex, nofollow"},
       {key:"Referrer-Policy",value:"no-referrer"}
-    ]}));
+    ]})),{source:"/api/guest-code",headers:[{key:"Cache-Control",value:"no-store"}]},
+      {source:"/sw.js",headers:[{key:"Cache-Control",value:"no-cache, no-store, must-revalidate"}]},
+      {source:"/offline.html",headers:[{key:"X-Robots-Tag",value:"noindex"}]}];
   },
   env: { BOOKEY_LOCKUP_PATH: brandAsset("bookey-logo"), BOOKEY_PARENT_LOGO_PATH: brandAsset("fouxer-logo") },
   experimental: { agentUpgrade: false, inlineCss: true },

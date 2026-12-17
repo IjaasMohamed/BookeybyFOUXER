@@ -20,7 +20,7 @@ test('WO06B-3 controls on a populated database',async t=>withTestDatabase(async 
  const prior=await f.admin.query("insert into bookey_ops.audit(business_id,actor,event,reason) values($1,$2,'credentials issued','DEMO handoff excluded') returning *",[bid,actors.admin]);
  const search=async who=>f.as(who,async db=>(await db.query("select resource_id from public.bookey_search_units('','') order by resource_id")).rows.map(r=>r.resource_id));
  const before=await search(actors.guest);
- assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,9);
+ assert.equal((await migrateAndSeed(f.admin,{seedDemo:false})).length,10);
  assert.deepEqual(await search(actors.guest),before);
  const call=(who,sql,values)=>ownerCall(f,sql,values,who);
  const root=(sql,values)=>call(actors.admin,sql,values);

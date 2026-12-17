@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback} from "@/i18n/provider";
 import Image from "next/image";
 import {useEffect,useState} from "react";
 import {Form,portal} from "./forms";
@@ -8,7 +9,7 @@ type Edition={recorded_at:string;revision:number;actor:string;decision:string;bo
 type Preview={history:Edition[];sandbox:boolean};
 export function Editor({venue}:{venue:{id:string;name:string}}){
  const [surface,choose]=useState("home");
- return <section className="editor"><h3>Venue spotlight</h3><p>DEMO · {venue.name} · Fictional text only</p>
+ return <section className="editor"><h3>Venue spotlight</h3><p>DEMO · {venue.name} <Copy en={"· Fictional text only"}/></p>
   <label>Placement<select value={surface} onChange={e=>choose(e.target.value)}>
    <option value="home">Homepage</option><option value="destination">Destination</option></select></label>
   <Draft key={venue.id+surface} venue={venue.id} surface={surface}/>
@@ -30,9 +31,9 @@ function Draft({venue,surface}:{venue:string;surface:string}){
   }catch{notify("Could not save. Check the text and venue visibility or refresh the revision.");}
  }
  return <>
-  <button onClick={()=>reload(n=>n+1)}>Refresh revision</button><p role="status">{status}</p>
+  <button onClick={()=>reload(n=>n+1)}>Refresh revision</button><p role="status"><Feedback text={status}/></p>
   {data&&<>
-   <p>{data.sandbox?"Sandbox publication only.":"Publication disabled."} The link opens the selected venue.</p>
+   <p>{data.sandbox?"Sandbox publication only.":"Publication disabled."} <Copy en={"The link opens the selected venue."}/></p>
    {latest&&latest.decision!=="archive"&&<>
     <h4>DEMO · {latest.decision==="draft"?"Spotlight preview":"Published preview"}</h4>
     <Image width="320" height="180" src={latest.image} alt={latest.alt}/><p>{latest.body}</p>

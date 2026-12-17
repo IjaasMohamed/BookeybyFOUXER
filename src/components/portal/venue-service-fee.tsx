@@ -1,4 +1,5 @@
 "use client";
+import {Copy} from "@/i18n/provider";
 import {useState} from "react";
 import {formatLkrMinor,lkrInput,parseLkrMinor} from "@/lib/pricing";
 import {Field,Form,portal,PortalRequestError,type Business} from "./forms";
@@ -13,14 +14,14 @@ export function VenueServiceFee({actor,businesses,venues,listError,refresh}:{act
  const options=venues?.filter(v=>v.businessId===business)??[];
  const venue=options.find(v=>v.id===venueId);
  return <section aria-labelledby="venue-fee-heading"><h3 id="venue-fee-heading">Customer service fee</h3>
-  <label>Business<select aria-label="Fee business" value={business} onChange={event=>{
+  <label><Copy en={"Business"}/><select aria-label="Fee business" value={business} onChange={event=>{
    setBusiness(event.target.value);setVenueId("");
   }}><option value="">Choose a business</option>{businesses.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
   {business&&<button type="button" disabled={refreshing} onClick={async()=>{
    setRefreshing(true);try{await refresh();}catch{/* The scoped error below keeps the retry available. */}finally{setRefreshing(false);}
   }}>Refresh venue list</button>}
-  {business&&listError&&<p role="status">The venue list could not be refreshed. Try again.</p>}
-  {business&&(!venues?(listError?null:<p>Loading venues…</p>):options.length===0?<p>After the owner adds a venue, refresh this list to configure its fee.</p>:
+  {business&&listError&&<p role="status"><Copy en={"The venue list could not be refreshed. Try again."}/></p>}
+  {business&&(!venues?(listError?null:<p>Loading venues…</p>):options.length===0?<p><Copy en={"After the owner adds a venue, refresh this list to configure its fee."}/></p>:
    <label>Venue<select aria-label="Fee venue" value={venueId} onChange={event=>{setVenueId(event.target.value);}}>
     <option value="">Choose a venue</option>{options.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
    </select></label>)}
@@ -52,7 +53,7 @@ function FeeEditor({actor,venue,refresh}:{actor:string;venue:ReviewVenue;refresh
  return <><h4>{venue.name}</h4>
   <p>{venue.serviceFeeMinor===null?"Fee not configured. Set the customer service fee before accepting the first booking.":
    "Current customer service fee: "+formatLkrMinor(venue.serviceFeeMinor)}</p>
-  {pending&&<p>Pending fee review for {formatLkrMinor(pending.amount)}. Save the same amount to retry it. Enter a different amount for a new edit.</p>}
+  {pending&&<p><Copy en={"Pending fee review for"}/> {formatLkrMinor(pending.amount)}<Copy en={". Save the same amount to retry it. Enter a different amount for a new edit."}/></p>}
   <Form key={String(venue.serviceFeeMinor)+":"+pending?.operation} button="Save customer service fee"
    fail={setFeedback} submit={async values=>{
     const amount=parseLkrMinor(values.amount,{allowZero:true});
@@ -97,7 +98,7 @@ function FeeEditor({actor,venue,refresh}:{actor:string;venue:ReviewVenue;refresh
    <Field name="amount" label="Customer service fee (LKR)" inputMode="decimal" autoComplete="off"
     defaultValue={value===null?"":lkrInput(value)}/>
   </Form>
-  <p>New bookings use the saved fee. Existing holds and confirmed bookings keep their original fee.</p>
+  <p><Copy en={"New bookings use the saved fee. Existing holds and confirmed bookings keep their original fee."}/></p>
   {feedback&&<p role="status">{feedback}</p>}
  </>;
 }

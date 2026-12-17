@@ -1,4 +1,5 @@
 "use client";
+import {Copy,useWords} from "@/i18n/provider";
 import {useDrawerFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState} from "react";
 import {portal} from "./forms";
@@ -9,6 +10,7 @@ type Preview={revision:string;start:string;end:string;day:string;serverTime:stri
  affected:{id:string;name:string;starts:string;ends:string;state:string;desk_status:string|null;payment:{balanceMinor:number;collectedMinor:number;refundDueMinor:number}}[]};
 export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,recover,abandon,resolving,recoveryMessage}:{venue:string;close:()=>void;
  write:(action:string,fields:Record<string,unknown>)=>Promise<OwnerResult>;saved:(result:OwnerResult)=>void;reviewBooking:(booking:string)=>void;pending:boolean;resolving:boolean;recoveryMessage:string;recover:()=>Promise<void>;abandon:()=>Promise<void>}){
+ const tr=useWords();
  const dialog=useRef<HTMLDialogElement>(null);
  const [preview,setPreview]=useState<Preview|null>(null),[groups,setGroups]=useState<Group[]>([]);
  const [mode,setMode]=useState("full"),[today,setToday]=useState(""),[time,setTime]=useState(""),[reason,setReason]=useState("");
@@ -40,30 +42,30 @@ export function OwnerClosure({venue,close,write,saved,reviewBooking,pending,reco
   catch(e){setMessage((e as Error).message);}finally{setBusy(false);}
  }
  return <dialog ref={dialog} className="booking-drawer portal owner-closure" aria-labelledby="owner-closure-title" onCancel={e=>{e.preventDefault();if(!busy&&!resolving)finish();}}>
-  <header><h2 tabIndex={-1} id="owner-closure-title">Closed Today</h2><button disabled={busy||resolving} onClick={finish} aria-label="Close venue closure dialog">Close</button></header>
-  <p role="status">{previewLoading?"Updating closure preview…":message||recoveryMessage}</p>{pending&&<div className="owner-recovery"><p>If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead.</p>
+  <header><h2 tabIndex={-1} id="owner-closure-title"><Copy en={"Closed Today"}/></h2><button disabled={busy||resolving} onClick={finish} aria-label={tr("Close venue closure dialog")}><Copy en={"Close"}/></button></header>
+  <p role="status">{previewLoading?"Updating closure preview…":message||recoveryMessage}</p>{pending&&<div className="owner-recovery"><p><Copy en={"If no completed result can be recovered, stop the pending request before starting again. A completed result will be shown instead."}/></p>
    <button disabled={busy||resolving} onClick={()=>{setMessage("");void recover();}}>Check previous request</button>
    <button disabled={busy||resolving} onClick={()=>{setMessage("");void abandon().then(()=>dialog.current?.querySelector<HTMLHeadingElement>("h2")?.focus());}}>Stop pending request</button></div>}
-  <p>Colombo date: {today||"Loading…"}. Confirmed bookings and recorded money stay intact. Overlapping unconfirmed holds will be cancelled and cannot be restored by reopening.</p>
+  <p>Colombo date: {today||"Loading…"}<Copy en={". Confirmed bookings and recorded money stay intact. Overlapping unconfirmed holds will be cancelled and cannot be restored by reopening."}/></p>
   {groups.some(g=>!g.reopenedAt)&&<section aria-labelledby="active-owner-closures"><h3 id="active-owner-closures">Active owner closures</h3>
    <ul className="closure-groups">{groups.filter(g=>!g.reopenedAt).map(g=><li key={g.id}><p>{timestamp(g.start)}–{timestamp(g.end)}</p>
     {g.reason&&<p>{g.reason}</p>}<button disabled={busy||resolving} onClick={()=>void reopen(g)}>Reopen this closure</button></li>)}</ul>
-   <p>Reopening removes only the selected owner closure. Other closures, maintenance and opening hours remain in effect. Cancelled holds stay cancelled.</p>
+   <p><Copy en={"Reopening removes only the selected owner closure. Other closures, maintenance and opening hours remain in effect. Cancelled holds stay cancelled."}/></p>
   </section>}
-  <fieldset disabled={busy||resolving}><legend>Close the venue today</legend>
+  <fieldset disabled={busy||resolving}><legend><Copy en={"Close the venue today"}/></legend>
    <label>Closing interval<select value={mode} onChange={e=>{setMode(e.target.value);setPreview(null);setPreviewLoading(true);setMessage("");}}>
     <option value="full">Full day</option><option value="from_now">From now</option><option value="from_time">From chosen time</option></select></label>
    {mode==="from_time"&&<label>Close from (Colombo)<input type="time" value={time} required onChange={e=>{setTime(e.target.value);setPreview(null);setPreviewLoading(true);setMessage("");}}/></label>}
    <label>Closure reason (optional)<textarea data-sensitive maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></label>
    {!previewLoading&&!preview&&<button onClick={retryPreview} disabled={mode==="from_time"&&!time}>Retry closure preview</button>}
    {preview&&<section aria-labelledby="closure-preview"><h3 id="closure-preview">Closure preview</h3>
-    <p>{timestamp(preview.start)}–{timestamp(preview.end)} (Colombo). All current and future resources in this venue are covered; {preview.resourceCount} currently configured.</p>
-    <p>{preview.affected.filter(r=>r.state!=="held").length} confirmed/manual bookings kept · {preview.affected.filter(r=>r.state==="held").length} unconfirmed holds cancelled.</p>
+    <p>{timestamp(preview.start)}–{timestamp(preview.end)} <Copy en={"(Colombo). All current and future resources in this venue are covered;"}/> {preview.resourceCount} currently configured.</p>
+    <p>{preview.affected.filter(r=>r.state!=="held").length} <Copy en={"confirmed/manual bookings kept ·"}/> {preview.affected.filter(r=>r.state==="held").length} unconfirmed holds cancelled.</p>
     <ul className="closure-affected">{preview.affected.map(r=><li key={r.id}><strong>{r.name}</strong> · {timestamp(r.starts)} · {r.state==="held"?"Hold will end":"Booking kept"}
      <p>Recorded {cash(String(r.payment.collectedMinor))} · Balance {cash(String(r.payment.balanceMinor))}{r.payment.refundDueMinor>0&&<> · Offline refund review {cash(String(r.payment.refundDueMinor))}</>}</p>
      <button onClick={()=>{dialog.current?.close();reviewBooking(r.id);}}>Review booking</button></li>)}</ul>
-    <p>Use Review booking for an explicit cancellation or reschedule. No customer message or refund is sent. Contact guests separately; record money only after it is actually returned.</p>
-    <button onClick={()=>void apply()}>Close venue; keep bookings</button>
+    <p><Copy en={"Use Review booking for an explicit cancellation or reschedule. No customer message or refund is sent. Contact guests separately; record money only after it is actually returned."}/></p>
+    <button onClick={()=>void apply()}><Copy en={"Close venue; keep bookings"}/></button>
    </section>}
   </fieldset>
  </dialog>;
