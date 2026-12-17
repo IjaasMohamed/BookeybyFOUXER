@@ -32,7 +32,7 @@ test('WO07B reviews, League and CRM on populated PostgreSQL',async t=>withTestDa
  const denied={code:'BK403'},conflict={code:'BK409'};
  const league=(who=A)=>req(who,{cmd:'league'});
  const publicData=()=>result(db,'select bookey_private.public_reviews($1) as value',[unit]);
- const tables=['reviews','versions','operations','policies','sandbox','points','announced','corrections'];
+ const tables=['reviews','versions','operations','policies','sandbox','points','announced','corrections','questions'];
  await t.test('RLS, direct grants and portal permissions across roles',async()=>{
   assert.equal((await db.query("select from pg_class where relnamespace='bookey_community'::regnamespace and relkind='r' and relrowsecurity")).rowCount,tables.length);
   assert.equal((await db.query("select from information_schema.table_privileges where table_schema='bookey_community' and grantee in ('PUBLIC','anon','authenticated','bookey_portal','bookey_gateway','bookey_writer')")).rowCount,0);
