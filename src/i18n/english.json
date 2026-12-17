@@ -201,7 +201,7 @@
   "Booking status could not refresh. Check again before confirming.": ["src/app/reserve/guest-hold.tsx"],
   "Booking support": ["src/components/messages.tsx"],
   "Booking terms": ["src/app/legal/page.tsx","src/components/booking-ticket.tsx","src/components/customer-actions.tsx"],
-  "Booking terms changed. Refresh terms and review them before confirming.": ["src/app/api/customer/route.ts","src/app/reserve/guest-hold.tsx"],
+  "Booking terms changed. Refresh terms and review them before confirming.": ["src/components/customer-actions.tsx"],
   "Booking time": ["src/components/messages.tsx"],
   "Bookings": ["src/app/account/workspace.tsx","src/components/messages.tsx","src/lib/analytics/report.ts"],
   "Bookings count distinct confirmed and walk-in visits intersecting the period, including no-shows. Booked value and GMV count venue plus fee once on the start date.": ["src/lib/analytics/report.ts"],

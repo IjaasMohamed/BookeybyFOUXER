@@ -164,6 +164,8 @@ function ReservationForm({resource,rebook=false,accountEnabled=false,invalidate}
   async function run(work:()=>Promise<void>){
     if(!navigator.onLine)return;
     lock(true);msg("");try{await work();}catch(e){const error=e instanceof Error?e.message:"";
+      // Only this explicit conflict guarantees neither confirmation nor claim committed.
+      if(error==="terms_changed")throw e;
       if(e instanceof AccountError){
         if(e.denied)throw e;
         msg("Confirmation could not be verified. Check your ticket or retry the same choice.");return;
@@ -174,7 +176,7 @@ function ReservationForm({resource,rebook=false,accountEnabled=false,invalidate}
         }catch{}
       }
       const messages:Record<string,string>={invalid_transition:"This hold changed. Check its current status before continuing.",invalid_or_expired_code:"Code invalid or expired. Check your email and retry. If this attempt was rejected, you can request a new code.",
-        terms_changed:"Booking terms changed. Refresh terms and review them before confirming.",configuration_changed:"The venue changed its booking times. Check your pending reservation before choosing another time.",duration_required:"Choose a duration before creating a new reservation.",slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
+        configuration_changed:"The venue changed its booking times. Check your pending reservation before choosing another time.",duration_required:"Choose a duration before creating a new reservation.",slot_conflict:"Another guest reserved that slot. Choose another time.",resend_later:"Wait one minute before requesting another code.",
         rate_limit:"Too many attempts. Please try again later.",synthetic_email_required:"Email verification is unavailable for this address. Check the address or try again later.",
         venue_closed:"The venue closed this interval. Choose another available time.",
         pay_at_venue_disabled:"This venue is not accepting pay-at-venue bookings yet. Choose another venue."};

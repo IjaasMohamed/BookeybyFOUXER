@@ -191,6 +191,7 @@
     ],
     "src/components/customer-actions.tsx": [
       "Required Booking terms",
+      "Required Booking terms changed. Refresh terms and review them before confirming.",
       "Required Confirm pay-at-venue booking",
       "Required Continue as guest",
       "Required I agree to these booking terms",

@@ -12,7 +12,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/app/account/page.tsx](../src/app/account/page.tsx) | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | [src/app/account/workspace.tsx](../src/app/account/workspace.tsx) | 28 | 0 | 19 | 0 | 0 | 34 | 13 |
 | [src/app/admin/page.tsx](../src/app/admin/page.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [src/app/api/customer/route.ts](../src/app/api/customer/route.ts) | 0 | 0 | 0 | 21 | 0 | 10 | 11 |
+| [src/app/api/customer/route.ts](../src/app/api/customer/route.ts) | 0 | 0 | 0 | 20 | 0 | 10 | 10 |
 | [src/app/api/editorial/route.ts](../src/app/api/editorial/route.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | [src/app/api/gallery/[asset]/route.ts](../src/app/api/gallery/[asset]/route.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | [src/app/api/guest-code/route.ts](../src/app/api/guest-code/route.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -31,7 +31,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/app/manage/page.tsx](../src/app/manage/page.tsx) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [src/app/not-found.tsx](../src/app/not-found.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [src/app/page.tsx](../src/app/page.tsx) | 8 | 1 | 0 | 0 | 0 | 6 | 3 |
-| [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 24 | 0 | 62 | 0 | 0 | 68 | 18 |
+| [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 24 | 0 | 61 | 0 | 0 | 68 | 17 |
 | [src/app/reserve/page.tsx](../src/app/reserve/page.tsx) | 3 | 0 | 0 | 0 | 0 | 2 | 1 |
 | [src/app/search/page.tsx](../src/app/search/page.tsx) | 10 | 0 | 3 | 0 | 0 | 6 | 7 |
 | [src/app/ticket/page.tsx](../src/app/ticket/page.tsx) | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
@@ -42,7 +42,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/community/panel.tsx](../src/components/community/panel.tsx) | 51 | 0 | 27 | 0 | 0 | 2 | 76 |
 | [src/components/community/ratings.tsx](../src/components/community/ratings.tsx) | 7 | 1 | 1 | 0 | 0 | 2 | 7 |
 | [src/components/community/scores.tsx](../src/components/community/scores.tsx) | 0 | 0 | 12 | 0 | 0 | 1 | 11 |
-| [src/components/customer-actions.tsx](../src/components/customer-actions.tsx) | 10 | 0 | 3 | 0 | 0 | 9 | 4 |
+| [src/components/customer-actions.tsx](../src/components/customer-actions.tsx) | 11 | 0 | 3 | 0 | 0 | 10 | 4 |
 | [src/components/editorial.tsx](../src/components/editorial.tsx) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
 | [src/components/installation.tsx](../src/components/installation.tsx) | 5 | 0 | 6 | 0 | 0 | 10 | 1 |
 | [src/components/messages.tsx](../src/components/messages.tsx) | 35 | 0 | 25 | 0 | 0 | 10 | 50 |
