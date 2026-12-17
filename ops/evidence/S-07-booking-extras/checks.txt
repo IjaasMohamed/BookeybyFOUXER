@@ -1,0 +1,86 @@
+[lint3]
+$ eslint . --max-warnings 0
+Rejected three missing pairs and three plain-text bypasses
+427 required JSX uses and 41 feedback bindings checked
+129 files, 1880 English candidates, 483 paired draft entries
+
+[build]
+
+Route (pages)
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+[types]
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+
+[unit2]
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   85.29 |    83.18 |   90.47 |   91.16 |
+ lib/booking       |   84.97 |    83.18 |   90.47 |    90.9 |
+  body.ts          |   95.23 |      100 |     100 |   93.75 | 20
+  client.ts        |      90 |    66.66 |     100 |     100 | 13
+  http.ts          |   73.33 |    78.46 |   71.42 |   84.44 | 117-121,132-140
+  security.ts      |   98.36 |     91.3 |     100 |   97.77 | 53
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 85.29% ( 203/238 )
+Branches     : 83.18% ( 183/220 )
+Functions    : 90.47% ( 19/21 )
+Lines        : 91.16% ( 165/181 )
+================================================================================
+
+[fullpg3]
+ℹ tests 1512
+ℹ suites 0
+ℹ pass 1512
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 248831.761054
+
+[http]
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36206.979826
+
+[single]
+✔ WO10A anonymous SSR interval overlap, adjacency, closure, fees, capacity, visibility and paged ties (6439.780932ms)
+✔ WO10A verified Q&A, owner isolation, audited moderation and stale rejection (3342.400512ms)
+✔ WO10A displayed cancellation policy matches unpaid booking (3024.366557ms)
+✔ WO10A displayed cancellation policy matches full offline collection (3182.255138ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16138.26141
+
+[e2e]
+
+  38 passed (1.0m)
+
+[discovery, first combined run, before the single-link selector correction]
+✔ WO10B exact two units, lost hold reply, agreement, private split and receipt (25092.505163ms)
+✔ WO10B voucher limit, private transfer, lost acceptance and attributed reversal (26799.290026ms)
+✔ WO10B venue to weekly conflict, preview, commit, change one and cancel remaining (8421.26007ms)
+✔ WO10B waitlist via venue, opening inbox, cancellation and stale alert (8680.447347ms)
+✖ WO10A displayed cancellation policy matches unpaid booking (3934.35488ms)
+✖ WO10A displayed cancellation policy matches full offline collection (3938.121847ms)
+ℹ tests 15
+ℹ pass 13
+ℹ fail 2

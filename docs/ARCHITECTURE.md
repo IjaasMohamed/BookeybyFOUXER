@@ -175,6 +175,10 @@ The optional [worker](../public/sw.js) installs a versioned six-file shell. Only
 
 [Migration 040](../supabase/migrations/20261217004000_public_index.sql) returns only eligible canonical resource IDs to the gateway. The venue request reads the public profile and reviews once for both HTML and structured data. No admin client, visitor-supplied host or persistent listing cache participates.
 
+### Booking extras
+
+[WO-10B](BOOKING_EXTRAS.md) adds a private plan over existing reservation rows, terms and ledger. Migration 045 serializes writers under the configuration and venue gates, then locks selected resources in UUID order. One transaction owns all requested occurrences. The private file proxy rechecks current authority after Storage reads. Delivery and Storage tests use intercepted synthetic fixtures.
+
 ### Pending integrations
 
 Private tickets and customer booking management are implemented, including lost-success recovery and policy-bound cancellation/rescheduling. Issued business accounts, suspension checks, local Auth/Storage mocks and portal operations are also implemented. Real guest delivery, trusted ingress, hosted Auth issuance/refresh, Storage and private Broadcast proof remain outstanding. Messaging and receipt delivery in the drawer are explicitly not configured.

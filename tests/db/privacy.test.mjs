@@ -89,6 +89,12 @@ test('WO09B isolated privacy controls',async t=>withTestDatabase(async f=>{
   assert.equal((await publicReviews()).count,1);
   const paid=await refundFixture(f);
   await A(paid.claim);
+  const document={booking:paid.booking,path:randomUUID(),op:randomUUID(),fingerprint:randomUUID()};
+  const access=(who,data)=>who({...document,...data},'bookey_ops.customer_receipt');
+  const {id:file}=await access(A,{cmd:'submit'});
+  assert.equal((await access(A,{cmd:'file',file})).path,document.path);
+  await assert.rejects(access(B,{cmd:'file',file}),denied);
+  const fileState=()=>result(db,'select status as value from bookey_extra.receipts where id=$1',[file]);
   await db.query("insert into bookey_private.booking_details(booking_id,supplied_name,supplied_phone,players,channel) values($1,'DEMO player','+94700000009',2,'online')",[paid.booking]);
   await db.query("insert into bookey_community.questions(id,revision,venue,author,editor,question,status) values($1,1,(select venue_id from public.resources where id=$2),$3,$3,'DEMO question','asked')",[randomUUID(),unit,a]);
   const privateFile=async who=>(await db.query('select bookey_privacy.file_data($1,null) data',[who])).rows[0].data;
@@ -154,9 +160,12 @@ test('WO09B isolated privacy controls',async t=>withTestDatabase(async f=>{
   assert.equal((await processCase(ref)).state,'failed');
   await check(0,3,0);await A2({action:'session'});assert.ok(await pending()>0);
   assert.equal((await privateFile(a)).supplied.length,1);
+  assert.equal(await fileState(),'submitted');
   await db.query('drop trigger interrupted on bookey_private.reservations');
   const retried=await Promise.all([processCase(ref),processCase(ref)]);
   for(const r of retried)assert.equal(r.state,'completed');
+  assert.equal(await fileState(),'revoked');
+  await assert.rejects(access(A,{cmd:'file',file}),denied);
   assert.equal(retried[1].history.filter(e=>e.event==='completed').length,1);
   await check(0,3,0);
   assert.deepEqual((await privateFile(a)).questions,[]);

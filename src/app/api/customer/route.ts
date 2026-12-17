@@ -17,6 +17,7 @@ const privacy=z.discriminatedUnion("cmd",[
  z.strictObject({cmd:z.literal("status")})
 ]);
 const commands=z.discriminatedUnion("action",[
+ z.strictObject({action:z.literal("participate"),invite:z.string().regex(/^[A-Za-z0-9_-]{43}$/)}),
  z.strictObject({action:z.literal("privacy"),request:privacy}),
  z.strictObject({action:z.enum(["community","messages"]),request:z.unknown()}),
  z.strictObject({action:z.enum(["session","logout","logoutAll","favourites"])}),
@@ -60,6 +61,8 @@ export async function POST(request:Request){
   const key=scope(actor);
   if(action!=="session"&&request.headers.get("x-account-scope")!==key)
    throw new PortalError(401,"Session changed. Sign in again.");
+  if(action==="participate")return reply(await transaction(actor,async db=>
+   (await db.query("select bookey_ops.participate($1) result",[tokenHash(data.invite)])).rows[0].result));
   if(action==="privacy"){
    if(!actor.emailVerified)throw new PortalError(403,"Verify your email.");
    const value=await transaction(actor,async db=>(await db.query("select bookey_ops.customer_privacy($1) result",[data.request])).rows[0].result);

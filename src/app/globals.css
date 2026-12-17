@@ -583,3 +583,14 @@ html[data-locked] body { visibility:hidden; }
 .find-links [aria-current] {outline:2px solid var(--accent)}
 .found .discovery-actions {margin-top:1rem}
 .found .discovery-link:last-child {background:var(--accent);color:var(--on-accent);padding:.7rem 1rem;border-radius:.65rem}
+
+.plan {max-width:48rem;overflow-wrap:anywhere}
+.plan :is(form,section,article) {margin-block:1rem}
+.plan :is(article,form) {border:1px solid var(--line);border-radius:.8rem;background:var(--raised);padding:1rem}
+.plan :is(input:not([type=checkbox]),select,textarea) {width:100%;display:block;margin:.35rem 0 .85rem;padding:.65rem;background:var(--canvas);color:var(--ink);border:1px solid currentColor;border-radius:.4rem}
+.plan button {cursor:pointer;background:var(--accent);color:var(--on-accent);padding:.7rem .9rem;margin:.4rem .4rem .4rem 0;border-radius:.55rem;font-weight:600}
+.plan button:disabled {opacity:.6;cursor:default}
+.plan svg {max-width:100%;height:auto}
+.plan summary {cursor:pointer;padding-block:.7rem}
+.plan a {text-decoration:underline}
+.plan fieldset {min-width:0}

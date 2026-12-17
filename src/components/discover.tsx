@@ -3,7 +3,7 @@ import Image from "next/image";
 import {useSearchParams} from "next/navigation";
 import {SearchForm} from "./search-form";
 import {useRef,useState,type MouseEvent} from "react";
-import {compare,located,params,query,reserve,type Listing,type Criteria,type Position} from "@/lib/find";
+import {compare,planUrl,located,params,query,reserve,type Listing,type Criteria,type Position} from "@/lib/find";
 import lanka from "@/data/lanka.json";
 import {useWords} from "@/i18n/provider";
 import {formatLkrMinor as money} from "@/lib/pricing";
@@ -69,13 +69,13 @@ export function Results({rows,c:initial}:{rows:Listing[];c:Criteria}){
  <details><summary>{tr("Popular destinations and deals")}</summary>
  {[...popular].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([city,n])=><p key={city}>{city} · {n} {tr("verified visits in 30 days")}</p>)}
  {!popular.size&&<p>{tr("No verified visits in the last 30 days.")}</p>}<p>{tr("No published deals.")}</p></details>
- {+c.units>1&&<p role="status">{tr("Comparison only. Group booking is unavailable.")}</p>}
+ {+c.units>2&&<p role="status">{tr("Comparison only. Group booking is unavailable.")}</p>}
  {c.km&&!pos?<p><a className="discovery-link" href={"/search?"+params(c,{km:"",sort:"top",page:"1"})}>{tr("Remove distance filter and show all matching venues")}</a></p>:<>
  {c.view==="map"&&<MapView rows={items.map(x=>x.u)} c={c}/>}
  {!c.day&&<DiscoveryClosures resources={items.map(x=>x.u.resource_id)}/>}
  {closed.map(({u})=><p key={u.resource_id}>{u.venue} · {u.unit} · {tr(c.at?"Closed by owner":"Owner closure on this day")}</p>)}
  <h2>{total?total+" "+tr("matching units"):tr("No matching units. Try another city or choose all sports.")}</h2>
- <ul className={"unit-list found "+c.view}>{items.map(({u,km,count,choice},i)=><li className="card" data-resource={u.resource_id} key={u.resource_id}>
+ <ul className={"unit-list found "+c.view}>{items.map(({u,km,count,choice,partners},i)=><li className="card" data-resource={u.resource_id} key={u.resource_id}>
  <div className="unit-city">{c.view==="map"&&(i+1)+". "}{u.city} · {u.profile.area} {u.is_demo&&"DEMO"}</div>
  <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label??tr("Sport not specified")}</p>
  {u.profile.gallery.length?<Photos images={u.profile.gallery}/>:<SportScene id={u.sport_id}/>}
@@ -87,6 +87,8 @@ export function Results({rows,c:initial}:{rows:Listing[];c:Criteria}){
  <p>{u.pay?tr("Instant confirmation · Pay at venue"):tr("Booking unavailable")}</p>
  <Favourite venue={u.profile.id}/>
  <div className="discovery-actions"><a className="discovery-link" href={"/venue/"+u.resource_id+"?"+params(c)}>{tr("View venue details")}</a>
+ {choice&&+c.units===2&&partners.map(other=><a key={other.resource_id} className="discovery-link" href={planUrl(u,c,choice.at,other)}>Book together · {u.unit} + {other.unit} · {choice.at}</a>)}
+ {choice&&+c.units===1&&<a className="discovery-link" href={planUrl(u,c,choice.at)}>Weekly, split or voucher</a>}
  {+c.units===1&&<a className="discovery-link" href={reserve(u,c,choice)}>{tr("Choose a slot")}</a>}</div>
  </li>)}</ul>
  {pages>1&&<nav className="find-links">{page>1&&<a onClick={switchView} href={"/search?"+params(c,{page:String(page-1)})}>{tr("Previous")}</a>}

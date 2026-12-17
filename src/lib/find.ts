@@ -36,6 +36,10 @@ export function reserve(row:Listing,c:Criteria,t?:Choice){
  if(c.teams)p.set("teams",c.teams);
  return "/reserve?"+p;
 }
+export function planUrl(u:Listing,c:Criteria,at:string,second?:Listing){
+ return "/reserve/plan?"+new URLSearchParams({units:[u.resource_id,...(second?[second.resource_id]:[])].join(","),
+  start:c.day+"T"+at,minutes:String(u.minutes),slots:String(u.minutes/u.step),players:c.players,teams:c.teams});
+}
 function period(at:string){return at<"12:00"?"morning":at<"17:00"?"afternoon":"evening";}
 export function located(p:Position):p is {latitude:number;longitude:number}{
  return p.latitude!==null&&p.longitude!==null&&Number.isFinite(p.latitude)&&Number.isFinite(p.longitude)&&Math.abs(p.latitude)<=90&&Math.abs(p.longitude)<=180;
@@ -69,7 +73,8 @@ export function compare(rows:Listing[],c:Criteria,origin?:Position){
   const count=choice?stock.get(key(u,choice))!.size:0;
   const score=({top:-(u.reviews.overall??0)*u.reviews.count/(u.reviews.count+5),rating:-(u.reviews.overall??0),
    price:choice?+choice.price:Infinity,popularity:-u.visits,distance:km??Infinity})[c.sort];
-  return [{u,km,choice,count,score}];
+  const partners=choice&&+c.units===2?candidates.filter(x=>x.u.resource_id!==u.resource_id&&x.choices.some(t=>key(x.u,t)===key(u,choice))).map(x=>x.u):[];
+  return [{u,km,choice,count,score,partners}];
  }).sort((a,b)=>a.score-b.score||a.u.resource_id.localeCompare(b.u.resource_id));
  const pages=Math.max(1,Math.ceil(results.length/8)),page=Math.min(+c.page,pages);
  return {page,pages,total:results.length,items:results.slice((page-1)*8,page*8),closed:candidates.filter(x=>x.u.closed)};

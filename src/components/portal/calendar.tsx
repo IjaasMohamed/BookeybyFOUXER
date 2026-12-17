@@ -194,7 +194,7 @@ export function Calendar({venue,fail,actor,onAccess}:{venue:Venue;onAccess:()=>v
   {ownerSeed&&<OwnerBooking venue={venue} seed={ownerSeed} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}/>}
   {closing&&<OwnerClosure venue={venue.id} close={closeOwner} write={owner.write} saved={ownerSaved} pending={owner.pending} recover={owner.recover} abandon={owner.abandon} resolving={owner.resolving} recoveryMessage={owner.message}
    reviewBooking={booking=>{setClosing(false);setSelected(booking);}}/>}
-  {selected&&<BookingDrawer onAccess={onAccess} key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
+  {selected&&<BookingDrawer actor={actor} onAccess={onAccess} key={selected} booking={selected} venue={venue} revision={revision} close={close} write={write} refresh={refresh} fail={fail}/>}
  </section>;
 }
 

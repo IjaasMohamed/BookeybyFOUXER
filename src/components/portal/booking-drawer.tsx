@@ -1,4 +1,5 @@
 "use client";
+import {TransferDesk} from "@/components/transfers";
 import {Copy,Feedback,useWords,Required,PaymentStatus} from "@/i18n/provider";
 import {useDrawerFeedback} from "@/hooks/use-bookey-motion";
 import {useEffect,useRef,useState} from "react";
@@ -13,7 +14,7 @@ function bookingLabel(value:string){
  return value==="walk_in"?"Walk-in":value==="phone"?"Phone reservation":value?.replaceAll("_"," ")||"Unknown";
 }
 
-export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,onAccess}:{onAccess:()=>void;
+export function BookingDrawer({actor,booking,venue,revision,close,write,refresh,fail,onAccess}:{actor:string;onAccess:()=>void;
  booking:string;venue:Venue;revision:number;close:(restore?:boolean)=>void;write:(kind:string,fields:Record<string,unknown>)=>Promise<void>;refresh:()=>void;fail:(s:string)=>void}){
  const tr=useWords();
  const dialog=useRef<HTMLDialogElement>(null);
@@ -81,10 +82,11 @@ export function BookingDrawer({booking,venue,revision,close,write,refresh,fail,o
    {(detail.actions.cancel||detail.actions.unblock)&&<details><summary>{tr(detail.actions.unblock?"Unblock interval":"Cancel or decline booking")}</summary>
     <Form button={detail.actions.unblock?"Unblock interval":detail.desk==="pending"?"Decline booking":"Cancel booking"} fail={notify}
      submit={f=>act(detail.actions.unblock?"unblock":detail.desk==="pending"?"decline":"cancel",f)}><Field name="reason" label="Reason for change"/></Form></details>}
-   {detail.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(detail.state)?
+   {!detail.planItem&&detail.canRecordPayment&&["confirmed","walk_in","cancelled"].includes(detail.state)?
     <PaymentRecord venue={venue.id} booking={detail.id} payment={detail.payment} demo={detail.demo}
      canCollect={detail.canRecordCollection} canRefund={detail.canRecordRefund} refresh={refresh} fail={notify}/>:
     <section><h3><Required en="Payment balance"/></h3><p>{cash(String(detail.payment.balanceMinor))} outstanding · <PaymentStatus status={detail.payment.status}/></p></section>}
+   {(venue.canSchedule||detail.canRecordPayment)&&<TransferDesk refund={detail.payment.refundDueMinor>0} collect={detail.canRecordCollection&&detail.payment.balanceMinor>0} actor={actor} booking={detail.id} venue={venue.id} owner={detail.canRecordPayment} refresh={refresh}/>}
    <details><summary>Recorded payment history</summary>{detail.payments===null?<p><Copy en={"Transaction references are restricted to the owner."}/></p>:
     detail.payments.length===0?<p>No payment records.</p>:<ol>{detail.payments.map(p=><li key={p.id}>{timestamp(p.recordedAt)} · {p.kind} · {cash(p.amountMinor)} · {p.method.replaceAll("_"," ")}<br/>Reference: {p.reference}</li>)}</ol>}</details>
    <details open><summary>Booking history</summary><p><Copy en={"Recorded changes only. Earlier events may be unavailable."}/></p>

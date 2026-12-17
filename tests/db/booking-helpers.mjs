@@ -26,6 +26,8 @@ export async function installClock(admin) {
   await admin.query('insert into bookey_test_meta.clock values($1)',[baseline]);
 }
 export async function resetBookings(admin) {
-  await admin.query('truncate bookey_private.booking_details,bookey_private.owner_requests,bookey_private.closure_events,bookey_private.closure_groups,bookey_private.reservation_history,bookey_private.payment_entries,bookey_ops.disputes,bookey_private.booking_operations,bookey_private.reservations');
+  const extras=(await admin.query("select to_regnamespace('bookey_extra') is not null enabled")).rows[0].enabled
+    ? 'bookey_extra.allocations,bookey_extra.items,bookey_extra.receipts,' : '';
+  await admin.query('truncate '+extras+'bookey_private.booking_details,bookey_private.owner_requests,bookey_private.closure_events,bookey_private.closure_groups,bookey_private.reservation_history,bookey_private.payment_entries,bookey_ops.disputes,bookey_private.booking_operations,bookey_private.reservations');
   await admin.query('update bookey_test_meta.clock set at=$1',[baseline]);
 }

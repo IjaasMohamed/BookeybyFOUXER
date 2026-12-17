@@ -34,7 +34,7 @@ export async function withMockAuth(db,run) {
           if(expiresIn!==60)return send(400,{message:'Invalid lifetime'});
           return send(200,paths.filter(p=>objects.has(parts[1]+'/'+p)).map(p=>({path:p,signedURL:'/object/mock/'+p,error:null})));
         }
-        if(parts.length===3&&['bookey-venue-media','bookey-registration'].includes(parts[0])&&req.method==='GET'){
+        if(parts.length===3&&['bookey-venue-media','bookey-registration','bookey-transfers'].includes(parts[0])&&req.method==='GET'){
           server.storageReads=(server.storageReads??0)+1;
           if(server.failDownloadOnce){server.failDownloadOnce=false;return send(503,{message:'Synthetic read failure'});}
           const item=objects.get(parts.join('/'));

@@ -1,10 +1,10 @@
 # Bookey development progress
 
-[WO-10A draft #50](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/50) · Tested source `ab859c161f0eaf4d11c859cdd0ed48c6c20ab1c5` · [Report](../ops/reports/V2-WO-10A.report.md) · [Route and trace](DISCOVERY.md) · [Evidence](../ops/evidence/S-07-discovery/README.md)
+[WO-10B draft #51](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/51) · Tested source [bb6436a4b0efb6f922f93585f5666a44c4c618a1](https://github.com/IjaasMohamed/BookeybyFOUXER/commit/bb6436a4b0efb6f922f93585f5666a44c4c618a1) · [Report](../ops/reports/V2-WO-10B.report.md) · [Contract](BOOKING_EXTRAS.md) · [Evidence](../ops/evidence/S-07-booking-extras/README.md)
 
-Discovery, published venue pages, moderated questions and a verified single-unit guest booking are on the existing draft. Corrected policy disclosure, radius navigation, guest-only reads, account-switch isolation and recent-search layout during hydration and clearing. Next is final-head CI and independent review. Atomic groups await WO-10B. Hosted services, provider activation, live terms, human translation review and publication remain gated.
+WO-10A accepted on main 80293b4. WO-10B connects both search and venue pages to atomic plans, shared guest checkout, contributions, weekly changes, a mock opening inbox, vouchers and private transfer review. Next is final-head CI and independent review. Keep hosted services, real payments, live benefits, delivery and publication gated.
 
-Resume with `git fetch origin sprint/S-07-discovery && git switch sprint/S-07-discovery && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 50`. Reproduce with `pnpm build && node --test --test-concurrency=1 tests/integration/discovery-*.test.mjs && node scripts/discovery-performance.mjs`.
+Resume with `git fetch origin sprint/S-07-booking-extras && git switch sprint/S-07-booking-extras && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 51`. Reproduce with `pnpm build && pnpm test:db && node --test --test-concurrency=1 tests/integration/discovery-*.test.mjs` with zbarimg on PATH.
 
 ## Pending integrations
 
