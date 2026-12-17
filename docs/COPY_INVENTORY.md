@@ -16,9 +16,11 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/app/api/editorial/route.ts](../src/app/api/editorial/route.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | [src/app/api/gallery/[asset]/route.ts](../src/app/api/gallery/[asset]/route.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | [src/app/api/guest-code/route.ts](../src/app/api/guest-code/route.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| [src/app/api/plans/route.ts](../src/app/api/plans/route.ts) | 0 | 0 | 0 | 4 | 0 | 1 | 3 |
 | [src/app/api/portal/gallery/[asset]/route.ts](../src/app/api/portal/gallery/[asset]/route.ts) | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
 | [src/app/api/portal/media/route.ts](../src/app/api/portal/media/route.ts) | 0 | 0 | 0 | 11 | 0 | 1 | 10 |
 | [src/app/api/portal/route.ts](../src/app/api/portal/route.ts) | 0 | 0 | 0 | 27 | 0 | 9 | 18 |
+| [src/app/api/receipts/route.ts](../src/app/api/receipts/route.ts) | 0 | 0 | 0 | 8 | 0 | 1 | 7 |
 | [src/app/business/invoices/[invoice]/print/route.ts](../src/app/business/invoices/[invoice]/print/route.ts) | 0 | 0 | 0 | 3 | 0 | 0 | 3 |
 | [src/app/business/login/page.tsx](../src/app/business/login/page.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [src/app/business/page.tsx](../src/app/business/page.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -33,6 +35,8 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/app/page.tsx](../src/app/page.tsx) | 8 | 1 | 0 | 0 | 0 | 6 | 3 |
 | [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 25 | 0 | 71 | 0 | 0 | 73 | 23 |
 | [src/app/reserve/page.tsx](../src/app/reserve/page.tsx) | 4 | 0 | 0 | 0 | 0 | 2 | 2 |
+| [src/app/reserve/plan/page.tsx](../src/app/reserve/plan/page.tsx) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| [src/app/reserve/plan/plan.tsx](../src/app/reserve/plan/plan.tsx) | 66 | 4 | 25 | 0 | 0 | 13 | 82 |
 | [src/app/search/page.tsx](../src/app/search/page.tsx) | 11 | 0 | 3 | 0 | 0 | 6 | 8 |
 | [src/app/ticket/page.tsx](../src/app/ticket/page.tsx) | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [src/app/venue/[resource]/page.tsx](../src/app/venue/[resource]/page.tsx) | 23 | 1 | 12 | 0 | 0 | 14 | 22 |
@@ -44,10 +48,10 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/community/ratings.tsx](../src/components/community/ratings.tsx) | 7 | 1 | 1 | 0 | 0 | 2 | 7 |
 | [src/components/community/scores.tsx](../src/components/community/scores.tsx) | 0 | 0 | 12 | 0 | 0 | 1 | 11 |
 | [src/components/customer-actions.tsx](../src/components/customer-actions.tsx) | 11 | 0 | 5 | 0 | 0 | 10 | 6 |
-| [src/components/discover.tsx](../src/components/discover.tsx) | 2 | 0 | 42 | 0 | 0 | 18 | 26 |
+| [src/components/discover.tsx](../src/components/discover.tsx) | 4 | 0 | 42 | 0 | 0 | 18 | 28 |
 | [src/components/editorial.tsx](../src/components/editorial.tsx) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
 | [src/components/find-controls.tsx](../src/components/find-controls.tsx) | 0 | 0 | 32 | 0 | 0 | 23 | 9 |
-| [src/components/games.tsx](../src/components/games.tsx) | 20 | 0 | 0 | 0 | 0 | 7 | 13 |
+| [src/components/games.tsx](../src/components/games.tsx) | 23 | 0 | 0 | 0 | 0 | 7 | 16 |
 | [src/components/installation.tsx](../src/components/installation.tsx) | 5 | 0 | 6 | 0 | 0 | 10 | 1 |
 | [src/components/messages.tsx](../src/components/messages.tsx) | 35 | 0 | 25 | 0 | 0 | 10 | 50 |
 | [src/components/motion-features.ts](../src/components/motion-features.ts) | 0 | 0 | 0 | 4 | 0 | 0 | 4 |
@@ -83,6 +87,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/sport-scene.tsx](../src/components/sport-scene.tsx) | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | [src/components/support-screen.tsx](../src/components/support-screen.tsx) | 1 | 0 | 5 | 0 | 0 | 0 | 6 |
 | [src/components/ticket-qr.tsx](../src/components/ticket-qr.tsx) | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| [src/components/transfers.tsx](../src/components/transfers.tsx) | 22 | 11 | 18 | 0 | 0 | 1 | 50 |
 | [src/components/ui/primitives.tsx](../src/components/ui/primitives.tsx) | 0 | 0 | 3 | 0 | 0 | 3 | 0 |
 | [src/components/venue-directory.tsx](../src/components/venue-directory.tsx) | 2 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [src/config/company.ts](../src/config/company.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
@@ -113,6 +118,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/lib/portal/authenticator.ts](../src/lib/portal/authenticator.ts) | 0 | 0 | 0 | 5 | 0 | 1 | 4 |
 | [src/lib/portal/billing.ts](../src/lib/portal/billing.ts) | 0 | 0 | 0 | 16 | 0 | 1 | 15 |
 | [src/lib/portal/configuration.ts](../src/lib/portal/configuration.ts) | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| [src/lib/portal/extras.ts](../src/lib/portal/extras.ts) | 0 | 0 | 0 | 3 | 0 | 1 | 2 |
 | [src/lib/portal/invoice-print.ts](../src/lib/portal/invoice-print.ts) | 0 | 0 | 0 | 12 | 0 | 0 | 12 |
 | [src/lib/portal/lifecycle.ts](../src/lib/portal/lifecycle.ts) | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [src/lib/portal/media.ts](../src/lib/portal/media.ts) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |

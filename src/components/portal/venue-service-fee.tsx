@@ -1,4 +1,5 @@
 "use client";
+import {OfferEditor} from "@/components/transfers";
 import {Feedback,Copy,Required} from "@/i18n/provider";
 import {useState} from "react";
 import {formatLkrMinor,lkrInput,parseLkrMinor} from "@/lib/pricing";
@@ -25,6 +26,7 @@ export function VenueServiceFee({actor,businesses,venues,listError,refresh}:{act
    <label>Venue<select aria-label="Fee venue" value={venueId} onChange={event=>{setVenueId(event.target.value);}}>
     <option value="">Choose a venue</option>{options.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
    </select></label>)}
+  {venue&&<OfferEditor key={"offer"+venue.id} actor={actor} venue={venue.id}/>}
   {venue&&<FeeEditor key={actor+":"+venue.id} actor={actor} venue={venue} refresh={refresh}/>}
  </section>;
 }

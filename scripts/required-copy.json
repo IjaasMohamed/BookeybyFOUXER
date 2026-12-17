@@ -137,6 +137,13 @@
       "Required Guest verification is currently unavailable.",
       "Required Reserve a unit"
     ],
+    "src/app/reserve/plan/plan.tsx": [
+      "Field Email",
+      "Field Email code",
+      "Field Guest name",
+      "Field Phone (+94)",
+      "Form Send verification code"
+    ],
     "src/app/search/page.tsx": [
       "Required Choose a slot",
       "Required Find a place to play",

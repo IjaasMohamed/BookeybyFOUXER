@@ -1,5 +1,5 @@
 import {bookingQuery} from "@/lib/booking/gateway";
-import {query,params,reserve,type Params,type Listing} from "@/lib/find";
+import {query,params,planUrl,reserve,type Params,type Listing} from "@/lib/find";
 import {SearchForm} from "./search-form";
 import {MapView,Rates} from "./discover";
 import {Questions,type Pair} from "./community/questions";
@@ -22,7 +22,7 @@ export async function Games({resource,venue,state}:{resource:string;venue:string
  <section id="games"><h2><Copy en="Games and prices"/></h2>
  <a href={"/search?"+params(c)}><Copy en="Back to search results"/></a>
  <SearchForm destination={c.destination} sport={c.sport} criteria={c} venue={resource}/>
- {+c.units>1&&<p role="status"><Copy en="Comparison only. Group booking is unavailable."/></p>}
+ {+c.units>2&&<p role="status"><Copy en="Comparison only. Group booking is unavailable."/></p>}
  <table className="games"><thead><tr><th><Copy en="Unit and capacity"/></th><th><Copy en="Available times in Colombo"/></th></tr></thead>
  <tbody>{units.map(u=>{
   const selected=u.times.find(t=>t.at===c.at);
@@ -33,11 +33,14 @@ export async function Games({resource,venue,state}:{resource:string;venue:string
    <td>{!c.day?<Copy en="Choose a date to see times."/>:<>
     <p>{c.day} · {u.minutes} min · {c.players} <Copy en="players"/></p>
     {u.closed&&<p><Copy en="Owner closure on this day"/></p>}
-    {c.at&&!selected&&<p>{c.at} · <Copy en="Unavailable"/></p>}
+    {c.at&&!selected&&<p>{c.at} · <Copy en="Unavailable"/> <a href={planUrl(u,c,c.at)}>Join waitlist</a></p>}
     {!(selected||later.length)&&<p><Copy en="No matching start. Check party, duration or another date."/></p>}
     {(selected?[selected,...later]:later).map((t,i)=><details key={t.at} open={!i}>
      <summary>{t.at} · {money(t.price)}</summary>
      <Copy en="Base price"/> {money(t.base)} + <Copy en="Service fee"/> {money(t.fee)}
+     {+c.units===2&&units.filter(other=>other.resource_id!==u.resource_id&&other.sport_id===u.sport_id&&other.minutes===u.minutes&&other.times.some(x=>x.at===t.at)).map(other=>
+      <a key={other.resource_id} href={planUrl(u,c,t.at,other)}>Book together · {u.unit} + {other.unit} · {t.at}</a>)}
+     {+c.units===1&&<a href={planUrl(u,c,t.at)}>Weekly, split or voucher</a>}
      {+c.units===1&&<a href={reserve(u,c,t)}><Copy en="Reserve"/> {u.unit} · {t.at}</a>}
     </details>)}</>}</td></tr>;
  })}</tbody></table>

@@ -25,7 +25,7 @@ function json(status: number, body: object, retryAfter?: number) {
   return Response.json(body, { status, headers });
 }
 
-function failure(error: unknown) {
+export function failure(error: unknown) {
   if (error instanceof BookingError) return json(error.status, { error: error.message }, error.retryAfter);
   const code = (error as { code?: string } | null)?.code;
   if (code === "BK409" && error instanceof Error && error.message==="terms_changed")return json(409,{error:"terms_changed"});
@@ -37,10 +37,11 @@ function failure(error: unknown) {
   if (code && /^BK(400|403|404|409|422)$/.test(code) && error instanceof Error && known.includes(error.message))
     return json(Number(code.slice(2)), { error: error.message });
   if (code === "BK403") return json(403, { error: "access_denied" });
+  if (code==="BK409"||code==="BK422") return json(Number(code.slice(2)),{error:"unavailable"});
   return json(503, { error: "temporarily_unavailable" }, 1);
 }
 
-async function rate(bucket: "phone" | "ip", value: string) {
+export async function rate(bucket: "phone" | "ip", value: string) {
   const subject = identity(bucket, value);
   const retry = await bookingQuery<number>("limit", [bucket, subject]);
   if (retry > 0) throw new BookingError(429, "rate_limit", retry);
