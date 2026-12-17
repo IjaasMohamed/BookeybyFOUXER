@@ -103,8 +103,8 @@ async function score(url,cookie){
  const require=createRequire(new URL('package.json',root));
  const cli=createRequire(require.resolve('@lhci/cli/package.json'));
  const engine=cli.resolve('lighthouse');
- const {default:lighthouse}=await import(engine);
- const {launch}=await import(createRequire(engine).resolve('puppeteer-core'));
+ const {default:lighthouse}=await import(pathToFileURL(engine).href);
+ const {launch}=await import(pathToFileURL(createRequire(engine).resolve('puppeteer-core')).href);
  const {chromeFlags,...settings}=require('./lighthouserc.cjs').ci.collect.settings;
  const browser=await launch({executablePath:chromiumPath(),args:chromeFlags.split(' ')});
  console.log(JSON.stringify({revision,chromium:await browser.version(),settings}));
