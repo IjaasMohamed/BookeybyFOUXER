@@ -44,7 +44,7 @@ function switchView(e:MouseEvent<HTMLAnchorElement>){
  e.preventDefault();
  window.history.pushState(null,"",e.currentTarget.href);
 }
-export function Results({rows,c:initial,accounts}:{rows:Listing[];c:Criteria;accounts:boolean}){
+export function Results({rows,c:initial}:{rows:Listing[];c:Criteria}){
  // The router tracks public view/page history. The browser fix stays in this instance.
  const current=useSearchParams();
  const c=current?query.parse({...initial,view:current.get("view")??"list",page:current.get("page")??"1"}):initial;
@@ -85,7 +85,7 @@ export function Results({rows,c:initial,accounts}:{rows:Listing[];c:Criteria;acc
  {choice?<><strong>{choice.at} · {u.minutes} min · {money(choice.price)}</strong><p>{count} {tr("matching units at this time. Rechecked on hold.")}</p>
  {choice.changeable&&<p>{tr("Cancellation deadline (minutes before play)")} · {u.hours}. {tr("Cancel by the deadline and owe nothing. Any amount collected is due back from the venue, including the service fee. Bookey does not send the refund.")}</p>}</>:<Rates u={u}/>}
  <p>{u.pay?tr("Instant confirmation · Pay at venue"):tr("Booking unavailable")}</p>
- {accounts&&<Favourite venue={u.profile.id}/>}
+ <Favourite venue={u.profile.id}/>
  <div className="discovery-actions"><a className="discovery-link" href={"/venue/"+u.resource_id+"?"+params(c)}>{tr("View venue details")}</a>
  {+c.units===1&&<a className="discovery-link" href={reserve(u,c,choice)}>{tr("Choose a slot")}</a>}</div>
  </li>)}</ul>

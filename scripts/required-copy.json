@@ -217,6 +217,7 @@
       "Required Refresh terms",
       "Required Save this booking to my account on confirmation",
       "Required Save to favourites",
+      "Required Save to favourites",
       "Required Your sign-in changed. Your hold is still open. Choose again before confirming."
     ],
     "src/components/discover.tsx": [

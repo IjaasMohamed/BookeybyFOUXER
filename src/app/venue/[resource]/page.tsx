@@ -8,6 +8,7 @@ import {cache} from "react";
 import {company} from "@/config/company";
 import {canonicalUnits,publicOrigin,social,unlisted} from "@/lib/public-index";
 import {PublicReviews,type Summary} from "@/components/community/ratings";
+import {PublicAccount} from "@/components/public-account";
 import {Favourite} from "@/components/customer-actions";
 import Image from "next/image";
 import Link from "next/link";
@@ -80,8 +81,10 @@ export default async function VenuePage({params,searchParams}:Props&{searchParam
   <section><h2><Required en={"Payment at the venue"}/></h2><p><Required en={"Bookey does not collect an online payment for this reservation."}/></p>
    {profile.deposit.kind==="none"?<p><Copy en={"No deposit preference has been configured."}/></p>:<p><Copy en={"The venue's deposit preference is"}/> {profile.deposit.kind==="fixed"?formatLkrMinor(profile.deposit.value):(profile.deposit.value/100).toFixed(2)+"%"}<Copy en={". Confirm arrangements with the venue; this is not a payment record."}/></p>}
   </section>
-  {process.env.BOOKEY_CUSTOMER_AUTH&&<Favourite venue={profile.id}/>}
+  <PublicAccount enabled={!!process.env.BOOKEY_CUSTOMER_AUTH}>
+  <Favourite venue={profile.id}/>
   <Games resource={parsed.data} venue={profile.id} state={await searchParams}/>
+  </PublicAccount>
   <div id="reviews"><PublicReviews unit={parsed.data} data={reviews}/>
   </div>
  </main>;

@@ -323,3 +323,117 @@ test('WO10A guest-only results and profile never request a session, public answe
   assert.deepEqual(reads,[]);assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 },{BOOKEY_CUSTOMER_AUTH:''}));
+
+test('WO10A favourites and unsent questions stay isolated across account changes and late replies',{timeout:90000},()=>customerFixture(async f=>{
+ await seed(f);
+ const browser=await chromium.launch({executablePath:chromiumPath()});
+ const reads=Promise.withResolvers(),completion=Promise.withResolvers();
+ try{
+  const ctx=await browser.newContext({viewport:{width:360,height:800},reducedMotion:'reduce'});
+  ctx.setDefaultTimeout(12000);
+  const auth=await ctx.newPage(),detail=await ctx.newPage(),results=await ctx.newPage();
+  const buttons=(p,name)=>p.getByRole('button',{name,exact:true});
+  const save='Save to favourites',remove='Remove favourite',draft=field(detail,'Ask the venue');
+  const focus=p=>p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  async function register(email){
+   await press(auth,'Create account');
+   await field(auth,'Email').fill(email);
+   await field(auth,'New password (12 or more characters)').fill(randomUUID());
+   await press(auth,'Create account');await field(auth,'Account code').waitFor();
+   await field(auth,'Account code').fill(f.mail.get(email).code);await press(auth,'Verify email');
+   await buttons(auth,'Profile').waitFor();
+  }
+  async function signOut(){
+   await press(auth,'Sign out');await buttons(auth,'Sign in').waitFor();
+  }
+  const favourites=async()=> (await f.db.query('select actor from bookey_customer.favourites where venue=$1',[venue])).rows.map(r=>r.actor).sort();
+  const questions=async()=> (await f.db.query("select author,question from bookey_community.questions where venue=$1 and status='asked'",[venue])).rows;
+  await auth.goto(f.url+'/account');
+  await register('first@example.invalid');
+  await detail.goto(f.url+'/venue/'+second);
+  const saving=detail.waitForRequest(r=>r.url().endsWith('/api/customer')&&r.postDataJSON().action==='save');
+  await press(detail,save);
+  const scopeA=(await saving).headers()['x-account-scope'];
+  assert.ok(scopeA);
+  await expect(detail.locator('main')).toContainText('Saved to favourites.');
+  const [a]=await favourites();assert.ok(a);
+  await draft.fill('DEMO First unsent question?');
+  await results.goto(f.url+search+'&facility=Parking');
+  await expect(buttons(results,remove)).toHaveCount(2);
+
+  // Model a suspended tab that missed the account-change notification.
+  const stale=await ctx.newPage();
+  await stale.addInitScript(()=>{
+   window.addEventListener('bookey-customer-changed',e=>e.stopImmediatePropagation(),true);
+  });
+  await stale.goto(f.url+'/venue/'+second);
+  await field(stale,'Ask the venue').fill('DEMO First unsent question?');
+
+  // Fetch both genuinely authorized reads before signing out. Delay delivery only.
+  const pending=new Set(),delivered=new Set(),fresh=new Set();
+  for(const page of [detail,results]){
+   await page.route('**/api/customer',async route=>{
+    const r=route.request(),{action}=r.postDataJSON();
+    if(action!=='favourites'&&action!=='community')return route.continue();
+    const response=await route.fetch();
+    if(action==='community'){
+     if(response.ok())completion.started=true;
+     await completion.promise;
+    }else if(r.headers()['x-account-scope']===scopeA){
+     if(response.ok()&&(await response.json()).some(row=>row.venue===venue))pending.add(page);
+     await reads.promise;
+    }else if(response.ok()&&(await response.json()).length===0)fresh.add(page);
+    await route.fulfill({response});
+    if(action==='community')completion.finished=true;
+    else if(r.headers()['x-account-scope']===scopeA)delivered.add(page);
+   });
+   await focus(page);
+  }
+  await expect.poll(()=>pending.size).toBe(2);
+  await signOut();
+  await expect(detail.getByRole('link',{name:'Sign in to ask a question.'})).toBeVisible();
+  await expect(draft).toHaveCount(0);
+  await expect(buttons(results,save)).toHaveCount(2);
+  await register('second@example.invalid');
+  const {rows:[{actor:b}]}=await f.db.query('select actor from bookey_customer.profiles where actor<>$1',[a]);
+  assert.ok(b&&b!==a);
+  await focus(detail);await focus(results);
+  await expect.poll(()=>fresh.size).toBe(2);
+  await expect(draft).toHaveValue('');
+  await expect(buttons(results,save)).toHaveCount(2);
+  await expect(buttons(detail,save)).toHaveCount(1);
+  reads.resolve();await expect.poll(()=>delivered.size).toBe(2);
+  for(const p of [detail,results]){
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await expect(buttons(p,remove)).toHaveCount(0);
+   await expect(p.locator('main')).not.toContainText('Saved to favourites.');
+  }
+  await expect(draft).toHaveValue('');
+  await press(detail,'Submit question');
+  // Before a focus refresh, even a still-mounted form must send A's scope.
+  const denied=stale.waitForResponse(r=>r.url().endsWith('/api/customer')&&r.request().postDataJSON().action==='community');
+  await press(stale,'Submit question');
+  const rejected=await denied;
+  assert.ok(rejected.request().headers()['x-account-scope']===scopeA);
+  assert.equal(rejected.status(),401);
+  await expect(field(stale,'Ask the venue')).toHaveCount(0);
+  await focus(stale);
+  await expect(field(stale,'Ask the venue')).toHaveValue('');
+  const replay=await ctx.request.post(f.url+'/api/customer',{headers:{origin:f.url,'X-Account-Scope':scopeA},data:{action:'save',venue}});
+  assert.equal(replay.status(),401);
+  assert.deepEqual(await favourites(),[a]);assert.deepEqual(await questions(),[]);
+
+  await press(results.locator('.found li').filter({hasText:'DEMO Court B'}),save);
+  await expect(buttons(results,remove)).toHaveCount(2);
+  const question='DEMO Second fresh question?';
+  await draft.fill(question);await press(detail,'Submit question');
+  await expect.poll(()=>completion.started).toBe(true);
+  assert.deepEqual(await favourites(),[a,b].sort());
+  assert.deepEqual(await questions(),[{author:b,question}]);
+  await signOut();
+  await expect(draft).toHaveCount(0);
+  completion.resolve();await expect.poll(()=>completion.finished).toBe(true);
+  await expect(detail.locator('main')).not.toContainText('Submitted for review.');
+  await expect(buttons(results,save)).toHaveCount(2);
+ }finally{reads.resolve();completion.resolve();await browser.close();}
+}));

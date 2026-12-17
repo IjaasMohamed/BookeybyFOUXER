@@ -8,6 +8,7 @@ import { demoPath } from "@/components/venue-directory";
 import { demoSearch, type Unit } from "@/lib/discovery";
 import { publicSearch } from "@/lib/discovery-server";
 import {query,type Listing} from "@/lib/find";
+import {PublicAccount} from "@/components/public-account";
 import {Results} from "@/components/discover";
 import {bookingQuery} from "@/lib/booking/gateway";
 import sports from "@/data/sports.json";
@@ -28,7 +29,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <h1><Required en="Find a place to play"/></h1>
       {!items&&<SearchForm destination={destination} sport={sport} criteria={parsed.data}/>}
       {!parsed.success?<p role="alert"><Copy en="Check the date, time, price range and party. Teams cannot exceed players."/></p>:
-       items?<Results c={parsed.data} rows={items} accounts={!!process.env.BOOKEY_CUSTOMER_AUTH}/>:<p role="status"><Required en="Live inventory is unavailable. Please try your search again."/></p>}
+       items?<PublicAccount enabled={!!process.env.BOOKEY_CUSTOMER_AUTH}><Results c={parsed.data} rows={items}/></PublicAccount>:<p role="status"><Required en="Live inventory is unavailable. Please try your search again."/></p>}
     </main>;
   }
   let units: Unit[] = [];

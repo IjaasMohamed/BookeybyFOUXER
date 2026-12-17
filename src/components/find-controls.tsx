@@ -26,7 +26,7 @@ export function Filters({c}:{c:Criteria}){
 }
 const key="bookey-recent-search";
 export function Recent({c}:{c?:Criteria}){
- const [items,set]=useState<string[]>([]);
+ const [items,set]=useState<string[]>(()=>c?.sport?[c.sport]:[]);
  const tr=useWords();
  useEffect(()=>{
   try{
@@ -37,7 +37,7 @@ export function Recent({c}:{c?:Criteria}){
    localStorage.setItem(key,JSON.stringify(list));queueMicrotask(()=>set(list));
   }catch{}
  },[c]);
- return <div className="find-links">{items.length>0&&<>{tr("Recent searches")}{items.map(id=><a key={id} href={"/search?sport="+id}>{sports[id as keyof typeof sports]}</a>)}
+ return <div className={c?"find-links recent":"find-links"}>{items.length>0&&<>{tr("Recent searches")}{items.map(id=><a key={id} href={"/search?sport="+id}>{sports[id as keyof typeof sports]}</a>)}
  <button onClick={()=>{set([]);try{localStorage.removeItem(key);}catch{}}}>{tr("Clear searches")}</button></>}
  {!c&&<details><summary>{tr("Explore by sport")}</summary>{Object.entries(sports).map(([id,label])=><a key={id} href={"/search?sport="+id}>{label}</a>)}
  <a href="/search?view=map">{tr("Near me")} · {tr("map")}</a>

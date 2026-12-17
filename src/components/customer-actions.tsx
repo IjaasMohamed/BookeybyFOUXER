@@ -2,29 +2,33 @@
 import {Feedback,Required} from "@/i18n/provider";
 import {useState,useEffect,useCallback,useRef} from "react";
 import {account,AccountError,type AccountState} from "@/lib/customer/client";
+import {usePublicAccount,type PublicIdentity} from "./public-account";
 
 export function Favourite({venue}:{venue:string}){
- const [status,setStatus]=useState("");
- const [saved,setSaved]=useState(false);
- useEffect(()=>{
-  let active=true;
-  async function read(){
-   const {scope}=await account<AccountState>("session");
-   const rows=scope?await account<{venue:string}[]>("favourites",scope):[];
-   if(active)setSaved(rows.some(x=>x.venue===venue));
-  }
-  const refresh=()=>void read().catch(()=>{});
-  refresh();window.addEventListener("focus",refresh);window.addEventListener("bookey-saved",refresh);
-  return ()=>{active=false;window.removeEventListener("focus",refresh);window.removeEventListener("bookey-saved",refresh);};
- },[venue]);
+ const identity=usePublicAccount();
+ // Preserve the action row during hydration without exposing an unscoped button.
+ if(identity===undefined)return <div><button disabled style={{visibility:"hidden"}} className="button button-quiet"><Required en={"Save to favourites"}/></button></div>;
+ return identity?<FavouriteAction key={identity.scope} venue={venue} identity={identity}/>:null;
+}
+function FavouriteAction({venue,identity}:{venue:string;identity:PublicIdentity}){
+ const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
+ const saved=identity.rows.some(row=>row.venue===venue);
  async function save(){
+  if(!identity.current()||busy)return;
+  if(!identity.scope){setStatus("Sign in to save venues.");return;}
+  setBusy(true);setStatus("");
   try{
-   const {scope}=await account<AccountState>("session");
-   if(!scope){setStatus("Sign in to save venues.");return;}
-   await account(saved?"remove":"save",scope,{venue});setSaved(!saved);setStatus(saved?"Removed from favourites.":"Saved to favourites.");window.dispatchEvent(new Event("bookey-saved"));
-  }catch(e){setStatus((e as Error).message);}
+   const rows=await account<{venue:string}[]>(saved?"remove":"save",identity.scope,{venue});
+   if(!identity.current())return;
+   identity.update(rows);
+   setStatus(saved?"Removed from favourites.":"Saved to favourites.");
+  }catch(e){
+   if(e instanceof AccountError&&e.denied)identity.invalidate();
+   else if(identity.current())setStatus((e as Error).message);
+  }
+  finally{setBusy(false);}
  }
- return <div><button className="button button-quiet" onClick={()=>void save()}>{saved?"Remove favourite":<Required en={"Save to favourites"}/>}</button>
+ return <div><button disabled={busy} className="button button-quiet" onClick={()=>void save()}>{saved?"Remove favourite":<Required en={"Save to favourites"}/>}</button>
   {status&&<p role="status"><Feedback text={status}/> <a href="/account"><Required en={"My account"}/></a></p>}</div>;
 }
 

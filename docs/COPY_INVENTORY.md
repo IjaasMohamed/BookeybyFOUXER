@@ -76,6 +76,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/portal/workspace.tsx](../src/components/portal/workspace.tsx) | 13 | 4 | 11 | 0 | 0 | 22 | 6 |
 | [src/components/press-feedback.tsx](../src/components/press-feedback.tsx) | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | [src/components/private-file.tsx](../src/components/private-file.tsx) | 12 | 0 | 16 | 0 | 0 | 24 | 4 |
+| [src/components/public-account.tsx](../src/components/public-account.tsx) | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
 | [src/components/public-closures.tsx](../src/components/public-closures.tsx) | 2 | 0 | 5 | 0 | 0 | 0 | 7 |
 | [src/components/public-shell.tsx](../src/components/public-shell.tsx) | 12 | 0 | 3 | 0 | 0 | 12 | 3 |
 | [src/components/search-form.tsx](../src/components/search-form.tsx) | 3 | 0 | 5 | 0 | 0 | 7 | 1 |
