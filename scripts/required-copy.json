@@ -229,7 +229,12 @@
       "tr Zoom out"
     ],
     "src/components/find-controls.tsx": [
-      "tr Time, players and filters"
+      "tr Near me",
+      "tr Time, players and filters",
+      "tr map"
+    ],
+    "src/components/games.tsx": [
+      "Required Choose a slot"
     ],
     "src/components/installation.tsx": [
       "Required Apply update",

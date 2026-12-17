@@ -31,12 +31,12 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/app/manage/page.tsx](../src/app/manage/page.tsx) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [src/app/not-found.tsx](../src/app/not-found.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [src/app/page.tsx](../src/app/page.tsx) | 8 | 1 | 0 | 0 | 0 | 6 | 3 |
-| [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 25 | 0 | 68 | 0 | 0 | 73 | 20 |
+| [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 25 | 0 | 71 | 0 | 0 | 73 | 23 |
 | [src/app/reserve/page.tsx](../src/app/reserve/page.tsx) | 4 | 0 | 0 | 0 | 0 | 2 | 2 |
 | [src/app/search/page.tsx](../src/app/search/page.tsx) | 11 | 0 | 3 | 0 | 0 | 6 | 8 |
 | [src/app/ticket/page.tsx](../src/app/ticket/page.tsx) | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [src/app/venue/[resource]/page.tsx](../src/app/venue/[resource]/page.tsx) | 23 | 1 | 12 | 0 | 0 | 14 | 22 |
-| [src/components/booking-ticket.tsx](../src/components/booking-ticket.tsx) | 33 | 0 | 11 | 0 | 0 | 30 | 14 |
+| [src/components/booking-ticket.tsx](../src/components/booking-ticket.tsx) | 33 | 0 | 12 | 0 | 0 | 30 | 15 |
 | [src/components/brand-loading.tsx](../src/components/brand-loading.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [src/components/brand.tsx](../src/components/brand.tsx) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [src/components/community/panel.tsx](../src/components/community/panel.tsx) | 51 | 0 | 27 | 0 | 0 | 2 | 76 |
@@ -46,7 +46,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/components/customer-actions.tsx](../src/components/customer-actions.tsx) | 11 | 0 | 5 | 0 | 0 | 10 | 6 |
 | [src/components/discover.tsx](../src/components/discover.tsx) | 2 | 0 | 41 | 0 | 0 | 14 | 29 |
 | [src/components/editorial.tsx](../src/components/editorial.tsx) | 2 | 0 | 1 | 0 | 0 | 0 | 3 |
-| [src/components/find-controls.tsx](../src/components/find-controls.tsx) | 0 | 0 | 31 | 0 | 0 | 22 | 9 |
+| [src/components/find-controls.tsx](../src/components/find-controls.tsx) | 0 | 0 | 32 | 0 | 0 | 23 | 9 |
 | [src/components/games.tsx](../src/components/games.tsx) | 20 | 0 | 0 | 0 | 0 | 7 | 13 |
 | [src/components/installation.tsx](../src/components/installation.tsx) | 5 | 0 | 6 | 0 | 0 | 10 | 1 |
 | [src/components/messages.tsx](../src/components/messages.tsx) | 35 | 0 | 25 | 0 | 0 | 10 | 50 |

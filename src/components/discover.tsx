@@ -39,7 +39,7 @@ export function Rates({u}:{u:Listing}){
 }
 export function Results({rows,c}:{rows:Listing[];c:Criteria}){
  const tr=useWords(),[pos,locate]=useState<Position>(),[notice,msg]=useState("");
- const {items,closed,page,pages,total}=compare(rows,c,pos);
+ const {items,closed,page,pages,total}=compare(rows,pos&&c.sort==="top"?{...c,sort:"distance"}:c,pos);
  const popular=new Map<string,number>(),seen=new Set<string>();
  for(const r of rows)if(r.visits&&!seen.has(r.profile.id)){seen.add(r.profile.id);popular.set(r.city,(popular.get(r.city)??0)+r.visits);}
  function near(){
@@ -69,6 +69,7 @@ export function Results({rows,c}:{rows:Listing[];c:Criteria}){
  {u.profile.gallery.length?<Photos images={u.profile.gallery}/>:<SportScene id={u.sport_id}/>}
  <p>{u.reviews.count?u.reviews.overall+" / 5 · "+u.reviews.count+" "+tr("Verified reviews"):tr("No approved reviews yet.")} · {km===null?tr("Distance unknown"):km.toFixed(1)+" km"}</p>
  <p>{u.profile.facilities.join(" · ")}</p>
+ {u.visits>0&&<p>{u.visits} {tr("verified visits in 30 days")}</p>}
  {choice?<><strong>{choice.at} · {u.minutes} min · {money(choice.price)}</strong><p>{count} {tr("matching units at this time. Rechecked on hold.")}</p>
  {choice.changeable&&<p>{tr("Free cancellation until this many minutes before play")} · {u.hours}. {tr("Service fee is non-refundable on customer cancellation.")}</p>}</>:<Rates u={u}/>}
  <p>{u.pay?tr("Instant confirmation · Pay at venue"):tr("Booking unavailable")}</p>

@@ -68,6 +68,8 @@ test('WO10A independent discovery, exact second court, requote, replay, policy, 
  const current=await (await fetch(url+search)).text();
  assert.ok(current.includes('DEMO Court B')&&!current.includes('DEMO Court A'));
  await p.getByRole('link',{name:'Reserve DEMO Court B · 10:00'}).press('Enter');
+ await p.waitForURL(u=>u.pathname==='/reserve');
+ assert.match((await (await fetch(p.url())).text()).split('</main>')[0],/3,050.00/);
  const start=field(p,'Start time (Colombo)');
  await expect(start.locator('option:checked')).toHaveText('10:00');
  await expect(field(p,'Players')).toHaveValue('4');await expect(field(p,'Teams')).toHaveValue('2');
@@ -173,9 +175,11 @@ test('WO10A multi-viewport keyboard, location refusal, filters, favourites and l
  await p.reload();await press(card,'Remove favourite');await expect(card).toContainText('Removed from favourites.');
  await press(p,'Clear searches');assert.ok(!await p.evaluate(()=>localStorage.getItem('bookey-recent-search')));
  for(const sort of ['top','price','rating','distance','popularity']){
+  await p.locator('.find-options summary').press('Enter');
   await p.getByRole('combobox',{name:'Sort by',exact:true}).selectOption(sort);await press(p,'Search units');
   await p.waitForURL(u=>u.searchParams.get('sort')===sort);await expect(card).toBeVisible();
  }
+ await p.locator('.find-options summary').press('Enter');
  await field(p,'Facility').fill('Parking');await p.getByRole('combobox',{name:'View',exact:true}).selectOption('grid');await press(p,'Search units');
  await expect(p.locator('.found.grid li')).toHaveCount(2);
  const href=await card.getByRole('link',{name:'View venue details'}).getAttribute('href');

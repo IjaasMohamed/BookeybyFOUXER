@@ -35,20 +35,24 @@ async function claim(intent:Intent,code?:string,details?:{name:string;requests:s
   if(!response.ok && !(response.status===410&&data.booking))throw new ClaimError(data.error,response.status);
   return data;
 }
-type GuestProps={selection:{day:string;at:string;players:string;teams:string;slots:number|null;minutes:string};resource:string;rebook?:boolean;accountEnabled?:boolean};
+export type InitialAvailability=Config&{slots:Slot[]};
+type GuestProps={snapshot:InitialAvailability|null;selection:{day:string;at:string;players:string;teams:string;slots:number|null;minutes:string};resource:string;rebook?:boolean;accountEnabled?:boolean};
 export function GuestHold(props:GuestProps){
   const [generation,advance]=useState(0);
   return <ReservationForm key={generation} {...props} invalidate={()=>advance(value=>value+1)}/>;
 }
 
-function ReservationForm({selection,resource,rebook=false,accountEnabled=false,invalidate}:GuestProps&{invalidate:()=>void}) {
+function ReservationForm({selection,snapshot,resource,rebook=false,accountEnabled=false,invalidate}:GuestProps&{invalidate:()=>void}) {
   const resultTitle=useRef<HTMLHeadingElement>(null),intentRef=useRef<Intent|null>(null);
   const storage=(rebook?"bookey-rebook-":"bookey-hold-")+resource;
-  const initial=useRef(selection);
+  const visible=snapshot?.policy&&selection.slots&&snapshot.policy.slotMinutes*selection.slots===+selection.minutes?snapshot:null;
+  const ready=visible?.slots.filter(s=>s.occupancy==="free")??[];
+  const exact=ready.find(s=>time(s.slot_start)===selection.at)?.slot_start??"";
+  const initial=useRef(exact?{...selection,at:""}:selection);
   const [name,setName]=useState(""),[requests,setRequests]=useState(""),[teams,setTeams]=useState(selection.teams);
-  const [date,setDate]=useState(selection.day),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
+  const [date,setDate]=useState(selection.day),[slots,setSlots]=useState<Slot[]>(ready),[start,setStart]=useState(exact);
   const [duration,setDuration]=useState<number|null>(selection.slots),[party,setParty]=useState(selection.players),[extras,setExtras]=useState<{id:string;quantity:number}[]>([]);
-  const [config,setConfig]=useState<Config|null>(null),configRef=useRef<Config|null>(null);
+  const [config,setConfig]=useState<Config|null>(visible),configRef=useRef<Config|null>(visible);
   const [searchedDate,setSearchedDate]=useState(selection.day),[closures,setClosures]=useState<PublicClosure[]>([]);
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
@@ -83,7 +87,7 @@ function ReservationForm({selection,resource,rebook=false,accountEnabled=false,i
   },[]);
   const show=(data:Claimed)=>{
     if(!valid.current)return;
-    setPhone("");setEmail("");setCode("");setProof("");setPending(null);
+    setName("");setRequests("");setTeams("");setPhone("");setEmail("");setCode("");setProof("");setPending(null);
     const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
   useEffect(()=>{
     let active=true;
@@ -226,6 +230,7 @@ function ReservationForm({selection,resource,rebook=false,accountEnabled=false,i
     const previous=intentRef.current;
     if(!previous&&(!selected||!proof||recovering)){msg("Choose an available time before verifying.");return;}
     const hadUnknown=!!previous&&previous.rejected!==true;
+    if(!previous&&selection.at&&!name.trim()){msg("Enter your name.");return;}
     if(+teams>Number(party||1)){msg("Teams cannot exceed players.");return;}
     const intent:Intent=previous??{revision:estimate?.revision,key:crypto.randomUUID(),resource,start,phone,proof,slots:duration??1,durationMinutes:config?.policy?(duration??1)*config.policy.slotMinutes:undefined,players:party?Number(party):undefined,addons:extras};
     const submitted={...intent,rejected:false,rejection:undefined,attempt:crypto.randomUUID()};
@@ -267,12 +272,12 @@ function ReservationForm({selection,resource,rebook=false,accountEnabled=false,i
     </form>
     <ClosureNotice closures={closures}/>
     {config?.policy&&!pending&&<fieldset disabled={frozen} className="booking-options"><legend><Required en={"Reservation details"}/></legend>
-      <label><Required en={"Duration"}/><select aria-label={tr("Duration")} value={duration??config.requestedSlots??config.policy.minSlots} onChange={e=>{setDuration(Number(e.target.value));setStart("");setSlots([]);setCode("");}}>
+      <label><Required en={"Duration"}/><select aria-label={tr("Duration")} value={duration??config.requestedSlots??config.policy.minSlots} onChange={e=>{if(start)msg("Duration changed. Choose a new time.");setDuration(Number(e.target.value));setStart("");setSlots([]);setCode("");}}>
         {Array.from({length:config.policy.maxSlots-config.policy.minSlots+1},(_,i)=>i+config.policy!.minSlots).map(n=><option key={n} value={n}>{n*config.policy!.slotMinutes} minutes ({n} {n===1?"slot":"slots"})</option>)}
       </select></label>
       <label><Required en={"Players"}/>{config.requiresPlayers?" (required for per-player hourly pricing)":" (optional for unit pricing)"}
         <input aria-label={tr("Players")} type="number" min="1" max={config.policy.capacity} required={config.requiresPlayers} value={party}
-         onChange={e=>{setParty(e.target.value);setStart("");setSlots([]);setCode("");}}/></label>
+         onChange={e=>{if(start)msg("Party changed. Choose a new time.");setParty(e.target.value);if(+teams>Number(e.target.value||1))setTeams("");setStart("");setSlots([]);setCode("");}}/></label>
       <p><Copy en={"Exclusive reservation · maximum"}/> {config.policy.capacity} <Copy en={"players. Availability checks the complete duration and"}/> {config.policy.bufferMinutes}-minute buffer.</p>
       {config.addons.length>0&&<><h3><Required en={"Optional add-ons"}/></h3>{config.addons.map(item=><label key={item.id}>{item.name} · {money(item.unitMinor)} {item.basis==="player"?"per player":"per booking"}
        <input aria-label={item.name+" quantity"} type="number" min="0" max={item.maxQuantity} value={extras.find(x=>x.id===item.id)?.quantity??0}
@@ -291,7 +296,7 @@ function ReservationForm({selection,resource,rebook=false,accountEnabled=false,i
         const data=await r.json();if(!valid.current)return;if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check your email for your six-digit code.");
       });
     }}>
-      <label>{tr("Guest name")}<input data-sensitive maxLength={120} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>
+      <label>{tr("Guest name")}<input required={!!selection.at} data-sensitive maxLength={120} value={name} disabled={busy} onChange={e=>setName(e.target.value)}/></label>
       <label>{tr("Teams")}<input type="number" min={1} max={Number(party||1)} value={teams} disabled={busy} onChange={e=>setTeams(e.target.value)}/></label>
       <label>{tr("Special requests")}<textarea data-sensitive maxLength={1000} value={requests} disabled={busy} onChange={e=>setRequests(e.target.value)}/></label>
       <p>{tr("The code verifies your email only. Your name and phone are supplied to the venue.")}</p>

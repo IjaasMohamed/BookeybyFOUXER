@@ -53,7 +53,7 @@ export function BookingTicket({booking:b,credential}:{booking:Booking;credential
   {b.payment.refundDueMinor>0&&<p role="status">{money(b.payment.refundDueMinor)} <Required en={"requires an offline refund review. No refund has been sent by Bookey."}/></p>}
   {b.payment.refundedMinor>0&&<p><Required en={"Offline refund recorded:"}/> {money(b.payment.refundedMinor)}.</p>}
   {b.state==="confirmed"&&<div className="account-actions">
-   <p>{tr("Use the full reference as your check-in code.")}</p>
+   <p>{tr("Check-in PIN")} · {tr("Use the full reference as your check-in code.")}</p>
    <button onClick={()=>void download(true)}>{tr("Download calendar")}</button>
    <a href={"/venue/"+b.resource+"#location"}>{tr("Directions")}</a>
   </div>}

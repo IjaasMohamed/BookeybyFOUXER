@@ -555,9 +555,19 @@ html[data-locked] body { visibility:hidden; }
 .unit-list.found:not(.grid) {display:grid;grid-template-columns:minmax(0,1fr)}
 .found li {min-width:0;overflow-wrap:anywhere}
 .found img {width:100%;height:13rem;object-fit:contain}
-.venue-profile .find-links {position:sticky;top:0;z-index:3;background:Canvas;color:CanvasText;flex-wrap:nowrap;overflow:auto;padding:.4rem}
+.venue-profile .find-links {position:sticky;top:0;z-index:3;background:var(--surface);color:var(--ink);flex-wrap:nowrap;overflow:auto;padding:.4rem}
 .venue-profile .find-links a {white-space:nowrap}
 .venue-profile [id] {scroll-margin-top:9rem}
 .games {width:100%;table-layout:fixed;text-align:left}
 .games td,.games th {padding:.5rem;vertical-align:top;border-bottom:1px solid currentColor;overflow-wrap:anywhere}
 .games a {margin:.25rem}
+.booking-ticket .account-actions,.booking-ticket .account-actions p {display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-block:.6rem}
+.booking-ticket .account-actions p {flex-basis:100%}
+.booking-ticket .account-actions a,.booking-ticket button,.venue-profile form button,.country button {display:inline-block;padding:.55rem .85rem;border-radius:var(--radius);border:1px solid var(--line);background:var(--raised);color:var(--ink)}
+.venue-profile form textarea,.guest-hold textarea {display:block;width:100%;min-height:5rem;padding:.65rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:.5rem}
+.venue-profile summary,.games summary {cursor:pointer;padding:.4rem 0}
+.games details[open],.estimate {background:var(--surface);padding:.65rem;border-radius:.6rem}
+.games th {width:40%}
+.find-links [aria-current] {outline:2px solid var(--accent)}
+.found .discovery-actions {margin-top:1rem}
+.found .discovery-link:last-child {background:var(--accent);color:var(--on-accent);padding:.7rem 1rem;border-radius:.65rem}

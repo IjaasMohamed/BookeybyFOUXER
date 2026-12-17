@@ -23,8 +23,9 @@ export function SearchForm({ destination = "", sport = "", demo = false, criteri
       <option value="">{tr("All sports")}</option>
       {Object.entries(sports).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
     </select></label></>}
-    {!demo&&<Filters c={criteria}/>}
+
     <Button type="submit"><Search size={17} aria-hidden="true" />{venue?tr("Update times"):<Required en={"Search units"}/>}</Button>
+    {!demo&&<Filters c={criteria}/>}
     <span className="search-status" role="status">{pending && tr("Searching inventory…")}</span>
   </form>;
 }

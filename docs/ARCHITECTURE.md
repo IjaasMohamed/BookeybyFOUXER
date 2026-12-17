@@ -1,5 +1,9 @@
 # Architecture
 
+### Discovery and guest continuity
+
+[Route, ranking, disclosure and privacy contracts](DISCOVERY.md) connect the original unit URLs to venue identity. Migration 044 adds the gateway projection, append-only question revisions and an email-verified guest adapter over the existing atomic claim. Server-rendered options are provisional. Term acceptance, change deadlines, exclusion, payment and receipt authority remain with the booking engine.
+
 ### Customer privacy
 
 [Policy review, consent, request verification and retention](PRIVACY.md) run through the existing booking, customer and portal authorities. Migrations 041–043 add private RLS tables and scoped functions. Issued JSON is projected on demand. A completed fixture keeps the restricted ledger and audit events while revoking application access.

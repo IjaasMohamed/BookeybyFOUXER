@@ -4,7 +4,7 @@ import {SearchForm} from "./search-form";
 import {MapView,Rates} from "./discover";
 import {Questions,type Pair} from "./community/questions";
 import {formatLkrMinor as money} from "@/lib/pricing";
-import {Copy} from "@/i18n/provider";
+import {Copy,Required} from "@/i18n/provider";
 
 export async function Games({resource,venue,state}:{resource:string;venue:string;state:Params}){
  const result=query.safeParse(state);
@@ -41,7 +41,7 @@ export async function Games({resource,venue,state}:{resource:string;venue:string
      {+c.units===1&&<a href={reserve(u,c,t)}><Copy en="Reserve"/> {u.unit} · {t.at}</a>}
     </details>)}</>}</td></tr>;
  })}</tbody></table>
- {!c.day&&+c.units===1&&<a className="button button-primary" href={reserve(row,c)}><Copy en="Choose a slot"/></a>}
+ {!c.day&&+c.units===1&&<a className="button button-primary" href={reserve(row,c)}><Required en="Choose a slot"/></a>}
  </section>
  <MapView rows={units} c={c}/>
  <Questions venue={venue} pairs={pairs}/>
