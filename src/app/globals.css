@@ -491,3 +491,36 @@ main[data-workspace="business"] { min-height:100svh; }
 .calendar-loading { min-height:min(70svh,36rem); }
 .calendar > p[aria-live="polite"] { min-height:1lh; }
 .feedback-value { display:inline-block; font-variant-numeric:tabular-nums; }
+
+@font-face { font-family: "Bookey Sinhala"; src:url("/fonts/noto-Sinhala.woff") format("woff"); font-display:swap; unicode-range:U+0D80-0DFF; }
+@font-face { font-family: "Bookey Tamil"; src:url("/fonts/noto-Tamil.woff") format("woff"); font-display:swap; unicode-range:U+0B80-0BFF; }
+.masthead-inner { gap:.65rem; flex-wrap:wrap; }
+.masthead nav { margin-inline-start:auto; flex-wrap:wrap; }
+.language-menu {
+  font-family:"Bookey Sinhala","Bookey Tamil",system-ui,sans-serif;
+  min-height:44px; padding:.3rem .5rem; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--radius); font-size:.875rem;
+}
+html:is([lang=si],[lang=ta]) :is(body,button,input,select,textarea,h1,h2,h3,h4,.button,summary,.eyebrow) {
+  font-family:"Bookey Sinhala","Bookey Tamil",var(--sans,system-ui),sans-serif;
+  line-height:1.65; letter-spacing:normal; overflow-wrap:anywhere; white-space:normal;
+}
+html:is([lang=si],[lang=ta]) :is(h1,.information h1,.portal h1) {font-size:clamp(1.65rem,4vw,3.4rem);line-height:1.48;}
+html:is([lang=si],[lang=ta]) :is(h2,.portal h2) {font-size:clamp(1.25rem,3vw,2.4rem);}
+html:is([lang=si],[lang=ta]) :is(.button,button,.account-tabs,.footer-nav,.footer-company,.calendar-primary-actions){max-width:100%;flex-wrap:wrap;height:auto;}
+html:is([lang=si],[lang=ta]) :is(form,fieldset,label,.calendar-figures>div){min-width:0;}
+@media(max-width:600px){
+  .masthead-inner {display:grid;grid-template-columns:1fr auto;gap:.15rem;}
+  .masthead nav {grid-column:1/-1;grid-row:2;justify-content:space-between;margin:0;}
+  .masthead .nav-contact {display:inline-flex;}
+  .language-menu {grid-column:2;grid-row:1;}
+  html:is([lang=si],[lang=ta]) .nav-contact {display:none;}
+  html:is([lang=si],[lang=ta]) .calendar-figures {grid-template-columns:1fr;}
+}
+
+.connectivity + .connectivity {bottom:7rem;}
+html[data-locked] body { visibility:hidden; }
+.install {grid-column:1/-1;max-width:36rem;}
+.install summary {cursor:pointer;padding-block:.65rem;min-height:44px;font-weight:600;}
+.install button,.connectivity button {background:var(--accent);color:var(--on-accent);min-height:44px;padding:.6rem 1rem;border-radius:var(--radius);margin:.4rem 0;}
+.connectivity {position:fixed;bottom:1rem;inset-inline:1rem;margin:auto;max-width:32rem;z-index:30;box-shadow:0 4px 24px #0004;background:var(--raised);border-left:4px solid var(--accent);padding:.75rem;grid-column:1/-1;}

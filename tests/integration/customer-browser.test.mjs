@@ -95,6 +95,7 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
   await page.goto(url+'/reserve?resource='+id(3,1));
   const first=await reserve('08:00',1);
   await press('Confirm pay-at-venue booking');await title('Your booking ticket').waitFor();
+  const guestLink=await link('Manage booking').getAttribute('href');
   await capture('guest-ticket','.booking-ticket');
   await link('Add this booking to my account').press('Enter');
   await expect(title('Sign in')).toBeFocused();await capture('login');
@@ -169,7 +170,11 @@ test('WO07A private customer journey • production build, MockAuth, MockCustome
   await signup(other);
   await expect(page.getByText(/No upcoming bookings/)).toBeVisible();
   await expect(title('Demo player')).toHaveCount(0);
-  await page.goto(url+'/ticket?id='+first.id);await title('Your booking ticket').waitFor();
+  await page.goto(url+'/ticket?id='+first.id);
+  await page.getByText(/Open the private manage link/).waitFor();
+  await expect(title('Your booking ticket')).toHaveCount(0);
+  // The second user must supply the private link explicitly to attempt a cross-account claim.
+  await page.goto(url+guestLink.replace('/manage#','/ticket#'));await title('Your booking ticket').waitFor();
   await link('Add this booking to my account').press('Enter');await press('Add this booking to my account');
   await page.getByRole('alert').waitFor();await expect(button('Open ticket')).toHaveCount(0);
   await press('Dismiss');

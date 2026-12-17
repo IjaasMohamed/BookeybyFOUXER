@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {useEffect,useState} from "react";
 import {Conversation,type Comment} from "../messages";
 import {CompanyLinks} from "@/components/public-shell";
@@ -19,8 +20,8 @@ export function PlatformAccess({people,rows,refresh,enter}:{people:Officer[];row
  const person=people.find(p=>p.user===selected);
  return <section className="platform-access">
   <h2>Platform access</h2>
-  <details><summary>Finance and Support staff</summary>
-   <p>Use a dedicated, confirmed Auth identity. Finance handles invoices. Support handles assigned disputes.</p>
+  <details><summary><Copy en={"Finance and Support staff"}/></summary>
+   <p><Copy en={"Use a dedicated, confirmed Auth identity. Finance handles invoices. Support handles assigned disputes."}/></p>
    <label>Staff identity<select value={selected} onChange={e=>{select(e.target.value);notify("");}}>
     <option value="">New assignment</option>
     {people.map(p=><option key={p.user} value={p.user}>{p.email} · {p.role}</option>)}
@@ -40,7 +41,7 @@ export function PlatformAccess({people,rows,refresh,enter}:{people:Officer[];row
    <button onClick={()=>refresh().then(()=>notify("Roster refreshed.")).catch(e=>notify(e.message))}>Refresh roster</button>
   </details>
   <details><summary>Read-only business view</summary>
-   <p>View a business calendar as yourself. All administration is paused across your sessions until you exit.</p>
+   <p><Copy en={"View a business calendar as yourself. All administration is paused across your sessions until you exit."}/></p>
    <Form button="Start read-only view" fail={notify} submit={async f=>{
     await portal("openView",{...f,operation:operation()});enter();
    }}>
@@ -49,7 +50,7 @@ export function PlatformAccess({people,rows,refresh,enter}:{people:Officer[];row
     <Field name="reason" label="Reason for viewing"/>
    </Form>
   </details>
-  <p role="status">{message}</p>
+  <p role="status"><Feedback text={message}/></p>
  </section>;
 }
 
@@ -100,8 +101,8 @@ export function Support(){
  },[selected]);
  return <section className="support-desk">
   <p className="eyebrow">{company.name} · Support</p><h2>Assigned disputes</h2>
-  <p role="status">{message}</p>
-  {rows?.length===0&&<p>No open cases assigned.</p>}
+  <p role="status"><Feedback text={message}/></p>
+  {rows?.length===0&&<p><Copy en={"No open cases assigned."}/></p>}
   {rows?.map((item,index)=><article key={item.id}><div><strong>{item.business}</strong>
    <p>Opened {timestamp(item.opened)}</p></div><button onClick={()=>{if(selected!==item.id){notify("");show(null);select(item.id);}}}
     aria-pressed={selected===item.id}>Open case {index+1}</button></article>)}
@@ -139,9 +140,9 @@ export function BusinessView({scope,exit}:{scope:ViewScope;exit:()=>void}){
 function ViewBanner({scope,exit}:{scope:ViewScope;exit:()=>void}){
  const [error,notify]=useState("");
  return <div className="view-banner" role="region" aria-label="Read-only business view">
-  <div><strong>Read-only · {scope.name}</strong><p>{company.name} administrator · activity logged</p></div>
+  <div><strong>Read-only · {scope.name}</strong><p>{company.name} <Copy en={"administrator · activity logged"}/></p></div>
   <button onClick={()=>portal("exitView",{entry:scope.entry,operation:operation()}).then(exit).catch(e=>notify(e.message))}>Exit view</button>
-  {error&&<p role="alert">{error}</p>}
+  {error&&<p role="alert"><Feedback text={error}/></p>}
  </div>;
 }
 
@@ -157,12 +158,12 @@ function ViewCalendar({entry,day}:{entry:string;day:string}){
   }).catch(()=>{if(active)notify("Could not load the calendar.");});
   return ()=>{active=false;};
  },[entry,day,revision]);
- if(message)return <p role="alert">{message} <button onClick={()=>{notify("");retry(x=>x+1);}}>Retry</button></p>;
+ if(message)return <p role="alert"><Feedback text={message}/> <button onClick={()=>{notify("");retry(x=>x+1);}}><Required en={"Retry"}/></button></p>;
  if(!data)return <p role="status">Loading calendar…</p>;
- return <section><h2>Booking calendar</h2><p>Account · {data.status.replaceAll("_"," ")}</p>
+ return <section><h2><Required en={"Booking calendar"}/></h2><p>Account · {data.status.replaceAll("_"," ")}</p>
    {!data.venues.length&&<p>No venues yet.</p>}
    {data.venues.map((venue,i)=><section key={i}><h3>{venue.name}</h3><p>{venue.city} · {venue.published?"Published":"Unpublished"}</p>
-    {!venue.bookings.length&&<p>No bookings on this date.</p>}
+    {!venue.bookings.length&&<p><Copy en={"No bookings on this date."}/></p>}
     {venue.bookings.map((booking,j)=><article key={j}><strong>{booking.resource}</strong>
      <span>{clock.format(new Date(booking.start))}–{clock.format(new Date(booking.end))} · {booking.state.replaceAll("_"," ")}</span>
     </article>)}

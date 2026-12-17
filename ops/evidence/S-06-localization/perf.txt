@@ -1,0 +1,13 @@
+$ node scripts/performance.mjs
+Started a web server with "pnpm start --hostname 127.0.0.1 --port 3102"...
+Running Lighthouse 3 time(s) on http://127.0.0.1:3102/
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Running Lighthouse 3 time(s) on http://127.0.0.1:3102/search?source=demo&destination=Colombo&sport=futsal
+Run #1...done.
+Run #2...done.
+Run #3...done.
+Done running Lighthouse!
+http://127.0.0.1:3102/ mobile medians { performance: 0.99, lcpMs: 810.7065, cls: 0 }
+http://127.0.0.1:3102/search?source=demo&destination=Colombo&sport=futsal mobile medians { performance: 0.99, lcpMs: 806.42075, cls: 0 }

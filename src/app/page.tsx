@@ -1,9 +1,15 @@
+import {Required} from "@/i18n/provider";
 import {Editorial} from "@/components/editorial";
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { VenueDirectory } from "@/components/venue-directory";
 import { buttonVariants } from "@/components/ui/primitives";
 import { BrandLoading } from "@/components/brand-loading";
 import { PressFeedback } from "@/components/press-feedback";
+
+import {social} from "@/lib/public-index";
+import {company,companyDescription} from "@/config/company";
+
+export function generateMetadata(){return social("/",company.brandName,companyDescription);}
 
 export default function Home() {
   return <>
@@ -12,10 +18,10 @@ export default function Home() {
     <main id="main" tabIndex={-1} className="frame">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow"><MapPin size={15} aria-hidden="true" />Sri Lanka</p>
-          <h1 id="hero-title">Find your<br /><em>next game.</em></h1>
-          <p className="intro">Search by city and sport to find a place to play.</p>
-          <PressFeedback><a href="#venues" className={buttonVariants()}>Explore venues <ArrowDownRight size={18} aria-hidden="true" /></a></PressFeedback>
+          <p className="eyebrow"><MapPin size={15} aria-hidden="true" /><Required en={"Sri Lanka"}/></p>
+          <h1 id="hero-title"><Required en={"Find your"}/><br /><em><Required en={"next game."}/></em></h1>
+          <p className="intro"><Required en={"Search by city and sport to find a place to play."}/></p>
+          <PressFeedback><a href="#venues" className={buttonVariants()}><Required en={"Explore venues"}/> <ArrowDownRight size={18} aria-hidden="true" /></a></PressFeedback>
         </div>
         <figure className="feature">
           <BrandLoading />
@@ -24,7 +30,7 @@ export default function Home() {
             <img src="/images/floodlight-five.webp" width="880" height="495" decoding="sync" fetchPriority="high"
               alt="Floodlights illuminate a five-a-side pitch beneath palms at dusk." />
           </picture>
-          <figcaption><span className="feature-kicker"><i aria-hidden="true" />DEMO · Featured court</span>
+          <figcaption><span className="feature-kicker"><i aria-hidden="true" /><Required en={"DEMO · Featured court"}/></span>
             <strong>Floodlight Five</strong><span className="feature-city"><MapPin size={13} aria-hidden="true" />Colombo · Futsal</span></figcaption>
         </figure>
       </section>

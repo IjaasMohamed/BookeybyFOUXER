@@ -1,3 +1,4 @@
+import {Copy,Matches,Required} from "@/i18n/provider";
 import {SportScene} from "@/components/sport-scene";
 import Link from "next/link";
 import {DiscoveryClosures} from "@/components/public-closures";
@@ -27,23 +28,23 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     }
   }
   return <main id="main" tabIndex={-1} className="frame information discovery">
-    <h1>Find a place to play</h1>
-    {demo && <p className="demo-note"><strong>DEMO</strong> · These venues and units are fictional.</p>}
+    <h1><Required en={"Find a place to play"}/></h1>
+    {demo && <p className="demo-note"><strong>DEMO</strong> <Copy en={"· These venues and units are fictional."}/></p>}
     <SearchForm destination={destination} sport={sport} demo={demo} />
-    {invalid ? <p role="status">Check your search. Enter one city and choose a sport from the list.</p>
-      : unavailable ? <p role="status">Live inventory is unavailable. Please try your search again.</p>
-      : units.length === 0 ? <p role="status">No matching units. Try another city or choose all sports.</p>
-      : <section aria-labelledby="results-title"><h2 id="results-title">{units.length} {units.length === 1 ? "matching unit" : "matching units"}</h2>
+    {invalid ? <p role="status"><Copy en={"Check your search. Enter one city and choose a sport from the list."}/></p>
+      : unavailable ? <p role="status"><Required en={"Live inventory is unavailable. Please try your search again."}/></p>
+      : units.length === 0 ? <p role="status"><Required en={"No matching units. Try another city or choose all sports."}/></p>
+      : <section aria-labelledby="results-title"><h2 id="results-title"><Matches count={units.length}/></h2>
         {!demo&&<DiscoveryClosures resources={units.map(u=>u.resource_id)}/>}
         <ul className="unit-list">{units.map(u => <li className="card" key={u.resource_id}>
           <div className="unit-city"><MapPin size={15} aria-hidden="true" />{u.city}{u.is_demo && " · DEMO"}</div>
           <SportScene id={u.sport_id}/>
           <h3>{u.venue}</h3><p>{u.unit} · {u.sport_label ?? "Sport not specified"}</p>
           {!demo && <div className="discovery-actions">
-            <Link className="discovery-link" prefetch={false} href={"/venue/"+u.resource_id}>View venue details</Link>
-            <Link className="discovery-link" prefetch={false} href={"/reserve?resource="+u.resource_id}>Choose a slot</Link>
+            <Link className="discovery-link" prefetch={false} href={"/venue/"+u.resource_id}><Required en={"View venue details"}/></Link>
+            <Link className="discovery-link" prefetch={false} href={"/reserve?resource="+u.resource_id}><Required en={"Choose a slot"}/></Link>
           </div>}
-          {demo && u.sample && <details className="sample-details"><summary>Sample rate and format</summary>
+          {demo && u.sample && <details className="sample-details"><summary><Copy en={"Sample rate and format"}/></summary>
             <p>{u.sample.format}</p><p>{u.sample.rate} / hour</p></details>}
         </li>)}</ul></section>}
     <Link className="discovery-link" href={demo ? "/search" : demoPath} prefetch={false}>{demo ? "Search live inventory" : "Explore demo inventory"}</Link>

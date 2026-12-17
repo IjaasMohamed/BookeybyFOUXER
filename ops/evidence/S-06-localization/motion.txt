@@ -1,0 +1,14 @@
+calendar 8 focused axe and fit checks, both themes at 360/768/1440/3840
+✔ Exact calendar updates, keyboard focus and Escape during a delayed save (18168.077433ms)
+league 8 focused axe and fit checks, both themes at 360/768/1440/3840
+Tier timing [{"name":"tier","ms":280,"start":314,"end":608}]
+Bronze to Silver once, 10 to 0 after no-show, one ledger announcement, no replay
+✔ Fictional completed visit earns one tier, including refresh, reopen and reversal (10040.048846ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81452.744878

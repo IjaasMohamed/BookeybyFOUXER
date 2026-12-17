@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {useEffect,useRef,useState} from "react";
 import type {AuditPage} from "@/lib/portal/audit-csv";
 import {Editor} from "./editor";
@@ -43,7 +44,7 @@ function Publishing({audience,business,room,save,fail}:{audience:string;business
  const base={kind:"notice" as const,target:business,revision:notice?.revision??0};
  return <>
   <section className="notice-controls"><p className="eyebrow">{audience}</p><h3>Private announcement</h3>
-   <p>Only active members of this business can read a published message. {live?"A message is live.":"Nothing is live."}</p>
+   <p><Copy en={"Only active members of this business can read a published message."}/> {live?"A message is live.":"Nothing is live."}</p>
    {notice&&<Provenance item={notice}/>}
    {notice?.visible_from&&notice.visible_until&&<p>Colombo · {timestamp(notice.visible_from)} – {timestamp(notice.visible_until)}</p>}
    <details><summary>Announcement history</summary>{room.history.map(n=><article key={n.revision}>
@@ -57,7 +58,7 @@ function Publishing({audience,business,room,save,fail}:{audience:string;business
    </Form>}
    <Form button="Save draft" fail={fail} submit={f=>save({...base,decision:"draft",body:f.body,reason:f.reason,
     starts:f.starts?new Date(f.starts+"Z").toISOString():undefined,ends:f.ends?new Date(f.ends+"Z").toISOString():undefined})}>
-    <p>Enter both UTC times or leave both blank for seven days from drafting. Maximum 90 days.</p>
+    <p><Copy en={"Enter both UTC times or leave both blank for seven days from drafting. Maximum 90 days."}/></p>
     <Field name="starts" type="datetime-local" label="Visible from (UTC)" required={false}/>
     <Field name="ends" type="datetime-local" label="Visible until (UTC)" required={false}/>
     <label>Announcement text<textarea name="body" maxLength={800} required defaultValue={draft?notice.body??"":""}/></label>
@@ -65,7 +66,7 @@ function Publishing({audience,business,room,save,fail}:{audience:string;business
    </Form>
   </section>
   <section className="flag-controls"><p className="eyebrow">{audience}</p><h3>Workspace feature</h3>
-   <p>Calendar shortcut · {enabled?"On":"Off"}. Adds a link to the selected venue’s calendar.</p>
+   <p>Calendar shortcut · {enabled?"On":"Off"}<Copy en={". Adds a link to the selected venue’s calendar."}/></p>
    {flag&&<Provenance item={flag}/>}
    <Form fail={fail} button={enabled?"Disable shortcut":"Enable shortcut"} submit={f=>save({
     kind:"calendar_link",target:business,decision:enabled?"disable":"enable",revision:flag?.revision??0,reason:f.reason})}>
@@ -91,14 +92,14 @@ function Audit({business,audience}:{business:string;audience:string}){
   finally{setBusy(false);}
  }
  return <section className="audit-controls"><p className="eyebrow">{audience}</p><h3>Business audit</h3>
-  <p>Newest first. Export reads current records again. Free text and message content are excluded.</p>
+  <p><Copy en={"Newest first. Export reads current records again. Free text and message content are excluded."}/></p>
   <label>Audit period<select disabled={busy} value={days} onChange={e=>{setDays(Number(e.target.value));show(undefined);notify("");}}>
    {[1,7,30].map(d=><option key={d} value={d}>Last {d*24} hours</option>)}</select></label>
   <label>Maximum entries<select disabled={busy} value={limit} onChange={e=>{setLimit(Number(e.target.value));show(undefined);notify("");}}>
    {[10,25,50,100].map(n=><option key={n}>{n}</option>)}</select></label>
   <button disabled={busy} onClick={()=>run(false)}>Review audit</button>{" "}
   {page&&<button disabled={busy} onClick={()=>run(true)}>Download CSV</button>}
-  <p role="status">{message}</p>
+  <p role="status"><Feedback text={message}/></p>
   {page&&<><p>{page.rows.length} entries. {page.truncated?"Older entries omitted.":""}</p>
    {page.rows.map(row=><article key={row.source+row.ref}><strong>{row.action}</strong> · {timestamp(row.recorded_at)}
     <small>{row.source}{row.revision!==null?" · revision "+row.revision:""}</small>
@@ -138,8 +139,8 @@ function Controls({business,audience}:{business:string;audience:string}){
  }
  return <>
   <button disabled={saving} onClick={()=>{pending.current=null;mark(false);notify("");setRoom(undefined);refresh(n=>n+1);}}>Refresh controls</button>
-  <p role="status">{message}</p>
-  {uncertain&&<button onClick={send}>Retry decision</button>}
+  <p role="status"><Feedback text={message}/></p>
+  {uncertain&&<button onClick={send}><Required en={"Retry decision"}/></button>}
   {room&&<>
    <Moderation audience={audience} selected={selected} select={select} venues={room.venues} save={save} fail={notify}/>
    {room.venues.length>0&&<Editor venue={room.venues.find(v=>v.id===selected)??room.venues[0]}/>}
@@ -183,6 +184,6 @@ export function BusinessUpdates({business,calendar,onAccess}:{business:string;ca
  if(!updates?.notice&&!(updates?.calendarLink&&calendar))return null;
  return <aside className="business-updates" aria-label="Business updates">
   {updates.notice&&<><h3>Private announcement</h3><p>{updates.notice}</p></>}
-  {updates.calendarLink&&calendar&&<a href="#calendar-title">Jump to booking calendar</a>}
+  {updates.calendarLink&&calendar&&<a href="#calendar-title"><Copy en={"Jump to booking calendar"}/></a>}
  </aside>;
 }

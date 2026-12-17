@@ -1,10 +1,22 @@
 # WO-09A · Language settings, safe offline shell and public SEO
 
-**DRAFT.** Dispatch after WO-08C acceptance and healthy main. Branch `sprint/S-06-localization-pwa`. [Parent scope](V2-WO-09.md) · [Owner directive §5.7, 5.10, 8](../owner/V2_MASTER_DIRECTIVE.md)
+**READY.** Start from [healthy main](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/49999249243) at `3ed805ae24b40d5569012305502d257eb60a2641` after [WO-08C acceptance](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/47#issuecomment-7798391003). Branch `sprint/S-06-localization-pwa`. [Parent scope](V2-WO-09.md) · [Owner directive §5.7, 5.10, 8](../owner/V2_MASTER_DIRECTIVE.md)
 
 ## Objective and context
 
 Make the existing customer, business and FOUXER experiences installable and language-ready without exposing private data offline or presenting stale availability as bookable. Reuse the existing `src/app/manifest.ts`, original icons, metadata, locale formatting and accepted identity/session contracts.
+
+## One Developer, three connected parts
+
+1. Inventory visible and accessible copy from the root layout through search, venue, reserve, ticket, manage, account, business, admin and the other public pages. Include shared drawers, notices, forms, errors and templates. Extend the [existing language setting](../../src/lib/customer/client.ts). Tie a typed catalogue check to the rendered surfaces. Exercise English, Sinhala and Tamil with actual script samples, local fonts and explicit fallback. Track generated translations and outstanding human review separately.
+2. Keep the [existing manifest](../../src/app/manifest.ts) and brand icons. Add the versioned public shell. Prove its static cache boundary at first install, on an update, after a failed update and between two signed-in users. A browser cache entry, an open restored page and a service-worker response are distinct places to inspect.
+3. Start from the [existing venue page](../../src/app/venue/[resource]/page.tsx) and server-side listing rules. Derive SEO from the same public state. Test a listed venue, a second unit at the same venue, a hidden venue and a suspended business. Check canonical and sitemap behavior on status changes, an unknown origin, tracking queries and a missing or unavailable listing.
+
+### Independent review cases
+
+- Change languages during slot selection and during a resumable request. Preserve the Colombo instant, exact LKR amount, input values, current identity and one operation. Confirm a guest choice persists and a previous account’s preferences or private state never bleed into another account. Inspect calendar, refund review and booking confirmation in each script at 360px, on a wide screen and using the keyboard.
+- On the same browser profile, sign in as a fictional customer, view an issued ticket, sign out and switch accounts. Go offline and try Back, reload, the original private link and a mutable inventory route. Check storage and responses for private data without writing sensitive values to evidence. After reconnect inspect the original booking outcome and count actual mutations. One deliberately lost reply and a worker update must never cause an extra booking.
+- Inspect the server HTML before client hydration and compare its public data with the rendered view. Warm caches, then withdraw visibility. Verify the next server read, the sitemap, canonicals and any structured ratings together. Include unknown coordinate and zero-review cases. Keep all pages and fixtures local, with no external indexing or public launch.
 
 ## Language selection and coverage
 

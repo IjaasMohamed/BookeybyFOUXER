@@ -1,4 +1,5 @@
 "use client";
+import {Feedback,Copy,Required} from "@/i18n/provider";
 import {useRef,useState} from "react";
 import {CompanyLinks} from "@/components/public-shell";
 import {portal,PortalRequestError} from "./forms";
@@ -63,13 +64,13 @@ export function StaffAccess({business}:{business:Team}){
   if(event.currentTarget.open){if(!people&&!busy)void refresh();}else{dismissals.current++;setCard(null);}
  }}>
   <summary>Staff access</summary>
-  <p>Managers can change venue settings. Scheduling Staff can run bookings and hours. Restricted Staff have a limited calendar. Only owners handle money and staff access.</p>
+  <p><Copy en={"Managers can change venue settings. Scheduling Staff can run bookings and hours. Restricted Staff have a limited calendar. Only owners handle money and staff access."}/></p>
   <button disabled={busy} onClick={()=>void refresh()}>Refresh staff</button>
-  <p role="status">{busy?"Checking staff access…":message}</p>
+  <p role="status"><Feedback text={busy?"Checking staff access…":message}/></p>
   {card&&<div className="staff-card" aria-label="Temporary credentials" role="group">
-   <strong>Private handover · valid for seven days</strong>
+   <strong><Copy en={"Private handover · valid for seven days"}/></strong>
    <p>{card.email}</p><code>{card.password}</code>
-   <p>Sign in at /business/login and change the temporary password.</p>
+   <p><Copy en={"Sign in at /business/login and change the temporary password."}/></p>
    <button onClick={()=>navigator.clipboard.writeText([location.origin+"/business/login",card.email,card.password].join("\n"))
     .then(()=>setMessage("Credentials copied."),()=>setMessage("Clipboard unavailable. Copy manually."))}>Copy staff credentials</button>
    <button onClick={()=>setCard(null)}>Hide credentials</button>
@@ -85,14 +86,14 @@ export function StaffAccess({business}:{business:Team}){
     if(button)void save(event.currentTarget,button.value);
    }}><fieldset disabled={busy}>
     {member&&<p>{phases[member.phase]}{!member.pending&&!member.enabled?" · Disabled":""}</p>}
-    {member?.pending?<button type="submit" value="retry">Retry issuance</button>:<>
+    {member?.pending?<button type="submit" value="retry"><Required en={"Retry issuance"}/></button>:<>
      {!member&&<label>Staff email<input type="email" name="email" maxLength={254} autoComplete="off" required/></label>}
      <fieldset><legend>Venue assignments</legend>
       {business.venues.map(v=><label key={v.id}>{v.name}<select name={v.id} defaultValue={member?.assignments.find(a=>a.venue===v.id)?.role??""}>
        <option value="">No access</option>{roles.map(([value,name])=><option key={value} value={value}>{name}</option>)}
       </select></label>)}
      </fieldset>
-     <label>Reason for change<input name="reason" required maxLength={500}/></label>
+     <label><Required en={"Reason for change"}/><input name="reason" required maxLength={500}/></label>
      <div className="staff-buttons">
       <button type="submit" value={member?"edit":"invite"}>{member?"Save assignments":"Issue staff credentials"}</button>
       {member&&<button type="submit" value={member.enabled?"disable":"enable"}>{member.enabled?"Disable staff":"Enable staff"}</button>}

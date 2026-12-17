@@ -1,0 +1,20 @@
+Cold client denied offline. Reconnecting.
+Signed back in with second account and matching shell.
+Failed release retained v2. Two accounts, logout, Back, reload, private link, API, HTTP cache and six exact static payloads verified. One confirmed reservation, operation and claim.
+✔ Installed shell, lost reply, worker upgrade and failed update, private Back and account switch (20779.186679ms)
+Pre-verification A → signed out → B clean at dispatch, after reconnect and reload. No booking writes.
+Late code and committed hold ignored across identity boundaries. Only the requested hold, no confirmation or automatic retry.
+✔ Peer sign-out and sign-in discard a live draft, late code and late hold without replay (5711.592274ms)
+Missing venue, customer OTP error/reissue, paused session and keyboard retry, business/admin sign-in rejection and names rendered in all three scripts.
+✔ Critical copy is rendered for errors, retries and access controls in each script (7008.010308ms)
+SSR and rendered data agree, three approved reviews. Two units, tracking, pending, suspended, unpublished and delisted checked.
+Unknown origin, invalid origin, warm moderation withdrawal and index outage fail closed
+✔ SSR, hydrated profile, public review projection, canonicals and index withdrawal (8439.358073ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62047.213709

@@ -33,3 +33,6 @@
 | A-029 | An untimed notice lasts seven days, a custom interval at most 90 days. | Prevent indefinite announcements. | Change the draft window validation and [operator guide](NOTIFICATIONS.md). |
 | A-030 | Use the existing pitch image and a generated venue link for DEMO spotlights. | No permission for real venue publication or a new upload surface. | Review new image and destination choices before extending the allowlist. |
 | A-031 | Use indoor dice for an unknown or unassigned sport and keep the supplied label. | A new catalogue entry must remain bookable before art exists. | Extend the [scene map](../src/components/sport-scene.tsx) and catalogue browser cases. |
+| A-032 | Apply a saved profile language only by explicit choice. | Signing in must preserve a current guest selection. | Revisit the opt-in in the [customer profile](../src/app/account/workspace.tsx). |
+| A-033 | Offline help is optional and caches only six public files. | Shared devices need a minimal, inspectable offline boundary. | Bump the [worker](../public/sw.js) version and repeat the failed-upgrade and account-switch tests. |
+| A-034 | Use the smallest eligible resource ID as the venue canonical. | The current route is unit-based and siblings must converge. | Revisit when WO-10A establishes a dedicated venue route. |

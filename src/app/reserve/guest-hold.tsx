@@ -1,6 +1,9 @@
 "use client";
+import {dateLocale} from "@/i18n/messages";
+import {useLanguage,Copy,Feedback,useWords,Clock,Required} from "@/i18n/provider";
 import {usePress} from "@/hooks/use-bookey-motion";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useLayoutEffect,useRef,useState} from "react";
+import {flushSync} from "react-dom";
 type Intent={resource:string;start:string;slots:number;durationMinutes?:number;players?:number;addons?:{id:string;quantity:number}[];phone:string;proof:string;key:string;rejected?:boolean;attempt?:string;rejection?:string};
 import {bookingAction,remember,money,type Booking} from "@/lib/booking/client";
 import {ClosureNotice,type PublicClosure} from "@/components/public-closures";
@@ -32,7 +35,13 @@ async function claim(intent:Intent,code?:string):Promise<Claimed>{
   if(!response.ok && !(response.status===410&&data.booking))throw new ClaimError(data.error,response.status);
   return data;
 }
-export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource:string;rebook?:boolean;accountEnabled?:boolean}) {
+type GuestProps={resource:string;rebook?:boolean;accountEnabled?:boolean};
+export function GuestHold(props:GuestProps){
+  const [generation,advance]=useState(0);
+  return <ReservationForm key={generation} {...props} invalidate={()=>advance(value=>value+1)}/>;
+}
+
+function ReservationForm({resource,rebook=false,accountEnabled=false,invalidate}:GuestProps&{invalidate:()=>void}) {
   const resultTitle=useRef<HTMLHeadingElement>(null),intentRef=useRef<Intent|null>(null);
   const storage=(rebook?"bookey-rebook-":"bookey-hold-")+resource;
   const [date,setDate]=useState(""),[slots,setSlots]=useState<Slot[]>([]),[start,setStart]=useState("");
@@ -41,10 +50,39 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
   const [searchedDate,setSearchedDate]=useState(""),[closures,setClosures]=useState<PublicClosure[]>([]);
   const [phone,setPhone]=useState(""),[email,setEmail]=useState(""),[proof,setProof]=useState(""),[code,setCode]=useState("");
   const [token,setToken]=useState(""),[pending,setPending]=useState<Intent|null>(null);
+  const tr=useWords();
+  const format=dateLocale(useLanguage().locale);
   const findFeedback=usePress<HTMLButtonElement>();
   const [recovering,setRecovering]=useState(true);
-  const [hold,setHold]=useState<Hold|null>(null),[left,setLeft]=useState(0),[message,msg]=useState(""),[busy,lock]=useState(false);
-  const show=(data:Claimed)=>{const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
+  const [hold,setHold]=useState<Hold|null>(null),[left,setLeft]=useState(0),[message,msg]=useState(""),[sending,lock]=useState(false);
+  const [offline,setOffline]=useState(false),[connection,reconnect]=useState(0);
+  const busy=sending||offline;
+  useLayoutEffect(()=>{
+    // Drop the entire draft before the next paint. An issued guest hold displays
+    // no contact data and ConfirmBooking separately rechecks the account choice.
+    const change=()=>{
+      if(hold?.state!=="held"||sending)flushSync(invalidate);
+    };
+    window.addEventListener("bookey-customer-changed",change);
+    return ()=>window.removeEventListener("bookey-customer-changed",change);
+  },[hold?.state,sending,invalidate]);
+  useEffect(()=>{
+    const disconnect=()=>{setOffline(true);setSlots([]);};
+    const connect=()=>{setOffline(false);reconnect(n=>n+1);};
+    if(!navigator.onLine)disconnect();
+    window.addEventListener("offline",disconnect);
+    window.addEventListener("online",connect);
+    return ()=>{window.removeEventListener("offline",disconnect);window.removeEventListener("online",connect);};
+  },[]);
+  const valid=useRef(true);
+  useLayoutEffect(()=>{
+    valid.current=true;
+    return ()=>{valid.current=false;intentRef.current=null;};
+  },[]);
+  const show=(data:Claimed)=>{
+    if(!valid.current)return;
+    setPhone("");setEmail("");setCode("");setProof("");setPending(null);
+    const h=data.booking;setToken(data.manageToken??"");if(data.manageToken)remember({id:h.id,token:data.manageToken});setHold(h);setLeft(Math.max(0,Math.ceil((Date.parse(h.expiresAt)-Date.parse(h.serverTime))/1000)));};
   useEffect(()=>{
     let active=true;
     async function restore(){
@@ -75,7 +113,7 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
     const timer=setInterval(tick,500);return ()=>clearInterval(timer);
   },[hold]);
   useEffect(()=>{
-    if(!searchedDate||hold)return;
+    if(!searchedDate||hold||offline)return;
     let active=true,timer:ReturnType<typeof setTimeout>;
     const params=pending
       ?availabilityQuery(pending.resource,calendarDate(pending.start),pending.slots,pending.players===undefined?"":String(pending.players),pending.addons??[])
@@ -104,14 +142,14 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
         setStart(previous=>!changed&&!removed&&!badDuration&&!badParty&&free.some(s=>s.slot_start===previous)?previous:"");
         if(removed)msg("A selected add-on is no longer available. It was removed. Review the details and choose a new time.");
         else if(changed||badDuration||badParty)msg("The venue changed its booking settings. Review duration and players, then choose a new time.");
-      }catch{if(current()&&!pending)msg("Availability could not refresh. Check again before booking.");}
+      }catch{if(current()&&!pending){setSlots([]);msg("Availability could not refresh. Check again before booking.");}}
       finally{if(active)timer=setTimeout(refresh,8000);}
     }
     void refresh();return ()=>{active=false;clearTimeout(timer);};
-  },[searchedDate,resource,hold,pending,duration,party,extras]);
+  },[searchedDate,resource,hold,pending,duration,party,extras,offline,connection]);
   const heldId=hold?.id,heldState=hold?.state;
   useEffect(()=>{
-    if(!heldId||heldState!=="held"||!token)return;
+    if(!heldId||heldState!=="held"||!token||offline)return;
     let active=true,timer:ReturnType<typeof setTimeout>;const key=crypto.randomUUID();
     async function refresh(){
       try{
@@ -120,9 +158,11 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
       }catch{if(active)msg("Booking status could not refresh. Check again before confirming.");}
       if(active)timer=setTimeout(refresh,8000);
     }
-    timer=setTimeout(refresh,8000);return ()=>{active=false;clearTimeout(timer);};
-  },[heldId,heldState,token]);
+    if(connection)void refresh();else timer=setTimeout(refresh,8000);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[heldId,heldState,token,offline,connection]);
   async function run(work:()=>Promise<void>){
+    if(!navigator.onLine)return;
     lock(true);msg("");try{await work();}catch(e){const error=e instanceof Error?e.message:"";
       if(e instanceof AccountError){
         if(e.denied)throw e;
@@ -150,12 +190,12 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
   useEffect(()=>{if(hold)resultTitle.current?.focus();},[hold,ended]);
   if(hold){
     if(hold.state==="confirmed")return <BookingTicket booking={hold} credential={{id:hold.id,token}}/>;
-    if(ended)return <section><h2 tabIndex={-1} ref={resultTitle}>Hold ended</h2><p role="status">{hold.endReason==="venue_closed"?"This hold was cancelled because the venue closed. Reopening does not restore it. Choose a new available slot.":"Choose a new available slot to continue."}</p><button className="button button-primary" onClick={reset}>Choose another slot</button></section>;
+    if(ended)return <section><h2 tabIndex={-1} ref={resultTitle}><Required en={"Hold ended"}/></h2><p role="status">{tr(hold.endReason==="venue_closed"?"This hold was cancelled because the venue closed. Reopening does not restore it. Choose a new available slot.":"Choose a new available slot to continue.")}</p><button className="button button-primary" onClick={reset}><Required en={"Choose another slot"}/></button></section>;
     const q=hold.quote;
-    return <section className="hold-receipt"><h2 tabIndex={-1} ref={resultTitle}>Your ten-minute hold</h2><p>{new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.start))} · {time(hold.start)}–{time(hold.end)} (Colombo)</p>
-      <p>Hold expires {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
-      <p role="timer">{Math.floor(left/60)}m {left%60}s remaining</p><p className="sr-only" role="status">{Math.ceil(left/60)} minutes remaining</p>
-      <h2>{hold.demo?"DEMO quote":"Booking quote"}</h2><p>{hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. "}No payment collected.</p><dl>{Object.entries({Base:q.base,"Add-ons":q.addons??0,Tax:q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{label}</dt><dd>{money(n)}</dd></div>)}</dl><p>Confirm now and pay the total at the venue. No online payment is taken.</p>
+    return <section className="hold-receipt"><h2 tabIndex={-1} ref={resultTitle}><Required en={"Your ten-minute hold"}/></h2><p>{new Intl.DateTimeFormat(format,{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.start))} · {time(hold.start)}–{time(hold.end)} (Colombo)</p>
+      <p><Required en={"Hold expires"}/> {new Intl.DateTimeFormat(format,{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(hold.expiresAt))} (Colombo).</p>
+      <p role="timer"><Clock seconds={left}/></p><p className="sr-only" role="status">{Math.ceil(left/60)} <Required en={"minutes remaining"}/></p>
+      <h2>{tr(hold.demo?"DEMO quote":"Booking quote")}</h2><p>{tr(hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. ")}<Required en={"No payment collected."}/></p><dl>{Object.entries({"Base":q.base,"Add-ons":q.addons??0,"Tax":q.tax,"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{tr(label)}</dt><dd>{money(n)}</dd></div>)}</dl><p><Required en={"Confirm now and pay the total at the venue. No online payment is taken."}/></p>
       <ConfirmBooking enabled={accountEnabled} busy={busy} confirm={saveScope=>run(async()=>{
         const k="bookey-confirm-"+hold.id;
         let key=sessionStorage.getItem(k);
@@ -164,9 +204,9 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
           :await bookingAction({id:hold.id,token},"confirm",key);
         setHold({...b,quote:hold.quote});
       })}/>
-      <p role="status">{message}</p></section>;
+      <p role="status"><Feedback text={message}/></p></section>;
   }
-  const selected=!!start&&slots.some(s=>s.slot_start===start)&&(!config?.requiresPlayers||!!party);
+  const selected=!offline&&!!start&&slots.some(s=>s.slot_start===start)&&(!config?.requiresPlayers||!!party);
   const frozen=busy||recovering||!!pending;
   const playerHint=searchedDate&&!pending&&config?.requiresPlayers&&!party
     ?"Enter the number of players to see available times and per-player pricing.":"";
@@ -178,7 +218,7 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
     const submitted={...intent,rejected:false,rejection:undefined,attempt:crypto.randomUUID()};
     intentRef.current=submitted;setPending(submitted);
     sessionStorage.setItem(storage,JSON.stringify(submitted));
-    const current=()=>intentRef.current?.attempt===submitted.attempt&&JSON.parse(sessionStorage.getItem(storage)??"null")?.attempt===submitted.attempt;
+    const current=()=>valid.current&&intentRef.current?.attempt===submitted.attempt&&JSON.parse(sessionStorage.getItem(storage)??"null")?.attempt===submitted.attempt;
     try{const result=await claim(submitted,code);if(current()){show(result);setCode("");}}
     catch(error){
       // A negative recovery lookup is never proof that an earlier in-flight write stopped.
@@ -196,57 +236,57 @@ export function GuestHold({resource,rebook=false,accountEnabled=false}:{resource
       throw error;
     }
   }
-  return <section className="guest-hold">{rebook&&<p>New booking · Choose a fresh time to see today’s price. Previous payments stay on your original ticket.</p>}<p role={recovering?"status":undefined}>{recovering?"Checking for a pending reservation…":"Choose a date in Sri Lanka time."}</p>
+  return <section className="guest-hold">{rebook&&<p><Copy en={"New booking · Choose a fresh time to see today’s price. Previous payments stay on your original ticket."}/></p>}<p role={recovering?"status":undefined}>{tr(recovering?"Checking for a pending reservation…":"Choose a date in Sri Lanka time.")}</p>
     <form onSubmit={e=>{e.preventDefault();if(intentRef.current||recovering)return;void run(async()=>{
       const r=await fetch("/api/availability?"+availabilityQuery(resource,date,duration,party,extras));if(!r.ok)throw Error();
       const data=await r.json(),free=data.slots.filter((s:Slot)=>s.occupancy==="free");
       setSlots(free);configRef.current=data.policy?data:null;setConfig(configRef.current);setDuration(current=>current??data.requestedSlots??1);setClosures(data.closures??[]);setSearchedDate(date);setStart("");
       if(!free.length&&!(data.requiresPlayers&&!party))msg("No available times for this date.");
     });}}>
-      <label>Date<input type="date" required value={date} disabled={frozen} onChange={e=>{
+      <label><Required en={"Date"}/><input type="date" required value={date} disabled={frozen} onChange={e=>{
         setDate(e.target.value);setSlots([]);setStart("");setSearchedDate("");setClosures([]);setCode("");
       }}/></label>
-      <button {...findFeedback} disabled={frozen}>Find available times</button>
+      <button {...findFeedback} disabled={frozen}><Required en={"Find available times"}/></button>
     </form>
     <ClosureNotice closures={closures}/>
-    {config?.policy&&!pending&&<fieldset disabled={frozen} className="booking-options"><legend>Reservation details</legend>
-      <label>Duration<select aria-label="Duration" value={duration??config.requestedSlots??config.policy.minSlots} onChange={e=>{setDuration(Number(e.target.value));setStart("");setSlots([]);setCode("");}}>
+    {config?.policy&&!pending&&<fieldset disabled={frozen} className="booking-options"><legend><Required en={"Reservation details"}/></legend>
+      <label><Required en={"Duration"}/><select aria-label={tr("Duration")} value={duration??config.requestedSlots??config.policy.minSlots} onChange={e=>{setDuration(Number(e.target.value));setStart("");setSlots([]);setCode("");}}>
         {Array.from({length:config.policy.maxSlots-config.policy.minSlots+1},(_,i)=>i+config.policy!.minSlots).map(n=><option key={n} value={n}>{n*config.policy!.slotMinutes} minutes ({n} {n===1?"slot":"slots"})</option>)}
       </select></label>
-      <label>Players{config.requiresPlayers?" (required for per-player hourly pricing)":" (optional for unit pricing)"}
-        <input aria-label="Players" type="number" min="1" max={config.policy.capacity} required={config.requiresPlayers} value={party}
+      <label><Required en={"Players"}/>{config.requiresPlayers?" (required for per-player hourly pricing)":" (optional for unit pricing)"}
+        <input aria-label={tr("Players")} type="number" min="1" max={config.policy.capacity} required={config.requiresPlayers} value={party}
          onChange={e=>{setParty(e.target.value);setStart("");setSlots([]);setCode("");}}/></label>
-      <p>Exclusive reservation · maximum {config.policy.capacity} players. Availability checks the complete duration and {config.policy.bufferMinutes}-minute buffer.</p>
-      {config.addons.length>0&&<><h3>Optional add-ons</h3>{config.addons.map(item=><label key={item.id}>{item.name} · {money(item.unitMinor)} {item.basis==="player"?"per player":"per booking"}
+      <p><Copy en={"Exclusive reservation · maximum"}/> {config.policy.capacity} <Copy en={"players. Availability checks the complete duration and"}/> {config.policy.bufferMinutes}-minute buffer.</p>
+      {config.addons.length>0&&<><h3><Required en={"Optional add-ons"}/></h3>{config.addons.map(item=><label key={item.id}>{item.name} · {money(item.unitMinor)} {item.basis==="player"?"per player":"per booking"}
        <input aria-label={item.name+" quantity"} type="number" min="0" max={item.maxQuantity} value={extras.find(x=>x.id===item.id)?.quantity??0}
         onChange={e=>{const quantity=Number(e.target.value);setExtras(values=>[...values.filter(x=>x.id!==item.id),...(quantity>0?[{id:item.id,quantity}]:[])]);setStart("");setSlots([]);setCode("");}}/></label>)}</>}
     </fieldset>}
-    {slots.length>0&&!pending&&<label>Start time (Colombo)
-      <select aria-label="Start time (Colombo)" value={start} disabled={frozen} onChange={e=>{setStart(e.target.value);setCode("");}}>
-        <option value="">Choose an available time</option>
+    {!offline&&slots.length>0&&!pending&&<label><Required en={"Start time (Colombo)"}/>
+      <select aria-label={tr("Start time (Colombo)")} value={start} disabled={frozen} onChange={e=>{setStart(e.target.value);setCode("");}}>
+        <option value="">{tr("Choose an available time")}</option>
         {slots.map(s=><option key={s.slot_start} value={s.slot_start}>{time(s.slot_start)}</option>)}
       </select>
     </label>}
     {selected&&!pending&&!recovering&&<form onSubmit={e=>{
       e.preventDefault();if(intentRef.current||!selected||recovering)return;
       void run(async()=>{const r=await fetch("/api/guest-code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,phone})});
-        const data=await r.json();if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check your email for your six-digit code.");
+        const data=await r.json();if(!valid.current)return;if(!r.ok)throw Error(data.error);setProof(data.proof);setCode("");msg("Check your email for your six-digit code.");
       });
     }}>
-      <label>Email<input type="email" required value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);setProof("");}}/></label>
-      <label>Phone (+94)<input type="tel" required pattern="[+]94[0-9]{9}" value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setProof("");}}/></label>
-      <button disabled={busy}>{proof?"Resend code":"Send verification code"}</button>
+      <label><Required en={"Email"}/><input type="email" required value={email} disabled={busy} onChange={e=>{setEmail(e.target.value);setProof("");}}/></label>
+      <label><Required en={"Phone (+94)"}/><input type="tel" required pattern="[+]94[0-9]{9}" value={phone} disabled={busy} onChange={e=>{setPhone(e.target.value);setProof("");}}/></label>
+      <button disabled={busy}>{tr(proof?"Resend code":"Send verification code")}</button>
     </form>}
-    {pending&&<p>Pending reservation: {new Intl.DateTimeFormat("en-GB",{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo), {pending.durationMinutes?pending.durationMinutes+" minutes":"your original time request"}{pending.players?", "+pending.players+" players":""}.
-      {pending.rejected?" That reservation attempt was rejected. Retry or choose a new time below.":" Its result is not yet known. Retry this original request; availability changes do not replace it."}</p>}
+    {pending&&<p><Required en={"Pending reservation:"}/> {new Intl.DateTimeFormat(format,{dateStyle:"medium",timeZone:"Asia/Colombo"}).format(new Date(pending.start))} · {time(pending.start)} (Colombo), {pending.durationMinutes?pending.durationMinutes+" minutes":"your original time request"}{pending.players?", "+pending.players+" players":""}.
+      {tr(pending.rejected?" That reservation attempt was rejected. Retry or choose a new time below.":" Its result is not yet known. Retry this original request; availability changes do not replace it.")}</p>}
     {!recovering&&(pending||(proof&&selected))&&<form onSubmit={e=>{e.preventDefault();void run(verify);}}>
-      <label>Email code<input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value)}/></label>
-      <button disabled={busy||(!pending&&!selected)}>Verify and hold slot</button>
+      <label><Required en={"Email code"}/><input inputMode="numeric" autoComplete="one-time-code" required pattern="[0-9]{6}" maxLength={6} value={code} disabled={busy} onChange={e=>setCode(e.target.value)}/></label>
+      <button disabled={busy||(!pending&&!selected)}><Required en={"Verify and hold slot"}/></button>
     </form>}
     {pending?.rejected&&<button disabled={busy||recovering} onClick={()=>{
       const rejected=intentRef.current;if(!rejected?.rejected)return;
       reset();if(rejected.rejection!=="invalid_or_expired_code"){setProof(rejected.proof);setPhone(rejected.phone);}
-    }}>{pending.rejection==="invalid_or_expired_code"?"Choose a time and request a new code":"Choose another time"}</button>}
-    <p role="status">{message||playerHint}</p>
+    }}>{tr(pending.rejection==="invalid_or_expired_code"?"Choose a time and request a new code":"Choose another time")}</button>}
+    <p role="status"><Feedback text={message||playerHint}/></p>
   </section>;
 }

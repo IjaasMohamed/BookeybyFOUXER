@@ -61,3 +61,7 @@ Keep the existing owner and staff membership types. A venue assignment can deleg
 - Keep the selected activity with the public profile. Reuse the catalogue and existing visibility checks.
 - Ship original inline scenes and lazy Motion mini. Keep the static result through preference changes and failed imports. Skip stale operational feedback.
 - Use final values for live regions and the existing once-only League notice. Native dialogs open independently of motion.
+
+## WO-09A · Presentation and publication
+
+Render the guest language on the server. Change labels in place so a form survives an update. Keep account preferences out of public storage. Allow offline help only after opt-in and refuse offline mutations. Use a deployment-supplied canonical origin with indexing disabled by default. See [trace and operating rules](LOCALIZATION.md).

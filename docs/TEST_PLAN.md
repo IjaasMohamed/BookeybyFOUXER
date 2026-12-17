@@ -58,3 +58,7 @@ Use the [replay matrix](../ops/evidence/S-06-notifications/README.md) to verify 
 ### WO-08C sport motion
 
 Follow the [browser and measurement replay](MOTION.md#replay). Include both media preferences, live changes, off-screen and hidden states, a blocked module, a gated real hold, a pending owner save, the arrival counter and a reversed fictional award. Compare matched cold trials and signed-in login reloads. Retain the mobile gates in [performance.mjs](../scripts/performance.mjs).
+
+### WO-09A language, offline access and public search
+
+After `pnpm build`, run `node scripts/check-copy.mjs` and `node --test --test-concurrency=1 tests/integration/localization-*.test.mjs`. Use a disposable database, loopback MockAuth and the local proxy. Verify numeric identities and native glyph use separately from human translation review. [Requirements](LOCALIZATION.md) · [Replay](../ops/evidence/S-06-localization/README.md)

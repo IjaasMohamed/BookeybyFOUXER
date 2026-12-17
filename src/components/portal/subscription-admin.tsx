@@ -1,4 +1,5 @@
 "use client";
+import {Copy,Feedback,Required} from "@/i18n/provider";
 import {Analytics} from "./analytics";
 import {useEffect, useReducer, useState} from "react";
 import {billingDate, billingMonth, currentColomboDate, type AssignmentReview, type DraftResult, type IssuedInvoice, type PartialMonth, type PlanVersion} from "@/lib/billing-view";
@@ -55,7 +56,7 @@ function PlanEditor({actor, plans, onSaved}: {actor: string; plans: PlanVersion[
   const [message, setMessage] = useState("");
   const plan = plans.find(item => item.planId === selected);
   return <section aria-label="Monthly plan editor"><h3>Monthly plans</h3>
-    {plans.length === 0 && <p>No monthly plans have been configured.</p>}
+    {plans.length === 0 && <p><Copy en={"No monthly plans have been configured."}/></p>}
     <label>Plan to edit<select aria-label="Plan to edit" value={selected} onChange={event => {setSelected(event.target.value); setMessage("");}}>
       <option value="">Create a plan</option>{plans.map(item => <option key={item.planId} value={item.planId}>{item.name}</option>)}
     </select></label>
@@ -75,7 +76,7 @@ function PlanEditor({actor, plans, onSaved}: {actor: string; plans: PlanVersion[
       <Field name="due" label="Days from issue to due date" type="number" min="0" max="365" step="1" defaultValue={plan ? String(plan.dueDays) : ""}/>
       <Field name="grace" label="Grace days after due date" type="number" min="0" max="365" step="1" defaultValue={plan ? String(plan.graceDays) : ""}/>
     </Form>
-    <p role="status">{message}</p>
+    <p role="status"><Feedback text={message}/></p>
   </section>;
 }
 
@@ -94,7 +95,7 @@ function AssignmentEditor({actor, business, plans, refresh}: {actor: string; bus
     finally { setSaving(false); }
   }
   return <section aria-label="Subscription assignment"><h3>Assign a plan</h3>
-    {plans.length === 0 ? <p>Create a monthly plan first.</p> : <>
+    {plans.length === 0 ? <p><Copy en={"Create a monthly plan first."}/></p> : <>
       <div onChange={() => {setProposal(null); setMessage("");}}>
         <Form button="Review assignment" fail={setMessage} submit={async fields => {
           const input: AssignmentInput = {business, plan: fields.plan, effectiveOn: fields.effective, partialMonth: fields.partial as PartialMonth};
@@ -105,7 +106,7 @@ function AssignmentEditor({actor, business, plans, refresh}: {actor: string; bus
             <option value="">Choose a plan</option>{plans.map(plan => <option key={plan.planId} value={plan.planId}>{plan.name}</option>)}
           </select></label>
           <Field name="effective" label="Assignment effective date" type="date" min={currentColomboDate()} defaultValue={currentColomboDate()}/>
-          <label>When starting partway through a month<select aria-label="First-month charge" name="partial" required defaultValue="">
+          <label><Copy en={"When starting partway through a month"}/><select aria-label="First-month charge" name="partial" required defaultValue="">
             <option value="">Choose how to bill the first month</option>
             <option value="full_month">Charge the full monthly price</option><option value="next_month">Start this plan’s charges next month</option>
           </select></label>
@@ -116,14 +117,14 @@ function AssignmentEditor({actor, business, plans, refresh}: {actor: string; bus
         <dl className="invoice-dates">
           <div><dt>Effective date</dt><dd>{billingDate(proposal.review.effectiveOn)}</dd></div>
           <div><dt>First billed month</dt><dd>{billingMonth(proposal.review.firstMonth)}</dd></div>
-          <div><dt>New plan charge in the starting month</dt><dd>{formatLkrMinor(proposal.review.newPlanStartingMonthMinor)}</dd></div>
-          <div><dt>Total subscription charge in the starting month</dt><dd>{formatLkrMinor(proposal.review.startingMonthMinor)}</dd></div>
+          <div><dt><Copy en={"New plan charge in the starting month"}/></dt><dd>{formatLkrMinor(proposal.review.newPlanStartingMonthMinor)}</dd></div>
+          <div><dt><Copy en={"Total subscription charge in the starting month"}/></dt><dd>{formatLkrMinor(proposal.review.startingMonthMinor)}</dd></div>
         </dl>
-        <p>Payment is due {proposal.review.plan.dueDays} days after issue, with {proposal.review.plan.graceDays} grace days after the due date.</p>
+        <p>Payment is due {proposal.review.plan.dueDays} <Copy en={"days after issue, with"}/> {proposal.review.plan.graceDays} <Copy en={"grace days after the due date."}/></p>
         <button type="button" disabled={saving} onClick={confirm}>Confirm assignment</button>
       </article>}
     </>}
-    <p role="status">{message}</p>
+    <p role="status"><Feedback text={message}/></p>
   </section>;
 }
 
@@ -137,10 +138,10 @@ function Settlement({actor,invoice,updated}: {actor:string;invoice:IssuedInvoice
   const original = available.find(entry=>entry.id===selected) ?? available[0];
   const reverse = action==="reverseSubscription";
   const voiding = action==="voidSubscription";
-  if (invoice.status==="void") return <p>Voided invoices are closed to further entries.</p>;
+  if (invoice.status==="void") return <p><Copy en={"Voided invoices are closed to further entries."}/></p>;
   return <section className="settlement" aria-label="Offline settlement">
     <h4>Offline settlement</h4>
-    <p>Record an external payment or correction. No funds move through Bookey.</p>
+    <p><Copy en={"Record an external payment or correction. No funds move through Bookey."}/></p>
     <label>Entry type<select value={action} onChange={event=>{setAction(event.target.value);setMessage("");}}>
       <option value="recordSubscription">Payment</option>
       {available.length>0 && <option value="reverseSubscription">Reversal</option>}
@@ -163,15 +164,15 @@ function Settlement({actor,invoice,updated}: {actor:string;invoice:IssuedInvoice
       </select></label>}
       {!voiding && <Field name="amount" label="Amount (LKR)" inputMode="decimal"/>}
       <Field name="occurredOn" type="date" label="Occurred on" min={invoice.issueOn} max={currentColomboDate()} defaultValue={currentColomboDate()}/>
-      {!reverse && !voiding && <label>Payment method<select name="method">
+      {!reverse && !voiding && <label><Required en={"Payment method"}/><select name="method">
         <option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option>
         <option value="cheque">Cheque</option><option value="other">Other</option>
       </select></label>}
       <Field name="reference" label={voiding?"Void reason":"Payment reference"}/>
       <Field name="note" label="Internal note (optional)" required={false}/>
-      {voiding && <label><input type="checkbox" required/> Close this invoice permanently</label>}
+      {voiding && <label><input type="checkbox" required/> <Copy en={"Close this invoice permanently"}/></label>}
     </Form>
-    <p role="status">{message}</p>
+    <p role="status"><Feedback text={message}/></p>
   </section>;
 }
 
@@ -205,10 +206,10 @@ function OverduePolicy({business,actor}:{business:string;actor:string}) {
     return ()=>{active=false;};
   },[business]);
   return <section className="settlement" aria-label="Overdue policy">
-    <h4>Overdue policy · DEMO</h4>
-    <p>The synthetic job queues reminders on the due date, during grace and after grace in Colombo. Mail delivery is off. Automatic suspension starts only after the last grace day. A manual status decision turns it off.</p>
+    <h4><Copy en={"Overdue policy · DEMO"}/></h4>
+    <p><Copy en={"The synthetic job queues reminders on the due date, during grace and after grace in Colombo. Mail delivery is off. Automatic suspension starts only after the last grace day. A manual status decision turns it off."}/></p>
     {policy && <>
-      <p><strong>Business {policy.status.replace("_"," ")}</strong> · {policy.sync==="none"?"No Auth changes":"Auth "+policy.sync}</p>
+      <p><strong><Required en={"Business"}/> {policy.status.replace("_"," ")}</strong> · {policy.sync==="none"?"No Auth changes":"Auth "+policy.sync}</p>
       <p>{policy.autoSuspend?"Automatic suspension enabled":policy.enabled?"Reminders only":"Scheduling off"}</p>
       <Form key={String(policy.enabled)+policy.autoSuspend} button="Save overdue policy" fail={setMessage} submit={async fields=>{
         const enabled=fields.mode!=="off", autoSuspend=fields.mode==="suspend";
@@ -225,7 +226,7 @@ function OverduePolicy({business,actor}:{business:string;actor:string}) {
       {policy.reminders.length===0?<p>No reminders queued.</p>:<ul>{policy.reminders.map(item=>
         <li key={item.number+item.stage}>{item.number} · {item.stage} · {item.phase}</li>)}</ul>}
     </>}
-    <p role="status">{message}</p>
+    <p role="status"><Feedback text={message}/></p>
   </section>;
 }
 
@@ -255,11 +256,11 @@ function InvoiceEditor({actor, business, refresh}: {actor: string; business: str
       setPeriod(event.target.value); setResult(null); setMessage("");
     }}/></label>
     <button type="button" disabled={!period || busy} onClick={review}>Review invoice draft</button>
-    {result?.state === "unconfigured" && <p>No subscription applies to this billing month.</p>}
+    {result?.state === "unconfigured" && <p><Copy en={"No subscription applies to this billing month."}/></p>}
     {(result?.state === "draft" || result?.state === "issued") && <InvoiceView invoice={result}/>}
     {result?.state === "issued" && <Settlement key={result.id} invoice={result} actor={actor} updated={value=>{setResult(current=>current?.state==="issued" && current.id===value.id?value:current);refresh();}}/>}
     {result?.state === "draft" && <button type="button" disabled={busy} onClick={issue}>Issue subscription invoice</button>}
-    <p role="status">{message}</p>
+    <p role="status"><Feedback text={message}/></p>
   </section>;
 }
 
@@ -281,7 +282,7 @@ function BillingWorkspace({actor, businesses}: {actor: string; businesses: Busin
   const plans = catalog ?? [];
   const refreshStatement = () => setRevision(value => value + 1);
   return <>
-    {message && <p role="alert">{message}</p>}
+    {message && <p role="alert"><Feedback text={message}/></p>}
     {!catalog && !message && <p role="status">Loading subscription plans…</p>}
     {catalog && <PlanEditor actor={actor} plans={plans} onSaved={saved => includePlans([saved])}/>}
     <button type="button" onClick={() => refresh().catch((error: Error) => setMessage(error.message))}>Refresh plans</button>
@@ -316,7 +317,7 @@ export function Finance({actor}:{actor:string}){
   return <section className="subscription-admin finance-desk">
     <p className="eyebrow">{company.name} · Finance</p>
     <h2>Subscriptions and invoices</h2>
-    <p role="status">{message}</p>
+    <p role="status"><Feedback text={message}/></p>
     <Analytics businesses={businesses} finance/>
     <label>Billing business<select aria-label="Billing business" value={business} onChange={e=>setBusiness(e.target.value)}>
       <option value="">Choose a registered business</option>

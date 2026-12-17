@@ -42,6 +42,8 @@ Guest delivery uses MockMailbox for disposable local synthetic fixtures. An opti
 
 [Sport cues and operational feedback](MOTION.md) accompany public discovery, venue detail, drawer entry, arrivals, exact booking counts and a newly earned fictional tier. Static content retains the same choices, status and totals.
 
+[WO-09A requirement trace](LOCALIZATION.md) covers language settings, installation, offline limits and public listing metadata. English is the reference. Sinhala and Tamil drafts still require human review.
+
 ## Local operation, safety and consent
 
 Store instants in UTC and display Asia/Colombo time; canonical Sri Lankan phone input uses +94. Design from 360px upward, with accessible labels, keyboard/touch operation, reduced motion and measured mobile performance. English is implemented; Sinhala/Tamil and the complete PWA/offline contract remain scheduled.
