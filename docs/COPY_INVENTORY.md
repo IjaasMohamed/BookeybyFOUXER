@@ -33,7 +33,7 @@ Static counts include expressions, labels, empty and loading states, validation,
 | [src/app/manage/page.tsx](../src/app/manage/page.tsx) | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | [src/app/not-found.tsx](../src/app/not-found.tsx) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [src/app/page.tsx](../src/app/page.tsx) | 8 | 1 | 0 | 0 | 0 | 6 | 3 |
-| [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 25 | 0 | 71 | 0 | 0 | 73 | 23 |
+| [src/app/reserve/guest-hold.tsx](../src/app/reserve/guest-hold.tsx) | 25 | 0 | 73 | 0 | 0 | 75 | 23 |
 | [src/app/reserve/page.tsx](../src/app/reserve/page.tsx) | 4 | 0 | 0 | 0 | 0 | 2 | 2 |
 | [src/app/reserve/plan/page.tsx](../src/app/reserve/plan/page.tsx) | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | [src/app/reserve/plan/plan.tsx](../src/app/reserve/plan/plan.tsx) | 66 | 4 | 25 | 0 | 0 | 13 | 82 |

@@ -89,14 +89,23 @@ test("keyboard focus reaches the content and search controls", async ({ page }) 
   expect(await skip.evaluate(el => getComputedStyle(el).outlineStyle)).toBe("solid");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
-  await page.getByRole("link", { name: "Explore venues" }).focus();
-  await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Destination")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox", {name:"Sport",exact:true})).toBeFocused();
   await page.keyboard.press("Tab");
+  for (const name of ["Play date", "Start in Colombo"]) {
+    const input = page.getByLabel(name, {exact:true});
+    await expect(input).toBeFocused();
+    // Native date and time fields expose multiple keyboard segments.
+    for (let i=0; i<6 && await input.evaluate(el=>el===document.activeElement); i++)
+      await page.keyboard.press("Tab");
+  }
   await expect(page.getByRole("button", {name:"Search units"})).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", {name:"Explore venues"})).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#venues")).toBeFocused();
 
 });
 

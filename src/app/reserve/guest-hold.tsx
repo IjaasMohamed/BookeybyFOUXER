@@ -211,6 +211,7 @@ function ReservationForm({selection,snapshot,resource,rebook=false,accountEnable
       <p role="timer"><Clock seconds={left}/></p><p className="sr-only" role="status">{Math.ceil(left/60)} <Required en={"minutes remaining"}/></p>
       <p>{hold.resourceName} · {hold.durationMinutes} min · {hold.players??1} {tr("players")}</p>
       <h2>{tr(hold.demo?"DEMO quote":"Booking quote")}</h2><p>{tr(hold.demo?"Synthetic amounts in LKR. ":"Amounts in LKR. ")}<Required en={"No payment collected."}/></p><dl>{Object.entries({"Base":q.base,"Add-ons":q.addons??0,...(q.tax?{"Tax":q.tax}:{}),"Service fee":q.serviceFee,Total:q.total,"Due now":q.dueNow,"Due at venue":q.dueAtVenue}).map(([label,n])=><div key={label} className={label==="Total"?"quote-total":undefined}><dt>{tr(label)}</dt><dd>{money(n)}</dd></div>)}</dl><p><Required en={"Confirm now and pay the total at the venue. No online payment is taken."}/></p>
+      <p>{tr("Cancellation deadline (minutes before play)")} · {hold.noticeMinutes}. {tr("Cancel by the deadline and owe nothing. Any amount collected is due back from the venue, including the service fee. Bookey does not send the refund.")}</p>
       <ConfirmBooking enabled={accountEnabled} busy={busy} confirm={(saveScope,termsVersion)=>run(async()=>{
         const k="bookey-confirm-"+hold.id;
         let key=sessionStorage.getItem(k);

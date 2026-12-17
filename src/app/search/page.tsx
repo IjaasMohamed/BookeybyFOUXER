@@ -22,9 +22,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const demo = params.source === "demo";
   const invalid = Object.values(params).some(Array.isArray) || destination.length > 160 ||
     (sport !== "" && !Object.hasOwn(sports, sport)) || (params.source !== undefined && !demo);
-  if(!demo&&!invalid&&process.env.BOOKEY_BOOKING_DATABASE_URL){
+  if(!demo&&!invalid&&(process.env.BOOKEY_BOOKING_DATABASE_URL||params.day||params.at)){
     const parsed=query.safeParse(params);
-    const items=parsed.success?await bookingQuery<Listing[]>("discovery",[parsed.data]).catch(()=>null):null;
+    const items=parsed.success&&process.env.BOOKEY_BOOKING_DATABASE_URL?await bookingQuery<Listing[]>("discovery",[parsed.data]).catch(()=>null):null;
     return <main id="main" tabIndex={-1} className="frame information discovery">
       <h1><Required en="Find a place to play"/></h1>
       {!items&&<SearchForm destination={destination} sport={sport} criteria={parsed.data}/>}

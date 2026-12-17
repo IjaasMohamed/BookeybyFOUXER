@@ -1,13 +1,13 @@
 "use client";
 import {useWords,Required} from "@/i18n/provider";
 import { useEffect, useState } from "react";
-import {Filters} from "./find-controls";
+import {Filters,PlayTime} from "./find-controls";
 import {query} from "@/lib/find";
 import { Search } from "lucide-react";
 import sports from "@/data/sports.json";
 import { Button } from "./ui/primitives";
 
-export function SearchForm({ destination = "", sport = "", demo = false, criteria=query.parse({}), venue="" }) {
+export function SearchForm({ destination = "", sport = "", demo = false, home=false, criteria=query.parse({}), venue="" }) {
   const tr=useWords();
  const [pending, setPending] = useState(false);
   useEffect(() => {
@@ -24,8 +24,9 @@ export function SearchForm({ destination = "", sport = "", demo = false, criteri
       {Object.entries(sports).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
     </select></label></>}
 
+    {home&&<PlayTime c={criteria}/>}
     <Button type="submit"><Search size={17} aria-hidden="true" />{venue?tr("Update times"):<Required en={"Search units"}/>}</Button>
-    {!demo&&<Filters c={criteria}/>}
+    {!demo&&!home&&<Filters c={criteria}/>}
     <span className="search-status" role="status">{pending && tr("Searching inventory…")}</span>
   </form>;
 }
