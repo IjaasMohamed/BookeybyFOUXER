@@ -1,7 +1,7 @@
 name: Fictional migration login witness
 on:
   push:
-    branches: [codex/bookey-trigger-diff-f772a37e]
+    branches: [codex/bookey-fictional-ensure-rls-15cdb3d2]
 permissions: {}
 jobs:
   witness:
@@ -48,8 +48,19 @@ jobs:
             id=$(docker run -d --pull never --platform linux/amd64 --network "$net" --network-alias "$alias" \
               --dns 127.0.0.1 --no-healthcheck --log-driver none "$@")
             ids+=("$id")
+            check_container "$id"
+          }
+          check_container() {
+            local id=$1
             test "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{len .NetworkSettings.Networks}} {{len .HostConfig.PortBindings}} {{.HostConfig.PublishAllPorts}}' "$id")" = "$net 1 0 false"
             test "$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.NetworkID}}{{end}}' "$id")" = "$network_id"
+          }
+          verify_isolation() {
+            local id
+            test "${#ids[@]}" = 4
+            test "$(docker network inspect -f '{{.Internal}} {{.EnableIPv6}}' "$network_id")" = 'true false'
+            test "$(docker network inspect -f '{{len .Containers}}' "$network_id")" = 4
+            for id in "${ids[@]}"; do check_container "$id"; done
           }
           start db --tmpfs /tmp:rw,exec,size=512m --tmpfs /var/lib/postgresql/data:rw,exec,uid=100,gid=101,mode=700,size=512m \
             --entrypoint sh "$image" -c 'sleep 900'
@@ -220,6 +231,76 @@ jobs:
                (SELECT encode(sha256(convert_to(string_agg(version::text,chr(10) ORDER BY version::bigint),'UTF8')),'hex') FROM realtime.schema_migrations)
                 IS DISTINCT FROM '5cebf23e998c556636125c8419da0a5df8038ac5bdb14bf5997aaa1403580583'
             THEN RAISE EXCEPTION 'Managed ledger mismatch'; END IF;
+          END $check$;
+          SQL
+          # Fictional custom bootstrap, scoped to this transaction. No hosted function or archive.
+          # https://supabase.com/docs/guides/database/postgres/event-triggers
+          verify_isolation
+          before=$(snapshot)
+          sql <<'SQL'
+          BEGIN;
+          SET LOCAL search_path = pg_catalog;
+          DO $preflight$
+          BEGIN
+            IF session_user <> 'postgres' OR current_user <> session_user OR
+               NOT EXISTS (SELECT FROM pg_roles WHERE rolname=current_user AND rolcanlogin
+                 AND NOT rolsuper AND rolcreatedb AND rolcreaterole AND rolreplication AND rolbypassrls) OR
+               NOT pg_has_role(current_user,'supabase_privileged_role','MEMBER') OR
+               NOT has_database_privilege(current_database(),'CREATE') OR
+               current_setting('event_triggers') <> 'on' OR current_setting('row_security') <> 'on' OR
+               current_setting('session_replication_role') <> 'origin' OR
+               current_setting('cron.launch_active_jobs',true) IS DISTINCT FROM 'off' OR
+               NOT EXISTS (SELECT FROM pg_settings WHERE name LIKE 'supautils.%')
+            THEN RAISE EXCEPTION 'Unexpected migration login or platform protections'; END IF;
+            IF to_regnamespace('fictional_guard') IS NOT NULL OR
+               EXISTS (SELECT FROM pg_proc WHERE proname='rls_auto_enable') OR
+               EXISTS (SELECT FROM pg_event_trigger WHERE evtname='ensure_rls')
+            THEN RAISE EXCEPTION 'Guard or custom namespace already present'; END IF;
+            IF (SELECT count(*) FROM pg_event_trigger) <> 6 OR
+               (SELECT count(*) FROM (VALUES
+                 ('issue_pg_cron_access','grant_pg_cron_access','ddl_command_end','CREATE EXTENSION'),
+                 ('issue_pg_net_access','grant_pg_net_access','ddl_command_end','CREATE EXTENSION'),
+                 ('issue_pg_graphql_access','grant_pg_graphql_access','ddl_command_end','CREATE EXTENSION'),
+                 ('issue_graphql_placeholder','set_graphql_placeholder','sql_drop','DROP EXTENSION'),
+                 ('pgrst_ddl_watch','pgrst_ddl_watch','ddl_command_end',NULL),
+                 ('pgrst_drop_watch','pgrst_drop_watch','sql_drop',NULL)
+               ) x(trigger_name,fn,event_name,tag)
+               JOIN pg_event_trigger e ON e.evtname::text=x.trigger_name AND e.evtevent::text=x.event_name
+               JOIN pg_proc p ON p.oid=e.evtfoid AND p.proname::text=x.fn
+               JOIN pg_roles r ON r.oid=e.evtowner AND r.oid=p.proowner
+               WHERE r.rolname='supabase_admin' AND r.rolsuper AND e.evtenabled='O'
+                 AND p.pronamespace='extensions'::regnamespace
+                 AND e.evttags IS NOT DISTINCT FROM CASE WHEN x.tag IS NOT NULL THEN ARRAY[x.tag] END) <> 6
+            THEN RAISE EXCEPTION 'Base event triggers differ from pinned bootstrap'; END IF;
+          END $preflight$;
+
+          CREATE SCHEMA fictional_guard;
+          CREATE FUNCTION fictional_guard.rls_auto_enable() RETURNS event_trigger
+          LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $guard$
+          DECLARE
+            obj record;
+          BEGIN
+            FOR obj IN
+              SELECT object_identity FROM pg_event_trigger_ddl_commands()
+              WHERE schema_name='public' AND object_type IN ('table','partitioned table')
+                AND command_tag IN ('CREATE TABLE','CREATE TABLE AS','SELECT INTO')
+            LOOP
+              EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', obj.object_identity);
+            END LOOP;
+          END $guard$;
+          CREATE EVENT TRIGGER ensure_rls ON ddl_command_end
+            WHEN TAG IN ('CREATE TABLE','CREATE TABLE AS','SELECT INTO')
+            EXECUTE FUNCTION fictional_guard.rls_auto_enable();
+          DO $check$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT FROM pg_event_trigger e JOIN pg_proc p ON p.oid=e.evtfoid
+              JOIN pg_roles r ON r.oid=e.evtowner AND r.oid=p.proowner
+              WHERE e.evtname='ensure_rls' AND e.evtenabled='O' AND e.evtevent='ddl_command_end'
+                AND r.rolname='postgres' AND NOT r.rolsuper AND p.prosecdef
+                AND p.oid='fictional_guard.rls_auto_enable()'::regprocedure
+                AND cardinality(e.evttags)=3 AND e.evttags @> ARRAY['CREATE TABLE','CREATE TABLE AS','SELECT INTO']
+            ) THEN RAISE EXCEPTION 'Custom guard binding or owner mismatch'; END IF;
             -- Report only the seven expected names, owner pairs and firing modes.
             DECLARE
               item record;
@@ -260,11 +341,6 @@ jobs:
                     FROM pg_event_trigger e JOIN pg_proc p ON p.oid=e.evtfoid JOIN pg_roles r ON r.oid=e.evtowner)
             THEN RAISE EXCEPTION 'Event trigger ownership or mode mismatch'; END IF;
           END $check$;
-          SQL
-          echo 'Three service health checks, ledgers and trigger ownership verified'
-          before=$(snapshot)
-          sql <<'SQL'
-          BEGIN;
           DO $login$
           BEGIN
             IF current_user <> 'postgres' OR session_user <> current_user OR
@@ -284,6 +360,8 @@ jobs:
           ROLLBACK;
           SQL
           test "$(sql -c "SELECT to_regclass('public.bookey_rls_probe') IS NULL")" = t
+          test "$(sql -c "SELECT to_regnamespace('fictional_guard') IS NULL AND NOT EXISTS (SELECT FROM pg_catalog.pg_event_trigger WHERE evtname='ensure_rls')")" = t
+          verify_isolation
           after=$(snapshot)
           test "$before" = "$after"
-          echo 'PASS fictional login, automatic RLS, rollback and matching permission snapshots'
+          echo 'PASS synthetic guard behavior and permission rollback only. No hosted clone or backup restore tested.'

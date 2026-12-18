@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "main": false,
       "codex/bookey-migration-login-witness": false,
-      "codex/bookey-trigger-diff-f772a37e": false
+      "codex/bookey-trigger-diff-f772a37e": false,
+      "codex/bookey-fictional-ensure-rls-15cdb3d2": false
     }
   }
 }
