@@ -1,0 +1,106 @@
+name: Fictional migration login witness
+on:
+  push:
+    branches: [codex/bookey-migration-login-witness]
+permissions: {}
+jobs:
+  witness:
+    if: github.repository == 'IjaasMohamed/BookeybyFOUXER' && github.event.created && !github.event.deleted && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: Check managed bootstrap and automatic RLS on disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          root=$(docker info --format '{{.DockerRootDir}}')
+          free=$(df -Pk "$root" | awk 'NR==2 {print $4}')
+          [[ $free =~ ^[0-9]+$ && $free -ge 8388608 ]] || { echo 'Insufficient Docker disk headroom'; exit 1; }
+          # Supabase 17.12.0.002 linux/amd64. Engine bootstrap alone is insufficient.
+          image=docker.io/supabase/postgres@sha256:3049c3a081fcc259894ee962edbe2331901fbf7eb0e46c2930c61649a5a7b64a
+          docker pull --platform linux/amd64 "$image" >/dev/null
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          export POSTGRES_PASSWORD
+          export PGPASSWORD="$POSTGRES_PASSWORD"
+          db=$(docker run -d --name "fictional-witness-$GITHUB_RUN_ID" --network none --platform linux/amd64 \
+            -e POSTGRES_PASSWORD -e PGPASSWORD -e POSTGRES_DB=postgres -e PGDATABASE=postgres \
+            -e POSTGRES_HOST=/var/run/postgresql -e PGPORT=5432 -e POSTGRES_PORT=5432 -e JWT_EXP=3600 \
+            "$image" postgres -c config_file=/etc/postgresql/postgresql.conf \
+            -c listen_addresses=127.0.0.1 -c cron.launch_active_jobs=off)
+          trap 'docker rm -fv "$db" >/dev/null' EXIT
+          test "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{len .HostConfig.PortBindings}}' "$db")" = 'none 0'
+          sql() {
+            docker exec -i -e PGPASSWORD "$db" psql -X -qAtw -v ON_ERROR_STOP=1 \
+              -h 127.0.0.1 -U postgres -d postgres "$@"
+          }
+          for i in {1..90}; do
+            if sql -c 'select 1' >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          sql <<'SQL'
+          DO $check$
+          BEGIN
+            IF session_user <> 'postgres' OR current_user <> session_user OR
+               (SELECT rolsuper OR NOT rolcanlogin FROM pg_roles WHERE rolname=current_user) OR
+               current_setting('server_version_num') <> '170012' OR
+               current_setting('session_replication_role') <> 'origin' OR
+               current_setting('cron.launch_active_jobs',true) IS DISTINCT FROM 'off' OR
+               NOT ('supautils' = ANY(regexp_split_to_array(current_setting('shared_preload_libraries'), ',\s*')))
+            THEN RAISE EXCEPTION 'Wrong login, server, scheduler or platform guards'; END IF;
+            IF to_regclass('auth.schema_migrations') IS NULL OR to_regclass('storage.migrations') IS NULL OR
+               to_regclass('realtime.schema_migrations') IS NULL
+            THEN RAISE EXCEPTION 'Managed service bootstrap missing'; END IF;
+            IF (SELECT count(*) FROM auth.schema_migrations) <> 85 OR
+               (SELECT count(*) FROM storage.migrations) <> 82 OR
+               (SELECT count(*) FROM realtime.schema_migrations) <> 98 OR
+               (SELECT encode(sha256(convert_to(string_agg(version::text,chr(10) ORDER BY version::text COLLATE "C"),'UTF8')),'hex') FROM auth.schema_migrations)
+                IS DISTINCT FROM '044dde496192cecf2601b9b5d5a21ce05bf941a10b2c41123751b71daebcf469' OR
+               (SELECT encode(sha256(convert_to(string_agg(id::text||' '||name,chr(10) ORDER BY id::bigint),'UTF8')),'hex') FROM storage.migrations)
+                IS DISTINCT FROM '5c6a4a47b4ae7f1b6e6dcc0087a25a1cc66fbda126a91d18c07cf6d78e33d86d' OR
+               (SELECT encode(sha256(convert_to(string_agg(version::text,chr(10) ORDER BY version::bigint),'UTF8')),'hex') FROM realtime.schema_migrations)
+                IS DISTINCT FROM '5cebf23e998c556636125c8419da0a5df8038ac5bdb14bf5997aaa1403580583'
+            THEN RAISE EXCEPTION 'Managed ledger mismatch'; END IF;
+            IF NOT (SELECT count(*)=7 AND bool_and(evtenabled='O' AND evtowner=proowner)
+                    AND count(*) FILTER (WHERE r.rolname='supabase_admin' AND r.rolsuper)=6
+                    AND count(*) FILTER (WHERE r.rolname='postgres' AND NOT r.rolsuper AND evtevent='ddl_command_end')=1
+                    FROM pg_event_trigger e JOIN pg_proc p ON p.oid=e.evtfoid JOIN pg_roles r ON r.oid=e.evtowner)
+            THEN RAISE EXCEPTION 'Event trigger ownership or mode mismatch'; END IF;
+          END $check$;
+          SQL
+          snapshot() {
+            sql <<'SQL' | sha256sum
+          SELECT item FROM (
+            SELECT 'schema '||oid||' '||nspowner||' '||coalesce(nspacl::text,'NULL') item FROM pg_namespace
+            UNION ALL SELECT 'relation '||oid||' '||relowner||' '||coalesce(relacl::text,'NULL')||' '||relrowsecurity||' '||relforcerowsecurity FROM pg_class
+            UNION ALL SELECT 'column '||attrelid||' '||attnum||' '||attacl::text FROM pg_attribute WHERE attacl IS NOT NULL
+            UNION ALL SELECT 'function '||oid||' '||proowner||' '||coalesce(proacl::text,'NULL') FROM pg_proc
+            UNION ALL SELECT 'database '||oid||' '||datdba||' '||coalesce(datacl::text,'NULL') FROM pg_database
+            UNION ALL SELECT 'type '||oid||' '||typowner||' '||coalesce(typacl::text,'NULL') FROM pg_type
+            UNION ALL SELECT 'default '||row_to_json(d)::text FROM pg_default_acl d
+            UNION ALL SELECT 'trigger '||row_to_json(e)::text FROM pg_event_trigger e
+            UNION ALL SELECT 'policy '||row_to_json(p)::text FROM pg_policy p
+            UNION ALL SELECT 'membership '||row_to_json(m)::text FROM pg_auth_members m
+            UNION ALL SELECT 'role '||oid||' '||rolsuper||' '||rolinherit||' '||rolbypassrls||' '||rolcanlogin FROM pg_roles
+            UNION ALL SELECT 'effective '||oid||' '||has_schema_privilege(oid,'public','USAGE')||' '||has_schema_privilege(oid,'public','CREATE') FROM pg_roles
+          ) s ORDER BY item COLLATE "C";
+          SQL
+          }
+          before=$(snapshot)
+          sql <<'SQL'
+          BEGIN;
+          CREATE TABLE public.bookey_rls_probe (id integer);
+          DO $check$
+          BEGIN
+            IF current_user <> 'postgres' OR session_user <> current_user OR NOT EXISTS (
+              SELECT FROM pg_class WHERE oid='public.bookey_rls_probe'::regclass
+              AND relowner=(SELECT oid FROM pg_roles WHERE rolname=current_user) AND relrowsecurity
+            ) THEN RAISE EXCEPTION 'Migration login did not create an RLS-protected table'; END IF;
+          END $check$;
+          ROLLBACK;
+          SQL
+          test "$(sql -c "SELECT to_regclass('public.bookey_rls_probe') IS NULL")" = t
+          after=$(snapshot)
+          test "$before" = "$after"
+          echo 'PASS fictional login, automatic RLS, rollback and matching permission snapshots'
