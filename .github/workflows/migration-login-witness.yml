@@ -10,35 +10,96 @@ jobs:
     timeout-minutes: 10
     permissions: {}
     steps:
-      - name: Check managed bootstrap and automatic RLS on disposable PostgreSQL
+      - name: Rehearse pinned managed bootstrap and automatic RLS on disposable PostgreSQL
         shell: bash
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
           root=$(docker info --format '{{.DockerRootDir}}')
           free=$(df -Pk "$root" | awk 'NR==2 {print $4}')
-          [[ $free =~ ^[0-9]+$ && $free -ge 8388608 ]] || { echo 'Insufficient Docker disk headroom'; exit 1; }
+          [[ $free =~ ^[0-9]+$ && $free -ge 12582912 ]] || { echo 'Insufficient Docker disk headroom'; exit 1; }
           # Supabase 17.12.0.002 linux/amd64. Engine bootstrap alone is insufficient.
           image=docker.io/supabase/postgres@sha256:3049c3a081fcc259894ee962edbe2331901fbf7eb0e46c2930c61649a5a7b64a
-          docker pull --platform linux/amd64 "$image" >/dev/null
-          POSTGRES_PASSWORD=$(openssl rand -hex 32)
-          export POSTGRES_PASSWORD
-          export PGPASSWORD="$POSTGRES_PASSWORD"
-          db=$(docker run -d --name "fictional-witness-$GITHUB_RUN_ID" --network none --platform linux/amd64 \
-            -e POSTGRES_PASSWORD -e PGPASSWORD -e POSTGRES_DB=postgres -e PGDATABASE=postgres \
-            -e POSTGRES_HOST=/var/run/postgresql -e PGPORT=5432 -e POSTGRES_PORT=5432 -e JWT_EXP=3600 \
-            "$image" postgres -c config_file=/etc/postgresql/postgresql.conf \
-            -c listen_addresses=127.0.0.1 -c cron.launch_active_jobs=off)
-          trap 'docker rm -fv "$db" >/dev/null' EXIT
-          test "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{len .HostConfig.PortBindings}}' "$db")" = 'none 0'
-          sql() {
-            docker exec -i -e PGPASSWORD "$db" psql -X -qAtw -v ON_ERROR_STOP=1 \
-              -h 127.0.0.1 -U postgres -d postgres "$@"
-          }
-          for i in {1..90}; do
-            if sql -c 'select 1' >/dev/null 2>&1; then break; fi
-            sleep 2
+          umask 077
+          auth=docker.io/supabase/gotrue@sha256:142266ae24accd46cc211d17dae89efa763c0e954f10cb43ca5a31f3c91d30cc
+          storage=docker.io/supabase/storage-api@sha256:57bb8e5ac1da1b4f2517dfafbcaa312a12cc6c8a4ccfead026252e98424202be
+          rt=docker.io/supabase/realtime@sha256:2474004957321cafbb5fb879590fec7f31b11047c9d509466f790dbf55884cdc
+          for pin in "$image" "$auth" "$rt" "$storage"; do
+            docker pull --platform linux/amd64 "$pin" >/dev/null
           done
+          net=fiction-$GITHUB_RUN_ID
+          work=$(mktemp -d /dev/shm/bookey.XXXXXXXX)
+          ids=()
+          network_id=''
+          cleanup() {
+            for id in "${ids[@]}"; do docker rm -fv "$id" >/dev/null || echo 'Container cleanup failed' >&2; done
+            if [[ -n $network_id ]]; then docker network rm "$network_id" >/dev/null; fi
+            rm -f "$work"/{rt,auth,storage}.env
+            rmdir "$work"
+          }
+          trap cleanup EXIT
+          network_id=$(docker network create --internal --driver bridge "$net")
+          test "$(docker network inspect -f '{{.Internal}} {{.EnableIPv6}}' "$network_id")" = 'true false'
+          subnet=$(docker network inspect -f '{{(index .IPAM.Config 0).Subnet}}' "$network_id")
+          [[ $subnet =~ ^[0-9.]+/[0-9]+$ ]]
+          start() {
+            local alias=$1 id
+            shift
+            id=$(docker run -d --pull never --platform linux/amd64 --network "$net" --network-alias "$alias" \
+              --dns 127.0.0.1 --no-healthcheck --log-driver none "$@")
+            ids+=("$id")
+            test "$(docker inspect -f '{{.HostConfig.NetworkMode}} {{len .NetworkSettings.Networks}} {{len .HostConfig.PortBindings}} {{.HostConfig.PublishAllPorts}}' "$id")" = "$net 1 0 false"
+            test "$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.NetworkID}}{{end}}' "$id")" = "$network_id"
+          }
+          start db --tmpfs /tmp:rw,exec,size=512m --tmpfs /var/lib/postgresql/data:rw,exec,uid=100,gid=101,mode=700,size=512m \
+            --entrypoint sh "$image" -c 'sleep 900'
+          db=${ids[0]}
+          # Reproduce the engine init from PR 29. Keep SCRAM and the packaged migration script.
+          docker exec -iu postgres "$db" sh -se <<'INIT'
+          umask 077
+          mkdir /tmp/pg
+          cd /tmp/pg
+          for f in pass key; do head -c32 /dev/urandom | od -An -v -tx1 | tr -d ' \n' >"$f"; test "$(wc -c <"$f")" -eq 64; done
+          printf '#!/bin/sh\ncat /tmp/pg/key\necho\n' >vault-key
+          chmod 700 vault-key
+          initdb -D "$PGDATA" --encoding=UTF8 --locale=C --username=supabase_admin --pwfile=pass \
+            --auth-host=scram-sha-256 --auth-local=scram-sha-256 >init.log 2>&1
+          export POSTGRES_PASSWORD="$(cat pass)" POSTGRES_HOST=127.0.0.1 POSTGRES_DB=postgres POSTGRES_PORT=5432
+          export PGUSER=supabase_admin PGDATABASE=postgres PGHOST=127.0.0.1 PGPASSWORD="$POSTGRES_PASSWORD"
+          pg_ctl -D "$PGDATA" -o "-c config_file=/etc/postgresql/postgresql.conf -c hba_file=$PGDATA/pg_hba.conf -c ident_file=$PGDATA/pg_ident.conf -c pgsodium.getkey_script=/tmp/pg/vault-key -c vault.getkey_script=/tmp/pg/vault-key -c log_statement=none -c log_min_error_statement=panic -c logging_collector=off -c cron.database_name=postgres -c cron.launch_active_jobs=off -c wal_level=logical -c shared_buffers=32MB" -l /tmp/pg/server.log -w start
+          /docker-entrypoint-initdb.d/migrate.sh >engine.log 2>&1
+          INIT
+          admin_pw=$(docker exec -u postgres "$db" cat /tmp/pg/pass)
+          actor_pw=$(openssl rand -hex 32)
+          auth_pw=$(openssl rand -hex 32)
+          storage_pw=$(openssl rand -hex 32)
+          for pw in "$admin_pw" "$actor_pw" "$auth_pw" "$storage_pw"; do [[ $pw =~ ^[a-f0-9]{64}$ ]]; done
+          connect() {
+            local user=$1
+            shift
+            docker exec -i -e PGPASSWORD "$db" psql -X -qAtw -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "$user" -d postgres "$@"
+          }
+          admin() { PGPASSWORD="$admin_pw" connect supabase_admin "$@"; }
+          sql() { PGPASSWORD="$actor_pw" connect postgres "$@"; }
+          admin <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pg_cron;
+          CREATE SCHEMA IF NOT EXISTS _realtime;
+          ALTER SCHEMA _realtime OWNER TO postgres;
+          DO $extensions$
+          BEGIN
+            IF NOT EXISTS (SELECT FROM pg_extension WHERE extname='pg_cron' AND extversion='1.6.4') OR
+               NOT EXISTS (SELECT FROM pg_extension WHERE extname='supabase_vault' AND extversion='0.3.2')
+            THEN RAISE EXCEPTION 'Engine extension mismatch'; END IF;
+          END $extensions$;
+          ALTER DATABASE postgres SET "app.settings.jwt_exp" TO 3600;
+          SQL
+          # Ephemeral login passwords only, no role flag changes or grants.
+          printf "ALTER ROLE postgres PASSWORD '%s';\nALTER ROLE supabase_auth_admin PASSWORD '%s';\nALTER ROLE supabase_storage_admin PASSWORD '%s';\n" \
+            "$actor_pw" "$auth_pw" "$storage_pw" | admin 2>/dev/null
+          docker exec -u postgres "$db" sh -ec '
+            echo "host postgres supabase_admin,supabase_storage_admin,supabase_auth_admin $1 scram-sha-256" >> "$PGDATA/pg_hba.conf"
+            pg_ctl -D "$PGDATA" reload
+          ' sh "$subnet"
           sql <<'SQL'
           DO $check$
           BEGIN
@@ -47,8 +108,105 @@ jobs:
                current_setting('server_version_num') <> '170012' OR
                current_setting('session_replication_role') <> 'origin' OR
                current_setting('cron.launch_active_jobs',true) IS DISTINCT FROM 'off' OR
-               NOT ('supautils' = ANY(regexp_split_to_array(current_setting('shared_preload_libraries'), ',\s*')))
+               NOT EXISTS (SELECT FROM pg_settings WHERE name LIKE 'supautils.%')
             THEN RAISE EXCEPTION 'Wrong login, server, scheduler or platform guards'; END IF;
+          END $check$;
+          SQL
+          snapshot() {
+            admin <<'SQL' | sha256sum
+          SELECT item FROM (
+            SELECT 'schema '||oid||' '||nspowner||' '||coalesce(nspacl::text,'NULL') item FROM pg_namespace
+            UNION ALL SELECT 'relation '||oid||' '||relowner||' '||coalesce(relacl::text,'NULL')||' '||relrowsecurity||' '||relforcerowsecurity FROM pg_class
+            UNION ALL SELECT 'column '||attrelid||' '||attnum||' '||attacl::text FROM pg_attribute WHERE attacl IS NOT NULL
+            UNION ALL SELECT 'function '||oid||' '||proowner||' '||coalesce(proacl::text,'NULL') FROM pg_proc
+            UNION ALL SELECT 'database '||oid||' '||datdba||' '||coalesce(datacl::text,'NULL') FROM pg_database
+            UNION ALL SELECT 'type '||oid||' '||typowner||' '||coalesce(typacl::text,'NULL') FROM pg_type
+            UNION ALL SELECT 'default '||row_to_json(d)::text FROM pg_default_acl d
+            UNION ALL SELECT 'trigger '||row_to_json(e)::text FROM pg_event_trigger e
+            UNION ALL SELECT 'policy '||row_to_json(p)::text FROM pg_policy p
+            UNION ALL SELECT 'membership '||row_to_json(m)::text FROM pg_auth_members m
+            UNION ALL SELECT 'role '||oid||' '||rolsuper||' '||rolinherit||' '||rolbypassrls||' '||rolcanlogin FROM pg_roles
+            UNION ALL SELECT 'effective '||oid||' '||has_schema_privilege(oid,'public','USAGE')||' '||has_schema_privilege(oid,'public','CREATE') FROM pg_roles
+          ) s ORDER BY item COLLATE "C";
+          SQL
+          }
+          # Engine-only observation. No inference about platform automatic RLS.
+          engine_before=$(snapshot)
+          observed=$(sql <<'SQL'
+          BEGIN;
+          CREATE TABLE public.bookey_engine_probe (id integer);
+          SELECT relrowsecurity FROM pg_class WHERE oid='public.bookey_engine_probe'::regclass
+            AND relowner=(SELECT oid FROM pg_roles WHERE rolname=current_user)
+            AND session_user='postgres' AND current_user=session_user;
+          ROLLBACK;
+          SQL
+          )
+          [[ $observed == t || $observed == f ]]
+          test "$(sql -c "SELECT to_regclass('public.bookey_engine_probe') IS NULL")" = t
+          engine_after=$(snapshot)
+          test "$engine_before" = "$engine_after"
+          echo "Engine only: postgres login, owner, rollback and permission snapshots matched. RLS=$observed. Managed parity pending."
+          # Generate only short-lived fictional service configuration on the runner's tmpfs.
+          admin_pw="$admin_pw" auth_pw="$auth_pw" storage_pw="$storage_pw" node - "$work" <<'JS'
+          const fs = require('node:fs'), crypto = require('node:crypto')
+          const rand = (n=32) => crypto.randomBytes(n).toString('hex'), secret = rand()
+          const pack = o => Buffer.from(JSON.stringify(o)).toString('base64url')
+          function token(role) {
+            const iat = Math.floor(Date.now()/1000)
+            const body = pack({alg:'HS256',typ:'JWT'})+'.'+pack({role,iss:'supabase',iat,exp:iat+1800})
+            return body+'.'+crypto.createHmac('sha256',secret).update(body).digest('base64url')
+          }
+          function write(name,env) {
+            fs.writeFileSync(process.argv[2]+'/'+name+'.env',Object.entries(env).map(([k,v])=>k+'='+v+'\n').join(''),{mode:0o600, flag:'wx'})
+          }
+          write('auth',{
+            GOTRUE_API_HOST:'0.0.0.0',GOTRUE_API_PORT:9999,API_EXTERNAL_URL:'http://auth:9999',GOTRUE_DB_DRIVER:'postgres',
+            GOTRUE_DB_DATABASE_URL:'postgres://supabase_auth_admin:'+process.env.auth_pw+'@db:5432/postgres?sslmode=disable',
+            GOTRUE_SITE_URL:'http://localhost:3000',GOTRUE_DISABLE_SIGNUP:true,GOTRUE_JWT_ADMIN_ROLES:'service_role',
+            GOTRUE_JWT_AUD:'authenticated',GOTRUE_JWT_DEFAULT_GROUP_NAME:'authenticated',GOTRUE_JWT_SECRET:secret,
+            GOTRUE_JWT_EXP:3600,GOTRUE_EXTERNAL_EMAIL_ENABLED:true,GOTRUE_MAILER_AUTOCONFIRM:true,GOTRUE_SMTP_HOST:'127.0.0.1',GOTRUE_SMTP_PORT:1
+          })
+          write('storage',{
+            ANON_KEY:token('anon'),SERVICE_KEY:token('service_role'),AUTH_JWT_SECRET:secret,
+            DATABASE_URL:'postgres://supabase_storage_admin:'+process.env.storage_pw+'@db:5432/postgres',
+            STORAGE_PUBLIC_URL:'http://storage:5000',STORAGE_BACKEND:'file',FILE_SIZE_LIMIT:52428800,GLOBAL_S3_BUCKET:'local',
+            FILE_STORAGE_BACKEND_PATH:'/var/lib/storage',TENANT_ID:'stub',REGION:'local',ENABLE_IMAGE_TRANSFORMATION:false,POSTGREST_URL:'http://127.0.0.1:1'
+          })
+          write('rt',{
+            PORT:4000,DB_HOST:'db',DB_PORT:5432,DB_USER:'supabase_admin',DB_PASSWORD:process.env.admin_pw,DB_NAME:'postgres',
+            DB_AFTER_CONNECT_QUERY:'SET search_path TO _realtime',DB_ENC_KEY:rand(8),API_JWT_SECRET:secret,SECRET_KEY_BASE:rand(64),
+            METRICS_JWT_SECRET:secret,RELEASE_COOKIE:rand(28),ERL_AFLAGS:'-proto_dist inet_tcp +S 2:2',GEN_RPC_SOCKET_IP:'127.0.0.1',
+            CLUSTER_STRATEGIES:'',RLIMIT_NOFILE:10000,APP_NAME:'realtime',SEED_SELF_HOST:true,RUN_JANITOR:true,DISABLE_HEALTHCHECK_LOGGING:true
+          })
+          JS
+          for svc in auth rt storage; do
+            vol=()
+            if [[ $svc == storage ]]; then vol=(--tmpfs /var/lib/storage:rw,size=64m,mode=1777); fi
+            start "$svc" --env-file "$work/$svc.env" --tmpfs /tmp:rw,exec,size=128m "${vol[@]}" "${!svc}"
+          done
+          test "$(docker network inspect -f '{{len .Containers}}' "$network_id")" = 4
+          docker exec -i "${ids[3]}" node - <<'JS'
+          async function healthy(url,headers={}) {
+            try {
+              const r = await fetch(url,{headers,signal:AbortSignal.timeout(3000),redirect:'error'})
+              await r.arrayBuffer()
+              return r.status===200
+            } catch { return false }
+          }
+          ;(async()=>{
+            for (let i=0;i<45;i++) {
+              const results=await Promise.all([healthy('http://auth:9999/health'),healthy('http://storage:5000/status'),
+                healthy('http://rt:4000/api/tenants/realtime-dev/health',{authorization:'Bearer '+process.env.SERVICE_KEY})])
+              if (results.every(Boolean)) return
+              await new Promise(resolve=>setTimeout(resolve,2000))
+            }
+            console.error('Managed health checks failed')
+            process.exit(1)
+          })()
+          JS
+          admin <<'SQL'
+          DO $check$
+          BEGIN
             IF to_regclass('auth.schema_migrations') IS NULL OR to_regclass('storage.migrations') IS NULL OR
                to_regclass('realtime.schema_migrations') IS NULL
             THEN RAISE EXCEPTION 'Managed service bootstrap missing'; END IF;
@@ -69,27 +227,18 @@ jobs:
             THEN RAISE EXCEPTION 'Event trigger ownership or mode mismatch'; END IF;
           END $check$;
           SQL
-          snapshot() {
-            sql <<'SQL' | sha256sum
-          SELECT item FROM (
-            SELECT 'schema '||oid||' '||nspowner||' '||coalesce(nspacl::text,'NULL') item FROM pg_namespace
-            UNION ALL SELECT 'relation '||oid||' '||relowner||' '||coalesce(relacl::text,'NULL')||' '||relrowsecurity||' '||relforcerowsecurity FROM pg_class
-            UNION ALL SELECT 'column '||attrelid||' '||attnum||' '||attacl::text FROM pg_attribute WHERE attacl IS NOT NULL
-            UNION ALL SELECT 'function '||oid||' '||proowner||' '||coalesce(proacl::text,'NULL') FROM pg_proc
-            UNION ALL SELECT 'database '||oid||' '||datdba||' '||coalesce(datacl::text,'NULL') FROM pg_database
-            UNION ALL SELECT 'type '||oid||' '||typowner||' '||coalesce(typacl::text,'NULL') FROM pg_type
-            UNION ALL SELECT 'default '||row_to_json(d)::text FROM pg_default_acl d
-            UNION ALL SELECT 'trigger '||row_to_json(e)::text FROM pg_event_trigger e
-            UNION ALL SELECT 'policy '||row_to_json(p)::text FROM pg_policy p
-            UNION ALL SELECT 'membership '||row_to_json(m)::text FROM pg_auth_members m
-            UNION ALL SELECT 'role '||oid||' '||rolsuper||' '||rolinherit||' '||rolbypassrls||' '||rolcanlogin FROM pg_roles
-            UNION ALL SELECT 'effective '||oid||' '||has_schema_privilege(oid,'public','USAGE')||' '||has_schema_privilege(oid,'public','CREATE') FROM pg_roles
-          ) s ORDER BY item COLLATE "C";
-          SQL
-          }
+          echo 'Three service health checks, ledgers and trigger ownership verified'
           before=$(snapshot)
           sql <<'SQL'
           BEGIN;
+          DO $login$
+          BEGIN
+            IF current_user <> 'postgres' OR session_user <> current_user OR
+               (SELECT rolsuper FROM pg_roles WHERE rolname=current_user) OR
+               current_setting('session_replication_role') <> 'origin' OR
+               current_setting('cron.launch_active_jobs',true) IS DISTINCT FROM 'off'
+            THEN RAISE EXCEPTION 'Probe session mismatch'; END IF;
+          END $login$;
           CREATE TABLE public.bookey_rls_probe (id integer);
           DO $check$
           BEGIN
