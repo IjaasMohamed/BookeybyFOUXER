@@ -11,9 +11,9 @@ import {actors,id} from './policy-matrix.mjs';
 const extra=async(db,d)=>(await db.query('select bookey_private.extra($1) value',[d])).rows[0].value;
 const desk=(f,d,actor)=>ownerCall(f,'select bookey_ops.extras($1) value',[{venue,op:uuid(),...d}],actor);
 const plan=(options={})=>({units:[a,b],weeks:1,people:3,players:2,slots:2,minutes:60,start:monday,addons:[],...options});
-async function prepare(f){
+async function prepare(f,through){
  const db=f.admin;
- await migrateAndSeed(db);await installClock(db);await ownerFixture(f);
+ await migrateAndSeed(db,{through});await installClock(db);await ownerFixture(f);
  await db.query('grant bookey_gateway,bookey_portal to '+f.login);
  await db.query('update public.price_rules set hourly_minor=2500 where resource_id=any($1::uuid[])',[[a,b]]);
  await db.query('update bookey_private.venue_fees set fee_minor=5000 where venue_id=$1',[venue]);
@@ -204,27 +204,78 @@ run('WO10B RLS, denied direct writes and invalid plans',async(f,db)=>{
  }
 });
 
+async function customer(f,address){
+ const db=f.admin;
+ const sub=uuid(),session_id=uuid(),claims={sub,session_id,aal:'aal1',exp:Math.floor(Date.now()/1000)+900};
+ await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[sub,address]);
+ await db.query("insert into auth.sessions(id,user_id,aal) values($1,$2,'aal1')",[session_id,sub]);
+ return async(action,digest)=>portalAs(f,sub,async c=>{
+  await c.query("select set_config('request.jwt.claims',$1,true)",[claims]);
+  return (await c.query(action==='join'?'select bookey_ops.participate($1) value':'select bookey_customer.request($1) value',
+   [action==='join'?digest:{action}])).rows[0].value;
+ });
+}
+
+test('WO10B invitation follows the committed first group start across the 045 upgrade',t=>withTestDatabase(async f=>{
+ const db=await prepare(f,'20261217004500');
+ const access=async()=>(await db.query(`select oid,proowner,proacl,prosecdef,proconfig
+  from pg_proc where oid='bookey_ops.participate(text)'::regprocedure`)).rows[0];
+ const before=await access();
+ const d=await claim(db,plan({weeks:2})),held=await extra(db,d);
+ const key={id:held.id,secret:d.secret},email=uuid()+'@example.invalid',token=digest(uuid());
+ const ticket=await confirm(db,key.id,key.secret);
+ await extra(db,{...key,cmd:'invite',seat:2,op:uuid(),recipient:digest(email),digest:token});
+ const member=await customer(f,email);
+ await member('enter');
+ const check=async()=>{
+  const view=await member('join',token);
+  // The portal and organizer connections may serialize the same instant with different offsets.
+  return {...view,start:Date.parse(view.start)};
+ };
+ const original=await check();
+ assert.deepEqual(original,{venue:ticket.snapshot.name,start:Date.parse(ticket.items[0].start),share:{...ticket.shares[1],invited:true}});
+ const change=async(week,start)=>{
+  const edit={...key,op:uuid(),week,range:'one',start};
+  const {revision,changes}=await extra(db,{...edit,cmd:'previewChange'});
+  assert.equal(changes.length,2);
+  return ()=>extra(db,{...edit,cmd:'change',revision});
+ };
+ const apply=await change(1,'2030-01-07T06:30Z');
+ assert.deepEqual(await check(),original);
+ const moved=await apply();
+ assert.equal(Date.parse(moved.items[0].start),Date.parse('2030-01-07T06:30Z'));
+ assert.deepEqual(moved.snapshot,ticket.snapshot);
+ const colombo=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',timeStyle:'short'});
+ t.diagnostic('045 after commit · ticket '+colombo.format(Date.parse(moved.items[0].start))+' · invitation '+colombo.format((await check()).start));
+ assert.deepEqual(await migrateAndSeed(db,{seedDemo:false,through:'20261219004600'}),['20261219004600_invitation_start.sql']);
+ assert.deepEqual(await access(),before);
+ const expected={...original,start:Date.parse(moved.items[0].start)};
+ assert.deepEqual(await check(),expected);
+ // Move only week two into the vacated slot. Occurrence order must beat clock order.
+ const later=await change(2,monday);
+ assert.deepEqual(await check(),expected);
+ const updated=await later();
+ assert.equal(Date.parse(updated.items[2].start),Date.parse(monday));
+ assert.deepEqual(updated.snapshot,ticket.snapshot);
+ const finalView=await check();
+ assert.deepEqual(finalView,expected);
+ t.diagnostic('046 after later-only move · week two '+colombo.format(Date.parse(updated.items[2].start))+' · invitation '+colombo.format(finalView.start));
+ const cancel=await change(1);
+ await cancel();
+ await assert.rejects(check(),{code:'BK403'});
+}));
+
 run('WO10B stolen, revoked, expired and recovery-session invite has no authority',async(f,db)=>{
  const d=await claim(db,plan()),held=await extra(db,d);
  await confirm(db,held.id,d.secret);
  const email=uuid()+'@example.invalid';
- async function customer(address){
-  const sub=uuid(),session_id=uuid(),claims={sub,session_id,aal:'aal1',exp:Math.floor(Date.now()/1000)+900};
-  await db.query('insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())',[sub,address]);
-  await db.query("insert into auth.sessions(id,user_id,aal) values($1,$2,'aal1')",[session_id,sub]);
-  return async(action,digest)=>portalAs(f,sub,async c=>{
-   await c.query("select set_config('request.jwt.claims',$1,true)",[claims]);
-   return (await c.query(action==='join'?'select bookey_ops.participate($1) value':'select bookey_customer.request($1) value',
-    [action==='join'?digest:{action}])).rows[0].value;
-  });
- }
  const key={id:held.id,seat:2,secret:d.secret};
  const invite=async()=>{
   const token=digest(uuid());
   await extra(db,{...key,op:uuid(),cmd:'invite',recipient:digest(email),digest:token});
   return token;
  };
- const token=await invite(),member=await customer(email),stranger=await customer(uuid()+'@example.invalid');
+ const token=await invite(),member=await customer(f,email),stranger=await customer(f,uuid()+'@example.invalid');
  const denied={code:'BK403'};
  await stranger('enter');
  await assert.rejects(stranger('join',token),denied);
@@ -239,7 +290,7 @@ run('WO10B stolen, revoked, expired and recovery-session invite has no authority
  await member('recover');
  await assert.rejects(member('join',renewed),denied);
  await db.query("update bookey_test_meta.clock set at=at+interval '25 hours'");
- const fresh=await customer(email);
+ const fresh=await customer(f,email);
  await fresh('enter');
  await assert.rejects(fresh('join',renewed),denied);
 });

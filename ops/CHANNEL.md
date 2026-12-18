@@ -213,3 +213,9 @@ WO-10A passed independent review at `10b91e6d7e6bea5a96dfe1918e62a9e99f3d4fa3` a
 ## 18 December 2026 · Missing play date
 
 [WO-10C.1](sprints/V2-WO-10C-1.md) passed [independent review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/53#issuecomment-7822624589) at `cc8beac91d347a2c71e23d426f3e4cb86efd4497` and [integration](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/53#issuecomment-7823284795) at `eef8b57e2e440b956686d51f875ad28c9d899927` with identical trees and seven passing jobs each. [WO-10C.2](sprints/V2-WO-10C-2.md) covers only date recovery on `sprint/S-07-date-recovery`. The existing Developer acknowledges the single handoff on the draft PR. Keep the hosted preflight separate.
+
+## 19 December 2026 · Rescheduled invitations
+
+[WO-10C.2](sprints/V2-WO-10C-2.md) passed [independent review](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/54#issuecomment-7824094898) and [integrated verification](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/54#issuecomment-7824758874) at `e4670fe84dd2bef77fdcf915530079aa01185189`. [Submitted](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50175958210) and [merged](https://github.com/IjaasMohamed/BookeybyFOUXER/actions/runs/50180503283) revisions each passed all seven checks on tree `bc3f40742d51de36cc1211432edb4b0fa9dd0ae3`.
+
+[WO-10B.1](sprints/V2-WO-10B-1.md) continues the open invitee-time finding on `sprint/S-07-invitation-time`. Use a single directed GitHub handoff to the existing Developer. Record acknowledgment separately from dispatch. No other WO-10B acceptance is implied. Hosted verification stays paused.

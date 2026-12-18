@@ -1,10 +1,11 @@
 # Bookey development progress
 
-[WO-10C.2 draft #54](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/54) · [Report](../ops/reports/V2-WO-10C-2.report.md) · [Previous journey](../ops/reports/V2-WO-10C-1.report.md)
+[WO-10B.1 draft #55](https://github.com/IjaasMohamed/BookeybyFOUXER/pull/55) · [Report](../ops/reports/V2-WO-10B-1.report.md) · [Evidence](../ops/evidence/V2-WO-10B-1/checks.txt) · [Parent](../ops/reports/V2-WO-10B.report.md)
 
-Tested 54732f043a8197f2f8109d90039ecc9cc1290f00. Missing-date recovery and the corrected journey to a reloaded ticket passed locally at 360×800 and 1440×900. Next is independent review of all seven checks on the submitted head. Hosted work and release remain gated.
+Full database suite passed 1,513/1,513 at 5d1e5b6b3c9acceead419369857d92d73dec7cea. Migration 046 reads the current first confirmed start. The same invitation showed 10:00 Colombo through preview and 12:00 after commit and reload. The later-only move preserved the first start.
 
-Resume with `git fetch origin sprint/S-07-date-recovery && git switch sprint/S-07-date-recovery && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 54`. Reproduction commands are in the report.
+Next is independent review of the submitted head and seven checks. Other WO-10B acceptance, hosted work and publication remain gated.
+Resume with `git fetch origin sprint/S-07-invitation-time && git switch sprint/S-07-invitation-time && git merge --ff-only FETCH_HEAD`. Check `gh pr checks 55`. The report has the isolated reproduction commands.
 
 ## Pending integrations
 

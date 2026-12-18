@@ -1,0 +1,100 @@
+045 only · initial failing assertion before adding 046 (filtered)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2166.9949
+  +   start: '2030-01-07T10:00:00+05:30',
+  -   start: '2030-01-07T12:00:00+05:30',
+
+Database checks including the populated upgrade
+  ✔ low assurance cannot read controls, write decisions or inspect or leave a read-only view (145.23193ms)
+  ✔ expired, revoked and mismatched sessions lose private reads while guest discovery stays open (27.677724ms)
+✔ WO06B-4 private SQL after enrollment on a populated upgrade (2049.943058ms)
+✔ WO10B verified group, shared expiry, retries, immutable quotes, shares and corrections (1902.216915ms)
+✔ WO10B one or remaining changes preview money and preserve earlier attendance (1581.388108ms)
+✔ WO10B RLS, denied direct writes and invalid plans (1433.753131ms)
+✔ WO10B invitation follows the committed first group start across the 045 upgrade (1867.034329ms)
+ℹ 045 after commit · ticket 12:00 · invitation 10:00
+ℹ 046 after later-only move · week two 10:00 · invitation 12:00
+✔ WO10B stolen, revoked, expired and recovery-session invite has no authority (2021.672988ms)
+✔ forward upgrade preserves booked inventory, holds, prices, expiry and unspecified sports (1812.372316ms)
+✔ 037 upgrade recovers unresolved review in-app only and preserves booking and payment history (1929.371537ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15040.553815
+
+Production build
+┌   /_app
+└ ○ /500
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Production two-unit browser
+✔ WO10B exact two units, lost hold reply, agreement, private split and receipt (34293.304593ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35017.522503
+
+Vitest (filtered)
+ Test Files  18 passed (18)
+      Tests  88 passed (88)
+Lines        : 91.16% ( 165/181 )
+
+Typecheck, lint and copy
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+$ eslint . --max-warnings 0
+Rejected three missing pairs and three plain-text bypasses
+432 required JSX uses and 41 feedback bindings checked
+129 files, 1880 English candidates, 483 paired draft entries
+
+Three populated upgrade checks before correction (filtered)
+ℹ fail 3
+20 !== 19
+18 !== 17
+16 !== 15
+
+Populated upgrade checks after correction
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11120.75835
+
+All disposable database tests
+ℹ tests 1513
+ℹ suites 0
+ℹ pass 1513
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194843.00069
+
+Typecheck, lint and copy after correction
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+$ eslint . --max-warnings 0
+Rejected three missing pairs and three plain-text bypasses
+432 required JSX uses and 41 feedback bindings checked
+129 files, 1880 English candidates, 483 paired draft entries
