@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
-      "codex/bookey-migration-login-witness": false
+      "codex/bookey-migration-login-witness": false,
+      "codex/bookey-trigger-diff-f772a37e": false
     }
   }
 }

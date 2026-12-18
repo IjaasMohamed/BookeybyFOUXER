@@ -1,7 +1,7 @@
 name: Fictional migration login witness
 on:
   push:
-    branches: [codex/bookey-migration-login-witness]
+    branches: [codex/bookey-trigger-diff-f772a37e]
 permissions: {}
 jobs:
   witness:
@@ -220,6 +220,40 @@ jobs:
                (SELECT encode(sha256(convert_to(string_agg(version::text,chr(10) ORDER BY version::bigint),'UTF8')),'hex') FROM realtime.schema_migrations)
                 IS DISTINCT FROM '5cebf23e998c556636125c8419da0a5df8038ac5bdb14bf5997aaa1403580583'
             THEN RAISE EXCEPTION 'Managed ledger mismatch'; END IF;
+            -- Report only the seven expected names, owner pairs and firing modes.
+            DECLARE
+              item record;
+            BEGIN
+              FOR item IN
+                WITH expected(trigger_name, owner_name) AS (VALUES
+                  ('issue_pg_cron_access', 'supabase_admin'),
+                  ('issue_pg_net_access', 'supabase_admin'),
+                  ('issue_pg_graphql_access', 'supabase_admin'),
+                  ('issue_graphql_placeholder', 'supabase_admin'),
+                  ('pgrst_ddl_watch', 'supabase_admin'),
+                  ('pgrst_drop_watch', 'supabase_admin'),
+                  ('ensure_rls', 'postgres')
+                )
+                SELECT x.trigger_name, x.owner_name, t.rolname AS trigger_owner,
+                       f.rolname AS function_owner, e.evtenabled AS mode,
+                       CASE WHEN e.oid IS NULL THEN 'missing'
+                            WHEN t.rolname::text IS DISTINCT FROM x.owner_name
+                              OR f.rolname::text IS DISTINCT FROM x.owner_name
+                              OR e.evtenabled IS DISTINCT FROM 'O'
+                              OR t.rolsuper IS DISTINCT FROM (x.owner_name='supabase_admin')
+                              OR (x.owner_name='postgres' AND e.evtevent <> 'ddl_command_end')
+                            THEN 'mismatched' ELSE 'expected' END AS status
+                FROM expected x
+                LEFT JOIN pg_catalog.pg_event_trigger e ON e.evtname::text=x.trigger_name
+                LEFT JOIN pg_catalog.pg_proc p ON p.oid=e.evtfoid
+                LEFT JOIN pg_catalog.pg_roles t ON t.oid=e.evtowner
+                LEFT JOIN pg_catalog.pg_roles f ON f.oid=p.proowner
+                ORDER BY x.trigger_name
+              LOOP
+                RAISE INFO '% % expected_owner=% trigger_owner=% function_owner=% expected_mode=O mode=%',
+                  item.status, item.trigger_name, item.owner_name, item.trigger_owner, item.function_owner, item.mode;
+              END LOOP;
+            END;
             IF NOT (SELECT count(*)=7 AND bool_and(evtenabled='O' AND evtowner=proowner)
                     AND count(*) FILTER (WHERE r.rolname='supabase_admin' AND r.rolsuper)=6
                     AND count(*) FILTER (WHERE r.rolname='postgres' AND NOT r.rolsuper AND evtevent='ddl_command_end')=1
