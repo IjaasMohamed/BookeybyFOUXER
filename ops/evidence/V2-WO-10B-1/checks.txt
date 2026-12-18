@@ -63,3 +63,38 @@ $ eslint . --max-warnings 0
 Rejected three missing pairs and three plain-text bypasses
 432 required JSX uses and 41 feedback bindings checked
 129 files, 1880 English candidates, 483 paired draft entries
+
+Three populated upgrade checks before correction (filtered)
+ℹ fail 3
+20 !== 19
+18 !== 17
+16 !== 15
+
+Populated upgrade checks after correction
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11120.75835
+
+All disposable database tests
+ℹ tests 1513
+ℹ suites 0
+ℹ pass 1513
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194843.00069
+
+Typecheck, lint and copy after correction
+$ next typegen && tsc --noEmit
+Generating route types...
+✓ Types generated successfully
+$ eslint . --max-warnings 0
+Rejected three missing pairs and three plain-text bypasses
+432 required JSX uses and 41 feedback bindings checked
+129 files, 1880 English candidates, 483 paired draft entries
