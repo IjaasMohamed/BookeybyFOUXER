@@ -1,0 +1,171 @@
+name: FOU-13 fictional restore
+on:
+  push:
+    branches: [codex/bookey-restore-rehearsal]
+
+permissions: {}
+
+jobs:
+  restore:
+    if: >-
+      github.repository == 'IjaasMohamed/BookeybyFOUXER' &&
+      github.event.repository.visibility == 'public' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Round-trip fictional rows and access controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $RUNNER_OS == Linux && $RUNNER_ARCH == X64 && $(uname -m) == x86_64 ]]
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/fiction.XXXXXXXX")
+          export DOCKER_CONFIG="$work/config" DOCKER_HOST=unix:///var/run/docker.sock
+          unset DOCKER_CONTEXT DOCKER_AUTH_CONFIG
+          mkdir "$DOCKER_CONFIG"
+          printf '%s\n' '{"auths":{"https://index.docker.io/v1/":{}}}' > "$DOCKER_CONFIG/config.json"
+          servers=()
+          cleanup() {
+            for id in "${servers[@]}"; do docker rm -fv "$id" >/dev/null; done
+            rm -rf -- "$work"
+          }
+          trap cleanup EXIT
+
+          # Supabase 17.12.0.002, Linux amd64 manifest. Never fall back to a tag.
+          server=docker.io/supabase/postgres@sha256:3049c3a081fcc259894ee962edbe2331901fbf7eb0e46c2930c61649a5a7b64a
+          client=docker.io/library/postgres:18.6
+          for image in "$server" "$client"; do
+            docker pull --platform linux/amd64 "$image" >/dev/null
+            [[ $(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image") == linux/amd64 ]]
+          done
+          client=$(docker image inspect -f '{{.Id}}' "$client")
+          isolated=(--platform linux/amd64 --pull never --network none --read-only
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 1g --cpus 2)
+
+          # One socket directory per cluster. Neither server has a network or sees the other's files.
+          tool() {
+            local side=$1 program=$2
+            shift 2
+            docker run --rm -i "${isolated[@]}" --user 65534:65534 \
+              --mount "type=bind,src=$work/$side,dst=/socket,readonly" \
+              --entrypoint "$program" "$client" "$@"
+          }
+          conn=(-h /socket -U postgres -d postgres -w)
+          sql() { tool "$1" psql "${conn[@]}" -X -qAt -v ON_ERROR_STOP=1; }
+          for side in source target; do
+            mkdir -m 1777 "$work/$side"
+            id=$(docker run -d "${isolated[@]}" --user postgres \
+              --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777,size=512m \
+              --mount "type=bind,src=$work/$side,dst=/socket" \
+              --entrypoint sh "$server" -ec '
+                initdb -D /tmp/data -U postgres --locale=C -E UTF8 --auth-local=trust --auth-host=reject >/dev/null
+                exec postgres -D /tmp/data -k /socket -c listen_addresses= -c unix_socket_permissions=0777
+              ')
+            servers+=("$id")
+            [[ $(docker inspect -f '{{.HostConfig.NetworkMode}} {{len .HostConfig.PortBindings}}' "$id") == 'none 0' ]]
+            for attempt in {1..45}; do
+              if docker exec "$id" pg_isready -q -h /socket -U postgres -d postgres; then break; fi
+              sleep 1
+            done
+            docker exec "$id" pg_isready -q -h /socket -U postgres -d postgres
+            sql "$side" <<'SQL'
+          DO $$
+          BEGIN
+            IF current_setting('server_version_num') <> '170012'
+               OR current_setting('listen_addresses') <> '' OR inet_server_addr() IS NOT NULL
+               OR to_regnamespace('fiction') IS NOT NULL THEN
+              RAISE EXCEPTION 'Expected an empty, socket-only PG 17.12 cluster';
+            END IF;
+          END $$;
+          CREATE ROLE fixture_owner NOLOGIN;
+          CREATE ROLE fixture_reader NOLOGIN;
+          CREATE ROLE fixture_other NOLOGIN;
+          SQL
+          done
+          for program in psql pg_dump pg_restore; do
+            version=$(tool source "$program" --version)
+            [[ $version =~ ^$program\ \(PostgreSQL\)\ 18\.6($|[[:space:]]) ]]
+          done
+          cluster='SELECT system_identifier FROM pg_control_system();'
+          src=$(sql source <<< "$cluster")
+          dst=$(sql target <<< "$cluster")
+          [[ $src =~ ^[0-9]+$ && $dst =~ ^[0-9]+$ && $src != "$dst" ]]
+
+          sql source <<'SQL'
+          CREATE SCHEMA fiction AUTHORIZATION fixture_owner;
+          SET ROLE fixture_owner;
+          GRANT USAGE ON SCHEMA fiction TO fixture_reader;
+          CREATE TABLE fiction.slots (
+            slot integer PRIMARY KEY,
+            label text NOT NULL UNIQUE,
+            minutes integer NOT NULL CHECK (minutes > 0)
+          );
+          INSERT INTO fiction.slots VALUES (1, 'DEMO-A', 30), (2, 'DEMO-B', 60);
+          GRANT SELECT ON fiction.slots TO fixture_reader;
+          ALTER DEFAULT PRIVILEGES IN SCHEMA fiction GRANT SELECT ON TABLES TO fixture_reader;
+          SQL
+          [[ $(sql target <<< "SELECT to_regnamespace('fiction') IS NULL") == t ]]
+          tool source pg_dump "${conn[@]}" --format=custom > "$work/fiction.dump"
+          [[ $(head -c 5 "$work/fiction.dump") == PGDMP ]]
+          tool target pg_restore "${conn[@]}" --exit-on-error --single-transaction < "$work/fiction.dump"
+
+          for side in source target; do
+            sql "$side" <<'SQL'
+          BEGIN;
+          SET ROLE fixture_owner;
+          CREATE TABLE fiction.future_slot (slot integer);
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_default_acl
+                           WHERE defaclrole='fixture_owner'::regrole
+                             AND defaclnamespace='fiction'::regnamespace AND defaclobjtype='r')
+               OR (SELECT nspowner FROM pg_namespace WHERE nspname='fiction') IS DISTINCT FROM 'fixture_owner'::regrole
+               OR (SELECT relowner FROM pg_class WHERE oid='fiction.slots'::regclass) IS DISTINCT FROM 'fixture_owner'::regrole
+               OR NOT has_schema_privilege('fixture_reader','fiction','USAGE')
+               OR has_schema_privilege('fixture_reader','fiction','CREATE')
+               OR has_schema_privilege('fixture_other','fiction','USAGE')
+               OR NOT has_table_privilege('fixture_reader','fiction.slots','SELECT')
+               OR NOT has_table_privilege('fixture_reader','fiction.future_slot','SELECT')
+               OR has_table_privilege('fixture_reader','fiction.slots','INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN,SELECT WITH GRANT OPTION')
+               OR has_table_privilege('fixture_reader','fiction.future_slot','INSERT,UPDATE,DELETE,TRUNCATE')
+               OR has_table_privilege('fixture_other','fiction.slots','SELECT') THEN
+              RAISE EXCEPTION 'Ownership or privilege mismatch';
+            END IF;
+            BEGIN
+              INSERT INTO fiction.slots VALUES (1,'DEMO-C',30);
+              RAISE EXCEPTION 'Missing primary key';
+            EXCEPTION WHEN unique_violation THEN NULL; END;
+            BEGIN
+              INSERT INTO fiction.slots VALUES (3,'DEMO-A',30);
+              RAISE EXCEPTION 'Missing unique constraint';
+            EXCEPTION WHEN unique_violation THEN NULL; END;
+            BEGIN
+              INSERT INTO fiction.slots VALUES (3,'DEMO-C',0);
+              RAISE EXCEPTION 'Missing check constraint';
+            EXCEPTION WHEN check_violation THEN NULL; END;
+            BEGIN
+              INSERT INTO fiction.slots VALUES (3,NULL,30);
+              RAISE EXCEPTION 'Missing not-null constraint';
+            EXCEPTION WHEN not_null_violation THEN NULL; END;
+          END $$;
+          SET ROLE fixture_reader;
+          DO $$
+          BEGIN
+            IF (SELECT jsonb_agg(jsonb_build_array(slot,label,minutes) ORDER BY slot) FROM fiction.slots)
+               IS DISTINCT FROM '[[1,"DEMO-A",30],[2,"DEMO-B",60]]'::jsonb THEN
+              RAISE EXCEPTION 'Fixture mismatch';
+            END IF;
+          END $$;
+          ROLLBACK;
+          SQL
+            sql "$side" > "$work/$side.acl" <<'SQL'
+          SELECT nspacl FROM pg_namespace WHERE nspname='fiction';
+          SELECT relacl FROM pg_class WHERE oid='fiction.slots'::regclass;
+          SELECT defaclrole::regrole, defaclobjtype, defaclacl FROM pg_default_acl
+            WHERE defaclnamespace='fiction'::regnamespace ORDER BY 1,2;
+          SQL
+          done
+          cmp "$work/source.acl" "$work/target.acl"
+          echo 'Verified isolated PG 17.12 clusters, 18.6 tools, fictional rows, constraints, ownership and grants.'
