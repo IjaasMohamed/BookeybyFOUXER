@@ -229,7 +229,7 @@ test('037 upgrade recovers unresolved review in-app only and preserves booking a
  const history=async()=>(await db.query("select to_jsonb(r) as reservation,to_jsonb(p) as payment from bookey_private.reservations r join bookey_private.payment_entries p on p.booking_id=r.id where r.id=$1",[paid.booking])).rows;
  const before=await history();
  await db.query("insert into bookey_mail.mock_routes values('sms','MockOnce')");
- assert.deepEqual(await migrateAndSeed(db,{seedDemo:false}),['20261217003800_refund_review.sql','20261217003900_resource_sport.sql','20261217004000_public_index.sql','20261217004100_privacy.sql','20261217004200_private_files.sql','20261217004300_reviewed_deletion.sql','20261217004400_discovery.sql','20261217004500_booking_extras.sql']);
+ assert.deepEqual(await migrateAndSeed(db,{seedDemo:false}),['20261217003800_refund_review.sql','20261217003900_resource_sport.sql','20261217004000_public_index.sql','20261217004100_privacy.sql','20261217004200_private_files.sql','20261217004300_reviewed_deletion.sql','20261217004400_discovery.sql','20261217004500_booking_extras.sql','20261219004600_invitation_start.sql']);
  assert.deepEqual(await history(),before);
  const owner=()=>portalAs(f,actors.owner,c=>result(c,'select bookey_ops.messages($1,false) as value',[{cmd:'inbox',venue}]));
  const prompt=(await owner()).items.find(j=>j.kind==='Refund review pending');
