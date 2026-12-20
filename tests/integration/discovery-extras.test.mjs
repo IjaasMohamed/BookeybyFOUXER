@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {isDeepStrictEqual} from 'node:util';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -16,11 +17,12 @@ import {actors} from '../db/policy-matrix.mjs';
 import {ownerVenue as venue,ownerResource as a,secondResource as b} from '../db/owner-fixture.mjs';
 const field=(p,name)=>p.getByLabel(name,{exact:true});
 const press=(p,name)=>p.getByRole('button',{name,exact:true}).press('Enter');
-async function views(p,step){
+async function views(p,step,verifyView){
  for(const width of [360,1440])for(const theme of ['dark','light']){
   await p.setViewportSize({width,height:900});
   await field(p,'Light theme').setChecked(theme==='light');
   await expect(p.locator('html')).toHaveCSS('color-scheme',theme);
+  await verifyView?.();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const axe=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
   assert.deepEqual(axe.violations.map(x=>x.id),[]);
@@ -28,8 +30,8 @@ async function views(p,step){
   if(dir){
    await mkdir(dir,{recursive:true});
    await p.screenshot({path:join(dir,[step,width,theme].join('-')+'.jpg'),quality:52,fullPage:true,
-    maskColor:'#748398',mask:[p.locator('input:not([type=checkbox]),textarea,[data-sensitive],[data-testid=ticket-qr]'),
-     p.locator('.plan p').filter({hasText:/[0-9a-f]{8}-[0-9a-f]{4}-/i})]});
+    maskColor:'#748398',mask:[p.locator('footer,address,a[href^="tel:"],a[href^="mailto:"],input:not([type=checkbox]),textarea,[data-sensitive],[data-testid=ticket-qr]'),
+     p.locator('main p,main code').filter({hasText:/[0-9a-f]{8}-[0-9a-f]{4}-/i})]});
   }
  }
 }
@@ -55,6 +57,20 @@ async function verify(p,f,waiting=false){
  await field(p,'Email code').fill(await readFile(join(f.mailbox,proof),'utf8'));
  if(!waiting)await field(p,'Guest name').fill('DEMO Player');
 }
+async function downloadPlan(p){
+ const file=p.waitForEvent('download');
+ await press(p,'Download plan receipt');
+ return JSON.parse(await readFile(await (await file).path(),'utf8'));
+}
+async function verifyCodes(p,f,data){
+ assert.ok(data.items.every(row=>row.qrPayload==='bookey:booking:'+row.id));
+ for(const [index,item] of data.items.entries()){
+  const path=join(f.mailbox,'item.png');
+  await p.getByTestId('ticket-qr').nth(index).screenshot({path});
+  const decoded=execFileSync('zbarimg',['--quiet','--raw',path],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  assert.ok(decoded.trim()===item.qrPayload);
+ }
+}
 scenario('exact two units, lost hold reply, agreement, private split and receipt',async(f,p)=>{
  await p.goto(f.url+search+'&units=2&facility=Parking');
  const card=p.locator('.found li').filter({hasText:'DEMO Court B'});
@@ -78,21 +94,28 @@ scenario('exact two units, lost hold reply, agreement, private split and receipt
  await press(p,'Confirm pay-at-venue booking');
  await expect(p.locator('[data-testid=ticket-qr]')).toHaveCount(2);
  await p.reload();
- const file=p.waitForEvent('download');
- await press(p,'Download plan receipt');
- const data=JSON.parse(await readFile(await (await file).path(),'utf8'));
+ const data=await downloadPlan(p);
  assert.deepEqual(data.items.map(row=>row.resource),[b,a]);
  assert.deepEqual(data.items.map(row=>row.feeMinor),[5000,0]);
  assert.equal(data.shares.reduce((n,s)=>n+s.requested,0),data.snapshot.total);
  assert.equal(data.items.reduce((n,i)=>n+i.payment.balanceMinor,0),data.snapshot.total);
- assert.ok(data.items.every(row=>row.qrPayload==='bookey:booking:'+row.id));
- for(const [index,item] of data.items.entries()){
-  const path=join(f.mailbox,'item.png');
-  await p.getByTestId('ticket-qr').nth(index).screenshot({path});
-  const decoded=execFileSync('zbarimg',['--quiet','--raw',path],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
-  assert.ok(decoded.trim()===item.qrPayload);
+ await verifyCodes(p,f,data);
+ const original='2030-01-07T04:30:00Z',moved='2030-01-07T06:30:00Z';
+ const colombo=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',dateStyle:'medium',timeStyle:'short'});
+ const local=start=>colombo.format(new Date(start));
+ const label=start=>local(start)+' Colombo';
+ const ticketTimes=p.locator('main article p').filter({hasText:'Colombo · 60 min · confirmed'});
+ async function checkTickets(start){
+  const {rows}=await f.db.query('select id,resource_id,state,lower(span) as start from bookey_private.reservations');
+  assert.equal(rows.length,2);
+  for(const item of data.items){
+   const row=rows.find(r=>r.id===item.id);
+   assert.ok(row&&row.resource_id===item.resource&&row.state==='confirmed');
+   assert.equal(row.start.getTime(),Date.parse(start));
+  }
+  await expect(ticketTimes).toHaveText(Array(2).fill(label(start)+' · 60 min · confirmed'));
  }
- await views(p,'ticket');
+ await views(p,'ticket',()=>checkTickets(original));
  const email=randomUUID()+'@example.invalid';
  await field(p,'Recipient email 2').fill(email);
  await press(p,'Create invitation 2');
@@ -106,10 +129,23 @@ scenario('exact two units, lost hold reply, agreement, private split and receipt
  await field(guest,'Account code').fill(f.mail.get(email).code);await press(guest,'Verify email');
  await guest.getByRole('button',{name:'Profile'}).waitFor();
  await guest.evaluate(link=>location.assign(link),invite);
- await press(guest,'Check my invitation');
- await expect(guest.locator('main')).toContainText('Share 2');
- await expect(guest.locator('main')).not.toContainText(/Share [13]|Download plan|Revoke/);
- assert.equal(new URL(guest.url()).hash.length,0);
+ const guestTime=guest.locator('main p').filter({hasText:'Colombo'});
+ async function checkInvitation(start,received){
+  const reply=guest.waitForResponse(r=>r.url().endsWith('/api/customer')&&r.request().postDataJSON()?.action==='participate');
+  await press(guest,'Check my invitation');
+  const response=await reply;
+  assert.equal(response.status(),200);
+  const value=await response.json();
+  assert.deepEqual(Object.keys(value).sort(),['share','start','venue']);
+  assert.equal(value.venue,data.snapshot.name);
+  assert.equal(Date.parse(value.start),Date.parse(start));
+  assert.deepEqual(value.share,{...data.shares[1],invited:true,received});
+  await expect(guestTime).toHaveText(label(start));
+  await expect(guest.locator('main')).toContainText('Share 2');
+  await expect(guest.locator('main')).not.toContainText(/Share [13]|Download plan|Revoke/);
+  assert.equal(new URL(guest.url()).hash.length,0);
+ }
+ await checkInvitation(original,0);
  const desk=await owner(f,p.context());
  await press(desk,'List');
  await desk.locator('[data-booking="'+data.items[0].id+'"]').first().press('Enter');
@@ -120,14 +156,37 @@ scenario('exact two units, lost hold reply, agreement, private split and receipt
  await field(desk,'Offline reference').fill('DEMO cash');
  await press(desk,'Record contribution');
  await expect.poll(async()=> (await f.db.query('select from bookey_private.payment_entries')).rowCount).toBe(1);
- await press(guest,'Check my invitation');
+ await checkInvitation(original,1055);
  await expect(guest.locator('main')).toContainText(/recorded LKR\s10.55/);
- await views(guest,'participant');
+ await views(guest,'participant',()=>expect(guestTime).toHaveText(label(original)));
+ const before=await downloadPlan(p);
+ await field(p,'Move first affected start in Colombo or leave blank to cancel').fill('2030-01-07T12:00');
+ await press(p,'Preview changes');
+ await expect(p.locator('main p').filter({hasText:local(original)+' → '+local(moved)})).toHaveCount(2);
+ await checkInvitation(original,1055);
+ await checkTickets(original);
+ await press(p,'Apply reviewed changes');
+ await p.getByRole('button',{name:'Apply reviewed changes'}).waitFor({state:'detached'});
+ await checkTickets(moved);
+ await checkInvitation(moved,1055);
+ await p.reload();
+ await guest.reload();
+ await checkInvitation(moved,1055);
+ await views(guest,'participant-moved',()=>expect(guestTime).toHaveText(label(moved)));
+ await views(p,'ticket-moved',()=>checkTickets(moved));
+ const after=await downloadPlan(p);
+ assert.ok(after.id===data.id&&after.items.length===2);
+ assert.ok(after.items.every((item,i)=>item.id===data.items[i].id&&item.qrPayload===data.items[i].qrPayload));
+ assert.ok(isDeepStrictEqual(after.snapshot,data.snapshot),'original quote changed');
+ assert.deepEqual(after.shares,before.shares);
+ assert.deepEqual(after.items.map(item=>item.payment),before.items.map(item=>item.payment));
+ await verifyCodes(p,f,after);
  await press(p,'Revoke invitation 2');
  await p.getByRole('button',{name:'Revoke invitation 2'}).waitFor({state:'detached'});
  await press(guest,'Check my invitation');
  await guest.getByText('Invitation unavailable.').waitFor();
  await expect(guest.locator('main')).not.toContainText(/Share 2/);
+ await expect(guestTime).toHaveCount(0);
 });
 
 async function owner(f,ctx){

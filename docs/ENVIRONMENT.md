@@ -94,3 +94,7 @@ Leave `BOOKEY_PUBLIC_ORIGIN` blank on development and preview deployments. The [
 ### WO-10B local rehearsal
 
 Rechecked Node 24.22.3, pnpm 11.25.0, Docker server 29.9.2 and Playwright Chromium 156.0.8078.79. No system pg_config. The disposable runner reported PostgreSQL 17.12. Production build uses Next.js 16.5.2. Checked installed route handler documentation and Storage client types. Put zbarimg on PATH for both discovery suites. Set BOOKEY_DISCOVERY_CAPTURE to a private scratch directory. No hosted bindings required.
+
+### WO-10B.1 disposable invitation checks
+
+`node -v` and `pnpm -v` returned 24.22.3 and 11.25.0. The default Playwright headless shell was missing. [The repository launcher](../scripts/chromium.mjs) opened Chromium 156.0.8078.79. With `BOOKEY_TEST_POSTGRES_URL` unset, the fixture used embedded PostgreSQL 17.12. The existing workspace copy of zbarimg 0.23.93 decoded both tickets. [Commands and results](../ops/reports/V2-WO-10B-1.report.md).
